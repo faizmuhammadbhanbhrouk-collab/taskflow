@@ -1,0 +1,942 @@
+@import "tailwindcss";
+@import "tailwindcss-safe-area";
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 40px;
+  --text-5xl: 48px;
+  --text-5xl--line-height: 52px;
+}
+
+/* STC Developers has ONE theme — Light only (Faiz, 2026-12-07:
+   "light dark theme wala btn hata ho srif light theme rakho").
+   There is no theme button and no Dark palette; index.html pins
+   data-theme="light" on the root so the Light overrides further
+   down (roadmap page, brand gradient, chips) always apply. */
+:root {
+  color-scheme: light;
+  --bg: #eef2f7;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --surface-trans: rgba(255, 255, 255, 0.6);
+  --text: #0f172a;
+  --dim: #5b6b82;
+  --border: #c3cedd;
+  --accent: #0284c7;
+  --on-accent: #ffffff;
+  --accent-violet: #7c3aed;
+  --accent-text: #ffffff;
+  --info: #0284c7;
+  --success: #059669;
+  --warning: #b45309;
+  --warning-strong: #92400e;
+  --danger: #dc2626;
+  --violet: #7c3aed;
+  --indigo: #4f46e5;
+  --code-bg: #e0f2fe;
+  --code-text: #0369a1;
+  --header-bg: rgba(255, 255, 255, 0.92);
+  --footer-bg: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+  --login-bg: linear-gradient(135deg, #e0f2fe 0%, #ede9fe 100%);
+  --radius: 12px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface-alt);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+
+/* Phone tap targets: at least 32px tall. */
+@layer base {
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2rem;
+  }
+  button, a, label, input[type="checkbox"] {
+    cursor: pointer;
+  }
+  input[type="text"], input[type="password"], input[type="search"] {
+    cursor: text;
+  }
+}
+
+/* ---- Full responsive safeguards (Faiz, 2026-12-04: "full
+   responsive karo text wagra") — no page-level horizontal scroll on
+   any phone, long words / URLs / file paths wrap instead of pushing
+   the layout out, and every control stays inside its container. ---- */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+html, body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+img, svg, video, canvas, iframe {
+  max-width: 100%;
+}
+input, select, textarea, button {
+  max-width: 100%;
+}
+p, li, h1, h2, h3, h4, td, th, span, div {
+  overflow-wrap: break-word;
+}
+code, pre, .font-mono {
+  overflow-wrap: anywhere;
+}
+/* Wide data tables (Admin students table) scroll INSIDE their own
+   box on phones instead of stretching the whole page. */
+.overflow-x-auto {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+
+@media (max-width: 640px) {
+  .rm-page {
+    padding: 20px 12px calc(28px + env(safe-area-inset-bottom));
+  }
+  .rm-title {
+    font-size: clamp(1.55rem, 7.5vw, 2.1rem);
+    letter-spacing: -0.5px;
+  }
+  .rm-subtitle {
+    font-size: 1rem;
+    margin-bottom: 22px;
+  }
+  .rm-tabs {
+    gap: 8px;
+    margin-bottom: 26px;
+    justify-content: stretch;
+  }
+  .rm-tab-btn {
+    flex: 1 1 calc(50% - 8px);
+    padding: 10px 12px;
+    min-height: 42px;
+    font-size: 0.85rem;
+    text-align: center;
+  }
+  .rm-syllabus-grid,
+  .rm-projects-grid {
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .rm-card {
+    padding: 18px 16px;
+  }
+  .rm-card-title {
+    font-size: 1.08rem;
+    margin-bottom: 12px;
+  }
+  .rm-card-num {
+    font-size: 1.7rem;
+    top: 8px;
+    right: 12px;
+  }
+  .rm-bullet-list li {
+    font-size: 0.92rem;
+  }
+  .rm-banner {
+    padding: 18px 16px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .rm-banner-btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .rm-section-headline {
+    font-size: 1.35rem;
+    margin: 22px 0 14px;
+  }
+  .rm-project-card {
+    padding: 22px 16px;
+  }
+  .rm-project-icon {
+    font-size: 2.4rem;
+  }
+  .rm-flow-container {
+    padding: 22px 14px;
+    margin-bottom: 28px;
+  }
+  .rm-flow-title {
+    font-size: 1.3rem;
+    margin-bottom: 20px;
+  }
+  .rm-timeline-view {
+    margin-top: 24px;
+    padding-left: 12px;
+  }
+  .rm-timeline-node {
+    padding-left: 18px;
+  }
+  .rm-timeline-content {
+    padding: 12px 14px;
+  }
+  .rm-timeline-content .rm-step-title {
+    font-size: 1rem;
+  }
+  .smart-btn, .filter-pill, .accordion-toggle-btn {
+    white-space: normal;
+    text-align: center;
+    justify-content: center;
+  }
+  .header-chip {
+    white-space: normal;
+  }
+  .rank-badge {
+    white-space: normal;
+    height: auto;
+    min-height: 34px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    text-align: center;
+  }
+}
+
+/* ---- Original portal component styles (ported from TaskFlow Pro) ---- */
+
+.smart-btn {
+  background: rgba(127, 148, 175, 0.08);
+  border: 1px solid var(--border);
+  color: var(--text);
+  opacity: 0.92;
+  padding: 6px 14px;
+  min-height: 34px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+.smart-btn:hover {
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  border-color: var(--accent);
+  color: var(--text);
+  opacity: 1;
+  transform: translateY(-1px);
+}
+
+.smart-btn-primary {
+  background: linear-gradient(135deg, #10b981, #059669);
+  border: none;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+.smart-btn-primary:hover {
+  background: linear-gradient(135deg, #34d399, #10b981);
+  border: none;
+  color: #ffffff;
+}
+
+.header-chip {
+  background: color-mix(in srgb, var(--surface) 65%, transparent);
+  border: 1px solid var(--border);
+  color: var(--text);
+  height: 34px;
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+button.header-chip:hover {
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  transform: translateY(-1px);
+}
+
+.rank-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 12px;
+  height: 34px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.timer-btn {
+  background: color-mix(in srgb, var(--surface-alt) 70%, transparent);
+  border: 1px solid color-mix(in srgb, var(--dim) 25%, transparent);
+  color: var(--text);
+  width: 22px;
+  height: 22px;
+  min-height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.65rem;
+  padding: 0;
+  transition: all 0.15s;
+}
+.timer-btn:hover {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.filter-pill {
+  background: color-mix(in srgb, var(--surface-alt) 80%, transparent);
+  border: 1px solid var(--border);
+  color: var(--dim);
+  padding: 6px 14px;
+  min-height: 32px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+.filter-pill.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+  font-weight: 700;
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+.accordion-toggle-btn {
+  background: rgba(127, 148, 175, 0.08);
+  border: 1px solid var(--border);
+  color: var(--dim);
+  padding: 6px 16px;
+  min-height: 32px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+.accordion-toggle-btn:hover {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+/* Task-name link, ported from the original portal's .task-link: the
+   name itself opens the task's assignment file. */
+.task-link {
+  text-decoration: none;
+  color: var(--text);
+  font-weight: 500;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  transition: color 0.2s ease;
+  line-height: 1.35;
+  word-break: break-word;
+}
+.task-link:hover {
+  color: var(--accent);
+}
+
+@keyframes fadeInContent {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-in-content {
+  animation: fadeInContent 0.3s ease;
+}
+
+@keyframes pulseBorder {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 80%, transparent); border-color: var(--accent); }
+  70% { box-shadow: 0 0 0 12px transparent; border-color: var(--accent); }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+.task-highlight {
+  animation: pulseBorder 1.5s 3;
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.sync-toast {
+  animation: toastIn 0.2s ease;
+}
+
+/* ---- Learning Roadmap page (ported from the original roadmap.html) ----
+   The original roadmap is its own dark page, so these styles use its own
+   fixed palette rather than the dashboard theme variables. */
+
+.rm-page {
+  background: radial-gradient(circle at top, #1e1b4b 0%, #0f172a 50%, #020617 100%);
+  color: #f8fafc;
+  min-height: 100vh;
+  padding: 40px 20px calc(40px + env(safe-area-inset-bottom));
+}
+
+.rm-container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.rm-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+  padding: 10px 20px;
+  min-height: 42px;
+  border-radius: 50px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: all 0.3s ease;
+}
+.rm-back-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: #38bdf8;
+  transform: translateX(-4px);
+}
+
+.rm-title {
+  font-size: clamp(2rem, 6vw, 3rem);
+  font-weight: 800;
+  background: linear-gradient(135deg, #38bdf8, #818cf8, #a855f7, #ec4899);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  margin-bottom: 12px;
+  letter-spacing: -1px;
+  line-height: 1.15;
+}
+
+.rm-subtitle {
+  color: #94a3b8;
+  font-size: 1.15rem;
+  max-width: 750px;
+  margin: 0 auto 30px;
+  line-height: 1.6;
+}
+
+.rm-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 40px;
+  flex-wrap: wrap;
+}
+
+.rm-tab-btn {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #94a3b8;
+  padding: 12px 24px;
+  min-height: 46px;
+  border-radius: 50px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: all 0.3s ease;
+}
+.rm-tab-btn:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: #f8fafc;
+}
+
+@keyframes rmFadeIn {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.rm-section {
+  animation: rmFadeIn 0.4s ease forwards;
+}
+
+.rm-syllabus-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
+  gap: 25px;
+  margin-bottom: 40px;
+}
+
+.rm-card {
+  background: rgba(17, 24, 39, 0.7);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  padding: 25px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+.rm-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: var(--rm-section-color);
+}
+.rm-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255, 255, 255, 0.15);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.35), 0 0 20px var(--rm-section-shadow);
+}
+
+.rm-card-num {
+  position: absolute;
+  top: 10px;
+  right: 20px;
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.04);
+  line-height: 1;
+  user-select: none;
+}
+
+.rm-card-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #f8fafc;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.rm-card-title .rm-tag {
+  background: var(--rm-section-bg);
+  color: var(--rm-section-color);
+  font-size: 0.8rem;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.rm-bullet-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.rm-bullet-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: #94a3b8;
+  font-size: 0.98rem;
+  line-height: 1.5;
+}
+.rm-bullet-list li::before {
+  content: "•";
+  color: var(--rm-section-color);
+  font-weight: bold;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.rm-section-headline {
+  font-size: 1.8rem;
+  font-weight: 800;
+  margin: 30px 0 20px;
+  color: #f8fafc;
+  border-left: 5px solid var(--rm-headline-color, #10b981);
+  padding-left: 15px;
+}
+
+.rm-projects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr));
+  gap: 25px;
+  margin-bottom: 40px;
+}
+
+.rm-project-card {
+  background: rgba(17, 24, 39, 0.7);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  padding: 30px 25px;
+  text-align: center;
+  transition: all 0.3s ease;
+  position: relative;
+  height: 100%;
+  width: 100%;
+}
+.rm-project-card:hover {
+  transform: translateY(-4px);
+  border-color: #10b981;
+  box-shadow: 0 15px 35px rgba(16, 185, 129, 0.15);
+}
+
+.rm-project-badge {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background: rgba(16, 185, 129, 0.1);
+  color: #10b981;
+  font-size: 0.75rem;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-weight: 700;
+}
+
+.rm-project-icon {
+  font-size: 3rem;
+  margin-bottom: 15px;
+  display: inline-block;
+}
+
+.rm-project-name {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #f8fafc;
+  margin-bottom: 10px;
+}
+
+.rm-banner {
+  border: 2px solid;
+  border-radius: 20px;
+  padding: 25px 30px;
+  margin-bottom: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.rm-banner-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  min-height: 46px;
+  border: none;
+  border-radius: 50px;
+  font-weight: 700;
+  font-size: 0.92rem;
+  transition: all 0.25s ease;
+}
+.rm-banner-btn:hover {
+  transform: translateY(-2px);
+}
+
+.rm-stage-title {
+  margin: 25px 0 15px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 1.05rem;
+}
+.rm-stage-chip {
+  padding: 4px 12px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+.rm-flow-container {
+  background: rgba(17, 24, 39, 0.7);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 24px;
+  padding: 40px;
+  margin-bottom: 40px;
+}
+@media (max-width: 640px) {
+  .rm-flow-container {
+    padding: 24px 18px;
+  }
+}
+
+.rm-flow-title {
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin-bottom: 30px;
+  text-align: center;
+  color: #f8fafc;
+}
+
+.rm-flow-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+  gap: 15px;
+  margin-bottom: 40px;
+}
+
+.rm-flow-step-card {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 20px 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+  transition: all 0.3s ease;
+}
+.rm-flow-step-card:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: #f59e0b;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(245, 158, 11, 0.1);
+}
+
+.rm-flow-step-num {
+  background: rgba(245, 158, 11, 0.15);
+  color: #f59e0b;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.rm-flow-step-name {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #f8fafc;
+}
+
+.rm-timeline-view {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 700px;
+  margin: 40px auto 0;
+  padding-left: 20px;
+  border-left: 2px dashed rgba(245, 158, 11, 0.3);
+}
+
+.rm-timeline-node {
+  position: relative;
+  padding-left: 30px;
+}
+.rm-timeline-node::before {
+  content: "";
+  position: absolute;
+  left: -31px;
+  top: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #0f172a;
+  border: 3px solid var(--rm-node-color, #f59e0b);
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.4);
+  z-index: 2;
+}
+
+.rm-timeline-content {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 15px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.rm-timeline-content .rm-step-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #f8fafc;
+}
+.rm-timeline-content .rm-step-count {
+  color: var(--rm-count-color, #f59e0b);
+  font-family: ui-monospace, "Fira Code", monospace;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+/* ---- Light theme: the Learning Roadmap page uses its own fixed
+   palette classes (ported from the original roadmap.html), so in
+   Light mode those classes are re-skinned here. ---- */
+:root[data-theme="light"] .rm-page {
+  background: radial-gradient(circle at top, #e0e7ff 0%, #f1f5f9 50%, #e2e8f0 100%);
+  color: #0f172a;
+}
+:root[data-theme="light"] .rm-back-btn {
+  background: rgba(255, 255, 255, 0.75);
+  border-color: #c3cedd;
+  color: #0f172a;
+}
+:root[data-theme="light"] .rm-back-btn:hover {
+  background: #ffffff;
+}
+:root[data-theme="light"] .rm-subtitle {
+  color: #5b6b82;
+}
+:root[data-theme="light"] .rm-tab-btn {
+  background: rgba(255, 255, 255, 0.65);
+  border-color: #c3cedd;
+  color: #475569;
+}
+:root[data-theme="light"] .rm-tab-btn:hover {
+  background: #ffffff;
+  color: #0f172a;
+}
+:root[data-theme="light"] .rm-card,
+:root[data-theme="light"] .rm-project-card,
+:root[data-theme="light"] .rm-flow-container {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: #dbe3ee;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+}
+:root[data-theme="light"] .rm-card-num {
+  color: rgba(15, 23, 42, 0.06);
+}
+:root[data-theme="light"] .rm-card-title,
+:root[data-theme="light"] .rm-section-headline,
+:root[data-theme="light"] .rm-project-name,
+:root[data-theme="light"] .rm-flow-title,
+:root[data-theme="light"] .rm-flow-step-name {
+  color: #0f172a;
+}
+:root[data-theme="light"] .rm-bullet-list li {
+  color: #475569;
+}
+:root[data-theme="light"] .rm-flow-step-card,
+:root[data-theme="light"] .rm-timeline-content {
+  background: rgba(255, 255, 255, 0.65);
+  border-color: #dbe3ee;
+}
+:root[data-theme="light"] .rm-timeline-node::before {
+  background: #f1f5f9;
+}
+:root[data-theme="light"] .rm-timeline-content .rm-step-title {
+  color: #0f172a;
+}
+:root[data-theme="light"] .rm-project-card p {
+  color: #475569;
+}
+:root[data-theme="light"] .rm-section-intro {
+  color: #475569;
+}
+
+/* ---- Light theme sweep (Faiz, 2026-12-04: "light theme abhe tak
+   sahe nahe ha wo sahe karo") ----
+   The pale dark-theme colours (#38bdf8, #7dd3fc, #fbbf24, #34d399,
+   #f87171) fail on white, so every status/accent colour now goes
+   through the variables above, which flip to darker, readable
+   shades in Light mode. The rules below cover the spots that carry
+   their colours in shared classes or inline roadmap data. */
+
+/* Brand title gradient — darker stops in Light so "STC Developers"
+   stays readable on the white login card. */
+.brand-gradient-text {
+  background: linear-gradient(90deg, #38bdf8, #a855f7);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+:root[data-theme="light"] .brand-gradient-text {
+  background: linear-gradient(90deg, #0284c7, #7c3aed);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* Top-bar controls in Light: give chips/buttons a real light-grey
+   fill instead of a translucent white that vanishes on white. */
+:root[data-theme="light"] .header-chip {
+  background: #eef2f7;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+:root[data-theme="light"] .smart-btn:not(.smart-btn-primary),
+:root[data-theme="light"] .accordion-toggle-btn {
+  background: #eef2f7;
+}
+:root[data-theme="light"] .filter-pill:not(.active) {
+  background: #eef2f7;
+}
+
+/* Roadmap in Light: the ACTIVE top tab carries white text in an
+   inline style meant for the dark page — on the light page it was
+   invisible. Force dark text + a solid white fill in Light. */
+:root[data-theme="light"] .rm-tab-btn[aria-selected="true"] {
+  color: #0f172a !important;
+  background: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14) !important;
+}
+/* Roadmap card tags use the section colour as text (JS yellow
+   #f7df1e, CSS sky #38bdf8) — darken them in Light only. */
+:root[data-theme="light"] .rm-card-title .rm-tag {
+  filter: brightness(0.58) saturate(1.6);
+}
+:root[data-theme="light"] .rm-project-badge {
+  filter: brightness(0.72) saturate(1.4);
+}
+:root[data-theme="light"] .rm-stage-title {
+  filter: brightness(0.78) saturate(1.3);
+}
+/* Project-card descriptions: slate-400 on a white card was too pale. */
+.rm-project-desc {
+  color: #94a3b8;
+}
+:root[data-theme="light"] .rm-project-desc {
+  color: #475569;
+}
+/* Notes-viewer back button sits on the light page background, not
+   on the dark roadmap page — it already flips via .rm-back-btn
+   above; keep its shadow light in Light mode. */
+:root[data-theme="light"] .rm-back-btn {
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+/* "Top" button (Faiz: "top wala btn banao", then 2026-12-05:
+   "top wala btn footer ma ho na chaya") — it lives IN each page's
+   footer as a normal in-flow pill button, not floating over the
+   page. */
+.back-to-top-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 0.88rem;
+  font-weight: 800;
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.25);
+  transition: transform 0.2s ease;
+}
+.back-to-top-btn:hover {
+  transform: translateY(-2px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .back-to-top-btn {
+    transition: none;
+  }
+}
+
