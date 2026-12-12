@@ -68,12 +68,12 @@
       .stc-surprise-emoji{display:inline-block;animation:stc-surprise-bounce 1s ease-in-out infinite alternate}
       @keyframes stc-surprise-bounce{from{transform:translateY(0) scale(1)}to{transform:translateY(-8px) scale(1.08)}}
       @media(prefers-reduced-motion:reduce){.stc-confetti{display:none}.stc-surprise-card,.stc-surprise-emoji{animation:none}}
-      /* Roadmap cards: ONE animated border that travels around all four
-         sides (top -> right -> bottom -> left). A conic-gradient ring is
-         masked to just the border area and its angle rotates, so a bright
-         segment continuously circles the whole card. This replaces the old
-         left/right-only coloured bars. The base colour stays visible on
-         every side, so the border never looks missing. */
+      /* Roadmap cards: ONLY the animated border segment travels around
+         all four sides (top -> right -> bottom -> left). A conic-gradient
+         ring is masked to just the border area and its angle rotates, so
+         one bright segment continuously circles the whole card. There is
+         NO static/base border underneath it — the rest of the ring is
+         fully transparent, so only the moving segment is ever visible. */
       @property --rm-border-angle{syntax:"<angle>";initial-value:0deg;inherits:false}
       @keyframes rm-border-rotate{to{--rm-border-angle:360deg}}
       .rm-card{--rm-ring:var(--rm-section-color,#38bdf8);overflow:visible;animation:none}
@@ -86,10 +86,14 @@
         border-radius:inherit;padding:3px;background-size:auto;box-shadow:none;
         --rm-ring-soft:color-mix(in srgb,var(--rm-ring) 62%,transparent);
         background:conic-gradient(from var(--rm-border-angle),
-          var(--rm-ring-soft) 0deg,
-          var(--rm-ring-bright,#ffffff) 50deg,
-          var(--rm-ring-soft) 100deg,
-          var(--rm-ring-soft) 360deg);
+          transparent 0deg,
+          var(--rm-ring-soft) 25deg,
+          var(--rm-ring) 42deg,
+          var(--rm-ring-bright,#ffffff) 55deg,
+          var(--rm-ring) 68deg,
+          var(--rm-ring-soft) 85deg,
+          transparent 110deg,
+          transparent 360deg);
         -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
         -webkit-mask-composite:xor;
         mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
