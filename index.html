@@ -68,17 +68,44 @@
       .stc-surprise-emoji{display:inline-block;animation:stc-surprise-bounce 1s ease-in-out infinite alternate}
       @keyframes stc-surprise-bounce{from{transform:translateY(0) scale(1)}to{transform:translateY(-8px) scale(1.08)}}
       @media(prefers-reduced-motion:reduce){.stc-confetti{display:none}.stc-surprise-card,.stc-surprise-emoji{animation:none}}
-      /* Roadmap cards: one single border wrapped evenly around all four sides.
-         Removes the old left/right-only coloured bars and the border pulse,
-         which made the top and bottom edges look missing. */
-      .rm-card{border:2px solid color-mix(in srgb,var(--rm-section-color,#38bdf8) 70%,transparent);animation:none}
-      .rm-card::before,.rm-card::after{content:none!important;display:none!important}
-      .rm-card:hover{border-color:var(--rm-section-color,#38bdf8)}
-      :root[data-theme="light"] .rm-card{border-color:color-mix(in srgb,var(--rm-section-color,#38bdf8) 72%,#334155)}
-      :root[data-theme="light"] .rm-card:hover{border-color:color-mix(in srgb,var(--rm-section-color,#38bdf8) 85%,#334155)}
-      /* Same single all-around border on the other roadmap cards
-         (per-card inline border colours still apply, on every side). */
-      .rm-project-card,.rm-flow-step-card,.rm-timeline-content{border-width:2px;border-style:solid}
+      /* Roadmap cards: ONE animated border that travels around all four
+         sides (top -> right -> bottom -> left). A conic-gradient ring is
+         masked to just the border area and its angle rotates, so a bright
+         segment continuously circles the whole card. This replaces the old
+         left/right-only coloured bars. The base colour stays visible on
+         every side, so the border never looks missing. */
+      @property --rm-border-angle{syntax:"<angle>";initial-value:0deg;inherits:false}
+      @keyframes rm-border-rotate{to{--rm-border-angle:360deg}}
+      .rm-card{--rm-ring:var(--rm-section-color,#38bdf8);overflow:visible;animation:none}
+      .rm-project-card{--rm-ring:#10b981}
+      .rm-flow-step-card,.rm-timeline-content{--rm-ring:#f59e0b;position:relative}
+      .rm-card,.rm-project-card,.rm-flow-step-card,.rm-timeline-content{border:2px solid transparent!important}
+      .rm-card::after{content:none!important;display:none!important}
+      .rm-card::before,.rm-project-card::before,.rm-flow-step-card::before,.rm-timeline-content::before{
+        content:"";position:absolute;inset:-2px;width:auto;height:auto;z-index:2;pointer-events:none;
+        border-radius:inherit;padding:3px;background-size:auto;box-shadow:none;
+        --rm-ring-soft:color-mix(in srgb,var(--rm-ring) 62%,transparent);
+        background:conic-gradient(from var(--rm-border-angle),
+          var(--rm-ring-soft) 0deg,
+          var(--rm-ring-bright,#ffffff) 50deg,
+          var(--rm-ring-soft) 100deg,
+          var(--rm-ring-soft) 360deg);
+        -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+        -webkit-mask-composite:xor;
+        mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+        mask-composite:exclude;
+        animation:rm-border-rotate 3s linear var(--rm-anim-delay,0s) infinite;
+      }
+      /* Stagger the travelling highlight so neighbouring cards are not in sync */
+      .rm-projects-grid .rm-project-card:nth-child(3n+2),.rm-flow-steps-grid .rm-flow-step-card:nth-child(3n+2),.rm-timeline-view .rm-timeline-node:nth-child(3n+2) .rm-timeline-content{--rm-anim-delay:-1s}
+      .rm-projects-grid .rm-project-card:nth-child(3n),.rm-flow-steps-grid .rm-flow-step-card:nth-child(3n),.rm-timeline-view .rm-timeline-node:nth-child(3n) .rm-timeline-content{--rm-anim-delay:-2s}
+      /* Light theme: deepen the ring colours so they stay visible on white */
+      :root[data-theme="light"] .rm-card{--rm-ring:color-mix(in srgb,var(--rm-section-color,#38bdf8) 62%,#334155);--rm-ring-bright:color-mix(in srgb,var(--rm-section-color,#38bdf8) 40%,#0f172a)}
+      :root[data-theme="light"] .rm-project-card{--rm-ring:#059669;--rm-ring-bright:#065f46}
+      :root[data-theme="light"] .rm-flow-step-card,:root[data-theme="light"] .rm-timeline-content{--rm-ring:#d97706;--rm-ring-bright:#92400e}
+      @media(prefers-reduced-motion:reduce){
+        .rm-card::before,.rm-project-card::before,.rm-flow-step-card::before,.rm-timeline-content::before{animation:none}
+      }
     </style>
   </head>
   <body>
