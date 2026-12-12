@@ -68,6 +68,17 @@
       .stc-surprise-emoji{display:inline-block;animation:stc-surprise-bounce 1s ease-in-out infinite alternate}
       @keyframes stc-surprise-bounce{from{transform:translateY(0) scale(1)}to{transform:translateY(-8px) scale(1.08)}}
       @media(prefers-reduced-motion:reduce){.stc-confetti{display:none}.stc-surprise-card,.stc-surprise-emoji{animation:none}}
+      /* Roadmap cards: one single border wrapped evenly around all four sides.
+         Removes the old left/right-only coloured bars and the border pulse,
+         which made the top and bottom edges look missing. */
+      .rm-card{border:2px solid color-mix(in srgb,var(--rm-section-color,#38bdf8) 70%,transparent);animation:none}
+      .rm-card::before,.rm-card::after{content:none!important;display:none!important}
+      .rm-card:hover{border-color:var(--rm-section-color,#38bdf8)}
+      :root[data-theme="light"] .rm-card{border-color:color-mix(in srgb,var(--rm-section-color,#38bdf8) 72%,#334155)}
+      :root[data-theme="light"] .rm-card:hover{border-color:color-mix(in srgb,var(--rm-section-color,#38bdf8) 85%,#334155)}
+      /* Same single all-around border on the other roadmap cards
+         (per-card inline border colours still apply, on every side). */
+      .rm-project-card,.rm-flow-step-card,.rm-timeline-content{border-width:2px;border-style:solid}
     </style>
   </head>
   <body>
