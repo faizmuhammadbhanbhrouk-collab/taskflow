@@ -36948,10 +36948,13 @@ ${M}
 
   /* ---------- styles ---------- */
   var css = [
-    ".stc-fx-panel{display:grid;grid-template-columns:1fr;gap:14px;margin:0 0 22px}",
-    "@media(min-width:900px){.stc-fx-panel{grid-template-columns:1fr 1.25fr 1fr}}",
-    ".stc-fx-card{border:1px solid var(--border);border-radius:18px;background:var(--surface);padding:18px;color:var(--text)}",
-    ".stc-fx-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}",
+    ".stc-fx-panel{display:grid;grid-template-columns:1fr;gap:18px;margin:24px 0 24px;align-items:stretch}",
+    "@media(min-width:900px){.stc-fx-panel{grid-template-columns:1fr 1fr}}",
+    ".stc-fx-panel.stc-fx-panel-admin{grid-template-columns:1fr;margin:0 0 32px}",
+    ".stc-fx-card{border:1px solid var(--border);border-radius:18px;background:var(--surface);padding:20px 22px;color:var(--text)}",
+    ".stc-fx-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}",
+    ".stc-fx-lb-grid{display:grid;grid-template-columns:1fr;gap:4px 18px;margin-top:8px}",
+    "@media(min-width:900px){.stc-fx-lb-grid{grid-template-columns:1fr 1fr}}",
     ".stc-fx-title{font-weight:850;font-size:1.02rem}",
     ".stc-fx-btn{border:1px solid var(--border);border-radius:999px;background:var(--surface-alt);color:var(--text);padding:7px 14px;font-size:.8rem;font-weight:800;cursor:pointer;transition:transform .2s,border-color .2s}",
     ".stc-fx-btn:hover{transform:translateY(-1px);border-color:var(--accent)}",
@@ -37005,13 +37008,28 @@ ${M}
   }
 
   var panelSig = "";
+  var adminSig = "";
   function renderPanel() {
     var user = currentUser();
     var anchor = null;
+    var adminAnchor = null;
     var sections = document.querySelectorAll("main section");
     for (var i = 0; i < sections.length; i++) {
-      if (sections[i].textContent.indexOf("Overall Progress") !== -1) { anchor = sections[i]; break; }
+      if (!adminAnchor && sections[i].textContent.indexOf("Registered Students (") !== -1) adminAnchor = sections[i];
+      if (!anchor && sections[i].textContent.indexOf("Overall Progress") !== -1) anchor = sections[i];
     }
+    /* Leaderboard is admin-only: it renders in the Admin portal (above the
+       Registered Students list) and never on the student dashboard. */
+    if (adminAnchor) {
+      var studentPanel = document.getElementById("stc-fx-panel");
+      if (studentPanel) studentPanel.remove();
+      panelSig = "";
+      renderAdminLeaderboard(adminAnchor);
+      return;
+    }
+    var adminPanel = document.getElementById("stc-fx-admin-panel");
+    if (adminPanel) adminPanel.remove();
+    adminSig = "";
     var existing = document.getElementById("stc-fx-panel");
     if (!user || !anchor) { if (existing) existing.remove(); panelSig = ""; return; }
     recordToday(user);
@@ -37022,21 +37040,9 @@ ${M}
     var next = cats.filter(function (c) { return !c.complete; })
       .sort(function (a, b) { return b.pct - a.pct; })[0];
     var streak = streakInfo(activityDays(db, user));
-    var sig = user + "|" + Object.keys(done).length + "|" + streak.current + "|" +
-      (lbCache ? lbCache.length + ":" + (lbCache[0] ? lbCache[0].done : 0) : "none");
-    if (!lbCache || Date.now() - lbCacheAt > 60000) {
-      lbCacheAt = Date.now();
-      fetchLeaderboard(db).then(function () { panelSig = ""; renderPanel(); });
-    }
+    var sig = user + "|" + Object.keys(done).length + "|" + streak.current + "|" + unlocked.length;
     if (existing && existing.previousElementSibling === anchor && sig === panelSig) return;
     panelSig = sig;
-
-    var top = lbCache ? lbCache.slice(0, 5) : null;
-    var me = lbCache ? lbCache.filter(function (r) { return r.username === user; })[0] : null;
-    var lbHtml = top
-      ? top.map(function (r) { return lbRow(r, user); }).join("") +
-        (me && me.rank > 5 ? "<div class=\"stc-fx-dim\" style=\"text-align:center;padding:4px\">• • •</div>" + lbRow(me, user) : "")
-      : "<p class=\"stc-fx-dim\">Loading rankings…</p>";
 
     var html =
       "<div class=\"stc-fx-card\"><div class=\"stc-fx-head\"><span class=\"stc-fx-title\">🔥 Daily Streak</span></div>" +
@@ -37048,10 +37054,6 @@ ${M}
         return "<div class=\"stc-fx-day" + (d.active ? " on" : "") + (d.today ? " today" : "") + "\">" + d.label + "</div>";
       }).join("") + "</div>" +
       "<p class=\"stc-fx-dim\" style=\"margin:12px 0 0\">Login every day to keep your streak alive — complete assignments to make it count.</p></div>" +
-
-      "<div class=\"stc-fx-card\"><div class=\"stc-fx-head\"><span class=\"stc-fx-title\">🏆 Leaderboard</span>" +
-      "<button type=\"button\" class=\"stc-fx-btn\" data-stc-fx=\"leaderboard\">View all</button></div>" +
-      lbHtml + "</div>" +
 
       "<div class=\"stc-fx-card\"><div class=\"stc-fx-head\"><span class=\"stc-fx-title\">🎓 Certificates</span>" +
       "<button type=\"button\" class=\"stc-fx-btn\" data-stc-fx=\"certificates\">View all</button></div>" +
@@ -37076,10 +37078,39 @@ ${M}
     if (panel.previousElementSibling !== anchor) anchor.after(panel);
     panel.querySelectorAll("[data-stc-fx]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        if (btn.getAttribute("data-stc-fx") === "leaderboard") openLeaderboard();
-        else openCertificates();
+        openCertificates();
       });
     });
+  }
+
+  function renderAdminLeaderboard(anchor) {
+    var db = readDb();
+    if (!lbCache || Date.now() - lbCacheAt > 60000) {
+      lbCacheAt = Date.now();
+      fetchLeaderboard(db).then(function () { adminSig = ""; renderPanel(); });
+    }
+    var existing = document.getElementById("stc-fx-admin-panel");
+    var sig = lbCache
+      ? lbCache.length + ":" + lbCache.slice(0, 10).map(function (r) { return r.username + "=" + r.done; }).join(",")
+      : "loading";
+    if (existing && existing.nextElementSibling === anchor && sig === adminSig) return;
+    adminSig = sig;
+    var top = lbCache ? lbCache.slice(0, 10) : null;
+    var panel = existing || document.createElement("div");
+    panel.id = "stc-fx-admin-panel";
+    panel.className = "stc-fx-panel stc-fx-panel-admin";
+    panel.innerHTML =
+      "<div class=\"stc-fx-card\"><div class=\"stc-fx-head\"><span class=\"stc-fx-title\">🏆 Leaderboard</span>" +
+      "<button type=\"button\" class=\"stc-fx-btn\" data-stc-fx=\"leaderboard\">View all</button></div>" +
+      "<p class=\"stc-fx-dim\" style=\"margin:0\">Top students ranked by completed assignments — visible in the Admin portal only.</p>" +
+      (top
+        ? (top.length
+            ? "<div class=\"stc-fx-lb-grid\">" + top.map(function (r) { return lbRow(r, ""); }).join("") + "</div>"
+            : "<p class=\"stc-fx-dim\">No students yet.</p>")
+        : "<p class=\"stc-fx-dim\" style=\"margin-top:12px\">Loading rankings…</p>") +
+      "</div>";
+    if (panel.nextElementSibling !== anchor) anchor.before(panel);
+    panel.querySelector("[data-stc-fx]").addEventListener("click", openLeaderboard);
   }
 
   function openModal(title, sub, bodyHtml) {
@@ -37118,7 +37149,7 @@ ${M}
         (me ? "<p class=\"stc-fx-dim\" style=\"margin:0 0 10px\">Your rank: <b>#" + me.rank + "</b> of " + list.length +
               " · " + me.done + " assignments done</p>" : "") +
         list.slice(0, 100).map(function (r) { return lbRow(r, user); }).join("");
-      panelSig = ""; renderPanel();
+      panelSig = ""; adminSig = ""; renderPanel();
     });
   }
 
