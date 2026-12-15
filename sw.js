@@ -3,12 +3,18 @@
    (repo root) so it can control the whole portal. It caches the app
    page (all 304 assignments live inside it), the notes PDFs and the
    assignment images, so students can open everything with no internet.
-   Progress and quiz marks save on the device and sync when the net
+   Progress saves on the device and syncs when the net
    returns. Bump OFFLINE_CACHE here AND in index.html together when
    cached files change in a way students must re-download. */
 "use strict";
 
-var OFFLINE_CACHE = "stc-offline-v1"; /* keep in sync with index.html */
+/* v2: v1 could store a *redirected* copy of index.html (Cloudflare
+   Pages and Netlify redirect /index.html to /), and a browser refuses
+   to serve a redirected response for a page navigation — so opening
+   an assignment in a new tab while offline failed even though the
+   page was "cached". v2 stores clean (non-redirected) copies only,
+   and the version bump deletes the poisoned v1 cache on update. */
+var OFFLINE_CACHE = "stc-offline-v2"; /* keep in sync with index.html */
 
 var CORE_FILES = [
   "./",
@@ -20,6 +26,31 @@ var CORE_FILES = [
   "assets/apple-touch-icon.png"
 ];
 
+/* Store a response in the cache, re-wrapping it first if the server
+   redirected (e.g. /index.html -> /). A redirected response kept
+   as-is cannot be served for a navigation and breaks offline
+   opening; the re-wrapped copy is a plain 200 with the same body. */
+function putClean(cache, key, response) {
+  if (!response || !response.ok) return Promise.resolve(false);
+  if (!response.redirected) {
+    return cache.put(key, response.clone()).then(function () { return true; });
+  }
+  return response.clone().blob().then(function (body) {
+    return cache.put(key, new Response(body, {
+      status: 200,
+      headers: response.headers
+    }));
+  }).then(function () { return true; });
+}
+
+/* Same re-wrap for a cached response about to be served. */
+function serveClean(response) {
+  if (!response || !response.redirected) return Promise.resolve(response);
+  return response.clone().blob().then(function (body) {
+    return new Response(body, { status: 200, headers: response.headers });
+  });
+}
+
 self.addEventListener("install", function (event) {
   event.waitUntil(
     caches.open(OFFLINE_CACHE).then(function (cache) {
@@ -28,7 +59,9 @@ self.addEventListener("install", function (event) {
          are added by the page's automatic background save / runtime
          caching, keeping this first install light on slow connections. */
       return Promise.all(CORE_FILES.map(function (file) {
-        return cache.add(file).catch(function () {});
+        return fetch(file).then(function (response) {
+          return putClean(cache, file, response);
+        }).catch(function () {});
       }));
     }).then(function () { return self.skipWaiting(); })
   );
@@ -57,20 +90,28 @@ self.addEventListener("fetch", function (event) {
   /* Page loads: fresh copy when online, saved copy when offline.
      This is what lets the portal (and every assignment in it) open
      with no internet, while online students always get the newest
-     version after a push. */
+     version after a push. Assignments open in a new tab at
+     "#assignment=...", so this navigation fallback is what an
+     offline assignment click depends on. */
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request).then(function (response) {
         if (response && response.ok) {
           var copy = response.clone();
           caches.open(OFFLINE_CACHE).then(function (cache) {
-            cache.put("./index.html", copy);
+            putClean(cache, "./index.html", copy);
+            putClean(cache, "./", response);
           });
         }
         return response;
       }).catch(function () {
         return caches.match("./index.html", { ignoreSearch: true })
-          .then(function (cached) { return cached || caches.match("./"); });
+          .then(function (cached) {
+            return cached || caches.match("./", { ignoreSearch: true });
+          })
+          .then(function (cached) {
+            return cached ? serveClean(cached) : cached;
+          });
       })
     );
     return;
@@ -83,9 +124,8 @@ self.addEventListener("fetch", function (event) {
     caches.match(request, { ignoreSearch: true }).then(function (cached) {
       var network = fetch(request).then(function (response) {
         if (response && response.ok) {
-          var copy = response.clone();
           caches.open(OFFLINE_CACHE).then(function (cache) {
-            cache.put(request, copy);
+            putClean(cache, request, response);
           });
         }
         return response;
