@@ -37115,7 +37115,10 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
 </script>
 <script>
 /* STC Developers — Leaderboard, Category Certificates, Daily Streak,
-   Quiz / Test Mode (per-category tests, marks saved for Sir), Offline
+   Category Tests (a separate test card below every assignment category;
+   each test opens in a new tab as a full-screen timed exam — changing
+   tab cancels it — and every result updates the Admin Test Mark Sheet),
+   Offline
    Mode (files auto-save in the background for offline use — no card on
    the dashboard; an Online/Offline pill sits in the header just before
    the Logout button, plus an offline banner + sync on reconnect),
@@ -37154,8 +37157,9 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
   };
   var CAT_ICONS = { progressive: "🚀", html: "📘", css: "🎨", js: "📙", php: "🐘", mysql: "🗄️", programming: "💻", practical: "🛠️" };
 
-  /* ---------- quiz / test mode ----------
-     One 10-question test per category. Marks live in a shared settings
+  /* ---------- category tests ----------
+     One separate 10-question test per category, shown below that
+     category's assignments. Marks live in a shared settings
      row (__stc_quiz__) in the same Supabase stc_students table (JSON in
      device_info), exactly like announcement / due dates / activity, so
      Sir sees every student's best marks in the Admin portal. Results
@@ -37980,6 +37984,18 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
   function quizEntry(user, catId) {
     return (quizData[user] && quizData[user][catId]) || null;
   }
+  function mergeQuizHist(a, b) {
+    var seen = {}, out = [];
+    (a || []).concat(b || []).forEach(function (h) {
+      if (!h || !h.at) return;
+      var id = h.at + "|" + (h.status || "") + "|" + h.score;
+      if (seen[id]) return;
+      seen[id] = true;
+      out.push(h);
+    });
+    out.sort(function (x, y) { return y.at - x.at; });
+    return out.slice(0, 6);
+  }
   function mergeQuizEntry(a, b) {
     if (!a) return b || null;
     if (!b) return a;
@@ -37988,7 +38004,10 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
       best: Math.max(a.best || 0, b.best || 0),
       total: newer.total || a.total || b.total || 10,
       attempts: Math.max(a.attempts || 0, b.attempts || 0),
+      cancelled: Math.max(a.cancelled || 0, b.cancelled || 0),
       last: newer.last, at: Math.max(a.at || 0, b.at || 0),
+      time: newer.time || 0,
+      hist: mergeQuizHist(a.hist, b.hist),
       dirty: !!(a.dirty || b.dirty)
     };
   }
@@ -37996,24 +38015,28 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
     var mine = quizData[user] || {};
     return Object.keys(mine).sort().map(function (k) {
       var e = mine[k];
-      return k + ":" + e.best + "/" + e.attempts + (e.dirty ? "!" : "");
+      return k + ":" + e.best + "/" + e.attempts + "/" + (e.cancelled || 0) +
+        "/" + (e.at || 0) + (e.dirty ? "!" : "");
     }).join(",");
   }
   function quizAdminSig() {
     var users = Object.keys(quizData);
-    var tests = 0, sum = 0, n = 0;
+    var tests = 0, cancelled = 0, latest = 0, sum = 0, n = 0;
     users.forEach(function (u) {
       Object.keys(quizData[u] || {}).forEach(function (k) {
         var e = quizData[u][k];
         tests += e.attempts || 0;
-        if (e.total) { sum += e.best / e.total * 100; n++; }
+        cancelled += e.cancelled || 0;
+        if ((e.at || 0) > latest) latest = e.at;
+        if (e.attempts && e.total) { sum += e.best / e.total * 100; n++; }
       });
     });
-    return users.length + ":" + tests + ":" + (n ? Math.round(sum / n) : 0);
+    return users.length + ":" + tests + ":" + cancelled + ":" + latest +
+      ":" + (n ? Math.round(sum / n) : 0);
   }
   function refreshQuiz(force) {
     if (quizFetching) return;
-    if (!force && Date.now() - quizLoadedAt < 60000) return;
+    if (!force && Date.now() - quizLoadedAt < 20000) return;
     quizFetching = true;
     fetchSetting(QUIZ_ROW).then(function (server) {
       quizFetching = false;
@@ -38064,14 +38087,39 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
       });
     });
   }
-  function recordQuizResult(user, catId, score, total) {
+  function recordQuizResult(user, catId, score, total, extra) {
     if (!user) return;
+    extra = extra || {};
     quizData[user] = quizData[user] || {};
-    var old = quizData[user][catId] || { best: 0, attempts: 0 };
+    var old = quizData[user][catId] || { best: 0, attempts: 0, cancelled: 0, hist: [] };
+    var now = Date.now();
     quizData[user][catId] = {
       best: Math.max(old.best || 0, score), total: total,
-      attempts: (old.attempts || 0) + 1, last: score,
-      at: Date.now(), dirty: true
+      attempts: (old.attempts || 0) + 1, cancelled: old.cancelled || 0,
+      last: score, at: now, time: extra.time || 0,
+      hist: mergeQuizHist(old.hist, [{ score: score, total: total, at: now,
+        time: extra.time || 0, status: extra.status || "completed" }]),
+      dirty: true
+    };
+    saveQuizLocal();
+    panelSig = ""; adminSig = "";
+    pushQuiz(user);
+  }
+  /* A cancelled test (tab change / app switch / leaving full screen)
+     saves no marks, but the cancellation itself is recorded so Sir can
+     see it in the mark sheet. */
+  function recordQuizCancel(user, catId, answered, total) {
+    if (!user) return;
+    quizData[user] = quizData[user] || {};
+    var old = quizData[user][catId] || { best: 0, attempts: 0, cancelled: 0, hist: [] };
+    var now = Date.now();
+    quizData[user][catId] = {
+      best: old.best || 0, total: old.total || total,
+      attempts: old.attempts || 0, cancelled: (old.cancelled || 0) + 1,
+      last: old.last, at: now, time: old.time || 0,
+      hist: mergeQuizHist(old.hist, [{ score: null, total: total, at: now,
+        time: 0, status: "cancelled", answered: answered }]),
+      dirty: true
     };
     saveQuizLocal();
     panelSig = ""; adminSig = "";
@@ -38089,157 +38137,434 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
     return a;
   }
 
-  /* Student dashboard card: one test row per category, with the
-     category's assignment progress beside the best marks, so a student
-     (and Sir, in Admin) can see real learning vs only Done ticks. */
-  function quizCardHtml(user, cats) {
-    var passed = 0, attempted = 0, pctSum = 0;
-    var rows = cats.map(function (c) {
+  /* ---------- separate test below every category ----------
+     HTML assignments ke neeche HTML Test, CSS ke neeche CSS Test, and
+     so on — every category has its own test card. Clicking Start opens
+     that test in a NEW TAB as a full-screen timed exam (10 questions,
+     10 minutes, pass mark 60%). Changing tab, switching app or leaving
+     full screen during the test cancels it; finishing — or running out
+     of time — saves the marks at once for the Admin Test Mark Sheet. */
+  function quizMinutes(catId) { return (QUIZZES[catId] || []).length || 10; }
+  function fmtClock(sec) {
+    sec = Math.max(0, Math.round(sec || 0));
+    return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
+  }
+  function fmtWhen(at) {
+    if (!at) return "";
+    var d = new Date(at);
+    return d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + ", " +
+      d.toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit" });
+  }
+  function testCardHtml(user, c) {
+    var e = quizEntry(user, c.id);
+    var attempted = !!(e && e.attempts);
+    var pct = quizPct(e);
+    var testTime = c.complete && (!attempted || pct < QUIZ_PASS);
+    var chip = !attempted
+      ? "<span class=\"stc-fx-chip\">Not attempted yet</span>"
+      : "<span class=\"stc-fx-chip " + (pct >= QUIZ_PASS ? "good" : "bad") + "\">Best: " +
+        e.best + "/" + e.total + " (" + pct + "%)" + (pct >= QUIZ_PASS ? " ✓ Pass" : "") + "</span>";
+    var meta = c.done + " / " + c.total + " assignments done (" + c.pct + "%)" +
+      (attempted
+        ? " · Last result: " + e.last + "/" + e.total + " · " + e.attempts +
+          (e.attempts === 1 ? " attempt" : " attempts") +
+          (e.at ? " · " + fmtWhen(e.at) : "") +
+          (e.dirty ? " · marks will sync when internet returns" : "")
+        : "") +
+      (e && e.cancelled
+        ? " · ⚠️ " + e.cancelled + (e.cancelled === 1 ? " cancelled attempt" : " cancelled attempts")
+        : "");
+    return "<div class=\"stc-fx-test-icon\">" + (CAT_ICONS[c.id] || "📝") + "</div>" +
+      "<div class=\"stc-fx-test-main\">" +
+      "<div class=\"stc-fx-test-title\">" + esc(QUIZ_SHORT[c.id] || c.title) + " Test" +
+      (testTime ? " <span class=\"stc-fx-chip warn\">Category complete — test time!</span>" : "") +
+      "</div>" +
+      "<div class=\"stc-fx-user\" style=\"white-space:normal\">" + meta + "</div>" +
+      "<div class=\"stc-fx-user\" style=\"white-space:normal;margin-top:3px\">" +
+      (QUIZZES[c.id] || []).length + " questions · " + quizMinutes(c.id) +
+      " minutes · Pass mark " + QUIZ_PASS +
+      "% · Opens in a new tab, full screen. Changing tab cancels the test.</div>" +
+      "<div class=\"stc-fx-bar\" style=\"max-width:340px\"><div class=\"stc-fx-fill\" style=\"width:" +
+      c.pct + "%\"></div></div></div>" +
+      chip +
+      "<button type=\"button\" class=\"stc-fx-btn stc-fx-btn-primary stc-fx-test-btn\" data-quiz-cat=\"" +
+      c.id + "\">" + (attempted ? "Retake Test ↗" : "Start Test ↗") + "</button>";
+  }
+  function renderCategoryTests(user, cats) {
+    cats.forEach(function (c) {
+      if (!QUIZZES[c.id]) return;
+      var section = document.getElementById("cat-" + c.id);
+      var card = document.getElementById("stc-fx-test-" + c.id);
+      if (!section) { if (card) card.remove(); return; }
       var e = quizEntry(user, c.id);
-      var pct = quizPct(e);
-      if (e) { attempted++; pctSum += pct; if (pct >= QUIZ_PASS) passed++; }
-      var testTime = c.complete && (!e || pct < QUIZ_PASS);
-      var chip = !e
-        ? "<span class=\"stc-fx-chip\">Not attempted</span>"
-        : "<span class=\"stc-fx-chip " + (pct >= QUIZ_PASS ? "good" : "bad") + "\">Best: " +
-          e.best + "/" + e.total + " (" + pct + "%)" + (pct >= QUIZ_PASS ? " ✓ Pass" : "") + "</span>";
-      return "<div class=\"stc-fx-quiz-row" + (testTime ? " test-time" : "") + "\">" +
-        "<div style=\"font-size:1.3rem;line-height:1\">" + (CAT_ICONS[c.id] || "📝") + "</div>" +
-        "<div class=\"stc-fx-due-name\">" + esc(QUIZ_SHORT[c.id] || c.title) + " Test" +
-        (testTime ? " <span class=\"stc-fx-chip warn\">Category complete — test time!</span>" : "") +
-        "<div class=\"stc-fx-user\">" + c.done + " / " + c.total + " assignments done (" + c.pct + "%)" +
-        (e ? " · " + e.attempts + (e.attempts === 1 ? " attempt" : " attempts") +
-             (e.dirty ? " · marks will sync when internet returns" : "") : "") + "</div>" +
-        "<div class=\"stc-fx-bar\"><div class=\"stc-fx-fill\" style=\"width:" + c.pct + "%\"></div></div></div>" +
-        chip +
-        "<button type=\"button\" class=\"stc-fx-btn" + (testTime ? " stc-fx-btn-primary" : "") +
-        "\" data-quiz-cat=\"" + c.id + "\">" + (e ? "Retake" : "Start Test") + "</button></div>";
-    }).join("");
-    return "<div class=\"stc-fx-card stc-fx-span\"><div class=\"stc-fx-head\">" +
-      "<span class=\"stc-fx-title\">📝 Quiz / Test Mode</span>" +
-      "<span class=\"stc-fx-chip " + (passed ? "good" : "") + "\">Passed: " + passed + " / " + cats.length +
-      (attempted ? " · Average best: " + Math.round(pctSum / attempted) + "%" : "") + "</span></div>" +
-      "<p class=\"stc-fx-dim\" style=\"margin:0 0 6px\">After finishing a category, take its 10-question test. " +
-      "Pass mark is " + QUIZ_PASS + "%. Your best marks are saved and your teacher can see them — " +
-      "tests work offline too, marks sync when the internet returns.</p>" +
-      rows + "</div>";
+      var sig = user + "|" + c.done + "/" + c.total + "|" +
+        (e ? e.best + "/" + e.attempts + "/" + (e.cancelled || 0) + "/" +
+             (e.last == null ? "-" : e.last) + "/" + (e.at || 0) + (e.dirty ? "!" : "") : "none");
+      if (card && card.dataset.sig === sig && card.previousElementSibling === section) return;
+      if (!card) {
+        card = document.createElement("div");
+        card.id = "stc-fx-test-" + c.id;
+      }
+      card.className = "stc-fx-test-card" +
+        (c.complete && !(e && e.attempts && quizPct(e) >= QUIZ_PASS) ? " test-time" : "");
+      card.dataset.sig = sig;
+      card.innerHTML = testCardHtml(user, c);
+      if (card.previousElementSibling !== section) section.after(card);
+      card.querySelector("[data-quiz-cat]").addEventListener("click", function () {
+        openQuiz(c.id);
+      });
+    });
+  }
+  function removeCategoryTests() {
+    document.querySelectorAll(".stc-fx-test-card").forEach(function (el) { el.remove(); });
   }
 
+  /* Start = a separate tab with #stc-test=<category>. If the browser
+     blocks the new tab, the same full-screen exam opens in this tab. */
   function openQuiz(catId) {
     var user = currentUser();
+    if (!user || !QUIZZES[catId]) return;
+    var url = window.location.href.split("#")[0] + "#stc-test=" + catId;
+    var win = null;
+    try { win = window.open(url, "_blank"); } catch (err) { win = null; }
+    if (!win) startExam(catId);
+  }
+  function examCatFromHash() {
+    var m = /^#stc-test=([a-z]+)$/.exec(window.location.hash || "");
+    return m && QUIZZES[m[1]] ? m[1] : "";
+  }
+  function maybeExamBoot() {
+    var catId = examCatFromHash();
+    if (catId) startExam(catId);
+  }
+
+  /* Full-screen timed exam. Rules, enforced while the test is running:
+     changing tab, switching app/window, or leaving full screen cancels
+     the test (no marks; the cancellation is recorded for Sir). The
+     timer auto-submits when it reaches zero. Answers are only checked
+     at the end, like a real test. */
+  function startExam(catId) {
     var questions = QUIZZES[catId] || [];
-    if (!user || !questions.length) return;
+    if (!questions.length) return;
+    var user = currentUser();
     var name = QUIZ_SHORT[catId] || catId;
-    var old = quizEntry(user, catId);
-    var overlay = openModal("📝 " + name + " Test",
-      questions.length + " questions · Pass mark " + QUIZ_PASS + "% · Best marks are saved for your teacher.",
-      "");
-    var body = overlay.querySelector(".stc-fx-body");
-    var state = null;
-    function showIntro() {
-      body.innerHTML =
-        (old
-          ? "<p class=\"stc-fx-dim\">Your best so far: <b>" + old.best + " / " + old.total +
-            " (" + quizPct(old) + "%)</b> in " + old.attempts +
-            (old.attempts === 1 ? " attempt" : " attempts") + ". Retaking can only improve your best marks.</p>"
-          : "<p class=\"stc-fx-dim\">You have not attempted this test yet. Answer all " +
-            questions.length + " questions — after each answer you will see the correct one with a short explanation.</p>") +
-        "<p class=\"stc-fx-dim\">Questions and options shuffle every attempt. " +
-        "Closing the test midway does not save marks.</p>" +
-        "<div class=\"stc-fx-actions\" style=\"margin-top:14px\">" +
-        "<button type=\"button\" class=\"stc-fx-btn stc-fx-btn-primary\" data-quiz-start>Start Test</button></div>";
-      body.querySelector("[data-quiz-start]").addEventListener("click", start);
+    var total = questions.length;
+    var minutes = quizMinutes(catId);
+    var old = document.getElementById("stc-fx-exam");
+    if (old) old.remove();
+    var overlay = document.createElement("div");
+    overlay.id = "stc-fx-exam";
+    overlay.className = "stc-fx-exam";
+    overlay.innerHTML = "<div class=\"stc-fx-exam-box\"></div>";
+    document.body.appendChild(overlay);
+    var box = overlay.querySelector(".stc-fx-exam-box");
+    document.title = name + " Test — STC Developers";
+
+    var state = null;       /* { qs, answers, idx, endsAt, startedAt } */
+    var active = false;     /* test running: tab change cancels */
+    var finished = false;
+    var timerId = null;
+    var confirming = false;
+    var fullscreenEntered = false;
+    var lastFsChange = 0;
+
+    function exitFullscreen() {
+      if (document.fullscreenElement && document.exitFullscreen) {
+        try { document.exitFullscreen(); } catch (err) {}
+      }
     }
-    function start() {
+    function cleanup() {
+      active = false;
+      if (timerId) { window.clearInterval(timerId); timerId = null; }
+      document.removeEventListener("visibilitychange", onVisibility);
+      document.removeEventListener("fullscreenchange", onFullscreen);
+      window.removeEventListener("blur", onBlur);
+      window.removeEventListener("beforeunload", onBeforeUnload);
+    }
+    function closeExam() {
+      cleanup();
+      exitFullscreen();
+      overlay.remove();
+      if (examCatFromHash()) {
+        try {
+          window.history.replaceState(null, "",
+            window.location.pathname + window.location.search);
+        } catch (err) {}
+      }
+      schedule();
+    }
+    function closeTabOrBack() {
+      closeExam();
+      try { window.close(); } catch (err) {}
+    }
+    function onVisibility() {
+      if (active && document.hidden) cancelExam("You changed the tab during the test.");
+    }
+    function onBlur() {
+      if (!active) return;
+      window.setTimeout(function () {
+        if (active && !document.hasFocus() && Date.now() - lastFsChange > 1500) {
+          cancelExam("You switched away from the test tab.");
+        }
+      }, 700);
+    }
+    function onFullscreen() {
+      lastFsChange = Date.now();
+      if (document.fullscreenElement) { fullscreenEntered = true; return; }
+      if (active && fullscreenEntered) {
+        cancelExam("You left full screen during the test.");
+      }
+    }
+    function onBeforeUnload(e) {
+      if (!active) return;
+      e.preventDefault();
+      e.returnValue = "";
+    }
+    document.addEventListener("visibilitychange", onVisibility);
+    document.addEventListener("fullscreenchange", onFullscreen);
+    window.addEventListener("blur", onBlur);
+    window.addEventListener("beforeunload", onBeforeUnload);
+
+    function topBar(rightHtml) {
+      return "<div class=\"stc-fx-exam-top\">" +
+        "<div><div class=\"stc-fx-exam-name\">" + (CAT_ICONS[catId] || "📝") + " " +
+        esc(name) + " Test</div>" +
+        "<div class=\"stc-fx-user\" style=\"white-space:normal\">" +
+        (user ? esc(myName(readDb(), user)) + " · @" + esc(user) : "STC Developers") +
+        "</div></div>" + (rightHtml || "") + "</div>";
+    }
+    function showIntro() {
+      active = false;
+      finished = false;
+      var entry = user ? quizEntry(user, catId) : null;
+      box.innerHTML = topBar("") +
+        "<div class=\"stc-fx-exam-card\">" +
+        (user
+          ? "<p class=\"stc-fx-dim\" style=\"margin:0 0 12px\">" +
+            (entry && entry.attempts
+              ? "Your best so far: <b>" + entry.best + " / " + entry.total + " (" +
+                quizPct(entry) + "%)</b> in " + entry.attempts +
+                (entry.attempts === 1 ? " attempt" : " attempts") +
+                ". Retaking can only improve your best marks."
+              : "This is your first attempt at the " + esc(name) + " test. Good luck!") +
+            "</p>" +
+            "<ul class=\"stc-fx-rules\">" +
+            "<li><b>" + total + " questions</b> · <b>" + minutes + " minutes</b> · Pass mark <b>" +
+            QUIZ_PASS + "%</b>. Questions and options shuffle every attempt.</li>" +
+            "<li>The test runs <b>full screen</b> in this tab. The timer starts when you press Start.</li>" +
+            "<li><b>Changing tab, switching app, or leaving full screen cancels the test</b> — " +
+            "no marks are saved, and the cancellation is recorded for your teacher.</li>" +
+            "<li>When time runs out, the test submits itself. Your marks go straight to " +
+            "your teacher's mark sheet.</li></ul>" +
+            "<div class=\"stc-fx-actions\" style=\"margin-top:16px\">" +
+            "<button type=\"button\" class=\"stc-fx-btn stc-fx-btn-primary stc-fx-exam-start\" data-exam-start>" +
+            "▶ Start Test — Full Screen</button>" +
+            "<button type=\"button\" class=\"stc-fx-btn\" data-exam-close>Close</button></div>"
+          : "<p class=\"stc-fx-dim\" style=\"margin:0\">Please log in first, then start the " +
+            esc(name) + " test from below the " + esc(name) + " assignments.</p>" +
+            "<div class=\"stc-fx-actions\" style=\"margin-top:16px\">" +
+            "<button type=\"button\" class=\"stc-fx-btn stc-fx-btn-primary\" data-exam-close>" +
+            "Go to Login</button></div>") +
+        "</div>";
+      overlay.scrollTop = 0;
+      var startBtn = box.querySelector("[data-exam-start]");
+      if (startBtn) startBtn.addEventListener("click", begin);
+      box.querySelector("[data-exam-close]").addEventListener("click", closeTabOrBack);
+    }
+    function begin() {
       state = {
-        idx: 0, score: 0, wrong: [],
+        idx: 0, startedAt: Date.now(), endsAt: Date.now() + minutes * 60000,
+        answers: questions.map(function () { return -1; }),
         qs: shuffle(questions).map(function (q) {
           var opts = shuffle(q[1].map(function (text, i) { return { text: text, ok: i === q[2] }; }));
           return { q: q[0], opts: opts, why: q[3] };
         })
       };
+      confirming = false;
+      finished = false;
+      fullscreenEntered = false;
+      var el = document.documentElement;
+      if (el.requestFullscreen) {
+        try {
+          var p = el.requestFullscreen();
+          if (p && p.catch) p.catch(function () {});
+        } catch (err) {}
+      }
+      active = true;
+      if (timerId) window.clearInterval(timerId);
+      timerId = window.setInterval(tick, 250);
       showQuestion();
+    }
+    function answeredCount() {
+      return state.answers.filter(function (a) { return a >= 0; }).length;
+    }
+    function tick() {
+      if (!active || !state) return;
+      var left = Math.ceil((state.endsAt - Date.now()) / 1000);
+      var timerEl = box.querySelector("[data-exam-timer]");
+      if (timerEl) {
+        timerEl.textContent = "⏱ " + fmtClock(left);
+        timerEl.classList.toggle("low", left <= 60);
+      }
+      if (left <= 0) submitExam(true);
     }
     function showQuestion() {
       var item = state.qs[state.idx];
-      var total = state.qs.length;
-      body.innerHTML =
-        "<div class=\"stc-fx-quiz-meta\"><span>Question " + (state.idx + 1) + " of " + total + "</span>" +
-        "<span>Score: " + state.score + "</span></div>" +
-        "<div class=\"stc-fx-bar\" style=\"margin:0 0 14px\"><div class=\"stc-fx-fill\" style=\"width:" +
-        Math.round(state.idx / total * 100) + "%\"></div></div>" +
+      var picked = state.answers[state.idx];
+      var left = Math.ceil((state.endsAt - Date.now()) / 1000);
+      box.innerHTML = topBar(
+          "<div class=\"stc-fx-exam-meta\"><span class=\"stc-fx-timer" +
+          (left <= 60 ? " low" : "") + "\" data-exam-timer>⏱ " + fmtClock(left) + "</span>" +
+          "<span class=\"stc-fx-chip\">Answered " + answeredCount() + " / " + total + "</span></div>") +
+        "<div class=\"stc-fx-exam-card\">" +
+        "<div class=\"stc-fx-quiz-meta\"><span>Question " + (state.idx + 1) + " of " + total +
+        "</span><span>Do not change tab — test will cancel</span></div>" +
+        "<div class=\"stc-fx-bar\" style=\"margin:0 0 16px\"><div class=\"stc-fx-fill\" style=\"width:" +
+        Math.round(answeredCount() / total * 100) + "%\"></div></div>" +
         "<p class=\"stc-fx-quiz-q\">" + esc(item.q) + "</p>" +
         item.opts.map(function (o, i) {
-          return "<button type=\"button\" class=\"stc-fx-quiz-opt\" data-opt=\"" + i + "\">" +
-            "<span class=\"stc-fx-quiz-letter\">" + "ABCD"[i] + "</span><span>" + esc(o.text) + "</span></button>";
+          return "<button type=\"button\" class=\"stc-fx-quiz-opt" + (picked === i ? " selected" : "") +
+            "\" data-opt=\"" + i + "\"><span class=\"stc-fx-quiz-letter\">" + "ABCD"[i] +
+            "</span><span>" + esc(o.text) + "</span></button>";
         }).join("") +
-        "<div data-quiz-feedback></div>";
-      body.querySelectorAll("[data-opt]").forEach(function (btn) {
-        btn.addEventListener("click", function () { answer(btn, item); });
+        "<div class=\"stc-fx-palette\">" + state.qs.map(function (q, i) {
+          return "<button type=\"button\" class=\"stc-fx-pal" +
+            (state.answers[i] >= 0 ? " answered" : "") +
+            (i === state.idx ? " current" : "") + "\" data-goto=\"" + i +
+            "\" aria-label=\"Go to question " + (i + 1) + "\">" + (i + 1) + "</button>";
+        }).join("") + "</div>" +
+        "<div class=\"stc-fx-actions stc-fx-exam-nav\">" +
+        "<button type=\"button\" class=\"stc-fx-btn\" data-exam-prev" +
+        (state.idx === 0 ? " disabled" : "") + ">← Previous</button>" +
+        (state.idx < total - 1
+          ? "<button type=\"button\" class=\"stc-fx-btn\" data-exam-next>Next →</button>"
+          : "") +
+        "<button type=\"button\" class=\"stc-fx-btn stc-fx-btn-primary\" data-exam-submit " +
+        "style=\"margin-left:auto\">" +
+        (confirming
+          ? "Submit anyway? " + (total - answeredCount()) + " unanswered"
+          : "Submit Test") + "</button></div></div>";
+      overlay.scrollTop = 0;
+      box.querySelectorAll("[data-opt]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.answers[state.idx] = +btn.getAttribute("data-opt");
+          confirming = false;
+          showQuestion();
+        });
       });
-      body.scrollTop = 0;
+      box.querySelectorAll("[data-goto]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.idx = +btn.getAttribute("data-goto");
+          showQuestion();
+        });
+      });
+      var prev = box.querySelector("[data-exam-prev]");
+      if (prev) prev.addEventListener("click", function () {
+        if (state.idx > 0) { state.idx--; showQuestion(); }
+      });
+      var next = box.querySelector("[data-exam-next]");
+      if (next) next.addEventListener("click", function () {
+        if (state.idx < total - 1) { state.idx++; showQuestion(); }
+      });
+      box.querySelector("[data-exam-submit]").addEventListener("click", function () {
+        if (answeredCount() < total && !confirming) {
+          confirming = true;
+          showQuestion();
+          window.setTimeout(function () {
+            if (active && confirming) { confirming = false; showQuestion(); }
+          }, 5000);
+          return;
+        }
+        submitExam(false);
+      });
     }
-    function answer(btn, item) {
-      var picked = item.opts[+btn.getAttribute("data-opt")];
-      var correctBtn = null;
-      body.querySelectorAll("[data-opt]").forEach(function (b) {
-        b.disabled = true;
-        if (item.opts[+b.getAttribute("data-opt")].ok) correctBtn = b;
+    function submitExam(timedOut) {
+      if (!active || finished || !state) return;
+      finished = true;
+      active = false;
+      if (timerId) { window.clearInterval(timerId); timerId = null; }
+      var score = 0, wrong = [];
+      state.qs.forEach(function (item, i) {
+        var picked = state.answers[i] >= 0 ? item.opts[state.answers[i]] : null;
+        if (picked && picked.ok) score++;
+        else wrong.push({ q: item.q, picked: picked ? picked.text : "Not answered",
+          right: item.opts.filter(function (o) { return o.ok; })[0].text, why: item.why });
       });
-      if (picked.ok) {
-        state.score++;
-        btn.classList.add("right");
-      } else {
-        btn.classList.add("wrong");
-        if (correctBtn) correctBtn.classList.add("right");
-        state.wrong.push({ q: item.q, picked: picked.text,
-                           right: item.opts.filter(function (o) { return o.ok; })[0].text });
-      }
-      var last = state.idx >= state.qs.length - 1;
-      var fb = body.querySelector("[data-quiz-feedback]");
-      fb.innerHTML =
-        "<p class=\"stc-fx-quiz-why " + (picked.ok ? "good" : "bad") + "\">" +
-        (picked.ok ? "✅ Correct! " : "❌ Not quite. ") + esc(item.why) + "</p>" +
-        "<div class=\"stc-fx-actions\"><button type=\"button\" class=\"stc-fx-btn stc-fx-btn-primary\" data-quiz-next>" +
-        (last ? "See Result" : "Next Question") + "</button></div>";
-      fb.querySelector("[data-quiz-next]").addEventListener("click", function () {
-        state.idx++;
-        if (state.idx < state.qs.length) showQuestion();
-        else showResult();
-      });
-    }
-    function showResult() {
-      var total = state.qs.length;
-      var pct = Math.round(state.score / total * 100);
+      var timeTaken = Math.min(minutes * 60,
+        Math.round((Date.now() - state.startedAt) / 1000));
+      recordQuizResult(user, catId, score, total,
+        { time: timeTaken, status: timedOut ? "timeout" : "completed" });
+      var entry = quizEntry(user, catId);
+      var pct = Math.round(score / total * 100);
       var pass = pct >= QUIZ_PASS;
-      recordQuizResult(user, catId, state.score, total);
-      var now = quizEntry(user, catId);
-      body.innerHTML =
+      exitFullscreen();
+      box.innerHTML = topBar("") +
+        "<div class=\"stc-fx-exam-card\">" +
         "<div class=\"stc-fx-quiz-result\">" +
         "<div style=\"font-size:3rem;line-height:1\">" + (pass ? "🎉" : "💪") + "</div>" +
-        "<div class=\"stc-fx-big\" style=\"margin-top:8px\">" + state.score + " / " + total + " (" + pct + "%)</div>" +
+        "<div class=\"stc-fx-big\" style=\"margin-top:8px\">" + score + " / " + total +
+        " (" + pct + "%)</div>" +
         "<p class=\"stc-fx-dim\" style=\"margin:6px 0 0\">" +
-        (pass ? "Passed! Well done — this proves you really learned " + esc(name) + "."
-              : "Not passed yet (pass mark " + QUIZ_PASS + "%). Read the explanations below and retake — your best marks are kept.") +
+        (timedOut ? "⏱ Time finished — your test was submitted automatically. " : "") +
+        (pass
+          ? "Passed! Well done — this proves you really learned " + esc(name) + "."
+          : "Not passed yet (pass mark " + QUIZ_PASS + "%). Review below and retake — your best marks are kept.") +
         "</p>" +
-        "<p class=\"stc-fx-dim\" style=\"margin:6px 0 0\">Best marks saved: <b>" + now.best + " / " + now.total +
-        "</b> · Attempts: " + now.attempts +
-        (now.dirty ? " · 📴 Marks saved on this device, will sync when internet returns." : " · ✓ Marks saved for your teacher.") +
+        "<p class=\"stc-fx-dim\" style=\"margin:6px 0 0\">Best marks: <b>" + entry.best + " / " +
+        entry.total + "</b> · Attempts: " + entry.attempts + " · Time taken: " +
+        fmtClock(timeTaken) +
+        (entry.dirty
+          ? " · 📴 Marks saved on this device, will sync to your teacher when internet returns."
+          : " · ✓ Marks saved — your teacher can see them in the mark sheet.") +
         "</p></div>" +
-        (state.wrong.length
+        (wrong.length
           ? "<p class=\"stc-fx-dim\" style=\"margin:16px 0 8px\"><b>Review what went wrong</b></p>" +
-            state.wrong.map(function (w) {
+            wrong.map(function (w) {
               return "<div class=\"stc-fx-quiz-review\"><div class=\"stc-fx-name\" style=\"white-space:normal\">" +
                 esc(w.q) + "</div><div class=\"stc-fx-user\" style=\"white-space:normal\">Your answer: " +
-                esc(w.picked) + "<br>Correct answer: <b>" + esc(w.right) + "</b></div></div>";
+                esc(w.picked) + "<br>Correct answer: <b>" + esc(w.right) + "</b><br>" +
+                esc(w.why) + "</div></div>";
             }).join("")
           : "<p class=\"stc-fx-dim\" style=\"margin:16px 0 0\">Perfect score — every answer correct! 🏆</p>") +
         "<div class=\"stc-fx-actions\" style=\"margin-top:16px\">" +
-        "<button type=\"button\" class=\"stc-fx-btn stc-fx-btn-primary\" data-quiz-retake>Retake Test</button>" +
-        "<button type=\"button\" class=\"stc-fx-btn\" data-quiz-done>Done</button></div>";
-      body.querySelector("[data-quiz-retake]").addEventListener("click", start);
-      body.querySelector("[data-quiz-done]").addEventListener("click", closeModal);
-      body.scrollTop = 0;
+        "<button type=\"button\" class=\"stc-fx-btn stc-fx-btn-primary\" data-exam-retake>Retake Test</button>" +
+        "<button type=\"button\" class=\"stc-fx-btn\" data-exam-close>Close Test Tab</button></div>" +
+        "</div>";
+      overlay.scrollTop = 0;
+      box.querySelector("[data-exam-retake]").addEventListener("click", showIntro);
+      box.querySelector("[data-exam-close]").addEventListener("click", closeTabOrBack);
+      schedule();
+    }
+    function cancelExam(reason) {
+      if (!active || finished || !state) return;
+      finished = true;
+      active = false;
+      if (timerId) { window.clearInterval(timerId); timerId = null; }
+      var answered = answeredCount();
+      recordQuizCancel(user, catId, answered, total);
+      var entry = quizEntry(user, catId);
+      exitFullscreen();
+      box.innerHTML = topBar("") +
+        "<div class=\"stc-fx-exam-card\">" +
+        "<div class=\"stc-fx-quiz-result\">" +
+        "<div style=\"font-size:3rem;line-height:1\">🚫</div>" +
+        "<div class=\"stc-fx-big\" style=\"margin-top:8px\">Test Cancelled</div>" +
+        "<p class=\"stc-fx-dim\" style=\"margin:6px 0 0\">" + esc(reason) +
+        " No marks were saved for this attempt (" + answered + " of " + total +
+        " questions answered). The cancellation has been recorded for your teacher" +
+        (entry && entry.cancelled > 1
+          ? " — this is cancelled attempt number " + entry.cancelled + " for this test."
+          : ".") +
+        "</p>" +
+        "<p class=\"stc-fx-dim\" style=\"margin:6px 0 0\">Start again and stay on this tab " +
+        "in full screen until you submit.</p></div>" +
+        "<div class=\"stc-fx-actions\" style=\"margin-top:16px;justify-content:center\">" +
+        "<button type=\"button\" class=\"stc-fx-btn stc-fx-btn-primary\" data-exam-retake>Try Again</button>" +
+        "<button type=\"button\" class=\"stc-fx-btn\" data-exam-close>Close Test Tab</button></div>" +
+        "</div>";
+      overlay.scrollTop = 0;
+      box.querySelector("[data-exam-retake]").addEventListener("click", showIntro);
+      box.querySelector("[data-exam-close]").addEventListener("click", closeTabOrBack);
       schedule();
     }
     showIntro();
@@ -38262,48 +38587,100 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
       .map(function (u) {
         var cats = CATS.map(function (c) {
           var e = quizEntry(u, c.id);
-          return e ? { id: c.id, best: e.best, total: e.total, attempts: e.attempts, pct: quizPct(e) } : null;
+          if (!e || (!e.attempts && !e.cancelled)) return null;
+          return { id: c.id, best: e.best, total: e.total, attempts: e.attempts || 0,
+                   cancelled: e.cancelled || 0, last: e.last, at: e.at || 0,
+                   pct: e.attempts ? quizPct(e) : null };
         }).filter(Boolean);
-        var avg = cats.length
-          ? Math.round(cats.reduce(function (a, c) { return a + c.pct; }, 0) / cats.length) : 0;
+        var attempted = cats.filter(function (c) { return c.attempts; });
+        var avg = attempted.length
+          ? Math.round(attempted.reduce(function (a, c) { return a + c.pct; }, 0) / attempted.length) : 0;
         return { username: u, name: names[u] || u, cats: cats, avg: avg,
+                 obtained: attempted.reduce(function (a, c) { return a + c.best; }, 0),
+                 possible: attempted.reduce(function (a, c) { return a + c.total; }, 0),
                  tests: cats.reduce(function (a, c) { return a + c.attempts; }, 0),
-                 passed: cats.filter(function (c) { return c.pct >= QUIZ_PASS; }).length };
+                 cancelled: cats.reduce(function (a, c) { return a + c.cancelled; }, 0),
+                 lastAt: cats.reduce(function (a, c) { return Math.max(a, c.at); }, 0),
+                 passed: attempted.filter(function (c) { return c.pct >= QUIZ_PASS; }).length };
       })
       .filter(function (r) { return r.cats.length; })
       .sort(function (a, b) { return b.avg - a.avg || b.passed - a.passed || a.name.localeCompare(b.name); });
   }
+  /* Newest results across every student and test — this is how Sir
+     sees, the moment a test finishes, how many marks a student got. */
+  function latestQuizResults(limit) {
+    var names = quizNames();
+    var out = [];
+    Object.keys(quizData).forEach(function (u) {
+      if (u === "admin" || u === "faiz" || u.indexOf("__stc_") === 0) return;
+      Object.keys(quizData[u] || {}).forEach(function (k) {
+        ((quizData[u][k] || {}).hist || []).forEach(function (h) {
+          out.push({ username: u, name: names[u] || u, catId: k, score: h.score,
+                     total: h.total, at: h.at, time: h.time, status: h.status,
+                     answered: h.answered });
+        });
+      });
+    });
+    out.sort(function (a, b) { return b.at - a.at; });
+    return out.slice(0, limit || 5);
+  }
+  function resultLineHtml(r) {
+    var test = esc(QUIZ_SHORT[r.catId] || r.catId) + " Test";
+    if (r.status === "cancelled") {
+      return "<div class=\"stc-fx-week-row inactive\"><div class=\"stc-fx-who\">" +
+        "<div class=\"stc-fx-name\">" + esc(r.name) + " — " + test + "</div>" +
+        "<div class=\"stc-fx-user\">@" + esc(r.username) + " · " + fmtWhen(r.at) +
+        " · answered " + (r.answered || 0) + "/" + r.total + " before cancelling</div></div>" +
+        "<div class=\"stc-fx-week-count\" style=\"color:#f87171\">🚫 Cancelled" +
+        "<div class=\"stc-fx-user\">tab change</div></div></div>";
+    }
+    var pct = r.total ? Math.round(r.score / r.total * 100) : 0;
+    return "<div class=\"stc-fx-week-row\"><div class=\"stc-fx-who\">" +
+      "<div class=\"stc-fx-name\">" + esc(r.name) + " — " + test + "</div>" +
+      "<div class=\"stc-fx-user\">@" + esc(r.username) + " · " + fmtWhen(r.at) +
+      (r.time ? " · took " + fmtClock(r.time) : "") +
+      (r.status === "timeout" ? " · ⏱ time finished" : "") + "</div></div>" +
+      "<div class=\"stc-fx-week-count\" style=\"color:" +
+      (pct >= QUIZ_PASS ? "#34d399" : "#f87171") + "\">" + r.score + "/" + r.total +
+      "<div class=\"stc-fx-user\">" + pct + "%" + (pct >= QUIZ_PASS ? " ✓ Pass" : "") +
+      "</div></div></div>";
+  }
   function quizAdminCardHtml() {
     var rows = quizAdminRows();
     var tests = rows.reduce(function (a, r) { return a + r.tests; }, 0);
-    var avg = rows.length ? Math.round(rows.reduce(function (a, r) { return a + r.avg; }, 0) / rows.length) : 0;
+    var cancelled = rows.reduce(function (a, r) { return a + r.cancelled; }, 0);
+    var tested = rows.filter(function (r) { return r.tests; });
+    var avg = tested.length
+      ? Math.round(tested.reduce(function (a, r) { return a + r.avg; }, 0) / tested.length) : 0;
+    var latest = latestQuizResults(5);
     return "<div class=\"stc-fx-card\"><div class=\"stc-fx-head\">" +
-      "<span class=\"stc-fx-title\">📝 Quiz / Test Marks</span>" +
-      (rows.length ? "<button type=\"button\" class=\"stc-fx-btn\" data-stc-admin=\"quiz\">View all marks</button>" : "") +
+      "<span class=\"stc-fx-title\">📝 Test Mark Sheet</span>" +
+      (rows.length ? "<button type=\"button\" class=\"stc-fx-btn\" data-stc-admin=\"quiz\">Open Mark Sheet</button>" : "") +
       "</div>" +
-      "<p class=\"stc-fx-dim\" style=\"margin:0 0 12px\">Best marks of every category test (10 questions each, " +
-      "pass mark " + QUIZ_PASS + "%). Compare with assignment progress to see who really learned " +
-      "and who only ticked Done.</p>" +
+      "<p class=\"stc-fx-dim\" style=\"margin:0 0 12px\">Every category has its own timed test " +
+      "below its assignments (10 questions, 10 minutes, full screen — changing tab cancels it). " +
+      "Marks update here automatically the moment a student finishes a test.</p>" +
       (rows.length
         ? "<div class=\"stc-fx-chips\">" +
-          "<span class=\"stc-fx-chip good\">Students tested: " + rows.length + "</span>" +
+          "<span class=\"stc-fx-chip good\">Students tested: " + tested.length + "</span>" +
           "<span class=\"stc-fx-chip\">Tests taken: " + tests + "</span>" +
-          "<span class=\"stc-fx-chip warn\">Average best: " + avg + "%</span></div>" +
-          rows.slice(0, 5).map(function (r, i) {
-            return "<div class=\"stc-fx-week-row\"><div class=\"stc-fx-rank\">" + medal(i + 1) + "</div>" +
-              "<div class=\"stc-fx-who\"><div class=\"stc-fx-name\">" + esc(r.name) + "</div>" +
-              "<div class=\"stc-fx-user\">@" + esc(r.username) + " · Passed " + r.passed + " / " + CATS.length +
-              " tests · " + r.tests + " attempts</div></div>" +
-              "<div class=\"stc-fx-week-count\">" + r.avg + "%<div class=\"stc-fx-user\">avg best</div></div></div>";
-          }).join("")
+          "<span class=\"stc-fx-chip warn\">Average best: " + avg + "%</span>" +
+          (cancelled ? "<span class=\"stc-fx-chip bad\">🚫 Cancelled: " + cancelled + "</span>" : "") +
+          "</div>" +
+          (latest.length
+            ? "<p class=\"stc-fx-dim\" style=\"margin:0 0 6px\"><b>Latest results</b></p>" +
+              latest.map(resultLineHtml).join("")
+            : "")
         : "<p class=\"stc-fx-dim\" style=\"margin:0\">No student has taken a category test yet. " +
-          "Marks will appear here automatically as students attempt tests.</p>") +
+          "Results and marks will appear here automatically as students attempt tests.</p>") +
       "</div>";
   }
   function openQuizAdmin() {
-    var overlay = openModal("📝 Quiz / Test Marks",
-      "Best marks per category test — pass mark " + QUIZ_PASS + "%. Sorted by average best marks.",
-      "<p class=\"stc-fx-dim\">Loading marks…</p>");
+    var overlay = openModal("📝 Test Mark Sheet",
+      "Best marks per category test — pass mark " + QUIZ_PASS +
+      "%. Updates automatically as students finish tests.",
+      "<p class=\"stc-fx-dim\">Loading mark sheet…</p>");
+    var lastSig = "";
     function renderBody() {
       var body = overlay.querySelector(".stc-fx-body");
       if (!body) return;
@@ -38312,28 +38689,59 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
         body.innerHTML = "<p class=\"stc-fx-dim\">No student has taken a category test yet.</p>";
         return;
       }
-      body.innerHTML = rows.map(function (r) {
-        return "<div class=\"stc-fx-quiz-admin-row\">" +
-          "<div class=\"stc-fx-head\" style=\"margin-bottom:8px\"><div style=\"flex:1;min-width:0\">" +
-          "<div class=\"stc-fx-name\">" + esc(r.name) + "</div>" +
-          "<div class=\"stc-fx-user\">@" + esc(r.username) + " · Passed " + r.passed + " / " + CATS.length +
-          " · " + r.tests + " attempts</div></div>" +
-          "<span class=\"stc-fx-chip " + (r.avg >= QUIZ_PASS ? "good" : "bad") + "\">Avg best " + r.avg + "%</span></div>" +
-          "<div class=\"stc-fx-chips\" style=\"margin:0\">" +
-          CATS.map(function (c) {
-            var got = r.cats.filter(function (x) { return x.id === c.id; })[0];
-            return got
-              ? "<span class=\"stc-fx-chip " + (got.pct >= QUIZ_PASS ? "good" : "bad") + "\">" +
-                esc(QUIZ_SHORT[c.id]) + " " + got.best + "/" + got.total + "</span>"
-              : "<span class=\"stc-fx-chip\">" + esc(QUIZ_SHORT[c.id]) + " —</span>";
-          }).join("") + "</div></div>";
-      }).join("") +
-      "<p class=\"stc-fx-dim\" style=\"margin-top:14px\">Green chip = passed, red = attempted but below pass mark, " +
-      "— = test not attempted yet. Marks sync automatically, even for tests taken offline.</p>";
+      var latest = latestQuizResults(10);
+      body.innerHTML =
+        (latest.length
+          ? "<p class=\"stc-fx-dim\" style=\"margin:0 0 6px\"><b>Latest results</b></p>" +
+            latest.map(resultLineHtml).join("") +
+            "<p class=\"stc-fx-dim\" style=\"margin:16px 0 10px\"><b>Mark sheet — every student</b></p>"
+          : "") +
+        rows.map(function (r) {
+          return "<div class=\"stc-fx-quiz-admin-row\">" +
+            "<div class=\"stc-fx-head\" style=\"margin-bottom:8px\"><div style=\"flex:1;min-width:0\">" +
+            "<div class=\"stc-fx-name\">" + esc(r.name) + "</div>" +
+            "<div class=\"stc-fx-user\" style=\"white-space:normal\">@" + esc(r.username) +
+            " · Passed " + r.passed + " / " + CATS.length + " tests · " + r.tests +
+            (r.tests === 1 ? " attempt" : " attempts") +
+            (r.cancelled ? " · 🚫 " + r.cancelled + " cancelled" : "") +
+            (r.lastAt ? " · Last activity " + fmtWhen(r.lastAt) : "") + "</div></div>" +
+            "<span class=\"stc-fx-chip " + (r.avg >= QUIZ_PASS ? "good" : "bad") + "\">" +
+            r.obtained + "/" + r.possible + " marks · Avg best " + r.avg + "%</span></div>" +
+            "<div class=\"stc-fx-mark-grid\">" +
+            CATS.map(function (c) {
+              var got = r.cats.filter(function (x) { return x.id === c.id; })[0];
+              if (!got) {
+                return "<div class=\"stc-fx-mark-cell\"><div class=\"stc-fx-mark-name\">" +
+                  esc(QUIZ_SHORT[c.id]) + "</div><div class=\"stc-fx-user\">Not attempted</div></div>";
+              }
+              var cls = got.attempts ? (got.pct >= QUIZ_PASS ? " good" : " bad") : " bad";
+              return "<div class=\"stc-fx-mark-cell" + cls + "\">" +
+                "<div class=\"stc-fx-mark-name\">" + esc(QUIZ_SHORT[c.id]) + " " +
+                (got.attempts ? got.best + "/" + got.total + " (" + got.pct + "%)" : "—") + "</div>" +
+                "<div class=\"stc-fx-user\" style=\"white-space:normal\">" +
+                (got.attempts
+                  ? "Last: " + got.last + "/" + got.total + " · " + got.attempts +
+                    (got.attempts === 1 ? " attempt" : " attempts")
+                  : "No completed attempt") +
+                (got.cancelled ? "<br>🚫 " + got.cancelled + " cancelled" : "") +
+                (got.at ? "<br>" + fmtWhen(got.at) : "") + "</div></div>";
+            }).join("") + "</div></div>";
+        }).join("") +
+        "<p class=\"stc-fx-dim\" style=\"margin-top:14px\">Green = passed, red = below pass mark " +
+        "or cancelled. This mark sheet refreshes itself — new results appear here without " +
+        "reloading, even for tests taken offline (once the student's internet returns).</p>";
+    }
+    function refresh() {
+      if (!document.body.contains(overlay)) { window.clearInterval(pollId); return; }
+      refreshQuiz(true);
+      var sig = quizAdminSig();
+      if (sig !== lastSig) { lastSig = sig; renderBody(); }
     }
     renderBody();
+    lastSig = quizAdminSig();
     refreshQuiz(true);
-    window.setTimeout(renderBody, 1500);
+    window.setTimeout(refresh, 1500);
+    var pollId = window.setInterval(refresh, 10000);
   }
 
   /* ---------- offline mode ----------
@@ -38620,7 +39028,39 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
     ".stc-fx-net.on .stc-fx-net-dot{box-shadow:0 0 8px rgba(52,211,153,.9);animation:stc-fx-net-pulse 1.8s ease-in-out infinite}",
     "@keyframes stc-fx-net-pulse{0%,100%{opacity:1}50%{opacity:.45}}",
     "@media(max-width:640px){.stc-fx-net-admin{height:32px;padding:0 9px}.stc-fx-net-admin .stc-fx-net-text{display:none}}",
-    "@media(prefers-reduced-motion:reduce){.stc-fx-flame,.stc-fx-modal,.stc-fx-install,.stc-fx-offline-banner,.stc-fx-quiz-opt,.stc-fx-net.on .stc-fx-net-dot{animation:none;transition:none}}"
+    ".stc-fx-test-card{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border:1px solid var(--border);border-radius:18px;background:var(--surface);color:var(--text);padding:18px 20px;margin:0 0 20px}",
+    ".stc-fx-test-card.test-time{border-color:rgba(245,158,11,.6);background:linear-gradient(135deg,rgba(245,158,11,.12),var(--surface))}",
+    ".stc-fx-test-icon{font-size:2rem;line-height:1;flex-shrink:0}",
+    ".stc-fx-test-main{flex:1;min-width:min(260px,100%)}",
+    ".stc-fx-test-title{font-size:1.12rem;font-weight:900;margin-bottom:3px}",
+    ".stc-fx-test-btn{padding:11px 18px;font-size:.88rem;flex-shrink:0}",
+    "@media(max-width:640px){.stc-fx-test-btn{width:100%;text-align:center}}",
+    ".stc-fx-exam{position:fixed;inset:0;z-index:400;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;padding:22px 16px calc(30px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:radial-gradient(circle at top,color-mix(in srgb,var(--accent) 16%,var(--bg)) 0%,var(--bg) 55%);color:var(--text);user-select:none;-webkit-user-select:none}",
+    ".stc-fx-exam-box{max-width:760px;margin:0 auto}",
+    ".stc-fx-exam-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}",
+    ".stc-fx-exam-name{font-size:1.4rem;font-weight:900;line-height:1.2}",
+    ".stc-fx-exam-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}",
+    ".stc-fx-timer{border:1px solid rgba(16,185,129,.55);color:#34d399;border-radius:999px;padding:7px 14px;font-weight:900;font-size:1rem;font-variant-numeric:tabular-nums;background:rgba(16,185,129,.1)}",
+    ".stc-fx-timer.low{border-color:rgba(239,68,68,.7);color:#f87171;background:rgba(239,68,68,.14);animation:stc-fx-net-pulse 1s ease-in-out infinite}",
+    ".stc-fx-exam-card{border:1px solid var(--border);border-radius:20px;background:var(--surface);padding:22px;box-shadow:0 24px 60px rgba(2,6,23,.35)}",
+    "@media(max-width:560px){.stc-fx-exam-card{padding:16px}.stc-fx-exam-name{font-size:1.2rem}}",
+    ".stc-fx-rules{margin:0;padding-left:20px;color:var(--dim);font-size:.92rem;line-height:1.65}",
+    ".stc-fx-exam-start{padding:13px 22px;font-size:.95rem}",
+    ".stc-fx-quiz-opt.selected{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--surface-alt))}",
+    ".stc-fx-quiz-opt.selected .stc-fx-quiz-letter{background:var(--accent);color:#fff;border-color:transparent}",
+    ".stc-fx-palette{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 4px}",
+    ".stc-fx-pal{width:38px;height:38px;border-radius:11px;border:1px solid var(--border);background:var(--surface-alt);color:var(--dim);font-weight:850;font-size:.85rem;cursor:pointer}",
+    ".stc-fx-pal.answered{background:linear-gradient(135deg,#0284c7,#7c3aed);color:#fff;border-color:transparent}",
+    ".stc-fx-pal.current{outline:2px solid var(--accent);outline-offset:1px}",
+    ".stc-fx-exam-nav{margin-top:14px}",
+    ".stc-fx-exam-nav .stc-fx-btn{padding:11px 18px;font-size:.88rem}",
+    ".stc-fx-exam-nav .stc-fx-btn:disabled{opacity:.45;cursor:default;transform:none}",
+    ".stc-fx-mark-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:8px}",
+    ".stc-fx-mark-cell{border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--surface)}",
+    ".stc-fx-mark-cell.good{border-color:rgba(16,185,129,.55)}",
+    ".stc-fx-mark-cell.bad{border-color:rgba(239,68,68,.55)}",
+    ".stc-fx-mark-name{font-weight:850;font-size:.88rem;margin-bottom:2px}",
+    "@media(prefers-reduced-motion:reduce){.stc-fx-flame,.stc-fx-modal,.stc-fx-install,.stc-fx-offline-banner,.stc-fx-quiz-opt,.stc-fx-net.on .stc-fx-net-dot,.stc-fx-timer.low{animation:none;transition:none}}"
   ].join("\n");
   var style = document.createElement("style");
   style.id = "stc-fx-style";
@@ -38668,6 +39108,7 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
       var studentPanel = document.getElementById("stc-fx-panel");
       if (studentPanel) studentPanel.remove();
       removeStudentExtras();
+      removeCategoryTests();
       panelSig = "";
       refreshWeekly(false);
       renderAdminPanel(adminAnchor);
@@ -38680,6 +39121,7 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
     if (!anchor) {
       if (existing) existing.remove();
       removeStudentExtras();
+      removeCategoryTests();
       panelSig = "";
       return;
     }
@@ -38691,6 +39133,7 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
         var el = document.getElementById(id);
         if (el) el.remove();
       });
+      removeCategoryTests();
       renderAnnouncementBanner(anchor);
       panelSig = "";
       return;
@@ -38701,12 +39144,13 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
     recordActivity(user, done);
     var cats = catProgress(done);
     renderStudentExtras(anchor, cats);
+    /* Each category's own test card, directly below its assignments. */
+    renderCategoryTests(user, cats);
     var unlocked = cats.filter(function (c) { return c.complete; });
     var next = cats.filter(function (c) { return !c.complete; })
       .sort(function (a, b) { return b.pct - a.pct; })[0];
     var streak = streakInfo(activityDays(db, user));
-    var sig = user + "|" + Object.keys(done).length + "|" + streak.current + "|" + unlocked.length +
-      "|" + quizSigFor(user);
+    var sig = user + "|" + Object.keys(done).length + "|" + streak.current + "|" + unlocked.length;
     if (existing && existing.previousElementSibling === anchor && sig === panelSig) return;
     panelSig = sig;
 
@@ -38735,8 +39179,7 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
           "</b> — " + next.done + " / " + next.total + " (" + next.pct + "%)</p>" +
           "<div class=\"stc-fx-bar\" style=\"margin-top:8px\"><div class=\"stc-fx-fill\" style=\"width:" + next.pct + "%\"></div></div>"
         : "<p class=\"stc-fx-dim\" style=\"margin:10px 0 0\">All categories complete — amazing work! 🎉</p>") +
-      "</div>" +
-      quizCardHtml(user, cats);
+      "</div>";
 
     var panel = existing || document.createElement("div");
     panel.id = "stc-fx-panel";
@@ -38746,11 +39189,6 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
     panel.querySelectorAll("[data-stc-fx]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         openCertificates();
-      });
-    });
-    panel.querySelectorAll("[data-quiz-cat]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        openQuiz(btn.getAttribute("data-quiz-cat"));
       });
     });
     /* Keep the due-date card directly under the streak/certificates panel. */
@@ -39239,6 +39677,16 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", schedule);
   else schedule();
+  /* A test tab (#stc-test=html) opens straight into the full-screen exam. */
+  maybeExamBoot();
+  /* Marks saved in the test tab appear on the dashboard / mark sheet
+     in this tab at once, without waiting for the next sync. */
+  window.addEventListener("storage", function (e) {
+    if (e.key !== QUIZ_KEY) return;
+    try { quizData = JSON.parse(e.newValue || "{}") || {}; } catch (err) {}
+    panelSig = ""; adminSig = "";
+    schedule();
+  });
   new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });
   window.setInterval(schedule, 5000);
 })();
