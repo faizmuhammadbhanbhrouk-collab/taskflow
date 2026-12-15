@@ -38057,7 +38057,15 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     ".stc-fx-topper-main{display:flex;align-items:center;gap:16px;flex-wrap:wrap}",
     ".stc-fx-topper-who{display:flex;align-items:center;gap:12px;min-width:0}",
     ".stc-fx-trophy{font-size:2.8rem;line-height:1;animation:stc-fx-flicker 1.6s ease-in-out infinite alternate}",
-    ".stc-fx-profile-main{display:flex;align-items:center;gap:16px;flex-wrap:wrap}",
+    /* Header profile chip: photo + name, tap to view/edit profile.
+       It may shrink (name truncates) instead of pushing the header
+       chips off a narrow phone screen. */
+    ".stc-fx-header-profile{flex-shrink:1;min-width:0;max-width:280px}",
+    ".stc-fx-header-profile .stc-fx-header-avatar{flex-shrink:0;box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 55%,transparent)}",
+    ".stc-fx-header-name{min-width:0;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+    ".stc-fx-header-gear{flex-shrink:0}",
+    "@media(max-width:640px){.stc-fx-header-profile{height:38px;min-height:38px;padding:0 10px 0 5px;gap:7px;max-width:64vw}.stc-fx-header-profile .stc-fx-header-avatar{width:28px;height:28px;font-size:13px}.stc-fx-header-name{max-width:96px}.stc-fx-modal-photo{padding:12px}.stc-fx-modal-photo .stc-fx-actions{width:100%}.stc-fx-modal-photo .stc-fx-btn{flex:1;padding:10px 14px}}",
+    "@media(max-width:380px){.stc-fx-header-name{max-width:64px}}",
     ".stc-fx-modal-photo{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border:1px solid var(--border);border-radius:14px;background:var(--surface-alt);padding:12px 14px;margin:0 0 14px;color:var(--text)}",
     ".stc-fx-bookmark-btn{flex-shrink:0;width:34px;height:34px;border:1px solid var(--border);border-radius:10px;background:var(--surface-alt);font-size:1rem;line-height:1;cursor:pointer;opacity:.45;filter:grayscale(1);transition:opacity .2s,filter .2s,border-color .2s,transform .2s}",
     ".stc-fx-bookmark-btn:hover{opacity:1;filter:none;transform:translateY(-1px)}",
@@ -38174,7 +38182,6 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       .sort(function (a, b) { return b.pct - a.pct; })[0];
     var streak = streakInfo(activityDays(db, user));
     var sig = user + "|" + Object.keys(done).length + "|" + streak.current + "|" + unlocked.length +
-      "|" + (photos[pUser] ? photosMeta[pUser] || 1 : 0) + "|" + photoStatus +
       "|" + bookmarks.map(function (b) { return b.path + (b.key && done[b.key] ? ":done" : ""); }).join(",") +
       "|" + bookmarkStatus + "|" + topperSig + "|" + (topper ? topper.counts[pUser] || 0 : 0) +
       "|" + photosSig;
@@ -38208,7 +38215,6 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
           "<div class=\"stc-fx-bar\" style=\"margin-top:8px\"><div class=\"stc-fx-fill\" style=\"width:" + next.pct + "%\"></div></div>"
         : "<p class=\"stc-fx-dim\" style=\"margin:10px 0 0\">All categories complete — amazing work! 🎉</p>") +
       "</div>" +
-      profileCardHtml(pUser, db) +
       bookmarksCardHtml(done);
 
     var panel = existing || document.createElement("div");
@@ -38218,10 +38224,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     if (panel.previousElementSibling !== anchor) anchor.after(panel);
     panel.querySelectorAll("[data-stc-fx]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        var action = btn.getAttribute("data-stc-fx");
-        if (action === "photo-pick") pickPhoto();
-        else if (action === "photo-remove") saveMyPhoto("");
-        else openCertificates();
+        if (btn.getAttribute("data-stc-fx") === "certificates") openCertificates();
       });
     });
     panel.querySelectorAll("[data-stc-bm-open]").forEach(function (btn) {
@@ -38823,7 +38826,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     return saveSetting(photoRow(user), "STC Profile Photo " + user, { photo: photo, at: at })
       .then(function (ok) {
         photoStatus = ok
-          ? (photo ? "✅ Photo saved — it now shows on your dashboard and in the Admin list."
+          ? (photo ? "✅ Photo saved — it now shows in the header and in the Admin list."
                    : "Photo removed.")
           : "📴 Saved on this device — it will sync when the internet returns.";
         panelSig = "";
@@ -39029,10 +39032,22 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     };
     img.src = url;
   }
+  /* The profile lives in the header only (no dashboard card): photo +
+     name chip, and tapping it opens the Student Profile modal where
+     the photo and password are edited. Tag the chip's parts so the
+     CSS above can keep it tidy on mobile — bigger tap target, name
+     truncates instead of overflowing. Idempotent: the
+     MutationObserver re-runs this on every DOM change. */
   function renderHeaderPhoto(user) {
     var btn = document.querySelector("header button[aria-label=\"View profile\"]");
     if (!btn) return;
-    setAvatarImg(btn.querySelector("span.rounded-full"), user);
+    if (!btn.classList.contains("stc-fx-header-profile")) btn.classList.add("stc-fx-header-profile");
+    if (btn.getAttribute("title") !== "View / edit profile") btn.setAttribute("title", "View / edit profile");
+    var avatar = btn.querySelector("span.rounded-full");
+    if (avatar && !avatar.classList.contains("stc-fx-header-avatar")) avatar.classList.add("stc-fx-header-avatar");
+    if (btn.children[1] && !btn.children[1].classList.contains("stc-fx-header-name")) btn.children[1].classList.add("stc-fx-header-name");
+    if (btn.children[2] && !btn.children[2].classList.contains("stc-fx-header-gear")) btn.children[2].classList.add("stc-fx-header-gear");
+    setAvatarImg(avatar, user);
   }
   /* Photo controls inside the app's own Student Profile modal, right
      under the name box — the place students naturally look first. */
@@ -39062,7 +39077,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       avatarHtml(user, db ? myName(db, user) : displayName(user), 56) +
       "<div style=\"flex:1;min-width:0\">" +
       "<p class=\"stc-fx-banner-title\" style=\"margin:0\">Profile Photo</p>" +
-      "<p class=\"stc-fx-dim\" style=\"margin:2px 0 0\">Shows on your dashboard, in the Admin list and on the Topper card.</p>" +
+      "<p class=\"stc-fx-dim\" style=\"margin:2px 0 0\">Shows in the header, in the Admin list and on the Topper card. Change or remove it from here.</p>" +
       (photoStatus ? "<p class=\"stc-fx-status\">" + esc(photoStatus) + "</p>" : "") +
       "</div>" +
       "<div class=\"stc-fx-actions\" style=\"margin:0\">" +
@@ -39545,27 +39560,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     });
   }
 
-  /* ---------- student profile + bookmarks cards ---------- */
-  function profileCardHtml(user, db) {
-    var name = myName(db, user);
-    return "<div class=\"stc-fx-card\"><div class=\"stc-fx-head\">" +
-      "<span class=\"stc-fx-title\">📷 My Profile Photo</span></div>" +
-      "<div class=\"stc-fx-profile-main\">" + avatarHtml(user, name, 84) +
-      "<div style=\"flex:1;min-width:180px\">" +
-      "<div class=\"stc-fx-name\" style=\"font-size:1.08rem;white-space:normal\">" + esc(name) + "</div>" +
-      "<div class=\"stc-fx-user\" style=\"white-space:normal\">@" + esc(user) + "</div>" +
-      "<p class=\"stc-fx-dim\" style=\"margin:8px 0 0\">Your photo shows here, in the header, " +
-      "in the Admin student list and on the Topper card.</p></div></div>" +
-      "<div class=\"stc-fx-actions\" style=\"margin-top:14px\">" +
-      "<button type=\"button\" class=\"stc-fx-btn stc-fx-btn-primary\" data-stc-fx=\"photo-pick\">" +
-      (photos[user] ? "Change Photo" : "📷 Upload Photo") + "</button>" +
-      (photos[user]
-        ? "<button type=\"button\" class=\"stc-fx-btn stc-fx-btn-danger\" data-stc-fx=\"photo-remove\">Remove</button>"
-        : "") +
-      "</div>" +
-      (photoStatus ? "<p class=\"stc-fx-status\">" + esc(photoStatus) + "</p>" : "") +
-      "</div>";
-  }
+  /* ---------- bookmarks card ---------- */
   function bookmarksCardHtml(done) {
     var head = "<div class=\"stc-fx-card\"><div class=\"stc-fx-head\">" +
       "<span class=\"stc-fx-title\">🔖 My Bookmarks" +
