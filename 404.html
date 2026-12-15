@@ -6,6 +6,13 @@
     <meta name="color-scheme" content="dark" />
     <script>(function(){var t="dark";try{if(window.localStorage.getItem("stc-developers-theme-v2")==="light")t="light";}catch(e){}document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;var m=document.querySelector('meta[name="color-scheme"]');if(m)m.setAttribute("content",t);})();window.__stcBase=/\/admin\/$/.test(window.location.pathname)?"../":"";</script>
     <link rel="icon" type="image/png" href="assets/logo.png" />
+    <link rel="manifest" href="assets/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+    <meta name="theme-color" content="#0b1220" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="STC Developers" />
     <link rel="preconnect" href="https://felghthlmieghdzmecjw.supabase.co" crossorigin />
     <title>STC Developers</title>
     <style>
@@ -35786,7 +35793,7 @@ async function stcPullProgress(db,username){
     return true;
   }catch(e){return false;}
 }
-function pt(A){return{apikey:A.anonKey,Authorization:`Bearer ${A.anonKey}`}}function iU(A,g){let K=[...new Set(A.userProgress.filter((n)=>n.username===TA(g.username)&&$n.has(n.taskKey)).map((n)=>n.taskKey))],M=K.length,I=M>0?M:g.importedCompleted??0,D=qM>0?Math.round(I/qM*100):0,R={username:g.username,name:g.name,role:g.role??"student",created_at:g.createdAt,last_login_at:g.lastLoginAt,completed_count:I,percentage:D,device_id:g.boundDeviceId??null,device_info:stcJoinDeviceInfo(g.boundDeviceLabel??null,K),device_locked_at:g.boundAt??null,is_locked:Boolean(g.boundDeviceId),is_exempt:g.isExempt===1,synced_at:new Date().toISOString()};if(!M&&(g.importedCompleted??0)>0)delete R.device_info;return R}async function oU(A,g){let M=A.projectUrl.replace(/\/+$/,"");try{let I=await fetch(`${M}/rest/v1/${Bt}?on_conflict=username`,{method:"POST",headers:{...pt(A),"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(g),signal:typeof AbortSignal<"u"&&AbortSignal.timeout?AbortSignal.timeout(6000):void 0}),D=I.ok?"":(await I.text()).slice(0,300);return{status:I.status,detail:D}}catch(I){return{status:0,detail:(I instanceof Error?I.message:String(I)).replaceAll(A.anonKey,"[key]").slice(0,300)}}}function XM(A){try{let g=tA(),M=g.supabase;if(!M||!M.projectUrl||!M.anonKey)return Promise.resolve();let I=g.students.find((D)=>TA(D.username)===TA(A));if(!I)return Promise.resolve();return oU(M,[iU(g,I)]).catch(()=>{return})}catch{return Promise.resolve()}}async function sbRefreshLocks(A){try{let g=A.supabase;if(!g||!g.projectUrl||!g.anonKey||A.supabaseCleared)return A;let M=g.projectUrl.replace(/\/+$/,""),I=await fetch(`${M}/rest/v1/${Bt}?select=username,device_id,device_info,device_locked_at,is_locked,is_exempt,last_login_at,completed_count,percentage,synced_at&limit=1000`,{headers:pt(g),signal:typeof AbortSignal<"u"&&AbortSignal.timeout?AbortSignal.timeout(6000):void 0});if(!I.ok)return A;let D=await I.json();if(!Array.isArray(D))return A;let n=new Map(D.filter((x)=>x&&x.username).map((x)=>[TA(x.username),x])),i=!1;for(let w of A.students){let C=n.get(TA(w.username));if(!C)continue;let P=stcSplitDeviceInfo(C.device_info),t=C.is_locked&&!C.is_exempt&&C.device_id?C.device_id:null,d=t?P.label:C.is_exempt?P.label??w.boundDeviceLabel??null:null,N=t?C.device_locked_at??null:null,l=C.is_exempt?1:0;if((w.boundDeviceId??null)!==t||(w.boundDeviceLabel??null)!==d||(w.boundAt??null)!==N||(w.isExempt??0)!==l)w.boundDeviceId=t,w.boundDeviceLabel=d,w.boundAt=N,w.isExempt=l,i=!0;if(C.last_login_at&&(!w.lastLoginAt||new Date(C.last_login_at)>new Date(w.lastLoginAt)))w.lastLoginAt=C.last_login_at,i=!0;if(typeof C.completed_count==="number"&&(w.importedCompleted??null)!==C.completed_count)w.importedCompleted=C.completed_count,w.importedPercentage=typeof C.percentage==="number"?C.percentage:w.importedPercentage??null,i=!0;if(P.keys.length&&stcMergeRemoteKeys(A,w.username,P.keys,C.synced_at||null)>0)i=!0}if(i)jA(A);return A}catch{return A}}async function Kt(A,g){let M=g.projectUrl.replace(/\/+$/,""),I;try{let i=await fetch(`${M}/rest/v1/${Bt}?select=username,name,role,created_at,last_login_at,completed_count,percentage,device_id,device_info,device_locked_at,is_locked,is_exempt,synced_at&limit=1000`,{headers:pt(g)});if(!i.ok)return-1;I=await i.json()}catch{return-1}let D=new Set(A.students.map((i)=>TA(i.username))),n=0;for(let i of I){if(!i.username||TA(i.username)==="faiz"||D.has(TA(i.username)))continue;D.add(TA(i.username));let w=Boolean(i.is_locked&&!i.is_exempt&&i.device_id);A.students.push({id:xD(A),name:i.name||i.username,username:i.username,password:TA(i.username)+"123",role:i.role==="mentor"||i.role==="admin"?i.role:"student",phone:null,course:null,createdAt:i.created_at??new Date().toISOString(),lastLoginAt:i.last_login_at??null,boundDeviceId:w?i.device_id:null,boundDeviceLabel:w?stcSplitDeviceInfo(i.device_info).label:i.is_exempt?stcSplitDeviceInfo(i.device_info).label:null,boundAt:w?i.device_locked_at:null,importedCompleted:typeof i.completed_count==="number"?i.completed_count:null,importedPercentage:typeof i.percentage==="number"?i.percentage:null,isExempt:i.is_exempt?1:0}),stcMergeRemoteKeys(A,i.username,stcSplitDeviceInfo(i.device_info).keys,i.synced_at||null),n+=1}A.supabaseSeeded=!0,jA(A);return n}var sbSeedP=null;function sbEnsure(){if(sbSeedP)return sbSeedP;let A=tA();if(A.supabaseSeeded||A.supabaseCleared||!A.supabase||!A.supabase.projectUrl||!A.supabase.anonKey)return sbSeedP=Promise.resolve(),sbSeedP;return sbSeedP=Kt(A,A.supabase).catch(()=>-1),sbSeedP}sbEnsure();async function iv(A){let g=A.supabase,M=(l,U)=>{if(!g)return;g.lastSyncAt=new Date().toISOString(),g.lastSyncCount=U,g.lastSyncStatus=l,jA(A)},I=(l)=>(M(l.status,l.synced),{ok:!0,sql:null,...l});if(!g||!g.projectUrl||!g.anonKey)return I({configured:!1,reachable:!1,status:"not-configured",synced:0,totalStudents:A.students.length,message:"No Supabase details are saved yet — save the Project URL and anon key in the Supabase Setup panel first.",sql:Ai});let D=g.projectUrl.replace(/\/+$/,""),n=!1;try{n=(await fetch(`${D}/auth/v1/health`,{headers:{apikey:g.anonKey}})).ok}catch{n=!1}if(!n)return I({configured:!0,reachable:!1,status:"unreachable",synced:0,totalStudents:A.students.length,message:"The Supabase project could not be reached with the saved details — check the Project URL and anon key in the Supabase Setup panel."});let i=!1,w=!1;try{let l=await fetch(`${D}/rest/v1/${Bt}?select=username&limit=1`,{headers:pt(g)});if(l.status===404)i=!0;else if(!l.ok)w=!0}catch{w=!0}if(i)return I({configured:!0,reachable:!0,status:"table-missing",synced:0,totalStudents:A.students.length,message:"Connected to Supabase, but the stc_students table does not exist yet. Paste the setup SQL into your Supabase project's SQL Editor and run it once, then press Sync again.",sql:Ai});if(w)return I({configured:!0,reachable:!0,status:"error",synced:0,totalStudents:A.students.length,message:"Supabase answered the table check with an error — the saved key may have been rejected. Re-save the Project URL and anon key, then try again."});let C=await Kt(A,g);await sbRefreshLocks(A);let t=A.students.map((l)=>iU(A,l)),{status:d,detail:N}=await oU(g,t);if(d>=200&&d<300)return I({configured:!0,reachable:!0,status:"synced",synced:t.length,totalStudents:A.students.length,message:`Synced ${t.length} student profiles to Supabase (table: stc_students).`+(C>0?` ${C} profile${C===1?"":"s"} seeded from Supabase into this browser — their password is their username + 123.`:"")});if(d===401||d===403)return I({configured:!0,reachable:!0,status:"rls-denied",synced:0,totalStudents:A.students.length,message:"Supabase refused the write — the stc_students table's policies do not allow the publishable key to write yet. Run the setup SQL (it adds the policies), then press Sync again.",sql:Ai});return I({configured:!0,reachable:!0,status:"error",synced:0,totalStudents:A.students.length,message:`The Supabase sync failed (HTTP ${d||"network error"}). ${N}`.trim()})}function MU(A){let g=A.supabase;if(!g||!g.projectUrl)return{configured:!1,projectUrl:null,hasAnonKey:!1,anonKeyPreview:null,updatedAt:null,lastSyncAt:null,lastSyncCount:null,lastSyncStatus:null,createTableSql:Ai};let M=g.anonKey??"";return{configured:Boolean(g.projectUrl&&M),projectUrl:g.projectUrl,hasAnonKey:Boolean(M),anonKeyPreview:M?`${M.slice(0,8)}…${M.slice(-4)}`:null,updatedAt:g.updatedAt,lastSyncAt:g.lastSyncAt,lastSyncCount:g.lastSyncCount??null,lastSyncStatus:g.lastSyncStatus??null,createTableSql:Ai}}var ov={html:{title:"HTML5 Complete Master Notes & Projects",fileName:"html-notes.pdf",pages:35},css:{title:"CSS3 & Responsive Design Complete Master Notes & Projects",fileName:"css-notes.pdf",pages:42},js:{title:"JavaScript ES6+ & DOM Complete Master Notes & Projects",fileName:"js-notes.pdf",pages:33},php:{title:"PHP Notes - 29 Topics (Roman English)",fileName:"php-notes.pdf",pages:109}},IU=new Map;function iw(A){let g=ov[A];return{available:!0,url:(window.__stcBase||"")+"assets/notes/"+g.fileName,title:g.title,fileName:g.fileName,pages:g.pages}}var Q={async adminLogin(A){let g=A.username.trim().toLowerCase();if(g===gv&&A.password===Mv)return{ok:!0,username:g};return{ok:!1,username:null}},async listStudents(A){await sbEnsure();let g=tA();await sbRefreshLocks(g);let M=gU(g.loginLogs);return{students:[...g.students].sort((D,n)=>D.id-n.id).map((D)=>Tt(D,M.get(D.username.toLowerCase())??0))}},async getAdminStats(A){await sbEnsure();let g=tA();await sbRefreshLocks(g);let{students:M,loginLogs:I}=g,D=new Date,n=new Date(D.getFullYear(),D.getMonth(),D.getDate()),i=new Date(n.getTime()-518400000),w=M.filter((t)=>t.lastLoginAt!==null).length,C=(t)=>new Set(t.map((d)=>d.username.toLowerCase())).size;return{totalStudents:M.length,totalLogins:C(I),loginsToday:C(I.filter((t)=>new Date(t.at)>=n)),loginsThisWeek:C(I.filter((t)=>new Date(t.at)>=i)),activeStudents:w,neverLoggedIn:M.length-w,newThisMonth:M.filter((t)=>{let d=new Date(t.createdAt);return d.getFullYear()===D.getFullYear()&&d.getMonth()===D.getMonth()}).length,assignmentsDoneByUsers:g.userProgress.length,activeTodaySeconds:A.today?g.daily.filter((t)=>t.day===A.today).reduce((t,d)=>t+d.activeSeconds,0):0,devicesBound:M.filter((t)=>t.role!=="admin"&&t.isExempt!==1&&Boolean(t.boundDeviceId)).length,devicesReady:M.filter((t)=>t.role!=="admin"&&t.isExempt!==1&&!t.boundDeviceId).length}},async addStudent(A){let g=tA(),M=A.username.trim().toLowerCase();if(g.students.some((D)=>D.username.toLowerCase()===M))throw Error("This username is already taken by another student — please choose a different username.");let I={id:xD(g),name:A.name.trim(),username:A.username.trim(),password:A.password,role:A.role??"student",phone:A.phone?A.phone:null,course:A.course?A.course:null,createdAt:new Date().toISOString(),lastLoginAt:null,boundDeviceId:null,boundDeviceLabel:null,boundAt:null,importedCompleted:null,importedPercentage:null,isExempt:0};return g.students.push(I),jA(g),XM(I.username),{ok:!0,student:Tt(I)}},async updateStudent(A){let g=tA(),M=g.students.find((n)=>n.id===A.id);if(!M)throw Error("This student record was not found.");let I=A.username.trim().toLowerCase();if(g.students.some((n)=>n.id!==A.id&&n.username.toLowerCase()===I))throw Error("This username is already taken by another student — please choose a different username.");if(M.name=A.name.trim(),M.username=A.username.trim(),A.password)M.password=A.password;M.role=A.role??M.role??"student",M.phone=A.phone?A.phone:null,M.course=A.course===void 0?M.course:A.course?A.course:null,jA(g),XM(M.username);let D=gU(g.loginLogs);return{ok:!0,student:Tt(M,D.get(M.username.toLowerCase())??0)}},async changeStudentPassword(A){let g=tA(),M=TA(A.username),I=g.students.find((D)=>TA(D.username)===M);if(!I)throw Error("This student account was not found.");if(I.password!==A.currentPassword)throw Error("The current password is incorrect.");if(A.newPassword.length<4)throw Error("The new password must be at least 4 characters long.");if(A.newPassword===A.currentPassword)throw Error("The new password must be different from the current password.");return I.password=A.newPassword,jA(g),{ok:!0}},async deleteStudent(A){let g=tA();return g.students=g.students.filter((M)=>M.id!==A.id),jA(g),{ok:!0}},async resetStudentDeviceLock(A){let g=tA(),M=g.students.find((I)=>I.id===A.id);if(M)M.boundDeviceId=null,M.boundDeviceLabel=null,M.boundAt=null,jA(g),await XM(M.username);return{ok:!0}},async bindStudentDevice(A){let g=tA(),M=g.students.find((I)=>I.id===A.id);if(M&&M.role!=="admin"&&M.isExempt!==1)M.boundDeviceId=A.deviceId,M.boundDeviceLabel=A.deviceLabel?A.deviceLabel:null,M.boundAt=new Date().toISOString(),jA(g),await XM(M.username);return{ok:!0}},async resetAllDeviceLocks(A){let g=tA();await sbRefreshLocks(g);for(let M of g.students)M.boundDeviceId=null,M.boundDeviceLabel=null,M.boundAt=null;jA(g);try{let M=g.supabase;if(M&&M.projectUrl&&M.anonKey&&g.students.length)await oU(M,g.students.map((I)=>iU(g,I)))}catch{}return{ok:!0}},async studentLogin(A){await sbEnsure();let g=tA(),M=g.supabase;if(M&&M.projectUrl&&M.anonKey&&!g.students.some((d)=>TA(d.username)===TA(A.username)))await Kt(g,M);await sbRefreshLocks(g);let I=120000,D=(d,N,l)=>{let U=d.toLowerCase(),j=[...g.loginLogs].reverse().find((m)=>m.username.toLowerCase()===U);if(j&&l.getTime()-new Date(j.at).getTime()<I)return;g.loginLogs.push({id:xD(g),username:d,name:N,at:l.toISOString()})},n=(d,N,l)=>{let U={id:xD(g),username:TA(d),name:N,startedAt:l.toISOString(),lastSeenAt:l.toISOString(),endedAt:null};return g.sessions.push(U),U.id};if(g.students.length===0){let d=new Date;D(A.username,A.username,d);let N=n(A.username,A.username,d);return jA(g),{ok:!0,mode:"open",name:A.username,username:A.username,sessionId:N}}let i=A.username.trim().toLowerCase(),w=g.students.find((d)=>d.username.toLowerCase()===i&&d.password!==""&&d.password===A.password);if(!w)return{ok:!1,mode:"invalid",name:null,username:null,sessionId:null};let C=new Date;if(w.role!=="admin"&&w.isExempt!==1){if(w.boundDeviceId&&A.deviceId&&A.deviceId!==w.boundDeviceId)return{ok:!1,mode:"locked",name:null,username:null,sessionId:null};if(!w.boundDeviceId&&A.deviceId)w.boundDeviceId=A.deviceId,w.boundDeviceLabel=A.deviceLabel?A.deviceLabel:null,w.boundAt=C.toISOString()}w.lastLoginAt=C.toISOString(),D(w.username,w.name,C);let t=n(w.username,w.name,C);jA(g);await XM(w.username);return{ok:!0,mode:"student",name:w.name,username:w.username,sessionId:t}},async heartbeatSession(A){let g=tA(),M=TA(A.username),I=g.sessions.find((i)=>i.id===A.sessionId),D=new Date;if(I&&I.username===M&&!I.endedAt){let i=Math.max(0,Math.min(120,Math.floor((D.getTime()-new Date(I.lastSeenAt).getTime())/1000)));if(i>0){let w=g.daily.find((C)=>C.username===M&&C.day===A.day);if(w)w.activeSeconds+=i;else g.daily.push({username:M,day:A.day,activeSeconds:i})}I.lastSeenAt=D.toISOString(),jA(g)}let n=g.daily.filter((i)=>i.username===M);return{ok:!0,todayActiveSeconds:n.find((i)=>i.day===A.day)?.activeSeconds??0,totalActiveSeconds:n.reduce((i,w)=>i+w.activeSeconds,0)}},async endSession(A){let g=tA(),M=g.sessions.find((I)=>I.id===A.sessionId);if(M)M.endedAt=new Date().toISOString(),jA(g);return{ok:!0}},async getUserHistory(A){await sbEnsure();let g=tA();await sbRefreshLocks(g);let M=[...g.students].sort((u,c)=>u.id-c.id),I=[...g.loginLogs].sort((u,c)=>c.id-u.id),D=g.userProgress,n=[...g.taskHistory].sort((u,c)=>c.id-u.id).slice(0,1000),i=g.daily,[w=1970,C=1,t=1]=A.today.split("-").map(Number),d=new Date(w,C-1,t-6),N=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`,l=new Map,U=new Set;for(let u of M){let c=TA(u.username);l.set(c,u.name),U.add(c)}for(let u of I){let c=TA(u.username);if(!l.has(c))l.set(c,u.name)}let j=new Set(l.keys());for(let u of D)j.add(u.username);for(let u of i)j.add(u.username);for(let u of n)j.add(u.username);let m=[...j].map((u)=>{let c=D.filter((y)=>y.username===u).map((y)=>y.taskKey).filter((y)=>$n.has(y)),a=new Set(c),s=pD.map((y)=>({categoryId:y.id,title:y.title,done:y.tasks.filter((K)=>a.has(K.key)).length,total:y.tasks.length})).filter((y)=>y.done>0),b=I.filter((y)=>TA(y.username)===u),L=i.filter((y)=>y.username===u).sort((y,K)=>y.day<K.day?1:-1),z=M.find((y)=>TA(y.username)===u),eff=a.size>0?a.size:(z?.importedCompleted??0);return{username:u,name:l.get(u)??u,registered:U.has(u),assignmentsDone:eff,assignmentsTotal:qM,assignmentsPct:qM>0?Math.min(100,Math.round(eff/qM*100)):0,byCategory:s,recentTasks:n.filter((y)=>y.username===u).slice(0,10).map((y)=>({taskKey:y.taskKey,taskName:y.taskName,categoryTitle:y.categoryTitle,action:y.action,at:y.at})),loginCount:b.length,lastLoginAt:z?.lastLoginAt?z.lastLoginAt:b[0]?b[0].at:null,activeTodaySeconds:L.find((y)=>y.day===A.today)?.activeSeconds??0,activeLast7DaysSeconds:L.filter((y)=>y.day>=N&&y.day<=A.today).reduce((y,K)=>y+K.activeSeconds,0),activeTotalSeconds:L.reduce((y,K)=>y+K.activeSeconds,0),daily:L.slice(0,7).map((y)=>({day:y.day,activeSeconds:y.activeSeconds})),recentLogins:b.slice(0,10).map((y)=>({at:y.at}))}});return m.sort((u,c)=>c.assignmentsDone-u.assignmentsDone||c.activeTotalSeconds-u.activeTotalSeconds||u.name.localeCompare(c.name)),{users:m,sharedCompleted:g.sharedProgress.length,totalTasks:qM}},async listLoginLogs(A){let g=tA();return{logs:[...g.loginLogs].sort((I,D)=>D.id-I.id).slice(0,A.limit??100).map((I)=>({id:I.id,username:I.username,name:I.name,at:I.at})),total:new Set(g.loginLogs.map((I)=>I.username.toLowerCase())).size}},async getCatalog(A){let g=tA();if(A.username){let ok=await stcPullProgress(g,A.username);g=tA();if(ok)XM(A.username)}let M=g.sharedProgress.filter((D)=>$n.has(D)),I=M;if(A.username){let D=TA(A.username);I=g.userProgress.filter((n)=>n.username===D).map((n)=>n.taskKey).filter((n)=>$n.has(n))}return{categories:pD,total:qM,completedKeys:M,myCompletedKeys:I,filePaths:Av}},async getTaskFile(A){let g=ww[A.path];if(g===void 0)throw Error(`Assignment file not found: ${A.path}`);let M=A.path.split("/").pop()??A.path,I=A.path.toLowerCase().endsWith(".txt")?nv(M,g):Dv(A.path,g);return{path:A.path,name:M,html:I}},async getTaskFileSource(A){let g=ww[A.path];if(g===void 0)throw Error(`Assignment file not found: ${A.path}`);return{name:A.path.split("/").pop()??A.path,content:stcCssSpacing(A.path,Lt(g)),mime:A.path.toLowerCase().endsWith(".txt")?"text/plain;charset=utf-8":"text/html;charset=utf-8"}},async seedHtmlNotes(A){return{ok:!0,seeded:!1}},async getHtmlNotes(A){return iw("html")},async seedCssNotes(A){return{ok:!0,seeded:!1}},async getCssNotes(A){return iw("css")},async seedJsNotes(A){return{ok:!0,seeded:!1}},async getJsNotes(A){return iw("js")},async seedPhpNotes(A){return{ok:!0,seeded:!1}},async getPhpNotes(A){return iw("php")},async setTaskProgress(A){if(!$n.has(A.taskKey))throw Error(`Unknown task key: ${A.taskKey}`);let g=tA();if(A.completed){if(!g.sharedProgress.includes(A.taskKey))g.sharedProgress.push(A.taskKey)}else g.sharedProgress=g.sharedProgress.filter((I)=>I!==A.taskKey);let M=A.username?TA(A.username):"";if(M){let I=DU.get(A.taskKey),D=g.userProgress.some((n)=>n.username===M&&n.taskKey===A.taskKey);if(A.completed&&!D)g.userProgress.push({username:M,taskKey:A.taskKey,completedAt:new Date().toISOString()}),g.taskHistory.push({id:xD(g),username:M,taskKey:A.taskKey,taskName:I?.name??A.taskKey,categoryTitle:I?.categoryTitle??null,action:"completed",at:new Date().toISOString()});else if(!A.completed&&D)g.userProgress=g.userProgress.filter((n)=>!(n.username===M&&n.taskKey===A.taskKey)),g.taskHistory.push({id:xD(g),username:M,taskKey:A.taskKey,taskName:I?.name??A.taskKey,categoryTitle:I?.categoryTitle??null,action:"pending",at:new Date().toISOString()})}if(jA(g),M)XM(M);return{ok:!0}},async resetProgress(A){let g=tA();if(A.username){let M=TA(A.username),I=g.userProgress.filter((i)=>i.username===M);g.userProgress=g.userProgress.filter((i)=>i.username!==M);let D=new Set(g.userProgress.map((i)=>i.taskKey)),n=new Set(I.map((i)=>i.taskKey).filter((i)=>!D.has(i)));g.sharedProgress=g.sharedProgress.filter((i)=>!n.has(i));let st=g.students.find((i)=>TA(i.username)===M);if(st)st.importedCompleted=0,st.importedPercentage=0;jA(g),XM(M)}else g.sharedProgress=[],g.userProgress=[],jA(g);return{ok:!0}},async importProgress(A){let g=[...new Set(A.completedKeys)].filter((D)=>$n.has(D)),M=tA(),I=new Date().toISOString();if(A.username){let D=TA(A.username);M.userProgress=M.userProgress.filter((n)=>n.username!==D);for(let n of g)if(M.userProgress.push({username:D,taskKey:n,completedAt:I}),!M.sharedProgress.includes(n))M.sharedProgress.push(n);let st=M.students.find((i)=>TA(i.username)===D);if(st)st.importedCompleted=g.length,st.importedPercentage=qM>0?Math.round(g.length/qM*100):0;jA(M),XM(D)}else M.sharedProgress=[...g],M.userProgress=[],jA(M);return{ok:!0,imported:g.length}},async getSupabaseConfig(A){return MU(tA())},async saveSupabaseConfig(A){let g=A.projectUrl.trim(),M=A.anonKey.trim(),I;try{I=new URL(g)}catch{throw Error("That Project URL is not a valid URL — copy it exactly from Supabase: Project Settings → API → Project URL.")}if(I.protocol!=="https:")throw Error("The Supabase Project URL must start with https://");if(g.length<12)throw Error("Please paste the full Supabase Project URL.");if(M.length<10)throw Error("Please paste the full anon / publishable key.");await sbEnsure();let D=tA(),n=D.supabase;return D.supabase={projectUrl:g,anonKey:M,updatedAt:new Date().toISOString(),lastSyncAt:n?.lastSyncAt??null,lastSyncCount:n?.lastSyncCount??null,lastSyncStatus:n?.lastSyncStatus??null},D.supabaseCleared=!1,D.supabaseSeeded=n&&n.projectUrl===g&&n.anonKey===M?D.supabaseSeeded:!1,jA(D),await Kt(D,D.supabase),MU(D)},async clearSupabaseConfig(A){await sbEnsure();let g=tA();return g.supabase=null,g.supabaseCleared=!0,jA(g),{ok:!0}},async syncProfilesToSupabase(A){await sbEnsure();return iv(tA())}};var gi={roadmap_assignments:{title:"JavaScript Core Roadmap Masterclass",badge:"Full Syllabus (Task 1 to 21)",objective:"Comprehensive roadmap tasks covering JS output methods, variables, arithmetic operators, if-else conditions, and logical comparisons.",steps:["Open this master guide to view all 21 tasks organized sequentially.","Each task card features detailed requirements, expected outputs, and expandable hint boxes.","Complete each assignment file in VS Code or your browser to master JavaScript fundamentals."],code:`// All 21 JavaScript Core Roadmap Tasks
+function pt(A){return{apikey:A.anonKey,Authorization:`Bearer ${A.anonKey}`}}function iU(A,g){let K=[...new Set(A.userProgress.filter((n)=>n.username===TA(g.username)&&$n.has(n.taskKey)).map((n)=>n.taskKey))],M=K.length,I=M>0?M:g.importedCompleted??0,D=qM>0?Math.round(I/qM*100):0,R={username:g.username,name:g.name,role:g.role??"student",created_at:g.createdAt,last_login_at:g.lastLoginAt,completed_count:I,percentage:D,device_id:g.boundDeviceId??null,device_info:stcJoinDeviceInfo(g.boundDeviceLabel??null,K),device_locked_at:g.boundAt??null,is_locked:Boolean(g.boundDeviceId),is_exempt:g.isExempt===1,synced_at:new Date().toISOString()};if(!M&&(g.importedCompleted??0)>0)delete R.device_info;return R}async function oU(A,g){let M=A.projectUrl.replace(/\/+$/,"");try{let I=await fetch(`${M}/rest/v1/${Bt}?on_conflict=username`,{method:"POST",headers:{...pt(A),"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(g),signal:typeof AbortSignal<"u"&&AbortSignal.timeout?AbortSignal.timeout(6000):void 0}),D=I.ok?"":(await I.text()).slice(0,300);return{status:I.status,detail:D}}catch(I){return{status:0,detail:(I instanceof Error?I.message:String(I)).replaceAll(A.anonKey,"[key]").slice(0,300)}}}function XM(A){try{let g=tA(),M=g.supabase;if(!M||!M.projectUrl||!M.anonKey)return Promise.resolve();let I=g.students.find((D)=>TA(D.username)===TA(A));if(!I)return Promise.resolve();return oU(M,[iU(g,I)]).catch(()=>{return})}catch{return Promise.resolve()}}async function sbRefreshLocks(A){try{let g=A.supabase;if(!g||!g.projectUrl||!g.anonKey||A.supabaseCleared)return A;let M=g.projectUrl.replace(/\/+$/,""),I=await fetch(`${M}/rest/v1/${Bt}?select=username,device_id,device_info,device_locked_at,is_locked,is_exempt,last_login_at,completed_count,percentage,synced_at&limit=1000`,{headers:pt(g),signal:typeof AbortSignal<"u"&&AbortSignal.timeout?AbortSignal.timeout(6000):void 0});if(!I.ok)return A;let D=await I.json();if(!Array.isArray(D))return A;let n=new Map(D.filter((x)=>x&&x.username).map((x)=>[TA(x.username),x])),i=!1;for(let w of A.students){let C=n.get(TA(w.username));if(!C)continue;let P=stcSplitDeviceInfo(C.device_info),t=C.is_locked&&!C.is_exempt&&C.device_id?C.device_id:null,d=t?P.label:C.is_exempt?P.label??w.boundDeviceLabel??null:null,N=t?C.device_locked_at??null:null,l=C.is_exempt?1:0;if((w.boundDeviceId??null)!==t||(w.boundDeviceLabel??null)!==d||(w.boundAt??null)!==N||(w.isExempt??0)!==l)w.boundDeviceId=t,w.boundDeviceLabel=d,w.boundAt=N,w.isExempt=l,i=!0;if(C.last_login_at&&(!w.lastLoginAt||new Date(C.last_login_at)>new Date(w.lastLoginAt)))w.lastLoginAt=C.last_login_at,i=!0;if(typeof C.completed_count==="number"&&(w.importedCompleted??null)!==C.completed_count)w.importedCompleted=C.completed_count,w.importedPercentage=typeof C.percentage==="number"?C.percentage:w.importedPercentage??null,i=!0;if(P.keys.length&&stcMergeRemoteKeys(A,w.username,P.keys,C.synced_at||null)>0)i=!0}if(i)jA(A);return A}catch{return A}}async function Kt(A,g){let M=g.projectUrl.replace(/\/+$/,""),I;try{let i=await fetch(`${M}/rest/v1/${Bt}?select=username,name,role,created_at,last_login_at,completed_count,percentage,device_id,device_info,device_locked_at,is_locked,is_exempt,synced_at&limit=1000`,{headers:pt(g)});if(!i.ok)return-1;I=await i.json()}catch{return-1}let D=new Set(A.students.map((i)=>TA(i.username))),n=0;for(let i of I){if(!i.username||TA(i.username)==="faiz"||TA(i.username).indexOf("__stc_")===0||D.has(TA(i.username)))continue;D.add(TA(i.username));let w=Boolean(i.is_locked&&!i.is_exempt&&i.device_id);A.students.push({id:xD(A),name:i.name||i.username,username:i.username,password:TA(i.username)+"123",role:i.role==="mentor"||i.role==="admin"?i.role:"student",phone:null,course:null,createdAt:i.created_at??new Date().toISOString(),lastLoginAt:i.last_login_at??null,boundDeviceId:w?i.device_id:null,boundDeviceLabel:w?stcSplitDeviceInfo(i.device_info).label:i.is_exempt?stcSplitDeviceInfo(i.device_info).label:null,boundAt:w?i.device_locked_at:null,importedCompleted:typeof i.completed_count==="number"?i.completed_count:null,importedPercentage:typeof i.percentage==="number"?i.percentage:null,isExempt:i.is_exempt?1:0}),stcMergeRemoteKeys(A,i.username,stcSplitDeviceInfo(i.device_info).keys,i.synced_at||null),n+=1}A.supabaseSeeded=!0,jA(A);return n}var sbSeedP=null;function sbEnsure(){if(sbSeedP)return sbSeedP;let A=tA();if(A.supabaseSeeded||A.supabaseCleared||!A.supabase||!A.supabase.projectUrl||!A.supabase.anonKey)return sbSeedP=Promise.resolve(),sbSeedP;return sbSeedP=Kt(A,A.supabase).catch(()=>-1),sbSeedP}sbEnsure();async function iv(A){let g=A.supabase,M=(l,U)=>{if(!g)return;g.lastSyncAt=new Date().toISOString(),g.lastSyncCount=U,g.lastSyncStatus=l,jA(A)},I=(l)=>(M(l.status,l.synced),{ok:!0,sql:null,...l});if(!g||!g.projectUrl||!g.anonKey)return I({configured:!1,reachable:!1,status:"not-configured",synced:0,totalStudents:A.students.length,message:"No Supabase details are saved yet — save the Project URL and anon key in the Supabase Setup panel first.",sql:Ai});let D=g.projectUrl.replace(/\/+$/,""),n=!1;try{n=(await fetch(`${D}/auth/v1/health`,{headers:{apikey:g.anonKey}})).ok}catch{n=!1}if(!n)return I({configured:!0,reachable:!1,status:"unreachable",synced:0,totalStudents:A.students.length,message:"The Supabase project could not be reached with the saved details — check the Project URL and anon key in the Supabase Setup panel."});let i=!1,w=!1;try{let l=await fetch(`${D}/rest/v1/${Bt}?select=username&limit=1`,{headers:pt(g)});if(l.status===404)i=!0;else if(!l.ok)w=!0}catch{w=!0}if(i)return I({configured:!0,reachable:!0,status:"table-missing",synced:0,totalStudents:A.students.length,message:"Connected to Supabase, but the stc_students table does not exist yet. Paste the setup SQL into your Supabase project's SQL Editor and run it once, then press Sync again.",sql:Ai});if(w)return I({configured:!0,reachable:!0,status:"error",synced:0,totalStudents:A.students.length,message:"Supabase answered the table check with an error — the saved key may have been rejected. Re-save the Project URL and anon key, then try again."});let C=await Kt(A,g);await sbRefreshLocks(A);let t=A.students.map((l)=>iU(A,l)),{status:d,detail:N}=await oU(g,t);if(d>=200&&d<300)return I({configured:!0,reachable:!0,status:"synced",synced:t.length,totalStudents:A.students.length,message:`Synced ${t.length} student profiles to Supabase (table: stc_students).`+(C>0?` ${C} profile${C===1?"":"s"} seeded from Supabase into this browser — their password is their username + 123.`:"")});if(d===401||d===403)return I({configured:!0,reachable:!0,status:"rls-denied",synced:0,totalStudents:A.students.length,message:"Supabase refused the write — the stc_students table's policies do not allow the publishable key to write yet. Run the setup SQL (it adds the policies), then press Sync again.",sql:Ai});return I({configured:!0,reachable:!0,status:"error",synced:0,totalStudents:A.students.length,message:`The Supabase sync failed (HTTP ${d||"network error"}). ${N}`.trim()})}function MU(A){let g=A.supabase;if(!g||!g.projectUrl)return{configured:!1,projectUrl:null,hasAnonKey:!1,anonKeyPreview:null,updatedAt:null,lastSyncAt:null,lastSyncCount:null,lastSyncStatus:null,createTableSql:Ai};let M=g.anonKey??"";return{configured:Boolean(g.projectUrl&&M),projectUrl:g.projectUrl,hasAnonKey:Boolean(M),anonKeyPreview:M?`${M.slice(0,8)}…${M.slice(-4)}`:null,updatedAt:g.updatedAt,lastSyncAt:g.lastSyncAt,lastSyncCount:g.lastSyncCount??null,lastSyncStatus:g.lastSyncStatus??null,createTableSql:Ai}}var ov={html:{title:"HTML5 Complete Master Notes & Projects",fileName:"html-notes.pdf",pages:35},css:{title:"CSS3 & Responsive Design Complete Master Notes & Projects",fileName:"css-notes.pdf",pages:42},js:{title:"JavaScript ES6+ & DOM Complete Master Notes & Projects",fileName:"js-notes.pdf",pages:33},php:{title:"PHP Notes - 29 Topics (Roman English)",fileName:"php-notes.pdf",pages:109}},IU=new Map;function iw(A){let g=ov[A];return{available:!0,url:(window.__stcBase||"")+"assets/notes/"+g.fileName,title:g.title,fileName:g.fileName,pages:g.pages}}var Q={async adminLogin(A){let g=A.username.trim().toLowerCase();if(g===gv&&A.password===Mv)return{ok:!0,username:g};return{ok:!1,username:null}},async listStudents(A){await sbEnsure();let g=tA();await sbRefreshLocks(g);let M=gU(g.loginLogs);return{students:[...g.students].sort((D,n)=>D.id-n.id).map((D)=>Tt(D,M.get(D.username.toLowerCase())??0))}},async getAdminStats(A){await sbEnsure();let g=tA();await sbRefreshLocks(g);let{students:M,loginLogs:I}=g,D=new Date,n=new Date(D.getFullYear(),D.getMonth(),D.getDate()),i=new Date(n.getTime()-518400000),w=M.filter((t)=>t.lastLoginAt!==null).length,C=(t)=>new Set(t.map((d)=>d.username.toLowerCase())).size;return{totalStudents:M.length,totalLogins:C(I),loginsToday:C(I.filter((t)=>new Date(t.at)>=n)),loginsThisWeek:C(I.filter((t)=>new Date(t.at)>=i)),activeStudents:w,neverLoggedIn:M.length-w,newThisMonth:M.filter((t)=>{let d=new Date(t.createdAt);return d.getFullYear()===D.getFullYear()&&d.getMonth()===D.getMonth()}).length,assignmentsDoneByUsers:g.userProgress.length,activeTodaySeconds:A.today?g.daily.filter((t)=>t.day===A.today).reduce((t,d)=>t+d.activeSeconds,0):0,devicesBound:M.filter((t)=>t.role!=="admin"&&t.isExempt!==1&&Boolean(t.boundDeviceId)).length,devicesReady:M.filter((t)=>t.role!=="admin"&&t.isExempt!==1&&!t.boundDeviceId).length}},async addStudent(A){let g=tA(),M=A.username.trim().toLowerCase();if(g.students.some((D)=>D.username.toLowerCase()===M))throw Error("This username is already taken by another student — please choose a different username.");let I={id:xD(g),name:A.name.trim(),username:A.username.trim(),password:A.password,role:A.role??"student",phone:A.phone?A.phone:null,course:A.course?A.course:null,createdAt:new Date().toISOString(),lastLoginAt:null,boundDeviceId:null,boundDeviceLabel:null,boundAt:null,importedCompleted:null,importedPercentage:null,isExempt:0};return g.students.push(I),jA(g),XM(I.username),{ok:!0,student:Tt(I)}},async updateStudent(A){let g=tA(),M=g.students.find((n)=>n.id===A.id);if(!M)throw Error("This student record was not found.");let I=A.username.trim().toLowerCase();if(g.students.some((n)=>n.id!==A.id&&n.username.toLowerCase()===I))throw Error("This username is already taken by another student — please choose a different username.");if(M.name=A.name.trim(),M.username=A.username.trim(),A.password)M.password=A.password;M.role=A.role??M.role??"student",M.phone=A.phone?A.phone:null,M.course=A.course===void 0?M.course:A.course?A.course:null,jA(g),XM(M.username);let D=gU(g.loginLogs);return{ok:!0,student:Tt(M,D.get(M.username.toLowerCase())??0)}},async changeStudentPassword(A){let g=tA(),M=TA(A.username),I=g.students.find((D)=>TA(D.username)===M);if(!I)throw Error("This student account was not found.");if(I.password!==A.currentPassword)throw Error("The current password is incorrect.");if(A.newPassword.length<4)throw Error("The new password must be at least 4 characters long.");if(A.newPassword===A.currentPassword)throw Error("The new password must be different from the current password.");return I.password=A.newPassword,jA(g),{ok:!0}},async deleteStudent(A){let g=tA();return g.students=g.students.filter((M)=>M.id!==A.id),jA(g),{ok:!0}},async resetStudentDeviceLock(A){let g=tA(),M=g.students.find((I)=>I.id===A.id);if(M)M.boundDeviceId=null,M.boundDeviceLabel=null,M.boundAt=null,jA(g),await XM(M.username);return{ok:!0}},async bindStudentDevice(A){let g=tA(),M=g.students.find((I)=>I.id===A.id);if(M&&M.role!=="admin"&&M.isExempt!==1)M.boundDeviceId=A.deviceId,M.boundDeviceLabel=A.deviceLabel?A.deviceLabel:null,M.boundAt=new Date().toISOString(),jA(g),await XM(M.username);return{ok:!0}},async resetAllDeviceLocks(A){let g=tA();await sbRefreshLocks(g);for(let M of g.students)M.boundDeviceId=null,M.boundDeviceLabel=null,M.boundAt=null;jA(g);try{let M=g.supabase;if(M&&M.projectUrl&&M.anonKey&&g.students.length)await oU(M,g.students.map((I)=>iU(g,I)))}catch{}return{ok:!0}},async studentLogin(A){await sbEnsure();let g=tA(),M=g.supabase;if(M&&M.projectUrl&&M.anonKey&&!g.students.some((d)=>TA(d.username)===TA(A.username)))await Kt(g,M);await sbRefreshLocks(g);let I=120000,D=(d,N,l)=>{let U=d.toLowerCase(),j=[...g.loginLogs].reverse().find((m)=>m.username.toLowerCase()===U);if(j&&l.getTime()-new Date(j.at).getTime()<I)return;g.loginLogs.push({id:xD(g),username:d,name:N,at:l.toISOString()})},n=(d,N,l)=>{let U={id:xD(g),username:TA(d),name:N,startedAt:l.toISOString(),lastSeenAt:l.toISOString(),endedAt:null};return g.sessions.push(U),U.id};if(g.students.length===0){let d=new Date;D(A.username,A.username,d);let N=n(A.username,A.username,d);return jA(g),{ok:!0,mode:"open",name:A.username,username:A.username,sessionId:N}}let i=A.username.trim().toLowerCase(),w=g.students.find((d)=>d.username.toLowerCase()===i&&d.password!==""&&d.password===A.password);if(!w)return{ok:!1,mode:"invalid",name:null,username:null,sessionId:null};let C=new Date;if(w.role!=="admin"&&w.isExempt!==1){if(w.boundDeviceId&&A.deviceId&&A.deviceId!==w.boundDeviceId)return{ok:!1,mode:"locked",name:null,username:null,sessionId:null};if(!w.boundDeviceId&&A.deviceId)w.boundDeviceId=A.deviceId,w.boundDeviceLabel=A.deviceLabel?A.deviceLabel:null,w.boundAt=C.toISOString()}w.lastLoginAt=C.toISOString(),D(w.username,w.name,C);let t=n(w.username,w.name,C);jA(g);await XM(w.username);return{ok:!0,mode:"student",name:w.name,username:w.username,sessionId:t}},async heartbeatSession(A){let g=tA(),M=TA(A.username),I=g.sessions.find((i)=>i.id===A.sessionId),D=new Date;if(I&&I.username===M&&!I.endedAt){let i=Math.max(0,Math.min(120,Math.floor((D.getTime()-new Date(I.lastSeenAt).getTime())/1000)));if(i>0){let w=g.daily.find((C)=>C.username===M&&C.day===A.day);if(w)w.activeSeconds+=i;else g.daily.push({username:M,day:A.day,activeSeconds:i})}I.lastSeenAt=D.toISOString(),jA(g)}let n=g.daily.filter((i)=>i.username===M);return{ok:!0,todayActiveSeconds:n.find((i)=>i.day===A.day)?.activeSeconds??0,totalActiveSeconds:n.reduce((i,w)=>i+w.activeSeconds,0)}},async endSession(A){let g=tA(),M=g.sessions.find((I)=>I.id===A.sessionId);if(M)M.endedAt=new Date().toISOString(),jA(g);return{ok:!0}},async getUserHistory(A){await sbEnsure();let g=tA();await sbRefreshLocks(g);let M=[...g.students].sort((u,c)=>u.id-c.id),I=[...g.loginLogs].sort((u,c)=>c.id-u.id),D=g.userProgress,n=[...g.taskHistory].sort((u,c)=>c.id-u.id).slice(0,1000),i=g.daily,[w=1970,C=1,t=1]=A.today.split("-").map(Number),d=new Date(w,C-1,t-6),N=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`,l=new Map,U=new Set;for(let u of M){let c=TA(u.username);l.set(c,u.name),U.add(c)}for(let u of I){let c=TA(u.username);if(!l.has(c))l.set(c,u.name)}let j=new Set(l.keys());for(let u of D)j.add(u.username);for(let u of i)j.add(u.username);for(let u of n)j.add(u.username);let m=[...j].map((u)=>{let c=D.filter((y)=>y.username===u).map((y)=>y.taskKey).filter((y)=>$n.has(y)),a=new Set(c),s=pD.map((y)=>({categoryId:y.id,title:y.title,done:y.tasks.filter((K)=>a.has(K.key)).length,total:y.tasks.length})).filter((y)=>y.done>0),b=I.filter((y)=>TA(y.username)===u),L=i.filter((y)=>y.username===u).sort((y,K)=>y.day<K.day?1:-1),z=M.find((y)=>TA(y.username)===u),eff=a.size>0?a.size:(z?.importedCompleted??0);return{username:u,name:l.get(u)??u,registered:U.has(u),assignmentsDone:eff,assignmentsTotal:qM,assignmentsPct:qM>0?Math.min(100,Math.round(eff/qM*100)):0,byCategory:s,recentTasks:n.filter((y)=>y.username===u).slice(0,10).map((y)=>({taskKey:y.taskKey,taskName:y.taskName,categoryTitle:y.categoryTitle,action:y.action,at:y.at})),loginCount:b.length,lastLoginAt:z?.lastLoginAt?z.lastLoginAt:b[0]?b[0].at:null,activeTodaySeconds:L.find((y)=>y.day===A.today)?.activeSeconds??0,activeLast7DaysSeconds:L.filter((y)=>y.day>=N&&y.day<=A.today).reduce((y,K)=>y+K.activeSeconds,0),activeTotalSeconds:L.reduce((y,K)=>y+K.activeSeconds,0),daily:L.slice(0,7).map((y)=>({day:y.day,activeSeconds:y.activeSeconds})),recentLogins:b.slice(0,10).map((y)=>({at:y.at}))}});return m.sort((u,c)=>c.assignmentsDone-u.assignmentsDone||c.activeTotalSeconds-u.activeTotalSeconds||u.name.localeCompare(c.name)),{users:m,sharedCompleted:g.sharedProgress.length,totalTasks:qM}},async listLoginLogs(A){let g=tA();return{logs:[...g.loginLogs].sort((I,D)=>D.id-I.id).slice(0,A.limit??100).map((I)=>({id:I.id,username:I.username,name:I.name,at:I.at})),total:new Set(g.loginLogs.map((I)=>I.username.toLowerCase())).size}},async getCatalog(A){let g=tA();if(A.username){let ok=await stcPullProgress(g,A.username);g=tA();if(ok)XM(A.username)}let M=g.sharedProgress.filter((D)=>$n.has(D)),I=M;if(A.username){let D=TA(A.username);I=g.userProgress.filter((n)=>n.username===D).map((n)=>n.taskKey).filter((n)=>$n.has(n))}return{categories:pD,total:qM,completedKeys:M,myCompletedKeys:I,filePaths:Av}},async getTaskFile(A){let g=ww[A.path];if(g===void 0)throw Error(`Assignment file not found: ${A.path}`);let M=A.path.split("/").pop()??A.path,I=A.path.toLowerCase().endsWith(".txt")?nv(M,g):Dv(A.path,g);return{path:A.path,name:M,html:I}},async getTaskFileSource(A){let g=ww[A.path];if(g===void 0)throw Error(`Assignment file not found: ${A.path}`);return{name:A.path.split("/").pop()??A.path,content:stcCssSpacing(A.path,Lt(g)),mime:A.path.toLowerCase().endsWith(".txt")?"text/plain;charset=utf-8":"text/html;charset=utf-8"}},async seedHtmlNotes(A){return{ok:!0,seeded:!1}},async getHtmlNotes(A){return iw("html")},async seedCssNotes(A){return{ok:!0,seeded:!1}},async getCssNotes(A){return iw("css")},async seedJsNotes(A){return{ok:!0,seeded:!1}},async getJsNotes(A){return iw("js")},async seedPhpNotes(A){return{ok:!0,seeded:!1}},async getPhpNotes(A){return iw("php")},async setTaskProgress(A){if(!$n.has(A.taskKey))throw Error(`Unknown task key: ${A.taskKey}`);let g=tA();if(A.completed){if(!g.sharedProgress.includes(A.taskKey))g.sharedProgress.push(A.taskKey)}else g.sharedProgress=g.sharedProgress.filter((I)=>I!==A.taskKey);let M=A.username?TA(A.username):"";if(M){let I=DU.get(A.taskKey),D=g.userProgress.some((n)=>n.username===M&&n.taskKey===A.taskKey);if(A.completed&&!D)g.userProgress.push({username:M,taskKey:A.taskKey,completedAt:new Date().toISOString()}),g.taskHistory.push({id:xD(g),username:M,taskKey:A.taskKey,taskName:I?.name??A.taskKey,categoryTitle:I?.categoryTitle??null,action:"completed",at:new Date().toISOString()});else if(!A.completed&&D)g.userProgress=g.userProgress.filter((n)=>!(n.username===M&&n.taskKey===A.taskKey)),g.taskHistory.push({id:xD(g),username:M,taskKey:A.taskKey,taskName:I?.name??A.taskKey,categoryTitle:I?.categoryTitle??null,action:"pending",at:new Date().toISOString()})}if(jA(g),M)XM(M);return{ok:!0}},async resetProgress(A){let g=tA();if(A.username){let M=TA(A.username),I=g.userProgress.filter((i)=>i.username===M);g.userProgress=g.userProgress.filter((i)=>i.username!==M);let D=new Set(g.userProgress.map((i)=>i.taskKey)),n=new Set(I.map((i)=>i.taskKey).filter((i)=>!D.has(i)));g.sharedProgress=g.sharedProgress.filter((i)=>!n.has(i));let st=g.students.find((i)=>TA(i.username)===M);if(st)st.importedCompleted=0,st.importedPercentage=0;jA(g),XM(M)}else g.sharedProgress=[],g.userProgress=[],jA(g);return{ok:!0}},async importProgress(A){let g=[...new Set(A.completedKeys)].filter((D)=>$n.has(D)),M=tA(),I=new Date().toISOString();if(A.username){let D=TA(A.username);M.userProgress=M.userProgress.filter((n)=>n.username!==D);for(let n of g)if(M.userProgress.push({username:D,taskKey:n,completedAt:I}),!M.sharedProgress.includes(n))M.sharedProgress.push(n);let st=M.students.find((i)=>TA(i.username)===D);if(st)st.importedCompleted=g.length,st.importedPercentage=qM>0?Math.round(g.length/qM*100):0;jA(M),XM(D)}else M.sharedProgress=[...g],M.userProgress=[],jA(M);return{ok:!0,imported:g.length}},async getSupabaseConfig(A){return MU(tA())},async saveSupabaseConfig(A){let g=A.projectUrl.trim(),M=A.anonKey.trim(),I;try{I=new URL(g)}catch{throw Error("That Project URL is not a valid URL — copy it exactly from Supabase: Project Settings → API → Project URL.")}if(I.protocol!=="https:")throw Error("The Supabase Project URL must start with https://");if(g.length<12)throw Error("Please paste the full Supabase Project URL.");if(M.length<10)throw Error("Please paste the full anon / publishable key.");await sbEnsure();let D=tA(),n=D.supabase;return D.supabase={projectUrl:g,anonKey:M,updatedAt:new Date().toISOString(),lastSyncAt:n?.lastSyncAt??null,lastSyncCount:n?.lastSyncCount??null,lastSyncStatus:n?.lastSyncStatus??null},D.supabaseCleared=!1,D.supabaseSeeded=n&&n.projectUrl===g&&n.anonKey===M?D.supabaseSeeded:!1,jA(D),await Kt(D,D.supabase),MU(D)},async clearSupabaseConfig(A){await sbEnsure();let g=tA();return g.supabase=null,g.supabaseCleared=!0,jA(g),{ok:!0}},async syncProfilesToSupabase(A){await sbEnsure();return iv(tA())}};var gi={roadmap_assignments:{title:"JavaScript Core Roadmap Masterclass",badge:"Full Syllabus (Task 1 to 21)",objective:"Comprehensive roadmap tasks covering JS output methods, variables, arithmetic operators, if-else conditions, and logical comparisons.",steps:["Open this master guide to view all 21 tasks organized sequentially.","Each task card features detailed requirements, expected outputs, and expandable hint boxes.","Complete each assignment file in VS Code or your browser to master JavaScript fundamentals."],code:`// All 21 JavaScript Core Roadmap Tasks
 // Open roadmap_assignments.html for the complete interactive guide!`,tip:"Use the hints whenever you want a thinking clue on how to write the logic for any task.",path:"Javascript assignments/roadmap_assignments.html"},"task0-0":{title:"Task 0-0: 100 JS Beginner Fundamentals Explorer",badge:"100 Fundamentals & Output Methods",objective:"Master 100 beginner challenges: HTML outputs, document.write, variable manipulation, arithmetic operations, string concatenation, and DOM styling.",steps:["Pattern 1 (Output Methods): `document.write('Text')`, `alert('Hello')`.","Pattern 2 (Variables & Strings): `let name = 'Ali'; document.write('Hello ' + name);`.","Pattern 3 (Basic Math): `let sum = a + b; let diff = a - b;`.","Pattern 4 (DOM Modification): `document.getElementById('id').innerHTML = 'Updated';`.","Click '\uD83D\uDE80 Open Assignment File' to explore all 100 questions with live search, filters, and individual logic clues!"],code:`// Core Patterns across all 100 Beginner Questions:
 document.write("Hello <br>");
 let name = "Ali"; document.write("My name is " + name);
@@ -37107,7 +37114,14 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
 })();
 </script>
 <script>
-/* STC Developers — Leaderboard, Category Certificates & Daily Streak.
+/* STC Developers — Leaderboard, Category Certificates, Daily Streak,
+   Admin Announcement, Admin Weekly Report, Category Due Dates & phone
+   app install. Announcement / due dates / weekly activity live in three
+   settings rows (__stc_announcement__, __stc_duedates__, __stc_activity__)
+   in the same Supabase stc_students table (JSON in device_info), so no
+   new table or column is needed and every device sees the same notice,
+   dates and report. The main bundle skips __stc_ rows when importing
+   students, and they are filtered out of the leaderboard and report.
    Reads the app's own local database (stc-developers-static-db-v1) and the
    Supabase stc_students table (completed_count) that the app already syncs,
    so rankings work across devices. A student's real progress records on
@@ -37135,6 +37149,318 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
     practical: "Practical Web Projects"
   };
   var CAT_ICONS = { progressive: "🚀", html: "📘", css: "🎨", js: "📙", php: "🐘", mysql: "🗄️", programming: "💻", practical: "🛠️" };
+
+  /* ---------- announcement / due dates / weekly activity / install ---------- */
+  var ANN_ROW = "__stc_announcement__", DUE_ROW = "__stc_duedates__", ACT_ROW = "__stc_activity__";
+  var SEEN_KEY = "stc-developers-announcement-seen-v1";
+  var SETTINGS_CACHE_KEY = "stc-developers-settings-cache-v1";
+  var ACT_SNAP_KEY = "stc-developers-activity-snapshot-v1";
+  var INSTALL_DISMISS_KEY = "stc-developers-install-dismissed-v1";
+  var settings = { announcement: null, dueDates: {} };
+  var settingsLoadedAt = 0, settingsFetching = false, settingsSig = "";
+  var weekly = null, weeklyAt = 0, weeklyFetching = false;
+  var adminStatus = { ann: "", due: "" };
+  var forceAdminRender = false, skipPreserveAnn = false;
+  var deferredInstall = null;
+  try {
+    var cachedSettings = JSON.parse(window.localStorage.getItem(SETTINGS_CACHE_KEY) || "null");
+    if (cachedSettings) {
+      settings.announcement = cachedSettings.announcement || null;
+      settings.dueDates = cachedSettings.dueDates || {};
+      settingsSig = JSON.stringify([settings.announcement, settings.dueDates]);
+    }
+  } catch (e) {}
+  try {
+    if (window.__stcBase) {
+      document.querySelectorAll('link[rel="manifest"],link[rel="apple-touch-icon"]').forEach(function (l) {
+        var h = l.getAttribute("href");
+        if (h && h.indexOf("assets/") === 0) l.setAttribute("href", window.__stcBase + h);
+      });
+    }
+  } catch (e) {}
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    deferredInstall = e;
+    renderInstallPill();
+  });
+  window.addEventListener("appinstalled", function () {
+    deferredInstall = null;
+    var pill = document.getElementById("stc-fx-install");
+    if (pill) pill.remove();
+  });
+
+  function sbCfg(db) {
+    var cfg = (db && db.supabase) || {};
+    return { base: (cfg.projectUrl || SB_URL).replace(/\/+$/, ""), key: cfg.anonKey || SB_KEY };
+  }
+  function sbHeaders(key) { return { apikey: key, Authorization: "Bearer " + key }; }
+  /* Returns the parsed JSON, null when the row does not exist yet, and
+     undefined when the request failed (offline) so callers keep old data. */
+  function fetchSetting(row) {
+    var c = sbCfg(readDb());
+    return fetch(c.base + "/rest/v1/stc_students?select=device_info&username=eq." +
+      encodeURIComponent(row) + "&limit=1", { headers: sbHeaders(c.key) })
+      .then(function (r) { return r.ok ? r.json() : undefined; })
+      .then(function (rows) {
+        if (rows === undefined) return undefined;
+        if (!rows || !rows.length || !rows[0].device_info) return null;
+        try { return JSON.parse(rows[0].device_info); } catch (e) { return null; }
+      })
+      .catch(function () { return undefined; });
+  }
+  function saveSetting(row, name, obj) {
+    var c = sbCfg(readDb());
+    var headers = sbHeaders(c.key);
+    headers["Content-Type"] = "application/json";
+    headers.Prefer = "resolution=merge-duplicates,return=minimal";
+    return fetch(c.base + "/rest/v1/stc_students?on_conflict=username", {
+      method: "POST", headers: headers,
+      body: JSON.stringify([{ username: row, name: name, role: "settings",
+        device_info: JSON.stringify(obj), synced_at: new Date().toISOString() }])
+    }).then(function (r) { return r.ok; }).catch(function () { return false; });
+  }
+  function cacheSettings() {
+    try { window.localStorage.setItem(SETTINGS_CACHE_KEY, JSON.stringify(settings)); } catch (e) {}
+  }
+  function refreshSettings(force) {
+    if (settingsFetching) return;
+    if (!force && Date.now() - settingsLoadedAt < 60000) return;
+    settingsFetching = true;
+    Promise.all([fetchSetting(ANN_ROW), fetchSetting(DUE_ROW)]).then(function (res) {
+      settingsFetching = false;
+      settingsLoadedAt = Date.now();
+      var ann = res[0] === undefined ? settings.announcement
+        : (res[0] && res[0].message ? res[0] : null);
+      var due = res[1] === undefined ? settings.dueDates
+        : (res[1] && typeof res[1] === "object" ? res[1] : {});
+      var sig = JSON.stringify([ann, due]);
+      if (sig !== settingsSig) {
+        settingsSig = sig;
+        settings.announcement = ann;
+        settings.dueDates = due;
+        cacheSettings();
+        panelSig = ""; adminSig = "";
+        schedule();
+      }
+    });
+  }
+  function activeAnnouncement() {
+    var a = settings.announcement;
+    if (!a || !a.message) return null;
+    if (a.expires && dayKey(new Date()) > a.expires) return null;
+    return a;
+  }
+  function fmtDate(dstr) {
+    return parseDay(dstr).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  }
+  function dueInfo(cat) {
+    var d = settings.dueDates[cat.id];
+    if (!d) return null;
+    var days = Math.round((parseDay(d) - parseDay(dayKey(new Date()))) / 86400000);
+    return { date: d, days: days,
+             overdue: days < 0 && !cat.complete,
+             dueSoon: days >= 0 && days <= 3 && !cat.complete };
+  }
+  function relLogin(daysAgo) {
+    if (daysAgo === null) return "Never logged in";
+    if (daysAgo <= 0) return "Today";
+    if (daysAgo === 1) return "Yesterday";
+    if (daysAgo < 30) return daysAgo + " days ago";
+    var months = Math.floor(daysAgo / 30);
+    return months + (months === 1 ? " month ago" : " months ago");
+  }
+
+  /* Weekly activity: each student device notices newly completed
+     assignments (against a local snapshot) and adds them to today's
+     count in the shared activity row, so the Admin Weekly Report can
+     show real work done this week on every device. The first visit
+     only seeds the snapshot — old work is never counted as new. */
+  var actFlushAt = 0;
+  function saveSnap(snap) {
+    try { window.localStorage.setItem(ACT_SNAP_KEY, JSON.stringify(snap)); } catch (e) {}
+  }
+  function readSnap() {
+    try { return JSON.parse(window.localStorage.getItem(ACT_SNAP_KEY) || "{}"); } catch (e) { return {}; }
+  }
+  function recordActivity(user, done) {
+    if (!user) return;
+    var snap = readSnap();
+    var keys = Object.keys(done).filter(function (k) { return VALID_KEYS[k]; });
+    var mine = snap[user];
+    if (!mine) { snap[user] = { keys: keys, pending: {} }; saveSnap(snap); return; }
+    var had = {};
+    (mine.keys || []).forEach(function (k) { had[k] = true; });
+    var fresh = keys.filter(function (k) { return !had[k]; });
+    mine.pending = mine.pending || {};
+    if (fresh.length) {
+      var today = dayKey(new Date());
+      mine.pending[today] = (mine.pending[today] || 0) + fresh.length;
+    }
+    mine.keys = keys;
+    snap[user] = mine;
+    saveSnap(snap);
+    if (Object.keys(mine.pending).length && Date.now() - actFlushAt > 20000) {
+      actFlushAt = Date.now();
+      flushActivity(user);
+    }
+  }
+  function flushActivity(user) {
+    fetchSetting(ACT_ROW).then(function (act) {
+      if (act === undefined) return;
+      act = act && typeof act === "object" ? act : {};
+      var mine = readSnap()[user];
+      if (!mine || !mine.pending || !Object.keys(mine.pending).length) return;
+      var pending = mine.pending;
+      act[user] = act[user] || {};
+      Object.keys(pending).forEach(function (d) { act[user][d] = (act[user][d] || 0) + pending[d]; });
+      var cutoff = dayKey(new Date(Date.now() - 21 * 86400000));
+      Object.keys(act).forEach(function (u) {
+        Object.keys(act[u]).forEach(function (d) { if (d < cutoff) delete act[u][d]; });
+        if (!Object.keys(act[u]).length) delete act[u];
+      });
+      saveSetting(ACT_ROW, "STC Weekly Activity", act).then(function (ok) {
+        if (!ok) return;
+        var snap = readSnap();
+        if (snap[user] && snap[user].pending) {
+          Object.keys(pending).forEach(function (d) {
+            snap[user].pending[d] = (snap[user].pending[d] || 0) - pending[d];
+            if (snap[user].pending[d] <= 0) delete snap[user].pending[d];
+          });
+          saveSnap(snap);
+        }
+      });
+    });
+  }
+
+  /* ---------- weekly report data ---------- */
+  function buildWeekly(rows, act) {
+    var db = readDb();
+    var map = {};
+    function ensure(u, name) {
+      if (!map[u]) map[u] = { username: u, name: name || u, lastLogin: null, done: 0, week: 0 };
+      if (name) map[u].name = name;
+      return map[u];
+    }
+    (db.students || []).forEach(function (st) {
+      var u = String(st.username || "").toLowerCase();
+      if (!u || u === "admin" || u === "faiz" || st.role === "admin") return;
+      var r = ensure(u, st.name);
+      if (st.lastLoginAt) r.lastLogin = st.lastLoginAt;
+    });
+    var counts = actualCounts(db);
+    Object.keys(map).forEach(function (u) { map[u].done = counts[u] || 0; });
+    (rows || []).forEach(function (st) {
+      var u = String(st.username || "").toLowerCase();
+      if (!u || u === "admin" || u === "faiz" || u.indexOf("__stc_") === 0 ||
+          st.role === "admin" || st.role === "settings") return;
+      var r = ensure(u, st.name);
+      if (st.last_login_at && (!r.lastLogin || new Date(st.last_login_at) > new Date(r.lastLogin))) {
+        r.lastLogin = st.last_login_at;
+      }
+      if (!r.done && st.completed_count) r.done = st.completed_count;
+    });
+    var days = [];
+    for (var i = 6; i >= 0; i--) days.push(dayKey(new Date(Date.now() - i * 86400000)));
+    Object.keys(act || {}).forEach(function (u) {
+      if (!map[u]) return;
+      days.forEach(function (d) { map[u].week += (act[u] && act[u][d]) || 0; });
+    });
+    var list = Object.keys(map).map(function (u) {
+      var r = map[u];
+      r.daysAgo = r.lastLogin
+        ? Math.max(0, Math.floor((Date.now() - new Date(r.lastLogin).getTime()) / 86400000))
+        : null;
+      r.inactive = r.daysAgo === null || r.daysAgo >= 7;
+      r.activeWeek = r.daysAgo !== null && r.daysAgo < 7;
+      return r;
+    });
+    return {
+      list: list, total: list.length,
+      activeWeek: list.filter(function (r) { return r.activeWeek; }).length,
+      inactive: list.filter(function (r) { return r.inactive && r.daysAgo !== null; }).length,
+      never: list.filter(function (r) { return r.daysAgo === null; }).length,
+      weekTotal: list.reduce(function (a, r) { return a + r.week; }, 0),
+      top: list.filter(function (r) { return r.week > 0; })
+        .sort(function (a, b) { return b.week - a.week || a.name.localeCompare(b.name); })
+        .slice(0, 5)
+    };
+  }
+  function fetchWeeklyData() {
+    var c = sbCfg(readDb());
+    var studentsP = fetch(c.base + "/rest/v1/stc_students?select=username,name,role,last_login_at,completed_count&limit=1000",
+      { headers: sbHeaders(c.key) })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .catch(function () { return []; });
+    return Promise.all([studentsP, fetchSetting(ACT_ROW)]).then(function (res) {
+      return buildWeekly(res[0] || [], res[1] && typeof res[1] === "object" ? res[1] : {});
+    });
+  }
+  function refreshWeekly(force) {
+    if (weeklyFetching) return;
+    if (!force && Date.now() - weeklyAt < 60000) return;
+    weeklyFetching = true;
+    fetchWeeklyData().then(function (data) {
+      weeklyFetching = false;
+      weeklyAt = Date.now();
+      weekly = data;
+      adminSig = "";
+      schedule();
+    });
+  }
+
+  /* ---------- phone app install ---------- */
+  function isStandalone() {
+    return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+      window.navigator.standalone === true;
+  }
+  function installDismissed() {
+    try {
+      var t = +window.localStorage.getItem(INSTALL_DISMISS_KEY) || 0;
+      return Date.now() - t < 14 * 86400000;
+    } catch (e) { return false; }
+  }
+  function renderInstallPill() {
+    var existing = document.getElementById("stc-fx-install");
+    var ua = navigator.userAgent || "";
+    var ios = /iphone|ipad|ipod/i.test(ua);
+    var mobile = /android|iphone|ipad|ipod/i.test(ua);
+    var show = !isStandalone() && !installDismissed() && (deferredInstall || ios || mobile);
+    if (!show) { if (existing) existing.remove(); return; }
+    if (existing || !document.body) return;
+    var pill = document.createElement("div");
+    pill.id = "stc-fx-install";
+    pill.className = "stc-fx-install";
+    pill.innerHTML =
+      "<button type=\"button\" class=\"stc-fx-install-main\">📱 Install STC App</button>" +
+      "<button type=\"button\" class=\"stc-fx-install-x\" aria-label=\"Dismiss install suggestion\">✕</button>";
+    pill.querySelector(".stc-fx-install-main").addEventListener("click", function () {
+      if (deferredInstall) {
+        var promptEvent = deferredInstall;
+        deferredInstall = null;
+        promptEvent.prompt();
+        if (promptEvent.userChoice) promptEvent.userChoice.then(function () { renderInstallPill(); });
+      } else {
+        openInstallHelp(ios);
+      }
+    });
+    pill.querySelector(".stc-fx-install-x").addEventListener("click", function () {
+      try { window.localStorage.setItem(INSTALL_DISMISS_KEY, String(Date.now())); } catch (e) {}
+      pill.remove();
+    });
+    document.body.appendChild(pill);
+  }
+  function openInstallHelp(ios) {
+    var steps = ios
+      ? "<p class=\"stc-fx-dim\">1. Tap the <b>Share</b> button in Safari (the square with an arrow).</p>" +
+        "<p class=\"stc-fx-dim\">2. Scroll down and tap <b>Add to Home Screen</b>.</p>" +
+        "<p class=\"stc-fx-dim\">3. Tap <b>Add</b> — STC Developers will sit on your home screen like an app, with its own icon.</p>"
+      : "<p class=\"stc-fx-dim\">1. Tap the browser menu <b>⋮</b> at the top right.</p>" +
+        "<p class=\"stc-fx-dim\">2. Tap <b>Install app</b> (or <b>Add to Home screen</b>).</p>" +
+        "<p class=\"stc-fx-dim\">3. Tap <b>Install</b> — STC Developers will sit on your home screen like an app, with its own icon.</p>";
+    openModal("📱 Install STC App",
+      "Add STC Developers to your phone home screen and open it like an app every day.",
+      steps + "<p class=\"stc-fx-dim\">Your login, progress and streak stay exactly the same in the installed app.</p>");
+  }
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -37338,7 +37664,7 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
     }).then(function (r) { return r.ok ? r.json() : []; }).then(function (data) {
       (Array.isArray(data) ? data : []).forEach(function (s) {
         var u = String(s.username || "").toLowerCase();
-        if (!u || u === "admin" || u === "faiz" || s.role === "admin") return;
+        if (!u || u === "admin" || u === "faiz" || u.indexOf("__stc_") === 0 || s.role === "admin" || s.role === "settings") return;
         var done = s.completed_count || 0;
         if (!rows[u]) {
           rows[u] = { username: u, name: s.name || s.username, done: done,
@@ -37372,7 +37698,9 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
   var css = [
     ".stc-fx-panel{display:grid;grid-template-columns:1fr;gap:18px;margin:24px 0 24px;align-items:stretch}",
     "@media(min-width:900px){.stc-fx-panel{grid-template-columns:1fr 1fr}}",
-    ".stc-fx-panel.stc-fx-panel-admin{grid-template-columns:1fr;margin:0 0 32px}",
+    ".stc-fx-panel.stc-fx-panel-admin{grid-template-columns:1fr;margin:0 0 32px;align-items:start}",
+    "@media(min-width:900px){.stc-fx-panel.stc-fx-panel-admin{grid-template-columns:1fr 1fr}}",
+    ".stc-fx-span{grid-column:1/-1}",
     ".stc-fx-card{border:1px solid var(--border);border-radius:18px;background:var(--surface);padding:20px 22px;color:var(--text)}",
     ".stc-fx-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}",
     ".stc-fx-lb-grid{display:grid;grid-template-columns:1fr;gap:4px 18px;margin-top:8px}",
@@ -37410,7 +37738,45 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
     ".stc-fx-dl{border:0;border-radius:999px;padding:10px 16px;background:linear-gradient(135deg,#f59e0b,#f97316);color:#fff;font-weight:850;font-size:.85rem;cursor:pointer;flex-shrink:0;box-shadow:0 8px 20px rgba(245,158,11,.35)}",
     ".stc-fx-lock{flex-shrink:0;color:var(--dim);font-weight:800;font-size:.85rem}",
     ".stc-fx-cert .stc-fx-name{white-space:normal;overflow:visible;text-overflow:clip}",
-    "@media(prefers-reduced-motion:reduce){.stc-fx-flame,.stc-fx-modal{animation:none}}"
+    ".stc-fx-banner{display:flex;gap:14px;align-items:flex-start;border-radius:18px;padding:18px 20px;margin:0 0 18px;color:var(--text)}",
+    ".stc-fx-banner-ann{border:1px solid rgba(245,158,11,.55);background:linear-gradient(135deg,rgba(245,158,11,.18),color-mix(in srgb,var(--accent) 12%,var(--surface)))}",
+    ".stc-fx-banner-overdue{border:1px solid rgba(239,68,68,.6);background:linear-gradient(135deg,rgba(239,68,68,.18),color-mix(in srgb,#ef4444 8%,var(--surface)))}",
+    ".stc-fx-banner-icon{font-size:1.7rem;line-height:1.1;flex-shrink:0}",
+    ".stc-fx-banner-title{font-weight:900;font-size:1.02rem;margin:0 0 4px}",
+    ".stc-fx-banner-msg{margin:0;font-size:.92rem;line-height:1.55;white-space:pre-wrap;word-break:break-word}",
+    ".stc-fx-banner-meta{margin:8px 0 0;color:var(--dim);font-size:.78rem;font-weight:700}",
+    ".stc-fx-banner-x{flex-shrink:0;width:32px;height:32px;border:1px solid var(--border);border-radius:50%;background:var(--surface-alt);color:var(--text);cursor:pointer;font-size:.9rem}",
+    ".stc-fx-input,.stc-fx-textarea{width:100%;box-sizing:border-box;border:1px solid var(--border);border-radius:12px;background:var(--surface-alt);color:var(--text);padding:10px 12px;font:inherit;font-size:.92rem;margin:0 0 10px}",
+    ".stc-fx-textarea{min-height:84px;resize:vertical;line-height:1.5}",
+    ".stc-fx-input:focus,.stc-fx-textarea:focus{outline:2px solid var(--accent);outline-offset:1px}",
+    ".stc-fx-label{display:block;font-size:.78rem;font-weight:850;color:var(--dim);margin:0 0 6px}",
+    ".stc-fx-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px}",
+    ".stc-fx-btn-primary{border:0;background:linear-gradient(135deg,#0284c7,#7c3aed);color:#fff}",
+    ".stc-fx-btn-danger{border-color:rgba(239,68,68,.55);color:#f87171}",
+    ".stc-fx-status{margin:10px 0 0;font-size:.85rem;font-weight:750;line-height:1.5}",
+    ".stc-fx-chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}",
+    ".stc-fx-chip{border:1px solid var(--border);border-radius:999px;padding:6px 12px;font-size:.8rem;font-weight:850;background:var(--surface-alt)}",
+    ".stc-fx-chip.good{border-color:rgba(16,185,129,.55);color:#34d399}",
+    ".stc-fx-chip.bad{border-color:rgba(239,68,68,.6);color:#f87171}",
+    ".stc-fx-chip.warn{border-color:rgba(245,158,11,.6);color:#fbbf24}",
+    ".stc-fx-due-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}",
+    ".stc-fx-due-row:last-of-type{border-bottom:0}",
+    ".stc-fx-due-name{flex:1;min-width:0;font-weight:800;font-size:.9rem}",
+    ".stc-fx-due-input{width:158px;flex-shrink:0;margin:0;padding:8px 10px}",
+    "@media(max-width:560px){.stc-fx-due-row{flex-wrap:wrap}.stc-fx-due-input{width:100%}}",
+    ".stc-fx-due-status{flex-shrink:0;font-size:.8rem;font-weight:850;text-align:right}",
+    ".stc-fx-due-status.overdue{color:#f87171}",
+    ".stc-fx-due-status.soon{color:#fbbf24}",
+    ".stc-fx-due-status.done{color:#34d399}",
+    ".stc-fx-week-row{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px}",
+    ".stc-fx-week-row.inactive{background:rgba(239,68,68,.1);outline:1px solid rgba(239,68,68,.35)}",
+    ".stc-fx-week-count{flex-shrink:0;text-align:right;font-weight:900}",
+    ".stc-fx-filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}",
+    ".stc-fx-filters .stc-fx-btn.on{background:linear-gradient(135deg,#0284c7,#7c3aed);color:#fff;border-color:transparent}",
+    ".stc-fx-install{position:fixed;right:16px;bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:190;display:flex;align-items:stretch;border-radius:999px;overflow:hidden;box-shadow:0 16px 40px rgba(2,6,23,.5);animation:stc-fx-pop .35s cubic-bezier(.2,1.3,.4,1) both}",
+    ".stc-fx-install-main{border:0;background:linear-gradient(135deg,#0284c7,#7c3aed);color:#fff;font-weight:900;font-size:.9rem;padding:13px 18px;cursor:pointer}",
+    ".stc-fx-install-x{border:0;background:#1e293b;color:#cbd5e1;padding:0 14px;cursor:pointer;font-size:.95rem}",
+    "@media(prefers-reduced-motion:reduce){.stc-fx-flame,.stc-fx-modal,.stc-fx-install{animation:none}}"
   ].join("\n");
   var style = document.createElement("style");
   style.id = "stc-fx-style";
@@ -37431,7 +37797,15 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
 
   var panelSig = "";
   var adminSig = "";
+  function removeStudentExtras() {
+    ["stc-fx-announce", "stc-fx-overdue", "stc-fx-due"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.remove();
+    });
+  }
   function renderPanel() {
+    renderInstallPill();
+    refreshSettings(false);
     var user = currentUser();
     var anchor = null;
     var adminAnchor = null;
@@ -37440,24 +37814,46 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
       if (!adminAnchor && sections[i].textContent.indexOf("Registered Students (") !== -1) adminAnchor = sections[i];
       if (!anchor && sections[i].textContent.indexOf("Overall Progress") !== -1) anchor = sections[i];
     }
-    /* Leaderboard is admin-only: it renders in the Admin portal (above the
+    /* Leaderboard, announcement editor, weekly report and due-date
+       editor are admin-only: they render in the Admin portal (above the
        Registered Students list) and never on the student dashboard. */
     if (adminAnchor) {
       var studentPanel = document.getElementById("stc-fx-panel");
       if (studentPanel) studentPanel.remove();
+      removeStudentExtras();
       panelSig = "";
-      renderAdminLeaderboard(adminAnchor);
+      refreshWeekly(false);
+      renderAdminPanel(adminAnchor);
       return;
     }
     var adminPanel = document.getElementById("stc-fx-admin-panel");
     if (adminPanel) adminPanel.remove();
     adminSig = "";
     var existing = document.getElementById("stc-fx-panel");
-    if (!user || !anchor) { if (existing) existing.remove(); panelSig = ""; return; }
+    if (!anchor) {
+      if (existing) existing.remove();
+      removeStudentExtras();
+      panelSig = "";
+      return;
+    }
+    if (!user) {
+      /* Admin previewing the student portal: show the live announcement
+         banner, but no streak / certificates / due-date card. */
+      if (existing) existing.remove();
+      ["stc-fx-overdue", "stc-fx-due"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.remove();
+      });
+      renderAnnouncementBanner(anchor);
+      panelSig = "";
+      return;
+    }
     recordToday(user);
     var db = readDb();
     var done = myCompleted(db, user);
+    recordActivity(user, done);
     var cats = catProgress(done);
+    renderStudentExtras(anchor, cats);
     var unlocked = cats.filter(function (c) { return c.complete; });
     var next = cats.filter(function (c) { return !c.complete; })
       .sort(function (a, b) { return b.pct - a.pct; })[0];
@@ -37503,27 +37899,253 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
         openCertificates();
       });
     });
+    /* Keep the due-date card directly under the streak/certificates panel. */
+    var dueCard = document.getElementById("stc-fx-due");
+    if (dueCard && dueCard.previousElementSibling !== panel) panel.after(dueCard);
   }
 
-  function renderAdminLeaderboard(anchor) {
+  /* Student dashboard extras: announcement banner, overdue red warning
+     and the category due-date card. Each keeps its own signature so
+     re-renders never disturb the rest of the dashboard. */
+  function renderStudentExtras(anchor, cats) {
+    renderAnnouncementBanner(anchor);
+    renderDueExtras(anchor, cats);
+  }
+  function renderAnnouncementBanner(anchor) {
+    var ann = activeAnnouncement();
+    var seen = false;
+    if (ann) {
+      try { seen = window.localStorage.getItem(SEEN_KEY) === String(ann.id); } catch (e) {}
+    }
+    var annEl = document.getElementById("stc-fx-announce");
+    if (!ann || seen) {
+      if (annEl) annEl.remove();
+    } else {
+      var annSig = String(ann.id);
+      if (!annEl || annEl.dataset.sig !== annSig) {
+        var el = annEl || document.createElement("div");
+        el.id = "stc-fx-announce";
+        el.className = "stc-fx-banner stc-fx-banner-ann";
+        el.dataset.sig = annSig;
+        el.innerHTML =
+          "<div class=\"stc-fx-banner-icon\">📢</div>" +
+          "<div style=\"flex:1;min-width:0\">" +
+          "<p class=\"stc-fx-banner-title\">" + esc(ann.title || "Announcement") + "</p>" +
+          "<p class=\"stc-fx-banner-msg\">" + esc(ann.message) + "</p>" +
+          "<p class=\"stc-fx-banner-meta\">From your teacher" +
+          (ann.at ? " · " + new Date(ann.at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "") +
+          (ann.expires ? " · Until " + fmtDate(ann.expires) : "") + "</p></div>" +
+          "<button type=\"button\" class=\"stc-fx-banner-x\" aria-label=\"Dismiss announcement\">✕</button>";
+        el.querySelector(".stc-fx-banner-x").addEventListener("click", function () {
+          try { window.localStorage.setItem(SEEN_KEY, String(ann.id)); } catch (e) {}
+          el.remove();
+        });
+        annEl = el;
+      }
+      if (annEl.nextElementSibling !== anchor &&
+          !(annEl.nextElementSibling && annEl.nextElementSibling.id === "stc-fx-overdue")) {
+        anchor.before(annEl);
+      }
+    }
+  }
+  function renderDueExtras(anchor, cats) {
+    /* Overdue warning + due-date card */
+    var withDue = cats.map(function (c) { return { cat: c, due: dueInfo(c) }; })
+      .filter(function (x) { return x.due; });
+    var overdue = withDue.filter(function (x) { return x.due.overdue; });
+    var overEl = document.getElementById("stc-fx-overdue");
+    if (!overdue.length) {
+      if (overEl) overEl.remove();
+    } else {
+      var overSig = overdue.map(function (x) {
+        return x.cat.id + ":" + x.due.date + ":" + x.cat.done;
+      }).join(",");
+      if (!overEl || overEl.dataset.sig !== overSig) {
+        var oel = overEl || document.createElement("div");
+        oel.id = "stc-fx-overdue";
+        oel.className = "stc-fx-banner stc-fx-banner-overdue";
+        oel.dataset.sig = overSig;
+        oel.innerHTML =
+          "<div class=\"stc-fx-banner-icon\">⚠️</div>" +
+          "<div style=\"flex:1;min-width:0\">" +
+          "<p class=\"stc-fx-banner-title\">Due date passed!</p>" +
+          overdue.map(function (x) {
+            var left = x.cat.total - x.cat.done;
+            return "<p class=\"stc-fx-banner-msg\"><b>" + esc(CERT_NAMES[x.cat.id] || x.cat.title) +
+              "</b> was due on " + fmtDate(x.due.date) + " (" + Math.abs(x.due.days) +
+              (Math.abs(x.due.days) === 1 ? " day" : " days") + " ago) — " + left +
+              (left === 1 ? " assignment" : " assignments") + " still left. Complete it as soon as you can!</p>";
+          }).join("") +
+          "</div>";
+        overEl = oel;
+      }
+      if (overEl.nextElementSibling !== anchor) anchor.before(overEl);
+    }
+
+    var dueEl = document.getElementById("stc-fx-due");
+    if (!withDue.length) {
+      if (dueEl) dueEl.remove();
+      return;
+    }
+    var dueSig = withDue.map(function (x) {
+      return x.cat.id + ":" + x.due.date + ":" + x.cat.done;
+    }).join(",");
+    if (dueEl && dueEl.dataset.sig === dueSig) return;
+    var del = dueEl || document.createElement("div");
+    del.id = "stc-fx-due";
+    del.className = "stc-fx-panel";
+    del.dataset.sig = dueSig;
+    del.innerHTML =
+      "<div class=\"stc-fx-card stc-fx-span\"><div class=\"stc-fx-head\">" +
+      "<span class=\"stc-fx-title\">📅 Category Due Dates</span></div>" +
+      withDue.map(function (x) {
+        var status, cls;
+        if (x.cat.complete) { status = "Completed ✓"; cls = "done"; }
+        else if (x.due.overdue) {
+          status = "⚠️ Overdue by " + Math.abs(x.due.days) + (Math.abs(x.due.days) === 1 ? " day" : " days");
+          cls = "overdue";
+        } else if (x.due.days === 0) { status = "Due today!"; cls = "soon"; }
+        else if (x.due.dueSoon) { status = "Due in " + x.due.days + (x.due.days === 1 ? " day" : " days"); cls = "soon"; }
+        else { status = "Due in " + x.due.days + " days"; cls = ""; }
+        return "<div class=\"stc-fx-due-row\">" +
+          "<div style=\"font-size:1.3rem;line-height:1\">" + (CAT_ICONS[x.cat.id] || "📅") + "</div>" +
+          "<div class=\"stc-fx-due-name\">" + esc(CERT_NAMES[x.cat.id] || x.cat.title) +
+          "<div class=\"stc-fx-user\">" + x.cat.done + " / " + x.cat.total + " assignments · " + x.cat.pct + "%</div>" +
+          "<div class=\"stc-fx-bar\"><div class=\"stc-fx-fill\" style=\"width:" + x.cat.pct + "%\"></div></div></div>" +
+          "<div class=\"stc-fx-due-status " + cls + "\">" + status +
+          "<div class=\"stc-fx-user\">" + fmtDate(x.due.date) + "</div></div></div>";
+      }).join("") +
+      "</div>";
+    var panel = document.getElementById("stc-fx-panel");
+    if (panel) { if (del.previousElementSibling !== panel) panel.after(del); }
+    else if (del.previousElementSibling !== anchor) anchor.after(del);
+  }
+
+  function weeklyCardHtml() {
+    if (!weekly) {
+      return "<div class=\"stc-fx-card\"><div class=\"stc-fx-head\">" +
+        "<span class=\"stc-fx-title\">📊 Weekly Report</span></div>" +
+        "<p class=\"stc-fx-dim\" style=\"margin:0\">Loading this week's report…</p></div>";
+    }
+    return "<div class=\"stc-fx-card\"><div class=\"stc-fx-head\">" +
+      "<span class=\"stc-fx-title\">📊 Weekly Report</span>" +
+      "<button type=\"button\" class=\"stc-fx-btn\" data-stc-admin=\"weekly\">View full report</button></div>" +
+      "<div class=\"stc-fx-chips\">" +
+      "<span class=\"stc-fx-chip good\">Active this week: " + weekly.activeWeek + " / " + weekly.total + "</span>" +
+      "<span class=\"stc-fx-chip bad\">Inactive 7+ days: " + weekly.inactive + "</span>" +
+      "<span class=\"stc-fx-chip warn\">Never logged in: " + weekly.never + "</span>" +
+      "<span class=\"stc-fx-chip\">Assignments done this week: " + weekly.weekTotal + "</span>" +
+      "</div>" +
+      (weekly.top.length
+        ? "<p class=\"stc-fx-dim\" style=\"margin:0 0 6px\"><b>Most work this week</b></p>" +
+          weekly.top.map(function (r, i) {
+            return "<div class=\"stc-fx-week-row\"><div class=\"stc-fx-rank\">" + medal(i + 1) + "</div>" +
+              "<div class=\"stc-fx-who\"><div class=\"stc-fx-name\">" + esc(r.name) + "</div>" +
+              "<div class=\"stc-fx-user\">@" + esc(r.username) + " · Last login: " + relLogin(r.daysAgo) + "</div></div>" +
+              "<div class=\"stc-fx-week-count\">+" + r.week +
+              "<div class=\"stc-fx-user\">this week</div></div></div>";
+          }).join("")
+        : "<p class=\"stc-fx-dim\" style=\"margin:0\">No new assignments recorded this week yet. " +
+          "Counting starts automatically as students complete assignments.</p>") +
+      "</div>";
+  }
+
+  function renderAdminPanel(anchor) {
     var db = readDb();
     if (!lbCache || Date.now() - lbCacheAt > 60000) {
       lbCacheAt = Date.now();
       fetchLeaderboard(db).then(function () { adminSig = ""; renderPanel(); });
     }
     var existing = document.getElementById("stc-fx-admin-panel");
-    var sig = lbCache
-      ? lbCache.length + ":" + lbCache.slice(0, 10).map(function (r) { return r.username + "=" + r.done; }).join(",")
-      : "loading";
-    if (existing && existing.nextElementSibling === anchor && sig === adminSig) return;
+    var ann = settings.announcement;
+    var sig = (lbCache
+        ? lbCache.length + ":" + lbCache.slice(0, 10).map(function (r) { return r.username + "=" + r.done; }).join(",")
+        : "loading") +
+      "|" + settingsSig +
+      "|" + (weekly ? weekly.total + ":" + weekly.activeWeek + ":" + weekly.inactive + ":" +
+             weekly.never + ":" + weekly.weekTotal + ":" +
+             weekly.top.map(function (r) { return r.username + "=" + r.week; }).join(",") : "weekly-loading") +
+      "|" + adminStatus.ann + "|" + adminStatus.due;
+    if (existing && existing.nextElementSibling === anchor && sig === adminSig && !forceAdminRender) return;
+    /* Never wipe text the admin is typing: if a field inside the panel
+       has focus, wait for the next render pass after they finish. */
+    if (existing && !forceAdminRender && existing.contains(document.activeElement) &&
+        /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName || "")) return;
+    forceAdminRender = false;
     adminSig = sig;
+    var preserved = {};
+    if (existing) {
+      existing.querySelectorAll("[data-preserve]").forEach(function (inp) {
+        preserved[inp.getAttribute("data-preserve")] = inp.value;
+      });
+    }
+    if (skipPreserveAnn) {
+      delete preserved["ann-title"];
+      delete preserved["ann-message"];
+      delete preserved["ann-expires"];
+      skipPreserveAnn = false;
+    }
     var top = lbCache ? lbCache.slice(0, 10) : null;
     var panel = existing || document.createElement("div");
     panel.id = "stc-fx-admin-panel";
     panel.className = "stc-fx-panel stc-fx-panel-admin";
     panel.innerHTML =
-      "<div class=\"stc-fx-card\"><div class=\"stc-fx-head\"><span class=\"stc-fx-title\">🏆 Leaderboard</span>" +
-      "<button type=\"button\" class=\"stc-fx-btn\" data-stc-fx=\"leaderboard\">View all</button></div>" +
+      /* Announcement editor */
+      "<div class=\"stc-fx-card stc-fx-span\"><div class=\"stc-fx-head\">" +
+      "<span class=\"stc-fx-title\">📢 Announcement</span>" +
+      (ann && ann.message
+        ? "<span class=\"stc-fx-chip good\">Live now</span>"
+        : "<span class=\"stc-fx-chip\">No announcement live</span>") +
+      "</div>" +
+      "<p class=\"stc-fx-dim\" style=\"margin:0 0 12px\">Post a notice — class timing, test date, holiday — " +
+      "and every student will see it on their dashboard after login.</p>" +
+      "<label class=\"stc-fx-label\" for=\"stc-ann-title\">Title</label>" +
+      "<input id=\"stc-ann-title\" class=\"stc-fx-input\" data-preserve=\"ann-title\" maxlength=\"80\" " +
+      "placeholder=\"e.g. Test on Friday\" value=\"" + esc(ann && ann.title ? ann.title : "") + "\" />" +
+      "<label class=\"stc-fx-label\" for=\"stc-ann-message\">Message</label>" +
+      "<textarea id=\"stc-ann-message\" class=\"stc-fx-textarea\" data-preserve=\"ann-message\" maxlength=\"600\" " +
+      "placeholder=\"e.g. Friday ko HTML test hoga. Sab students time par aayen.\">" +
+      esc(ann && ann.message ? ann.message : "") + "</textarea>" +
+      "<label class=\"stc-fx-label\" for=\"stc-ann-expires\">Show until (optional)</label>" +
+      "<input id=\"stc-ann-expires\" type=\"date\" class=\"stc-fx-input\" data-preserve=\"ann-expires\" " +
+      "value=\"" + esc(ann && ann.expires ? ann.expires : "") + "\" />" +
+      "<div class=\"stc-fx-actions\">" +
+      "<button type=\"button\" class=\"stc-fx-btn stc-fx-btn-primary\" data-stc-admin=\"ann-post\">" +
+      (ann && ann.message ? "Update Announcement" : "Post Announcement") + "</button>" +
+      (ann && ann.message
+        ? "<button type=\"button\" class=\"stc-fx-btn stc-fx-btn-danger\" data-stc-admin=\"ann-remove\">Remove</button>"
+        : "") +
+      "</div>" +
+      (adminStatus.ann ? "<p class=\"stc-fx-status\">" + esc(adminStatus.ann) + "</p>" : "") +
+      "</div>" +
+
+      /* Weekly report */
+      weeklyCardHtml() +
+
+      /* Category due dates editor */
+      "<div class=\"stc-fx-card\"><div class=\"stc-fx-head\">" +
+      "<span class=\"stc-fx-title\">📅 Category Due Dates</span></div>" +
+      "<p class=\"stc-fx-dim\" style=\"margin:0 0 8px\">Set a date for any category. " +
+      "If the date passes and a student has not completed it, they get a red warning on their dashboard. " +
+      "Leave a date empty for no deadline.</p>" +
+      CATS.map(function (c) {
+        return "<div class=\"stc-fx-due-row\">" +
+          "<div style=\"font-size:1.3rem;line-height:1\">" + (CAT_ICONS[c.id] || "📅") + "</div>" +
+          "<div class=\"stc-fx-due-name\">" + esc(CERT_NAMES[c.id] || c.title) +
+          "<div class=\"stc-fx-user\">" + c.keys.length + " assignments</div></div>" +
+          "<input type=\"date\" class=\"stc-fx-input stc-fx-due-input\" data-due-cat=\"" + c.id + "\" " +
+          "data-preserve=\"due-" + c.id + "\" value=\"" + esc(settings.dueDates[c.id] || "") + "\" " +
+          "aria-label=\"Due date for " + esc(CERT_NAMES[c.id] || c.title) + "\" /></div>";
+      }).join("") +
+      "<div class=\"stc-fx-actions\" style=\"margin-top:12px\">" +
+      "<button type=\"button\" class=\"stc-fx-btn stc-fx-btn-primary\" data-stc-admin=\"due-save\">Save Due Dates</button>" +
+      "</div>" +
+      (adminStatus.due ? "<p class=\"stc-fx-status\">" + esc(adminStatus.due) + "</p>" : "") +
+      "</div>" +
+
+      /* Leaderboard */
+      "<div class=\"stc-fx-card stc-fx-span\"><div class=\"stc-fx-head\"><span class=\"stc-fx-title\">🏆 Leaderboard</span>" +
+      "<button type=\"button\" class=\"stc-fx-btn\" data-stc-admin=\"leaderboard\">View all</button></div>" +
       "<p class=\"stc-fx-dim\" style=\"margin:0\">Top students ranked by completed assignments — visible in the Admin portal only.</p>" +
       (top
         ? (top.length
@@ -37532,7 +38154,155 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
         : "<p class=\"stc-fx-dim\" style=\"margin-top:12px\">Loading rankings…</p>") +
       "</div>";
     if (panel.nextElementSibling !== anchor) anchor.before(panel);
-    panel.querySelector("[data-stc-fx]").addEventListener("click", openLeaderboard);
+    Object.keys(preserved).forEach(function (key) {
+      var inp = panel.querySelector("[data-preserve=\"" + key + "\"]");
+      if (inp && inp.value !== preserved[key]) inp.value = preserved[key];
+    });
+    panel.querySelectorAll("[data-stc-admin]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var action = btn.getAttribute("data-stc-admin");
+        if (action === "leaderboard") openLeaderboard();
+        else if (action === "weekly") openWeekly();
+        else if (action === "ann-post") postAnnouncement(panel, btn);
+        else if (action === "ann-remove") removeAnnouncement(btn);
+        else if (action === "due-save") saveDueDates(panel, btn);
+      });
+    });
+  }
+
+  function postAnnouncement(panel, btn) {
+    var title = panel.querySelector("#stc-ann-title").value.trim();
+    var message = panel.querySelector("#stc-ann-message").value.trim();
+    var expires = panel.querySelector("#stc-ann-expires").value;
+    if (!message) {
+      adminStatus.ann = "⚠️ Write the announcement message first, then post it.";
+      forceAdminRender = true;
+      renderPanel();
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = "Posting…";
+    var obj = { id: Date.now(), title: title, message: message,
+                at: new Date().toISOString(), expires: expires || "" };
+    saveSetting(ANN_ROW, "STC Announcement", obj).then(function (ok) {
+      if (ok) {
+        settings.announcement = obj;
+        settingsSig = JSON.stringify([settings.announcement, settings.dueDates]);
+        cacheSettings();
+        adminStatus.ann = "✅ Announcement is live — every student will see it on their dashboard.";
+      } else {
+        adminStatus.ann = "❌ Could not post. Check the internet connection and try again.";
+      }
+      forceAdminRender = true;
+      renderPanel();
+    });
+  }
+  function removeAnnouncement(btn) {
+    btn.disabled = true;
+    btn.textContent = "Removing…";
+    saveSetting(ANN_ROW, "STC Announcement", { message: "", removedAt: new Date().toISOString() })
+      .then(function (ok) {
+        if (ok) {
+          settings.announcement = null;
+          settingsSig = JSON.stringify([settings.announcement, settings.dueDates]);
+          cacheSettings();
+          skipPreserveAnn = true;
+          adminStatus.ann = "Announcement removed. Students will no longer see it.";
+        } else {
+          adminStatus.ann = "❌ Could not remove. Check the internet connection and try again.";
+        }
+        forceAdminRender = true;
+        renderPanel();
+      });
+  }
+  function saveDueDates(panel, btn) {
+    var obj = {};
+    panel.querySelectorAll("[data-due-cat]").forEach(function (inp) {
+      if (inp.value) obj[inp.getAttribute("data-due-cat")] = inp.value;
+    });
+    btn.disabled = true;
+    btn.textContent = "Saving…";
+    saveSetting(DUE_ROW, "STC Category Due Dates", obj).then(function (ok) {
+      if (ok) {
+        settings.dueDates = obj;
+        settingsSig = JSON.stringify([settings.announcement, settings.dueDates]);
+        cacheSettings();
+        adminStatus.due = Object.keys(obj).length
+          ? "✅ Due dates saved — students see them on their dashboard, with a red warning if a date passes."
+          : "✅ All due dates cleared.";
+      } else {
+        adminStatus.due = "❌ Could not save. Check the internet connection and try again.";
+      }
+      forceAdminRender = true;
+      renderPanel();
+    });
+  }
+
+  function openWeekly() {
+    var overlay = openModal("📊 Weekly Report",
+      "Work done in the last 7 days and students who have gone quiet.",
+      "<p class=\"stc-fx-dim\">Loading report…</p>");
+    var filter = "all";
+    function rowHtml(r) {
+      return "<div class=\"stc-fx-week-row" + (r.inactive ? " inactive" : "") + "\">" +
+        "<div class=\"stc-fx-who\"><div class=\"stc-fx-name\">" + esc(r.name) + "</div>" +
+        "<div class=\"stc-fx-user\">@" + esc(r.username) + " · " + r.done + " / " + TOTAL +
+        " done · Last login: " + relLogin(r.daysAgo) + "</div></div>" +
+        "<div class=\"stc-fx-week-count\">+" + r.week +
+        "<div class=\"stc-fx-user\">this week</div></div></div>";
+    }
+    function renderBody() {
+      var body = overlay.querySelector(".stc-fx-body");
+      if (!body || !weekly) return;
+      var list = weekly.list.slice();
+      if (filter === "inactive") {
+        list = list.filter(function (r) { return r.inactive; })
+          .sort(function (a, b) {
+            var da = a.daysAgo === null ? 99999 : a.daysAgo;
+            var db2 = b.daysAgo === null ? 99999 : b.daysAgo;
+            return db2 - da || a.name.localeCompare(b.name);
+          });
+      } else if (filter === "active") {
+        list = list.filter(function (r) { return r.activeWeek; })
+          .sort(function (a, b) { return b.week - a.week || a.name.localeCompare(b.name); });
+      } else {
+        list.sort(function (a, b) {
+          return b.week - a.week ||
+            (a.daysAgo === null ? 99999 : a.daysAgo) - (b.daysAgo === null ? 99999 : b.daysAgo) ||
+            a.name.localeCompare(b.name);
+        });
+      }
+      body.innerHTML =
+        "<div class=\"stc-fx-chips\">" +
+        "<span class=\"stc-fx-chip good\">Active this week: " + weekly.activeWeek + " / " + weekly.total + "</span>" +
+        "<span class=\"stc-fx-chip bad\">Inactive 7+ days: " + weekly.inactive + "</span>" +
+        "<span class=\"stc-fx-chip warn\">Never logged in: " + weekly.never + "</span>" +
+        "<span class=\"stc-fx-chip\">Assignments done this week: " + weekly.weekTotal + "</span></div>" +
+        "<div class=\"stc-fx-filters\">" +
+        ["all", "active", "inactive"].map(function (f) {
+          var label = f === "all" ? "All students" : f === "active" ? "Active this week" : "⚠️ Inactive";
+          return "<button type=\"button\" class=\"stc-fx-btn" + (filter === f ? " on" : "") +
+            "\" data-week-filter=\"" + f + "\">" + label + "</button>";
+        }).join("") + "</div>" +
+        (list.length ? list.map(rowHtml).join("")
+                     : "<p class=\"stc-fx-dim\">No students in this group.</p>") +
+        "<p class=\"stc-fx-dim\" style=\"margin-top:14px\">Weekly work is counted automatically as students " +
+        "complete assignments. Students highlighted in red have not logged in for 7 or more days.</p>";
+      body.querySelectorAll("[data-week-filter]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          filter = btn.getAttribute("data-week-filter");
+          renderBody();
+        });
+      });
+    }
+    if (weekly) renderBody();
+    fetchWeeklyData().then(function (data) {
+      weekly = data;
+      weeklyAt = Date.now();
+      renderBody();
+      adminSig = "";
+      schedule();
+    });
   }
 
   function openModal(title, sub, bodyHtml) {
