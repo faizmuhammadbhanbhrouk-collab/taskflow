@@ -37145,8 +37145,9 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
    Student Profile Photo, Assignment Bookmarks, Topper of the Week
    (auto award certificate for the most assignments done in 7 days),
    Offline Mode (files auto-save in the background for offline use — no card on
-   the dashboard; an Online/Offline pill sits in the header just before
-   the Logout button, plus an offline banner + sync on reconnect),
+   the dashboard; the Online/Offline pill and the Logout button sit in
+   the footer at the bottom of the page, plus an offline banner +
+   sync on reconnect),
    Admin Announcement, Admin Weekly Report, Category Due Dates & phone
    app install. Announcement / due dates / weekly activity live in three
    settings rows (__stc_announcement__, __stc_duedates__, __stc_activity__)
@@ -37900,9 +37901,9 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
      save themselves quietly in the background while the student is
      online — there is NO Offline Mode card on the dashboard any more.
      Even with no internet, assignments, roadmap, hints and notes
-     keep working and sync later. The header shows an
-     Online/Offline pill just before the Logout button, and a banner
-     explains what keeps working when the net drops. */
+     keep working and sync later. The footer at the bottom of the
+     page shows an Online/Offline pill next to the Logout button, and
+     a banner explains what keeps working when the net drops. */
   /* v2: v1 could cache a redirected copy of index.html (the host
      redirects /index.html to /), which a browser refuses to serve
      for an offline page load — assignments opened in a new tab
@@ -38004,37 +38005,76 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       window.setTimeout(saveForOffline, 4000);
     }
   }
-  /* Online/Offline pill in the top header, immediately before the
-     Logout button (student header and Admin nav both). Green dot +
-     "Online" when connected, red dot + "Offline" when not — it flips
-     by itself the moment the net drops or returns. */
-  function renderNetStatus() {
-    var online = navigator.onLine;
+  /* Online/Offline pill + Logout live in the footer at the bottom of
+     the page (not the header). The app's own header Logout button is
+     hidden in place — never moved, so React still owns it — and the
+     footer Logout button simply clicks it, so signing out works
+     exactly as before for students and Admin alike. The pill flips by
+     itself the moment the net drops or returns. On the login screen
+     there is no header Logout button, so no footer is shown either. */
+  function headerLogoutButtons() {
+    var found = [];
     var btns = document.querySelectorAll("header button, nav button");
     for (var i = 0; i < btns.length; i++) {
-      var btn = btns[i];
-      var label = (btn.textContent || "").replace(/\s+/g, " ").trim();
-      var isLogout = label === "Logout" || btn.getAttribute("title") === "Logout Admin";
-      if (!isLogout || !btn.parentNode) continue;
-      var pill = btn.previousElementSibling;
-      if (!pill || !pill.classList || !pill.classList.contains("stc-fx-net")) {
-        pill = document.createElement("span");
-        pill.className = "stc-fx-net";
-        btn.parentNode.insertBefore(pill, btn);
+      var label = (btns[i].textContent || "").replace(/\s+/g, " ").trim();
+      if (label === "Logout" || btns[i].getAttribute("title") === "Logout Admin") {
+        found.push(btns[i]);
       }
-      var cls = "stc-fx-net " + (online ? "on" : "off") +
-        (btn.closest("nav") ? " stc-fx-net-admin" : "");
-      if (pill.className !== cls) pill.className = cls;
-      var html = "<span class=\"stc-fx-net-dot\" aria-hidden=\"true\"></span>" +
-        "<span class=\"stc-fx-net-text\">" + (online ? "Online" : "Offline") + "</span>";
-      if (pill.innerHTML !== html) pill.innerHTML = html;
-      var note = online
-        ? "You are online — progress syncs automatically"
-        : "You are offline — assignments, roadmap, hints and notes still work; " +
-          "progress syncs when the internet returns";
-      if (pill.getAttribute("title") !== note) pill.setAttribute("title", note);
-      if (pill.getAttribute("aria-label") !== note) pill.setAttribute("aria-label", note);
-      if (pill.getAttribute("role") !== "status") pill.setAttribute("role", "status");
+    }
+    return found;
+  }
+  function renderNetStatus() {
+    var online = navigator.onLine;
+    var logoutBtns = headerLogoutButtons();
+    /* Header stays clean: hide its Logout button and drop any pill an
+       older version of this script may have left up there. */
+    logoutBtns.forEach(function (btn) {
+      if (!btn.classList.contains("stc-fx-header-logout-hidden")) {
+        btn.classList.add("stc-fx-header-logout-hidden");
+      }
+    });
+    document.querySelectorAll("header .stc-fx-net, nav .stc-fx-net").forEach(function (pill) {
+      pill.remove();
+    });
+    var footer = document.getElementById("stc-fx-footer");
+    if (!logoutBtns.length) {
+      if (footer) footer.remove();
+      return;
+    }
+    if (!footer) {
+      footer = document.createElement("footer");
+      footer.id = "stc-fx-footer";
+      footer.className = "stc-fx-footer";
+      footer.innerHTML =
+        "<div class=\"stc-fx-footer-inner\">" +
+          "<p class=\"stc-fx-footer-credit\">STC Developers — Mentored by: Sir Mukesh · Developed by: Faiz Muhammad</p>" +
+          "<div class=\"stc-fx-footer-actions\">" +
+            "<span class=\"stc-fx-net\" role=\"status\"></span>" +
+            "<button type=\"button\" class=\"stc-fx-footer-logout\">🚪 Logout</button>" +
+          "</div>" +
+        "</div>";
+      document.body.appendChild(footer);
+      footer.querySelector(".stc-fx-footer-logout").addEventListener("click", function () {
+        var btns = headerLogoutButtons();
+        if (btns.length) btns[0].click();
+      });
+    }
+    var pill = footer.querySelector(".stc-fx-net");
+    var cls = "stc-fx-net " + (online ? "on" : "off");
+    if (pill.className !== cls) pill.className = cls;
+    var html = "<span class=\"stc-fx-net-dot\" aria-hidden=\"true\"></span>" +
+      "<span class=\"stc-fx-net-text\">" + (online ? "Online" : "Offline") + "</span>";
+    if (pill.innerHTML !== html) pill.innerHTML = html;
+    var note = online
+      ? "You are online — progress syncs automatically"
+      : "You are offline — assignments, roadmap, hints and notes still work; " +
+        "progress syncs when the internet returns";
+    if (pill.getAttribute("title") !== note) pill.setAttribute("title", note);
+    if (pill.getAttribute("aria-label") !== note) pill.setAttribute("aria-label", note);
+    var footerLogout = footer.querySelector(".stc-fx-footer-logout");
+    var logoutTitle = logoutBtns[0].getAttribute("title") || "Logout";
+    if (footerLogout.getAttribute("title") !== logoutTitle) {
+      footerLogout.setAttribute("title", logoutTitle);
     }
   }
   var offlineBannerTimer = null;
@@ -38046,7 +38086,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
          the rest of this offline spell. renderPanel() re-runs on every
          DOM change and every 5s, so without this flag the banner would
          keep coming straight back after the timer removes it. The
-         header Online/Offline pill stays visible the whole time. */
+         footer Online/Offline pill stays visible the whole time. */
       if (offlineBannerShown) return;
       offlineBannerShown = true;
       if (!el) {
@@ -38201,7 +38241,16 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     ".stc-fx-net-dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex-shrink:0}",
     ".stc-fx-net.on .stc-fx-net-dot{box-shadow:0 0 8px rgba(52,211,153,.9);animation:stc-fx-net-pulse 1.8s ease-in-out infinite}",
     "@keyframes stc-fx-net-pulse{0%,100%{opacity:1}50%{opacity:.45}}",
-    "@media(max-width:640px){.stc-fx-net-admin{height:32px;padding:0 9px}.stc-fx-net-admin .stc-fx-net-text{display:none}}",
+    ".stc-fx-header-logout-hidden{display:none!important}",
+    /* Footer: credit on one side, Online/Offline pill + Logout on the
+       other; stacks centered on a narrow phone screen. */
+    ".stc-fx-footer{border-top:1px solid var(--border);background:var(--surface);color:var(--text);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}",
+    ".stc-fx-footer-inner{max-width:1400px;margin:0 auto;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}",
+    ".stc-fx-footer-credit{margin:0;color:var(--dim);font-size:.85rem;font-weight:600;line-height:1.5}",
+    ".stc-fx-footer-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}",
+    ".stc-fx-footer-logout{display:inline-flex;align-items:center;gap:6px;height:34px;flex-shrink:0;white-space:nowrap;border-radius:999px;border:1px solid rgba(239,68,68,.35);background:rgba(239,68,68,.1);color:var(--danger);padding:0 14px;font-size:13px;font-weight:800;line-height:1;cursor:pointer;transition:background .2s,color .2s}",
+    ".stc-fx-footer-logout:hover{background:#ef4444;color:#fff}",
+    "@media(max-width:640px){.stc-fx-footer-inner{flex-direction:column;justify-content:center;text-align:center;padding:16px}.stc-fx-footer-actions{justify-content:center}}",
     ".stc-fx-avatar{position:relative;flex-shrink:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:900;overflow:hidden}",
     ".stc-fx-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}",
     ".stc-fx-avatar-host{position:relative!important;overflow:hidden!important}",
