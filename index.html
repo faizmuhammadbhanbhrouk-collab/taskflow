@@ -37625,47 +37625,180 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     });
   }
 
-  function certificateHtml(name, cat) {
-    var date = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
-    var certName = CERT_NAMES[cat.id] || cat.title;
+  /* One premium certificate design for category + Topper awards:
+     navy/gold foil frame, corner ornaments, student photo (or a gold
+     medallion), signature + seal, certificate number, a preview
+     toolbar (Print / Save as PDF) that hides when printing, and a
+     fully responsive layout so it looks right on phone and desktop. */
+  function certNumber(seed) {
+    var h = 7, str = String(seed || "");
+    for (var i = 0; i < str.length; i++) h = ((h * 31) + str.charCodeAt(i)) >>> 0;
+    return "STC-" + h.toString(36).toUpperCase().padStart(6, "0");
+  }
+  function certificateDocument(o) {
+    var date = new Date().toLocaleDateString("en-GB",
+      { day: "numeric", month: "long", year: "numeric" });
+    var gold = o.variant === "gold";
     return "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n" +
       "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n" +
-      "<title>STC Developers Certificate — " + esc(name) + "</title>\n<style>\n" +
-      "*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;" +
-      "background:linear-gradient(135deg,#0c2438,#1e1b4b);font-family:Georgia,'Times New Roman',serif;padding:24px}\n" +
-      ".cert{width:min(920px,100%);background:#fdfbf5;color:#1e293b;border-radius:18px;padding:14px;" +
-      "box-shadow:0 30px 80px rgba(0,0,0,.5)}\n" +
-      ".inner{border:3px double #b45309;border-radius:12px;padding:48px 40px;text-align:center;position:relative}\n" +
-      ".brand{font-family:Arial,sans-serif;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#0369a1;font-size:.85rem}\n" +
-      "h1{margin:14px 0 4px;font-size:2.4rem;color:#0f172a}\n" +
-      ".sub{font-family:Arial,sans-serif;color:#64748b;margin:0 0 26px}\n" +
-      ".name{font-size:2.6rem;font-weight:700;color:#7c3aed;margin:8px 0;border-bottom:2px solid #e2e8f0;" +
-      "display:inline-block;padding:0 28px 10px}\n" +
-      ".text{font-family:Arial,sans-serif;color:#334155;line-height:1.7;max-width:620px;margin:18px auto 0}\n" +
-      ".course{font-size:1.5rem;font-weight:700;color:#0369a1;margin:14px 0 0}\n" +
-      ".meta{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:40px;" +
-      "font-family:Arial,sans-serif;font-size:.9rem;color:#475569;text-align:left}\n" +
-      ".meta b{color:#0f172a}.seal{font-size:3rem;line-height:1}\n" +
-      "@media print{body{background:#fff;padding:0}.cert{box-shadow:none}}\n" +
-      "</style>\n</head>\n<body>\n<div class=\"cert\"><div class=\"inner\">\n" +
-      "<div class=\"brand\">STC Developers</div>\n<h1>Certificate of Completion</h1>\n" +
-      "<p class=\"sub\">This certificate is proudly presented to</p>\n" +
-      "<div class=\"name\">" + esc(name) + "</div>\n" +
-      "<p class=\"text\">for successfully completing all " + cat.total + " assignments of</p>\n" +
-      "<p class=\"course\">" + esc(certName) + "</p>\n" +
-      "<p class=\"text\">Your hard work, consistency and dedication to learning web development " +
-      "have earned this achievement. Keep building and keep growing!</p>\n" +
-      "<div class=\"meta\"><div>Date<br><b>" + esc(date) + "</b></div>" +
-      "<div class=\"seal\">🏅</div>" +
-      "<div>Mentored by<br><b>Sir Mukesh</b></div></div>\n" +
-      "</div></div>\n</body>\n</html>";
+      "<title>" + esc(o.title) + " — " + esc(o.name) + "</title>\n<style>\n" +
+      "*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}\n" +
+      "body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;" +
+      "background:radial-gradient(900px 500px at 15% 0%,rgba(56,189,248,.28),transparent 60%)," +
+      "radial-gradient(900px 560px at 90% 100%,rgba(168,85,247,.30),transparent 60%)," +
+      "linear-gradient(140deg,#071426,#141038 55%,#2a1203);font-family:Georgia,'Times New Roman',serif;" +
+      "padding:clamp(14px,3.5vw,36px)}\n" +
+      ".toolbar{width:min(980px,100%);display:flex;align-items:center;gap:10px;flex-wrap:wrap;" +
+      "font-family:Arial,Helvetica,sans-serif;color:#e2e8f0}\n" +
+      ".toolbar .hint{flex:1;min-width:min(260px,100%);font-size:.88rem;line-height:1.5;color:#cbd5e1}\n" +
+      ".toolbar .hint b{color:#fff}\n" +
+      ".frame{width:min(980px,100%);border-radius:24px;padding:3px;" +
+      "background:linear-gradient(135deg,#fbbf24,#b45309 22%,#7c3aed 55%,#0284c7 82%,#fbbf24);" +
+      "box-shadow:0 36px 90px rgba(0,0,0,.55)}\n" +
+      ".cert{background:radial-gradient(circle at 50% -10%,rgba(245,158,11,.14),transparent 55%)," +
+      "repeating-radial-gradient(circle at 50% 120%,rgba(180,83,9,.05) 0 2px,transparent 2px 14px)," +
+      "linear-gradient(180deg,#fffdf6,#fdf6e3);color:#1e293b;border-radius:21px;padding:10px}\n" +
+      ".inner{position:relative;overflow:hidden;border:2px solid #b45309;outline:1px solid rgba(180,83,9,.45);" +
+      "outline-offset:5px;border-radius:14px;padding:clamp(30px,5.5vw,54px) clamp(18px,5vw,56px);text-align:center}\n" +
+      ".wm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;" +
+      "font-size:clamp(7rem,24vw,15rem);font-weight:900;letter-spacing:.04em;color:rgba(124,58,237,.055);" +
+      "transform:rotate(-14deg);pointer-events:none;font-family:Arial,sans-serif}\n" +
+      ".corner{position:absolute;width:44px;height:44px;border:3px solid #b45309;pointer-events:none}\n" +
+      ".c-tl{top:12px;left:12px;border-right:0;border-bottom:0;border-top-left-radius:12px}\n" +
+      ".c-tr{top:12px;right:12px;border-left:0;border-bottom:0;border-top-right-radius:12px}\n" +
+      ".c-bl{bottom:12px;left:12px;border-right:0;border-top:0;border-bottom-left-radius:12px}\n" +
+      ".c-br{bottom:12px;right:12px;border-left:0;border-top:0;border-bottom-right-radius:12px}\n" +
+      ".brandrow{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}\n" +
+      ".monogram{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;" +
+      "background:linear-gradient(135deg,#0284c7,#7c3aed);color:#fff;font-family:Arial,sans-serif;font-weight:900;" +
+      "font-size:.95rem;letter-spacing:.05em;box-shadow:0 0 0 3px #fff,0 0 0 5px #f59e0b,0 12px 26px rgba(124,58,237,.35)}\n" +
+      ".brand{font-family:Arial,sans-serif;font-weight:900;letter-spacing:.22em;text-transform:uppercase;" +
+      "color:#0c2d4d;font-size:clamp(.95rem,2.6vw,1.2rem);text-align:left}\n" +
+      ".brand small{display:block;letter-spacing:.3em;font-size:.6rem;color:#b45309;margin-top:3px}\n" +
+      "h1{position:relative;margin:22px 0 6px;font-size:clamp(1.85rem,5.6vw,3.1rem);line-height:1.12;color:" +
+      (gold ? "#92400e" : "#0f2a4a") + "}\n" +
+      ".divider{position:relative;display:flex;align-items:center;gap:12px;max-width:440px;margin:12px auto 4px;color:#b45309}\n" +
+      ".divider:before,.divider:after{content:'';flex:1;height:2px;" +
+      "background:linear-gradient(90deg,transparent,#d97706,transparent)}\n" +
+      ".sub{position:relative;font-family:Arial,sans-serif;color:#64748b;margin:10px 0 0;font-size:clamp(.9rem,2.4vw,1rem)}\n" +
+      ".photo-wrap{position:relative;margin:22px auto 4px;width:118px;height:118px}\n" +
+      ".photo{width:118px;height:118px;border-radius:50%;object-fit:cover;border:4px solid #f59e0b;" +
+      "box-shadow:0 0 0 4px #fff,0 0 0 6px rgba(180,83,9,.55),0 16px 34px rgba(180,83,9,.35)}\n" +
+      ".medallion{width:104px;height:104px;margin:0 auto;border-radius:50%;display:flex;align-items:center;" +
+      "justify-content:center;font-size:3.1rem;line-height:1;" +
+      "background:radial-gradient(circle at 32% 28%,#fde68a,#f59e0b 55%,#b45309);" +
+      "box-shadow:0 0 0 4px #fff,0 0 0 6px rgba(180,83,9,.55),0 16px 34px rgba(180,83,9,.4)}\n" +
+      ".name{position:relative;font-family:'Segoe Script','Brush Script MT','Apple Chancery',Georgia,serif;" +
+      "font-style:italic;font-size:clamp(2rem,6.4vw,3.3rem);font-weight:700;line-height:1.2;margin:16px auto 2px;" +
+      "max-width:100%;overflow-wrap:break-word;background:linear-gradient(90deg,#0c4a6e,#7c3aed,#b45309);" +
+      "-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 8px}\n" +
+      ".flourish{position:relative;width:min(420px,80%);height:14px;margin:2px auto 0;" +
+      "border-bottom:2px solid #d97706;border-radius:50%}\n" +
+      ".text{position:relative;font-family:Arial,sans-serif;color:#334155;line-height:1.75;" +
+      "max-width:640px;margin:18px auto 0;font-size:clamp(.92rem,2.5vw,1.02rem)}\n" +
+      ".course{position:relative;display:inline-block;margin:18px auto 0;padding:12px 26px;border-radius:999px;" +
+      "font-family:Arial,sans-serif;font-size:clamp(1rem,3vw,1.3rem);font-weight:900;color:#fff;max-width:100%;overflow-wrap:break-word;" +
+      "background:" + (gold
+        ? "linear-gradient(135deg,#d97706,#f59e0b,#f97316);box-shadow:0 14px 30px rgba(245,158,11,.45)"
+        : "linear-gradient(135deg,#0284c7,#7c3aed);box-shadow:0 14px 30px rgba(124,58,237,.38)") + "}\n" +
+      ".meta{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:18px;" +
+      "margin-top:clamp(28px,5vw,44px);font-family:Arial,sans-serif;font-size:.88rem;color:#64748b}\n" +
+      ".meta .left{text-align:left}.meta .right{text-align:right}\n" +
+      ".meta b{display:block;color:#0f172a;font-size:.98rem;margin-top:4px}\n" +
+      ".sig{font-family:'Segoe Script','Brush Script MT','Apple Chancery',Georgia,serif;font-style:italic;" +
+      "font-size:1.55rem;color:#0c2d4d;line-height:1.1}\n" +
+      ".sigline{border-top:2px solid #cbd5e1;margin-top:6px;padding-top:6px}\n" +
+      ".seal{position:relative;width:92px;height:92px;border-radius:50%;display:flex;flex-direction:column;" +
+      "align-items:center;justify-content:center;gap:1px;color:#78350f;" +
+      "background:radial-gradient(circle at 32% 28%,#fef3c7,#fbbf24 52%,#d97706);" +
+      "border:3px dashed rgba(120,53,15,.55);box-shadow:0 14px 30px rgba(217,119,6,.45);" +
+      "font-family:Arial,sans-serif;font-weight:900}\n" +
+      ".seal .star{font-size:1.7rem;line-height:1}\n" +
+      ".seal .seal-text{font-size:.52rem;letter-spacing:.14em;text-transform:uppercase;text-align:center;padding:0 10px}\n" +
+      ".foot{position:relative;margin-top:clamp(24px,4.5vw,38px);padding-top:14px;border-top:1px solid rgba(180,83,9,.35);" +
+      "display:flex;justify-content:space-between;gap:8px 18px;flex-wrap:wrap;font-family:Arial,sans-serif;" +
+      "font-size:.78rem;color:#94a3b8}\n" +
+      ".foot b{color:#64748b}\n" +
+      "@media(max-width:560px){.meta{grid-template-columns:1fr;justify-items:center;text-align:center;gap:20px}" +
+      ".meta .left,.meta .right{text-align:center}.foot{justify-content:center;text-align:center}" +
+      ".brand{text-align:center}}\n" +
+      "@media print{@page{size:landscape;margin:10mm}body{background:#fff;padding:0;display:block}" +
+      ".toolbar{display:none}.frame{width:100%;box-shadow:none}.cert{border-radius:18px}}\n" +
+      "</style>\n</head>\n<body>\n" +
+      "<div class=\"toolbar\"><div class=\"hint\"><b>👁 Certificate Preview</b> — ye aap ka certificate hai. " +
+      "Print ya PDF ke liye browser menu se <b>Print</b> choose karein (ya Ctrl+P dabayein) — certificate landscape page par saaf print hoga.</div></div>\n" +
+      "<div class=\"frame\"><div class=\"cert\"><div class=\"inner\">\n" +
+      "<div class=\"wm\">STC</div><span class=\"corner c-tl\"></span><span class=\"corner c-tr\"></span>" +
+      "<span class=\"corner c-bl\"></span><span class=\"corner c-br\"></span>\n" +
+      "<div class=\"brandrow\"><div class=\"monogram\">STC</div>" +
+      "<div class=\"brand\">STC Developers<small>Student Achievement</small></div></div>\n" +
+      "<h1>" + esc(o.heading) + "</h1>\n" +
+      "<div class=\"divider\">◆</div>\n" +
+      "<p class=\"sub\">" + esc(o.sub) + "</p>\n" +
+      (o.photo
+        ? "<div class=\"photo-wrap\"><img class=\"photo\" src=\"" + o.photo +
+          "\" alt=\"Photo of " + esc(o.name) + "\" /></div>\n"
+        : "<div class=\"photo-wrap\"><div class=\"medallion\">" + (o.icon || "🎓") + "</div></div>\n") +
+      "<div class=\"name\">" + esc(o.name) + "</div><div class=\"flourish\"></div>\n" +
+      "<p class=\"text\">" + o.bodyHtml + "</p>\n" +
+      "<div><span class=\"course\">" + esc(o.course) + "</span></div>\n" +
+      "<p class=\"text\">" + esc(o.closing) + "</p>\n" +
+      "<div class=\"meta\">" +
+      "<div class=\"left\">Date of Issue<b>" + esc(date) + "</b></div>" +
+      "<div class=\"seal\"><span class=\"star\">★</span><span class=\"seal-text\">STC Developers</span></div>" +
+      "<div class=\"right\"><div class=\"sig\">Sir Mukesh</div>" +
+      "<div class=\"sigline\">Mentored by<b>Sir Mukesh</b></div></div></div>\n" +
+      "<div class=\"foot\"><span>Certificate No. <b>" + esc(o.number) + "</b></span>" +
+      "<span>STC Developers · stctaskflow.weblitex.com</span></div>\n" +
+      "</div></div></div>\n</body>\n</html>";
   }
-  function downloadCertificate(name, cat) {
-    var blob = new Blob([certificateHtml(name, cat)], { type: "text/html" });
+  function certificateHtml(name, cat, user) {
+    var certName = CERT_NAMES[cat.id] || cat.title;
+    return certificateDocument({
+      title: "STC Developers Certificate",
+      heading: "Certificate of Completion",
+      sub: "This certificate is proudly presented to",
+      name: name,
+      photo: user ? validPhoto(photos[user]) : "",
+      icon: CAT_ICONS[cat.id] || "🎓",
+      bodyHtml: "for successfully completing all <b>" + cat.total + " assignments</b> of",
+      course: (CAT_ICONS[cat.id] || "🎓") + " " + certName,
+      closing: "Your hard work, consistency and dedication to learning web development " +
+        "have earned this achievement. Keep building and keep growing!",
+      number: certNumber((user || name) + "|" + cat.id),
+      variant: "blue"
+    });
+  }
+  /* Open the certificate in a new browser tab so the student can see
+     it full-size before downloading/printing. If the browser blocks
+     the new tab, show the same certificate in an in-page preview. */
+  function openCertificateInBrowser(html) {
+    var blob = new Blob([html], { type: "text/html" });
+    var url = URL.createObjectURL(blob);
+    var w = null;
+    try { w = window.open(url, "_blank"); } catch (e) {}
+    if (w) {
+      try { w.opener = null; } catch (e) {}
+      setTimeout(function () { URL.revokeObjectURL(url); }, 600000);
+      return;
+    }
+    URL.revokeObjectURL(url);
+    var overlay = openModal("🎓 Certificate Preview",
+      "Your certificate — download it to print or share.",
+      "<iframe class=\"stc-fx-cert-preview\" title=\"Certificate preview\"></iframe>");
+    var frame = overlay.querySelector(".stc-fx-cert-preview");
+    if (frame) frame.srcdoc = html;
+  }
+  function viewCertificate(name, cat, user) {
+    openCertificateInBrowser(certificateHtml(name, cat, user));
+  }
+  function downloadCertificate(name, cat, user) {
+    var blob = new Blob([certificateHtml(name, cat, user)], { type: "text/html" });
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
     a.href = url;
-    a.download = "STC-Certificate-" + (CERT_NAMES[cat.id] || cat.id).replace(/[^A-Za-z0-9]+/g, "-") + ".html";
+    a.download = "STC-Certificate-" + String(name).replace(/[^A-Za-z0-9]+/g, "-") + "-" +
+      (CERT_NAMES[cat.id] || cat.id).replace(/[^A-Za-z0-9]+/g, "-") + ".html";
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
   }
@@ -38015,6 +38148,12 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     ".stc-fx-cert.unlocked{border-color:rgba(245,158,11,.65);background:linear-gradient(135deg,rgba(245,158,11,.16),color-mix(in srgb,var(--surface-alt) 45%,var(--surface)))}",
     ".stc-fx-dl{border:0;border-radius:999px;padding:10px 16px;background:linear-gradient(135deg,#f59e0b,#f97316);color:#fff;font-weight:850;font-size:.85rem;cursor:pointer;flex-shrink:0;box-shadow:0 8px 20px rgba(245,158,11,.35)}",
     ".stc-fx-lock{flex-shrink:0;color:var(--dim);font-weight:800;font-size:.85rem}",
+    ".stc-fx-cert{flex-wrap:wrap}",
+    ".stc-fx-cert-actions{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}",
+    ".stc-fx-view{border:1px solid rgba(245,158,11,.65);border-radius:999px;padding:10px 16px;background:color-mix(in srgb,#f59e0b 14%,var(--surface));color:var(--text);font-weight:850;font-size:.85rem;cursor:pointer;flex-shrink:0;transition:transform .2s,border-color .2s}",
+    ".stc-fx-view:hover{transform:translateY(-1px);border-color:#f59e0b}",
+    ".stc-fx-cert-preview{width:100%;height:min(72dvh,760px);border:1px solid var(--border);border-radius:14px;background:#0b1226;box-sizing:border-box}",
+    "@media(max-width:560px){.stc-fx-cert-actions{width:100%;margin-left:0}.stc-fx-cert-actions .stc-fx-dl,.stc-fx-cert-actions .stc-fx-view{flex:1 1 130px;min-height:46px}.stc-fx-topper-main .stc-fx-actions{width:100%;margin-left:0!important}.stc-fx-topper-main .stc-fx-actions button{flex:1 1 140px;min-height:46px}}",
     ".stc-fx-cert .stc-fx-name{white-space:normal;overflow:visible;text-overflow:clip}",
     ".stc-fx-banner{display:flex;gap:14px;align-items:flex-start;border-radius:18px;padding:18px 20px;margin:0 0 18px;color:var(--text)}",
     ".stc-fx-banner-ann{border:1px solid rgba(245,158,11,.55);background:linear-gradient(135deg,rgba(245,158,11,.18),color-mix(in srgb,var(--accent) 12%,var(--surface)))}",
@@ -38078,9 +38217,20 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     ".stc-fx-header-profile .stc-fx-header-avatar{flex-shrink:0;box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 55%,transparent)}",
     ".stc-fx-header-name{min-width:0;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
     ".stc-fx-header-gear{flex-shrink:0}",
-    "@media(max-width:640px){.stc-fx-header-profile{height:38px;min-height:38px;padding:0 10px 0 5px;gap:7px;max-width:64vw}.stc-fx-header-profile .stc-fx-header-avatar{width:28px;height:28px;font-size:13px}.stc-fx-header-name{max-width:96px}.stc-fx-modal-photo{padding:12px}.stc-fx-modal-photo .stc-fx-actions{width:100%}.stc-fx-modal-photo .stc-fx-btn{flex:1;padding:10px 14px}}",
-    "@media(max-width:380px){.stc-fx-header-name{max-width:64px}}",
-    ".stc-fx-modal-photo{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border:1px solid var(--border);border-radius:14px;background:var(--surface-alt);padding:12px 14px;margin:0 0 14px;color:var(--text)}",
+    "@media(max-width:640px){.stc-fx-header-profile{height:38px;min-height:38px;padding:0 10px 0 5px;gap:7px;max-width:58vw}.stc-fx-header-profile .stc-fx-header-avatar{width:28px;height:28px;font-size:13px}.stc-fx-header-name{max-width:88px}}",
+    "@media(max-width:420px){.stc-fx-header-profile{max-width:46vw;padding:0 8px 0 4px;gap:6px}.stc-fx-header-name{max-width:58px;font-size:.82rem}.stc-fx-header-gear{display:none}}",
+    "@media(max-width:340px){.stc-fx-header-name{max-width:44px}}",
+    /* Profile-photo row: photo + text on the first line, the buttons on
+       their own full-width line below — at every width. The old single
+       flex row squeezed the text into a one-word column whenever the
+       modal was narrow (buttons + avatar ate the whole row). */
+    ".stc-fx-modal-photo{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;box-sizing:border-box;width:100%;border:1px solid var(--border);border-radius:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 10%,var(--surface-alt)),color-mix(in srgb,var(--accent-violet) 10%,var(--surface-alt)));padding:16px;margin:0 0 14px;color:var(--text)}",
+    ".stc-fx-modal-photo .stc-fx-avatar{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 45%,transparent),0 10px 24px rgba(2,6,23,.35)}",
+    ".stc-fx-modal-photo-text{min-width:0;overflow-wrap:break-word}",
+    ".stc-fx-modal-photo-text .stc-fx-banner-title{font-size:1.05rem}",
+    ".stc-fx-modal-photo-actions{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;width:100%;margin:2px 0 0}",
+    ".stc-fx-modal-photo-actions .stc-fx-btn{flex:1 1 150px;min-height:46px;padding:11px 16px;font-size:.9rem;white-space:normal}",
+    "@media(max-width:420px){.stc-fx-modal-photo{gap:12px;padding:14px}.stc-fx-modal-photo .stc-fx-avatar{width:54px!important;height:54px!important;font-size:23px!important}.stc-fx-modal-photo-actions .stc-fx-btn{flex-basis:128px}}",
     ".stc-fx-bookmark-btn{flex-shrink:0;width:34px;height:34px;border:1px solid var(--border);border-radius:10px;background:var(--surface-alt);font-size:1rem;line-height:1;cursor:pointer;opacity:.45;filter:grayscale(1);transition:opacity .2s,filter .2s,border-color .2s,transform .2s}",
     ".stc-fx-bookmark-btn:hover{opacity:1;filter:none;transform:translateY(-1px)}",
     ".stc-fx-bookmark-btn.on{opacity:1;filter:none;border-color:rgba(245,158,11,.7);background:rgba(245,158,11,.18)}",
@@ -38720,18 +38870,26 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
         "<div class=\"stc-fx-user\">" + c.done + " / " + c.total + " assignments · " + c.pct + "%</div>" +
         "<div class=\"stc-fx-bar\"><div class=\"stc-fx-fill\" style=\"width:" + c.pct + "%\"></div></div></div>" +
         (c.complete
-          ? "<button type=\"button\" class=\"stc-fx-dl\" data-cert=\"" + c.id + "\">⬇ Download</button>"
+          ? "<div class=\"stc-fx-cert-actions\">" +
+            "<button type=\"button\" class=\"stc-fx-view\" data-cert-view=\"" + c.id + "\">👁 View</button>" +
+            "<button type=\"button\" class=\"stc-fx-dl\" data-cert=\"" + c.id + "\">⬇ Download</button></div>"
           : "<span class=\"stc-fx-lock\">🔒 " + (c.total - c.done) + " left</span>") +
         "</div>";
     }).join("") +
-    "<p class=\"stc-fx-dim\">Complete every assignment in a category to unlock its certificate with your name on it. " +
-    "Downloaded certificates open in any browser — print them or share a screenshot.</p>";
+    "<p class=\"stc-fx-dim\">Complete every assignment in a category to unlock its certificate with your name and photo on it. " +
+    "Tap <b>👁 View</b> to open your certificate in the browser, or <b>⬇ Download</b> to save it — then print it or share a screenshot.</p>";
     var overlay = openModal("🎓 Category Certificates",
       "Earn a certificate for every category you complete, " + name + ".", body);
     overlay.querySelectorAll("[data-cert]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         var cat = cats.filter(function (c) { return c.id === btn.getAttribute("data-cert"); })[0];
-        if (cat) downloadCertificate(name, cat);
+        if (cat) downloadCertificate(name, cat, user);
+      });
+    });
+    overlay.querySelectorAll("[data-cert-view]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var cat = cats.filter(function (c) { return c.id === btn.getAttribute("data-cert-view"); })[0];
+        if (cat) viewCertificate(name, cat, user);
       });
     });
   }
@@ -39088,13 +39246,13 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     row.dataset.sig = sig;
     row.className = "stc-fx-modal-photo";
     row.innerHTML =
-      avatarHtml(user, db ? myName(db, user) : displayName(user), 56) +
-      "<div style=\"flex:1;min-width:0\">" +
+      avatarHtml(user, db ? myName(db, user) : displayName(user), 64) +
+      "<div class=\"stc-fx-modal-photo-text\">" +
       "<p class=\"stc-fx-banner-title\" style=\"margin:0\">Profile Photo</p>" +
       "<p class=\"stc-fx-dim\" style=\"margin:2px 0 0\">Shows in the header, in the Admin list and on the Topper card. Change or remove it from here.</p>" +
       (photoStatus ? "<p class=\"stc-fx-status\">" + esc(photoStatus) + "</p>" : "") +
       "</div>" +
-      "<div class=\"stc-fx-actions\" style=\"margin:0\">" +
+      "<div class=\"stc-fx-actions stc-fx-modal-photo-actions\">" +
       "<button type=\"button\" class=\"stc-fx-btn stc-fx-btn-primary\" data-stc-photo=\"pick\">" +
       (photos[user] ? "Change Photo" : "📷 Upload Photo") + "</button>" +
       (photos[user] ? "<button type=\"button\" class=\"stc-fx-btn stc-fx-btn-danger\" data-stc-photo=\"remove\">Remove</button>" : "") +
@@ -39446,13 +39604,15 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       }).join("") +
       "<div class=\"stc-fx-actions\" style=\"margin:0;margin-left:auto\">" +
       leaders.filter(function (r) { return isAdmin || r.username === user; }).map(function (r) {
-        return "<button type=\"button\" class=\"stc-fx-dl\" data-stc-topper-cert=\"" +
+        return "<button type=\"button\" class=\"stc-fx-view\" data-stc-topper-view=\"" +
+          esc(r.username) + "\">👁 View Award</button>" +
+          "<button type=\"button\" class=\"stc-fx-dl\" data-stc-topper-cert=\"" +
           esc(r.username) + "\">⬇ Award Certificate</button>";
       }).join("") +
       "</div></div>" +
       (iAmLeader
         ? "<p class=\"stc-fx-dim\" style=\"margin:12px 0 0\">🎉 <b>Congratulations — you are the Topper of the Week!</b> " +
-          "Download your award certificate and keep the lead.</p>"
+          "View or download your award certificate and keep the lead.</p>"
         : !isAdmin
           ? "<p class=\"stc-fx-dim\" style=\"margin:12px 0 0\">You completed <b>" + myWeek +
             "</b> assignment" + (myWeek === 1 ? "" : "s") + " in the last 7 days. " +
@@ -39476,53 +39636,33 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       "</div>";
   }
   function topperCertificateHtml(leader) {
-    var date = new Date().toLocaleDateString("en-GB",
-      { day: "numeric", month: "long", year: "numeric" });
-    var photo = validPhoto(photos[leader.username]);
-    return "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n" +
-      "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n" +
-      "<title>STC Developers Topper of the Week — " + esc(leader.name) + "</title>\n<style>\n" +
-      "*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;" +
-      "background:linear-gradient(135deg,#451a03,#1e1b4b);font-family:Georgia,'Times New Roman',serif;padding:24px}\n" +
-      ".cert{width:min(920px,100%);background:#fffbeb;color:#1e293b;border-radius:18px;padding:14px;" +
-      "box-shadow:0 30px 80px rgba(0,0,0,.5)}\n" +
-      ".inner{border:3px double #b45309;border-radius:12px;padding:44px 40px;text-align:center;position:relative}\n" +
-      ".brand{font-family:Arial,sans-serif;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#b45309;font-size:.85rem}\n" +
-      "h1{margin:12px 0 4px;font-size:2.5rem;color:#92400e}\n" +
-      ".sub{font-family:Arial,sans-serif;color:#64748b;margin:0 0 20px}\n" +
-      ".photo{width:110px;height:110px;border-radius:50%;object-fit:cover;border:4px solid #f59e0b;" +
-      "box-shadow:0 12px 30px rgba(245,158,11,.45)}\n" +
-      ".trophy{font-size:4rem;line-height:1.1}\n" +
-      ".name{font-size:2.6rem;font-weight:700;color:#7c3aed;margin:10px 0;border-bottom:2px solid #fde68a;" +
-      "display:inline-block;padding:0 28px 10px}\n" +
-      ".text{font-family:Arial,sans-serif;color:#334155;line-height:1.7;max-width:620px;margin:16px auto 0}\n" +
-      ".course{font-size:1.5rem;font-weight:700;color:#b45309;margin:14px 0 0}\n" +
-      ".meta{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:40px;" +
-      "font-family:Arial,sans-serif;font-size:.9rem;color:#475569;text-align:left}\n" +
-      ".meta b{color:#0f172a}.seal{font-size:3rem;line-height:1}\n" +
-      "@media print{body{background:#fff;padding:0}.cert{box-shadow:none}}\n" +
-      "</style>\n</head>\n<body>\n<div class=\"cert\"><div class=\"inner\">\n" +
-      "<div class=\"brand\">STC Developers</div>\n" +
-      (photo ? "<div style=\"margin-top:18px\"><img class=\"photo\" src=\"" + photo +
-        "\" alt=\"Photo of " + esc(leader.name) + "\" /></div>\n"
-             : "<div class=\"trophy\">🏆</div>\n") +
-      "<h1>Topper of the Week</h1>\n" +
-      "<p class=\"sub\">This award is proudly presented to</p>\n" +
-      "<div class=\"name\">" + esc(leader.name) + "</div>\n" +
-      "<p class=\"text\">for completing the most assignments this week — <b>" + leader.week +
-      " assignments</b> in the last 7 days (" + esc(topperRangeText()) + ").</p>\n" +
-      "<p class=\"course\">🏆 Weekly Topper Award</p>\n" +
-      "<p class=\"text\">Your speed, consistency and dedication to learning web development " +
-      "have earned this award. Keep building and keep growing!</p>\n" +
-      "<div class=\"meta\"><div>Date<br><b>" + esc(date) + "</b></div>" +
-      "<div class=\"seal\">🏅</div>" +
-      "<div>Mentored by<br><b>Sir Mukesh</b></div></div>\n" +
-      "</div></div>\n</body>\n</html>";
+    return certificateDocument({
+      title: "STC Developers Topper of the Week",
+      heading: "Topper of the Week",
+      sub: "This award is proudly presented to",
+      name: leader.name,
+      photo: validPhoto(photos[leader.username]),
+      icon: "🏆",
+      bodyHtml: "for completing the most assignments this week — <b>" + leader.week +
+        " assignments</b> in the last 7 days (" + esc(topperRangeText()) + ").",
+      course: "🏆 Weekly Topper Award",
+      closing: "Your speed, consistency and dedication to learning web development " +
+        "have earned this award. Keep building and keep growing!",
+      number: certNumber(leader.username + "|topper|" + topperRangeText()),
+      variant: "gold"
+    });
+  }
+  function topperLeader(username) {
+    if (!topper) return null;
+    return topper.leaders.filter(function (r) { return r.username === username; })[0] ||
+      topper.list.filter(function (r) { return r.username === username; })[0] || null;
+  }
+  function viewTopperCertificate(username) {
+    var leader = topperLeader(username);
+    if (leader) openCertificateInBrowser(topperCertificateHtml(leader));
   }
   function downloadTopperCertificate(username) {
-    if (!topper) return;
-    var leader = topper.leaders.filter(function (r) { return r.username === username; })[0] ||
-      topper.list.filter(function (r) { return r.username === username; })[0];
+    var leader = topperLeader(username);
     if (!leader) return;
     var blob = new Blob([topperCertificateHtml(leader)], { type: "text/html" });
     var url = URL.createObjectURL(blob);
@@ -39554,15 +39694,13 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       " assignments</b> in the last 7 days (" + esc(topperRangeText()) +
       ") — more than any other student. Your award certificate is ready!</p>" +
       "<div class=\"stc-fx-actions\" style=\"justify-content:center;margin-top:18px\">" +
+      "<button type=\"button\" class=\"stc-fx-view\" data-stc-topper-view=\"" + esc(me.username) +
+      "\">👁 View Award</button>" +
       "<button type=\"button\" class=\"stc-fx-dl\" data-stc-topper-cert=\"" + esc(me.username) +
       "\">⬇ Download Award Certificate</button>" +
       "<button type=\"button\" class=\"stc-fx-btn\" id=\"stc-fx-topper-close\">Keep Going 🚀</button>" +
       "</div></div>");
-    overlay.querySelectorAll("[data-stc-topper-cert]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        downloadTopperCertificate(btn.getAttribute("data-stc-topper-cert"));
-      });
-    });
+    bindTopperCertButtons(overlay);
     var closeBtn = overlay.querySelector("#stc-fx-topper-close");
     if (closeBtn) closeBtn.addEventListener("click", closeModal);
   }
@@ -39570,6 +39708,11 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     root.querySelectorAll("[data-stc-topper-cert]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         downloadTopperCertificate(btn.getAttribute("data-stc-topper-cert"));
+      });
+    });
+    root.querySelectorAll("[data-stc-topper-view]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        viewTopperCertificate(btn.getAttribute("data-stc-topper-view"));
       });
     });
   }
