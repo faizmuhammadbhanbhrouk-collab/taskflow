@@ -62,6 +62,20 @@
       .stc-cat-locked-box{align-items:center;gap:14px;padding:16px 18px}
       .stc-cat-locked-icon{flex-shrink:0;font-size:26px;line-height:1}
       .stc-cat-body{padding-top:2px}
+      /* Sticky category header: whichever category the student has
+         scrolled down into, its header sticks to the top of the screen
+         so it can be tapped to close the category without scrolling
+         all the way back up. overflow:clip (instead of the card's
+         overflow:hidden) keeps the rounded corners clipped without
+         creating a scroll box that would stop position:sticky from
+         working; a browser that does not know overflow:clip simply
+         keeps the old non-sticky behaviour. The near-opaque blurred
+         background keeps the title, progress and close chevron readable
+         over the assignments scrolling underneath. */
+      section[id^="cat-"]{overflow:clip}
+      .stc-cat-head{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--surface) 94%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 1px 0 var(--border),0 14px 28px -18px rgba(0,0,0,.55)}
+      .stc-cat-head:hover{background:color-mix(in srgb,var(--accent) 9%,var(--surface))}
+      .stc-cat-head:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:-3px}
       @media(min-width:640px){
         .stc-cat-head{padding:20px 24px 16px}
         .stc-cat-stats{gap:12px}
@@ -39704,6 +39718,37 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       doneSound();
     }
   };
+})();
+</script>
+<script>
+/* Closing a category from its sticky header: the student may be deep
+   inside a long category when they tap the stuck header to close it.
+   Collapsing then pulls everything below up by the category's height,
+   so without this the page would land them far below, lost. When a
+   category is closed while its top is above the screen, jump straight
+   back to that (now closed) header at the top, with the next category
+   right below it. Closing from the header's normal place, opening a
+   category, and tapping a locked category never scroll. */
+(function () {
+  /* Capture phase: note the open state and position before the app's
+     own click handler collapses the category and re-renders. */
+  document.addEventListener("click", function (event) {
+    var head = event.target && event.target.closest
+      ? event.target.closest(".stc-cat-head")
+      : null;
+    if (!head || head.getAttribute("aria-expanded") !== "true") return;
+    var section = head.closest('section[id^="cat-"]');
+    if (!section || section.getBoundingClientRect().top >= 0) return;
+    window.setTimeout(function () {
+      var now = document.getElementById(section.id);
+      var nowHead = now ? now.querySelector(".stc-cat-head") : null;
+      /* Only if it really closed (in search view a category can stay
+         open after the tap) bring its header back to the top. */
+      if (!now || !nowHead || nowHead.getAttribute("aria-expanded") !== "false") return;
+      var y = now.getBoundingClientRect().top + window.scrollY;
+      window.scrollTo(0, Math.max(0, y));
+    }, 80);
+  }, true);
 })();
 </script>
 
