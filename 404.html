@@ -39609,11 +39609,12 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
 /* STC Developers — assignment sounds.
    Done (in order) = happy complete chime. Undone = soft descending tone.
    Done while an earlier assignment in the same category is still pending
-   (skipped) = warning buzz + voice/toast "Bhai, pehle wali assignment
-   reh gayi!" naming the first skipped assignment. Sounds are made with
-   WebAudio (no audio file, works offline); the main bundle calls
-   window.__stcTaskSound from its single task-toggle handler, so the
-   dashboard checkbox and the assignment viewer's Done button both play. */
+   (skipped) = no sound and no voice, only a toast message
+   "One assignment skipped" naming the first skipped assignment.
+   Sounds are made with WebAudio (no audio file, works offline); the main
+   bundle calls window.__stcTaskSound from its single task-toggle handler,
+   so the dashboard checkbox and the assignment viewer's Done button
+   both play. */
 (function () {
   "use strict";
   var ctx = null;
@@ -39657,31 +39658,6 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     tone(329.63, 0.11, 0.28, "sine", 0.13);
   }
 
-  function warnSound() {
-    tone(220, 0, 0.18, "square", 0.06);
-    tone(220, 0.24, 0.18, "square", 0.06);
-    tone(174.61, 0.48, 0.36, "square", 0.06);
-  }
-
-  function speakSkip() {
-    try {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      var voices = window.speechSynthesis.getVoices() || [];
-      var urdu = null;
-      for (var i = 0; i < voices.length; i++) {
-        if (/^ur([-_]|$)/i.test(voices[i].lang || "")) { urdu = voices[i]; break; }
-      }
-      var msg = urdu
-        ? new SpeechSynthesisUtterance("پہلی والی اسائنمنٹ رہ گئی بھائی!")
-        : new SpeechSynthesisUtterance("Pehle wali assignment reh gayi, Bhai!");
-      if (urdu) { msg.voice = urdu; msg.lang = urdu.lang; }
-      msg.rate = 0.95;
-      msg.volume = 1;
-      window.speechSynthesis.speak(msg);
-    } catch (e) {}
-  }
-
   function showSkipToast(skipped) {
     var el = document.getElementById("stc-skip-toast");
     if (!el) {
@@ -39698,9 +39674,12 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       document.body.appendChild(el);
     }
     var first = skipped[0] && skipped[0].name ? skipped[0].name : "";
-    el.textContent = "⚠️ Bhai, pehle wali assignment reh gayi!" +
-      (first ? " Pehle “" + first + "” complete karo" : "") +
-      (skipped.length > 1 ? " (" + skipped.length + " assignments pending hain)" : "") + ".";
+    el.textContent = "⚠️ " +
+      (skipped.length === 1
+        ? "One assignment skipped"
+        : skipped.length + " assignments skipped") +
+      (first ? ": “" + first + "”" : "") +
+      (skipped.length > 1 ? " and " + (skipped.length - 1) + " more" : "") + ".";
     el.style.display = "block";
     if (toastTimer) window.clearTimeout(toastTimer);
     toastTimer = window.setTimeout(function () { el.style.display = "none"; }, 4500);
@@ -39720,9 +39699,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       ? tasks.slice(0, idx).filter(function (t) { return !nextDone.has(t.key); })
       : [];
     if (skipped.length) {
-      warnSound();
       showSkipToast(skipped);
-      window.setTimeout(speakSkip, 650);
     } else {
       doneSound();
     }
