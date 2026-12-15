@@ -37506,6 +37506,27 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       return u && u !== "admin" ? u : "";
     } catch (e) { return ""; }
   }
+  /* The app stores the student's display NAME in USER_KEY and the real
+     login username in LOGIN_USER_KEY. Profile photos must key on the
+     username: the Admin list, Leaderboard, Weekly Report and Topper
+     card all look students up by @username, so a photo saved under the
+     name never showed there for students whose name differs from
+     their username. currentUser() stays as-is for progress/streak. */
+  var LOGIN_USER_KEY = "stc-developers-login-username";
+  function photoUser() {
+    try {
+      var u = (window.localStorage.getItem(LOGIN_USER_KEY) || "").trim().toLowerCase();
+      if (u && u !== "admin") return u;
+    } catch (e) {}
+    return currentUser();
+  }
+  function displayName(fallback) {
+    try {
+      var n = (window.localStorage.getItem(USER_KEY) || "").trim();
+      if (n && n.toLowerCase() !== "admin") return n;
+    } catch (e) {}
+    return fallback || "";
+  }
   function dayKey(d) {
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   }
@@ -37926,7 +37947,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     refreshSettings(true);
     var backUser = currentUser();
     if (backUser) {
-      fetchOwnPhoto(backUser, true);
+      fetchOwnPhoto(photoUser(), true);
       loadBookmarks(backUser, true);
     }
     fetchTopper(true);
@@ -38080,6 +38101,17 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     renderOfflineBanner();
     refreshSettings(false);
     var user = currentUser();
+    /* Header + profile-modal photo on EVERY view, not just the
+       dashboard: navigating to Roadmap/assignments re-renders the
+       header without the injected photo, and the modal can be opened
+       from any page. Previously both only ran on the dashboard, so
+       a photo set once "did not show" anywhere else. */
+    var pUser = photoUser();
+    renderHeaderPhoto(pUser);
+    if (pUser) {
+      fetchOwnPhoto(pUser, false);
+      renderProfileModalPhoto(pUser, null);
+    }
     var anchor = null;
     var adminAnchor = null;
     var sections = document.querySelectorAll("main section");
@@ -38132,28 +38164,25 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     recordActivity(user, done);
     var cats = catProgress(done);
     renderStudentExtras(anchor, cats);
-    fetchOwnPhoto(user, false);
     loadBookmarks(user, false);
     fetchTopper(false);
-    renderHeaderPhoto(user);
-    renderProfileModalPhoto(user, db);
     renderBookmarkButtons();
     renderViewerBookmark(user);
-    maybeTopperCongrats(user);
+    maybeTopperCongrats(pUser);
     var unlocked = cats.filter(function (c) { return c.complete; });
     var next = cats.filter(function (c) { return !c.complete; })
       .sort(function (a, b) { return b.pct - a.pct; })[0];
     var streak = streakInfo(activityDays(db, user));
     var sig = user + "|" + Object.keys(done).length + "|" + streak.current + "|" + unlocked.length +
-      "|" + (photos[user] ? photosMeta[user] || 1 : 0) + "|" + photoStatus +
+      "|" + (photos[pUser] ? photosMeta[pUser] || 1 : 0) + "|" + photoStatus +
       "|" + bookmarks.map(function (b) { return b.path + (b.key && done[b.key] ? ":done" : ""); }).join(",") +
-      "|" + bookmarkStatus + "|" + topperSig + "|" + (topper ? topper.counts[user] || 0 : 0) +
+      "|" + bookmarkStatus + "|" + topperSig + "|" + (topper ? topper.counts[pUser] || 0 : 0) +
       "|" + photosSig;
     if (existing && existing.previousElementSibling === anchor && sig === panelSig) return;
     panelSig = sig;
 
     var html =
-      topperCardHtml(false, user) +
+      topperCardHtml(false, pUser) +
       "<div class=\"stc-fx-card\"><div class=\"stc-fx-head\"><span class=\"stc-fx-title\">🔥 Daily Streak</span></div>" +
       "<div class=\"stc-fx-streak\"><div class=\"stc-fx-flame\">🔥</div><div>" +
       "<div class=\"stc-fx-big\">" + streak.current + " day" + (streak.current === 1 ? "" : "s") + "</div>" +
@@ -38179,7 +38208,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
           "<div class=\"stc-fx-bar\" style=\"margin-top:8px\"><div class=\"stc-fx-fill\" style=\"width:" + next.pct + "%\"></div></div>"
         : "<p class=\"stc-fx-dim\" style=\"margin:10px 0 0\">All categories complete — amazing work! 🎉</p>") +
       "</div>" +
-      profileCardHtml(user, db) +
+      profileCardHtml(pUser, db) +
       bookmarksCardHtml(done);
 
     var panel = existing || document.createElement("div");
@@ -38717,7 +38746,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
   var photos = {};       /* username -> photo data URL */
   var photosMeta = {};   /* username -> photo updated-at (ms) */
   var photosAt = 0, photosFetching = false, photosSig = "";
-  var ownPhotoFetchedFor = "";
+  var ownPhotoFetchedFor = "", ownPhotoAt = 0;
   var bookmarks = [], bookmarksUser = "", bookmarksAt = 0, bookmarksLoadedFor = "";
   var photoStatus = "", bookmarkStatus = "";
   var topper = null, topperAt = 0, topperFetching = false, topperSig = "";
@@ -38803,7 +38832,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       });
   }
   function saveMyPhoto(photo) {
-    var user = currentUser();
+    var user = photoUser();
     if (!user) return;
     var at = Date.now();
     storeLocalPhoto(user, photo, at);
@@ -38814,22 +38843,32 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
   }
   /* Own photo: show the device copy instantly, then reconcile with
      the synced copy (newest wins; a newer device copy is pushed up,
-     which is also how an offline photo change syncs later). */
+     which is also how an offline photo change syncs later). Re-checks
+     every minute so a photo set on another device appears without a
+     reload. Photos saved before the username-key fix live under the
+     display-name key — adopt that copy (local first, then synced)
+     and re-save it under the username so Admin/Topper can find it. */
   function fetchOwnPhoto(user, force) {
     if (!user) return;
-    var local = localPhoto(user);
+    var legacy = currentUser();
+    if (legacy === user) legacy = "";
+    var local = localPhoto(user) || (legacy ? localPhoto(legacy) : null);
     if (local && validPhoto(local.photo) && !photos[user]) {
       photos[user] = validPhoto(local.photo);
       photosMeta[user] = local.at || 0;
       updatePhotosSig();
+      panelSig = "";
+      schedule();
     }
-    if (ownPhotoFetchedFor === user && !force) return;
+    if (ownPhotoFetchedFor === user && !force && Date.now() - ownPhotoAt < 60000) return;
     ownPhotoFetchedFor = user;
+    ownPhotoAt = Date.now();
     fetchSetting(photoRow(user)).then(function (remote) {
-      if (remote === undefined) { ownPhotoFetchedFor = ""; return; }
-      var mine = localPhoto(user);
+      if (remote === undefined) return; /* offline: retry next minute / on reconnect */
+      var mine = localPhoto(user) || (legacy ? localPhoto(legacy) : null);
       var remoteAt = remote && remote.at ? remote.at : 0;
       if (mine && (mine.at || 0) > remoteAt) {
+        storeLocalPhoto(user, mine.photo || "", mine.at);
         pushPhoto(user, mine.photo || "", mine.at);
         return;
       }
@@ -38837,12 +38876,24 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
         storeLocalPhoto(user, validPhoto(remote.photo), remoteAt);
         panelSig = "";
         schedule();
+        return;
+      }
+      if (!remote && legacy) {
+        fetchSetting(photoRow(legacy)).then(function (old) {
+          if (old && validPhoto(old.photo)) {
+            var at = old.at || Date.now();
+            storeLocalPhoto(user, validPhoto(old.photo), at);
+            panelSig = "";
+            schedule();
+            pushPhoto(user, validPhoto(old.photo), at);
+          }
+        });
       }
     });
   }
   /* One other student's photo (the Topper) without downloading every
      photo on a student device. */
-  function fetchPhotoFor(user) {
+  function fetchPhotoFor(user, name) {
     if (!user || photos[user]) return;
     fetchSetting(photoRow(user)).then(function (remote) {
       if (remote && validPhoto(remote.photo)) {
@@ -38851,6 +38902,21 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
         updatePhotosSig();
         panelSig = ""; adminSig = "";
         schedule();
+        return;
+      }
+      /* No username-keyed photo yet: fall back to the pre-fix
+         display-name key so the Topper photo still shows. */
+      var legacy = name ? String(name).trim().toLowerCase() : "";
+      if (!remote && legacy && legacy !== user) {
+        fetchSetting(photoRow(legacy)).then(function (old) {
+          if (old && validPhoto(old.photo) && !photos[user]) {
+            photos[user] = validPhoto(old.photo);
+            photosMeta[user] = old.at || 0;
+            updatePhotosSig();
+            panelSig = ""; adminSig = "";
+            schedule();
+          }
+        });
       }
     });
   }
@@ -38882,6 +38948,19 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
           if (obj.photo) photos[u] = obj.photo; else delete photos[u];
           photosMeta[u] = at;
           changed = true;
+        });
+        /* Pre-fix photos are keyed by display name; alias them to the
+           username the Admin list looks up (only when no username-keyed
+           row exists, so a removed photo stays removed). */
+        (readDb().students || []).forEach(function (st) {
+          var un = String(st.username || "").toLowerCase();
+          var nm = String(st.name || "").trim().toLowerCase();
+          if (un && nm && un !== nm && photos[nm] && !photos[un] &&
+              photosMeta[un] === undefined) {
+            photos[un] = photos[nm];
+            photosMeta[un] = photosMeta[nm] || 0;
+            changed = true;
+          }
         });
         if (changed) {
           updatePhotosSig();
@@ -38967,6 +39046,9 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     var box = head.parentElement;
     var info = box ? box.nextElementSibling : null;
     if (!info) return;
+    /* The modal's own avatar circle beside @username — the first
+       place a student looks after uploading. */
+    setAvatarImg(info.querySelector("span.rounded-full"), user);
     var row = document.getElementById("stc-fx-profile-photo-row");
     var sig = user + "|" + (photos[user] ? photosMeta[user] || 1 : 0) + "|" + photoStatus;
     if (row && row.dataset.sig === sig && row.previousElementSibling === info) return;
@@ -38977,7 +39059,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     row.dataset.sig = sig;
     row.className = "stc-fx-modal-photo";
     row.innerHTML =
-      avatarHtml(user, myName(db, user), 56) +
+      avatarHtml(user, db ? myName(db, user) : displayName(user), 56) +
       "<div style=\"flex:1;min-width:0\">" +
       "<p class=\"stc-fx-banner-title\" style=\"margin:0\">Profile Photo</p>" +
       "<p class=\"stc-fx-dim\" style=\"margin:2px 0 0\">Shows on your dashboard, in the Admin list and on the Topper card.</p>" +
@@ -39272,7 +39354,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       panelSig = ""; adminSig = "";
       schedule();
     }
-    t.leaders.forEach(function (r) { fetchPhotoFor(r.username); });
+    t.leaders.forEach(function (r) { fetchPhotoFor(r.username, r.name); });
   }
   function fetchTopper(force) {
     if (topperFetching) return;
