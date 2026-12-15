@@ -37145,9 +37145,9 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
    Student Profile Photo, Assignment Bookmarks, Topper of the Week
    (auto award certificate for the most assignments done in 7 days),
    Offline Mode (files auto-save in the background for offline use — no card on
-   the dashboard; the Online/Offline pill and the Logout button sit in
-   the footer at the bottom of the page, plus an offline banner +
-   sync on reconnect),
+   the dashboard; the Online/Offline pill sits in the footer at the
+   bottom of the page and the Logout button stays in the header,
+   plus an offline banner + sync on reconnect),
    Admin Announcement, Admin Weekly Report, Category Due Dates & phone
    app install. Announcement / due dates / weekly activity live in three
    settings rows (__stc_announcement__, __stc_duedates__, __stc_activity__)
@@ -37902,8 +37902,9 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
      online — there is NO Offline Mode card on the dashboard any more.
      Even with no internet, assignments, roadmap, hints and notes
      keep working and sync later. The footer at the bottom of the
-     page shows an Online/Offline pill next to the Logout button, and
-     a banner explains what keeps working when the net drops. */
+     page shows an Online/Offline pill (the Logout button stays in
+     the header at the top), and a banner explains what keeps
+     working when the net drops. */
   /* v2: v1 could cache a redirected copy of index.html (the host
      redirects /index.html to /), which a browser refuses to serve
      for an offline page load — assignments opened in a new tab
@@ -38005,13 +38006,13 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       window.setTimeout(saveForOffline, 4000);
     }
   }
-  /* Online/Offline pill + Logout live in the footer at the bottom of
-     the page (not the header). The app's own header Logout button is
-     hidden in place — never moved, so React still owns it — and the
-     footer Logout button simply clicks it, so signing out works
-     exactly as before for students and Admin alike. The pill flips by
-     itself the moment the net drops or returns. On the login screen
-     there is no header Logout button, so no footer is shown either. */
+  /* The Logout button lives in the header at the top of the page —
+     it is the app's own button, left exactly where React put it, so
+     signing out works as before for students and Admin alike. Only
+     the Online/Offline pill sits in the footer at the bottom; it
+     flips by itself the moment the net drops or returns. On the
+     login screen there is no header Logout button, so no footer is
+     shown either. */
   function headerLogoutButtons() {
     var found = [];
     var btns = document.querySelectorAll("header button, nav button");
@@ -38026,12 +38027,11 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
   function renderNetStatus() {
     var online = navigator.onLine;
     var logoutBtns = headerLogoutButtons();
-    /* Header stays clean: hide its Logout button and drop any pill an
-       older version of this script may have left up there. */
+    /* Logout stays visible in the header: undo the hiding an older
+       version of this script applied, and drop any pill it may have
+       left up there. */
     logoutBtns.forEach(function (btn) {
-      if (!btn.classList.contains("stc-fx-header-logout-hidden")) {
-        btn.classList.add("stc-fx-header-logout-hidden");
-      }
+      btn.classList.remove("stc-fx-header-logout-hidden");
     });
     document.querySelectorAll("header .stc-fx-net, nav .stc-fx-net").forEach(function (pill) {
       pill.remove();
@@ -38050,15 +38050,13 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
           "<p class=\"stc-fx-footer-credit\">STC Developers — Mentored by: Sir Mukesh · Developed by: Faiz Muhammad</p>" +
           "<div class=\"stc-fx-footer-actions\">" +
             "<span class=\"stc-fx-net\" role=\"status\"></span>" +
-            "<button type=\"button\" class=\"stc-fx-footer-logout\">🚪 Logout</button>" +
           "</div>" +
         "</div>";
       document.body.appendChild(footer);
-      footer.querySelector(".stc-fx-footer-logout").addEventListener("click", function () {
-        var btns = headerLogoutButtons();
-        if (btns.length) btns[0].click();
-      });
     }
+    /* No Logout in the footer any more — it is in the header. */
+    var staleFooterLogout = footer.querySelector(".stc-fx-footer-logout");
+    if (staleFooterLogout) staleFooterLogout.remove();
     var pill = footer.querySelector(".stc-fx-net");
     var cls = "stc-fx-net " + (online ? "on" : "off");
     if (pill.className !== cls) pill.className = cls;
@@ -38071,11 +38069,6 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
         "progress syncs when the internet returns";
     if (pill.getAttribute("title") !== note) pill.setAttribute("title", note);
     if (pill.getAttribute("aria-label") !== note) pill.setAttribute("aria-label", note);
-    var footerLogout = footer.querySelector(".stc-fx-footer-logout");
-    var logoutTitle = logoutBtns[0].getAttribute("title") || "Logout";
-    if (footerLogout.getAttribute("title") !== logoutTitle) {
-      footerLogout.setAttribute("title", logoutTitle);
-    }
   }
   var offlineBannerTimer = null;
   var offlineBannerShown = false;
@@ -38241,15 +38234,25 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     ".stc-fx-net-dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex-shrink:0}",
     ".stc-fx-net.on .stc-fx-net-dot{box-shadow:0 0 8px rgba(52,211,153,.9);animation:stc-fx-net-pulse 1.8s ease-in-out infinite}",
     "@keyframes stc-fx-net-pulse{0%,100%{opacity:1}50%{opacity:.45}}",
-    ".stc-fx-header-logout-hidden{display:none!important}",
-    /* Footer: credit on one side, Online/Offline pill + Logout on the
-       other; stacks centered on a narrow phone screen. */
+    /* Assignment cards: the title and the action row (bookmark,
+       download, Hint, Done/Complete) used to share one flex row, so
+       in a grid card the actions ate the width and the title was
+       squeezed into a two-letter column ("tas / k1"). The title now
+       keeps a readable minimum width and the actions wrap onto
+       their own line under it whenever both cannot fit side by
+       side; on a wide list row they stay on one line as before. */
+    "li[id^=\"task-\"]{flex-wrap:wrap;align-content:space-between;row-gap:12px}",
+    "li[id^=\"task-\"]>.task-link{flex:1 1 150px;min-width:0}",
+    "li[id^=\"task-\"]>.task-link>span:first-child{line-height:1.45;word-break:normal;overflow-wrap:break-word}",
+    "li[id^=\"task-\"]>span:last-child{flex-wrap:wrap;justify-content:flex-end;margin-left:auto;max-width:100%}",
+    "li[id^=\"task-\"] label{white-space:nowrap}",
+    /* Footer: credit on one side, the Online/Offline pill on the
+       other (Logout is in the header); stacks centered on a narrow
+       phone screen. */
     ".stc-fx-footer{border-top:1px solid var(--border);background:var(--surface);color:var(--text);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}",
     ".stc-fx-footer-inner{max-width:1400px;margin:0 auto;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}",
     ".stc-fx-footer-credit{margin:0;color:var(--dim);font-size:.85rem;font-weight:600;line-height:1.5}",
     ".stc-fx-footer-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}",
-    ".stc-fx-footer-logout{display:inline-flex;align-items:center;gap:6px;height:34px;flex-shrink:0;white-space:nowrap;border-radius:999px;border:1px solid rgba(239,68,68,.35);background:rgba(239,68,68,.1);color:var(--danger);padding:0 14px;font-size:13px;font-weight:800;line-height:1;cursor:pointer;transition:background .2s,color .2s}",
-    ".stc-fx-footer-logout:hover{background:#ef4444;color:#fff}",
     "@media(max-width:640px){.stc-fx-footer-inner{flex-direction:column;justify-content:center;text-align:center;padding:16px}.stc-fx-footer-actions{justify-content:center}}",
     ".stc-fx-avatar{position:relative;flex-shrink:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:900;overflow:hidden}",
     ".stc-fx-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}",
