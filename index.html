@@ -37116,7 +37116,9 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
 <script>
 /* STC Developers — Leaderboard, Category Certificates, Daily Streak,
    Quiz / Test Mode (per-category tests, marks saved for Sir), Offline
-   Mode (service-worker cache + offline banner + sync on reconnect),
+   Mode (files auto-save in the background for offline use — no card on
+   the dashboard; an Online/Offline pill sits in the header just before
+   the Logout button, plus an offline banner + sync on reconnect),
    Admin Announcement, Admin Weekly Report, Category Due Dates & phone
    app install. Announcement / due dates / weekly activity live in three
    settings rows (__stc_announcement__, __stc_duedates__, __stc_activity__)
@@ -38335,13 +38337,16 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
   }
 
   /* ---------- offline mode ----------
-     The whole portal (all 304 assignments) lives in this one page, and
-     progress / quiz marks already save on the device. A service worker
-     (sw.js beside index.html on the live site) caches this page, the
-     notes PDFs and assignment images, so everything opens with no
-     internet and syncs later. Where no service worker can run, the
-     Save button still stores the files in the browser cache and the
-     offline banner explains what keeps working. */
+     The whole portal (all 304 assignments, the roadmap and every hint)
+     lives in this one page, and progress / quiz marks already save on
+     the device. A service worker (sw.js beside index.html on the live
+     site) caches this page, and the notes PDFs + assignment images
+     save themselves quietly in the background while the student is
+     online — there is NO Offline Mode card on the dashboard any more.
+     Even with no internet, assignments, roadmap, hints, notes and
+     tests keep working and sync later. The header shows an
+     Online/Offline pill just before the Logout button, and a banner
+     explains what keeps working when the net drops. */
   var OFFLINE_CACHE = "stc-offline-v1"; /* keep in sync with sw.js */
   var OFFLINE_SAVED_KEY = "stc-developers-offline-saved-v1";
   var OFFLINE_FILES = [
@@ -38361,13 +38366,9 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
     "assets/assignment-images/profile.jpg", "assets/assignment-images/tech.jpg"
   ];
   var swState = "checking"; /* ready | unavailable | unsupported | checking */
-  var offlineSaving = false, offlineStatus = "";
-  function offlineSaved() {
-    try { return !!window.localStorage.getItem(OFFLINE_SAVED_KEY); } catch (e) { return false; }
-  }
-  function offlineSig() {
-    return (navigator.onLine ? "on" : "off") + "|" + swState + "|" +
-      (offlineSaved() ? "saved" : "unsaved") + "|" + offlineStatus;
+  var offlineSaving = false, offlineAttempted = false;
+  function offlineSavedAt() {
+    try { return +window.localStorage.getItem(OFFLINE_SAVED_KEY) || 0; } catch (e) { return 0; }
   }
   function registerOffline() {
     if (!("serviceWorker" in navigator) || !/^https?:$/.test(window.location.protocol)) {
@@ -38377,9 +38378,7 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
     navigator.serviceWorker.register((window.__stcBase || "") + "sw.js")
       .then(function (reg) {
         function check() {
-          if (reg.active || navigator.serviceWorker.controller) {
-            if (swState !== "ready") { swState = "ready"; panelSig = ""; schedule(); }
-          }
+          if (reg.active || navigator.serviceWorker.controller) swState = "ready";
         }
         check();
         if (reg.installing) reg.installing.addEventListener("statechange", check);
@@ -38393,72 +38392,74 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
         /* No sw.js beside this page (e.g. preview): offline cache fill
            still works, the page itself just cannot be reopened offline. */
         swState = "unavailable";
-        panelSig = "";
-        schedule();
       });
   }
-  function saveForOffline(btn) {
-    if (offlineSaving) return;
-    if (!("caches" in window)) {
-      offlineStatus = "⚠️ This browser does not support offline saving. Try Chrome on Android.";
-      panelSig = ""; schedule();
-      return;
-    }
+  /* No dashboard card and no Save button any more: while the student
+     is online, the offline copy (this page with all assignments,
+     roadmap and hints, plus notes PDFs and assignment images) saves
+     itself quietly in the background, one file at a time so a slow
+     connection is never flooded. It refreshes itself after a week. */
+  function saveForOffline() {
+    if (offlineSaving || !navigator.onLine || !("caches" in window)) return;
     offlineSaving = true;
-    if (btn) { btn.disabled = true; btn.textContent = "Saving…"; }
+    offlineAttempted = true;
     var base = window.__stcBase || "";
     caches.open(OFFLINE_CACHE).then(function (cache) {
-      var done = 0, ok = 0;
-      return Promise.all(OFFLINE_FILES.map(function (f) {
-        return cache.add(base + f).then(function () { ok++; }).catch(function () {})
-          .then(function () {
-            done++;
-            if (btn) btn.textContent = "Saving… " + done + " / " + OFFLINE_FILES.length;
-          });
-      })).then(function () { return ok; });
+      var ok = 0;
+      return OFFLINE_FILES.reduce(function (chain, f) {
+        return chain.then(function () {
+          return cache.add(base + f).then(function () { ok++; }).catch(function () {});
+        });
+      }, Promise.resolve()).then(function () { return ok; });
     }).then(function (ok) {
       offlineSaving = false;
       if (ok >= OFFLINE_FILES.length - 2) {
         try { window.localStorage.setItem(OFFLINE_SAVED_KEY, String(Date.now())); } catch (e) {}
-        offlineStatus = swState === "ready"
-          ? "✅ Saved! Assignments, notes and tests now open without internet."
-          : "✅ Files saved on this device. Open STC from the live link once with internet so the offline app activates fully.";
-      } else {
-        offlineStatus = "⚠️ Only " + ok + " of " + OFFLINE_FILES.length +
-          " files saved — check the internet connection and try again.";
       }
-      panelSig = ""; schedule();
-    }).catch(function () {
-      offlineSaving = false;
-      offlineStatus = "⚠️ Could not save for offline on this device. Free some storage and try again.";
-      panelSig = ""; schedule();
-    });
+    }).catch(function () { offlineSaving = false; });
   }
-  function offlineCardHtml() {
+  function maybeAutoSaveOffline() {
+    if (!navigator.onLine || offlineAttempted) return;
+    var savedAt = offlineSavedAt();
+    if (savedAt && Date.now() - savedAt < 7 * 86400000) return; /* fresh copy already saved */
+    if (window.requestIdleCallback) {
+      window.requestIdleCallback(function () { saveForOffline(); }, { timeout: 8000 });
+    } else {
+      window.setTimeout(saveForOffline, 4000);
+    }
+  }
+  /* Online/Offline pill in the top header, immediately before the
+     Logout button (student header and Admin nav both). Green dot +
+     "Online" when connected, red dot + "Offline" when not — it flips
+     by itself the moment the net drops or returns. */
+  function renderNetStatus() {
     var online = navigator.onLine;
-    var ready = swState === "ready";
-    var saved = offlineSaved();
-    return "<div class=\"stc-fx-card stc-fx-span\"><div class=\"stc-fx-head\">" +
-      "<span class=\"stc-fx-title\">📴 Offline Mode</span>" +
-      "<span class=\"stc-fx-chip " + (online ? "good" : "bad") + "\">" +
-      (online ? "● Online now" : "● Offline now") + "</span></div>" +
-      "<p class=\"stc-fx-dim\" style=\"margin:0 0 10px\">" +
-      (ready && saved
-        ? "✅ <b>Ready.</b> All assignments, notes PDFs and category tests open on this device without internet. " +
-          "Progress and test marks save here and sync automatically when the internet returns."
-        : ready
-          ? "The offline app is active on this device. Tap <b>Save for offline</b> once (with internet) to store " +
-            "all assignments and notes PDFs, then everything opens without internet."
-          : "Tap <b>Save for offline</b> with internet on: all assignments and notes PDFs are stored on this device, " +
-            "so they open even when the net is gone. Progress and test marks always save on the device and sync later.") +
-      "</p>" +
-      "<div class=\"stc-fx-actions\">" +
-      "<button type=\"button\" class=\"stc-fx-btn stc-fx-btn-primary\" data-offline-save>" +
-      (saved ? "Save again / update offline copy" : "⬇ Save assignments & notes for offline") + "</button>" +
-      (saved ? "<span class=\"stc-fx-chip good\">Saved on this device ✓</span>" : "") +
-      "</div>" +
-      (offlineStatus ? "<p class=\"stc-fx-status\">" + esc(offlineStatus) + "</p>" : "") +
-      "</div>";
+    var btns = document.querySelectorAll("header button, nav button");
+    for (var i = 0; i < btns.length; i++) {
+      var btn = btns[i];
+      var label = (btn.textContent || "").replace(/\s+/g, " ").trim();
+      var isLogout = label === "Logout" || btn.getAttribute("title") === "Logout Admin";
+      if (!isLogout || !btn.parentNode) continue;
+      var pill = btn.previousElementSibling;
+      if (!pill || !pill.classList || !pill.classList.contains("stc-fx-net")) {
+        pill = document.createElement("span");
+        pill.className = "stc-fx-net";
+        btn.parentNode.insertBefore(pill, btn);
+      }
+      var cls = "stc-fx-net " + (online ? "on" : "off") +
+        (btn.closest("nav") ? " stc-fx-net-admin" : "");
+      if (pill.className !== cls) pill.className = cls;
+      var html = "<span class=\"stc-fx-net-dot\" aria-hidden=\"true\"></span>" +
+        "<span class=\"stc-fx-net-text\">" + (online ? "Online" : "Offline") + "</span>";
+      if (pill.innerHTML !== html) pill.innerHTML = html;
+      var note = online
+        ? "You are online — progress and marks sync automatically"
+        : "You are offline — assignments, roadmap, hints, notes and tests still work; " +
+          "progress and marks sync when the internet returns";
+      if (pill.getAttribute("title") !== note) pill.setAttribute("title", note);
+      if (pill.getAttribute("aria-label") !== note) pill.setAttribute("aria-label", note);
+      if (pill.getAttribute("role") !== "status") pill.setAttribute("role", "status");
+    }
   }
   var offlineBannerTimer = null;
   function renderOfflineBanner() {
@@ -38472,7 +38473,7 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
         document.body.appendChild(el);
       }
       el.className = "stc-fx-offline-banner";
-      var msg = "📴 You are offline — assignments, notes and tests still work. " +
+      var msg = "📴 You are offline — assignments, roadmap, hints, notes and tests still work. " +
         "Progress and marks will sync when the internet returns.";
       if (el.textContent !== msg) el.textContent = msg;
       return;
@@ -38487,12 +38488,16 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
     }
   }
   window.addEventListener("offline", function () {
+    renderNetStatus();
     renderOfflineBanner();
-    panelSig = ""; schedule();
+    schedule();
   });
   window.addEventListener("online", function () {
+    renderNetStatus();
     renderOfflineBanner();
     panelSig = ""; adminSig = "";
+    offlineAttempted = false; /* net is back: finish the offline copy if it never saved */
+    maybeAutoSaveOffline();
     refreshQuiz(true);
     refreshSettings(true);
     var me = currentUser();
@@ -38500,6 +38505,9 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
     schedule();
   });
   registerOffline();
+  /* Give the portal a few seconds to load first, then save the
+     offline copy quietly in the background (no card, no button). */
+  window.setTimeout(maybeAutoSaveOffline, 3500);
 
   /* ---------- styles ---------- */
   var css = [
@@ -38603,9 +38611,16 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
     ".stc-fx-quiz-result{text-align:center;padding:10px 6px 4px}",
     ".stc-fx-quiz-review{border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin:0 0 10px;background:color-mix(in srgb,var(--surface-alt) 45%,var(--surface))}",
     ".stc-fx-quiz-admin-row{border:1px solid var(--border);border-radius:16px;padding:14px;margin:0 0 12px;background:color-mix(in srgb,var(--surface-alt) 45%,var(--surface))}",
-    ".stc-fx-offline-banner{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:12px;right:12px;margin:0 auto;z-index:205;width:auto;max-width:620px;box-sizing:border-box;text-align:center;border-radius:16px;padding:11px 16px;font-size:.86rem;font-weight:800;line-height:1.45;color:#fff;background:linear-gradient(135deg,#b45309,#dc2626);box-shadow:0 16px 40px rgba(2,6,23,.5);animation:stc-fx-pop .35s cubic-bezier(.2,1.3,.4,1) both}",
+    ".stc-fx-offline-banner{position:fixed;bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));left:12px;right:12px;margin:0 auto;z-index:205;width:auto;max-width:620px;box-sizing:border-box;text-align:center;border-radius:16px;padding:11px 16px;font-size:.86rem;font-weight:800;line-height:1.45;color:#fff;background:linear-gradient(135deg,#b45309,#dc2626);box-shadow:0 16px 40px rgba(2,6,23,.5);animation:stc-fx-pop .35s cubic-bezier(.2,1.3,.4,1) both}",
     ".stc-fx-offline-banner.back{background:linear-gradient(135deg,#059669,#0284c7)}",
-    "@media(prefers-reduced-motion:reduce){.stc-fx-flame,.stc-fx-modal,.stc-fx-install,.stc-fx-offline-banner,.stc-fx-quiz-opt{animation:none;transition:none}}"
+    ".stc-fx-net{display:inline-flex;align-items:center;gap:6px;height:34px;flex-shrink:0;white-space:nowrap;border-radius:999px;border:1px solid;padding:0 11px;font-size:13px;font-weight:800;line-height:1}",
+    ".stc-fx-net.on{color:var(--success);border-color:rgba(16,185,129,.45);background:rgba(16,185,129,.12)}",
+    ".stc-fx-net.off{color:var(--danger);border-color:rgba(239,68,68,.5);background:rgba(239,68,68,.12)}",
+    ".stc-fx-net-dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex-shrink:0}",
+    ".stc-fx-net.on .stc-fx-net-dot{box-shadow:0 0 8px rgba(52,211,153,.9);animation:stc-fx-net-pulse 1.8s ease-in-out infinite}",
+    "@keyframes stc-fx-net-pulse{0%,100%{opacity:1}50%{opacity:.45}}",
+    "@media(max-width:640px){.stc-fx-net-admin{height:32px;padding:0 9px}.stc-fx-net-admin .stc-fx-net-text{display:none}}",
+    "@media(prefers-reduced-motion:reduce){.stc-fx-flame,.stc-fx-modal,.stc-fx-install,.stc-fx-offline-banner,.stc-fx-quiz-opt,.stc-fx-net.on .stc-fx-net-dot{animation:none;transition:none}}"
   ].join("\n");
   var style = document.createElement("style");
   style.id = "stc-fx-style";
@@ -38634,6 +38649,7 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
   }
   function renderPanel() {
     renderInstallPill();
+    renderNetStatus();
     renderOfflineBanner();
     refreshSettings(false);
     refreshQuiz(false);
@@ -38690,7 +38706,7 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
       .sort(function (a, b) { return b.pct - a.pct; })[0];
     var streak = streakInfo(activityDays(db, user));
     var sig = user + "|" + Object.keys(done).length + "|" + streak.current + "|" + unlocked.length +
-      "|" + quizSigFor(user) + "|" + offlineSig();
+      "|" + quizSigFor(user);
     if (existing && existing.previousElementSibling === anchor && sig === panelSig) return;
     panelSig = sig;
 
@@ -38720,8 +38736,7 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
           "<div class=\"stc-fx-bar\" style=\"margin-top:8px\"><div class=\"stc-fx-fill\" style=\"width:" + next.pct + "%\"></div></div>"
         : "<p class=\"stc-fx-dim\" style=\"margin:10px 0 0\">All categories complete — amazing work! 🎉</p>") +
       "</div>" +
-      quizCardHtml(user, cats) +
-      offlineCardHtml();
+      quizCardHtml(user, cats);
 
     var panel = existing || document.createElement("div");
     panel.id = "stc-fx-panel";
@@ -38737,9 +38752,6 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
       btn.addEventListener("click", function () {
         openQuiz(btn.getAttribute("data-quiz-cat"));
       });
-    });
-    panel.querySelectorAll("[data-offline-save]").forEach(function (btn) {
-      btn.addEventListener("click", function () { saveForOffline(btn); });
     });
     /* Keep the due-date card directly under the streak/certificates panel. */
     var dueCard = document.getElementById("stc-fx-due");

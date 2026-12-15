@@ -25,8 +25,8 @@ self.addEventListener("install", function (event) {
     caches.open(OFFLINE_CACHE).then(function (cache) {
       /* Cache each file on its own so one missing file cannot block
          the whole offline install. Notes PDFs and assignment images
-         are added by the "Save for offline" button / runtime caching,
-         keeping this first install light on slow connections. */
+         are added by the page's automatic background save / runtime
+         caching, keeping this first install light on slow connections. */
       return Promise.all(CORE_FILES.map(function (file) {
         return cache.add(file).catch(function () {});
       }));
