@@ -37868,10 +37868,17 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     }
   }
   var offlineBannerTimer = null;
+  var offlineBannerShown = false;
   function renderOfflineBanner() {
     var el = document.getElementById("stc-fx-offline-banner");
     if (!navigator.onLine) {
-      if (offlineBannerTimer) { clearTimeout(offlineBannerTimer); offlineBannerTimer = null; }
+      /* Show the offline message once for 2 seconds, then hide it for
+         the rest of this offline spell. renderPanel() re-runs on every
+         DOM change and every 5s, so without this flag the banner would
+         keep coming straight back after the timer removes it. The
+         header Online/Offline pill stays visible the whole time. */
+      if (offlineBannerShown) return;
+      offlineBannerShown = true;
       if (!el) {
         el = document.createElement("div");
         el.id = "stc-fx-offline-banner";
@@ -37882,12 +37889,22 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       var msg = "📴 You are offline — assignments, roadmap, hints and notes still work. " +
         "Progress will sync when the internet returns.";
       if (el.textContent !== msg) el.textContent = msg;
+      if (offlineBannerTimer) clearTimeout(offlineBannerTimer);
+      offlineBannerTimer = window.setTimeout(function () {
+        offlineBannerTimer = null;
+        var b = document.getElementById("stc-fx-offline-banner");
+        if (b && b.className.indexOf("back") === -1) b.remove();
+      }, 2000);
       return;
     }
+    /* Back online: the next offline spell gets its own 2s message. */
+    offlineBannerShown = false;
     if (el && el.className.indexOf("back") === -1) {
+      if (offlineBannerTimer) { clearTimeout(offlineBannerTimer); offlineBannerTimer = null; }
       el.className = "stc-fx-offline-banner back";
       el.textContent = "✅ Back online — syncing your progress…";
       offlineBannerTimer = window.setTimeout(function () {
+        offlineBannerTimer = null;
         var b = document.getElementById("stc-fx-offline-banner");
         if (b) b.remove();
       }, 4000);
