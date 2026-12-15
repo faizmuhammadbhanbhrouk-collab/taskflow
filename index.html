@@ -37128,6 +37128,8 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
 </script>
 <script>
 /* STC Developers — Leaderboard, Category Certificates, Daily Streak,
+   Student Profile Photo, Assignment Bookmarks, Topper of the Week
+   (auto award certificate for the most assignments done in 7 days),
    Offline Mode (files auto-save in the background for offline use — no card on
    the dashboard; an Online/Offline pill sits in the header just before
    the Logout button, plus an offline banner + sync on reconnect),
@@ -37922,6 +37924,12 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     offlineAttempted = false; /* net is back: finish the offline copy if it never saved */
     maybeAutoSaveOffline();
     refreshSettings(true);
+    var backUser = currentUser();
+    if (backUser) {
+      fetchOwnPhoto(backUser, true);
+      loadBookmarks(backUser, true);
+    }
+    fetchTopper(true);
     schedule();
   });
   registerOffline();
@@ -38020,7 +38028,25 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     ".stc-fx-net.on .stc-fx-net-dot{box-shadow:0 0 8px rgba(52,211,153,.9);animation:stc-fx-net-pulse 1.8s ease-in-out infinite}",
     "@keyframes stc-fx-net-pulse{0%,100%{opacity:1}50%{opacity:.45}}",
     "@media(max-width:640px){.stc-fx-net-admin{height:32px;padding:0 9px}.stc-fx-net-admin .stc-fx-net-text{display:none}}",
-    "@media(prefers-reduced-motion:reduce){.stc-fx-flame,.stc-fx-modal,.stc-fx-install,.stc-fx-offline-banner,.stc-fx-net.on .stc-fx-net-dot{animation:none;transition:none}}"
+    ".stc-fx-avatar{position:relative;flex-shrink:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:900;overflow:hidden}",
+    ".stc-fx-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}",
+    ".stc-fx-avatar-host{position:relative!important;overflow:hidden!important}",
+    ".stc-fx-avatar-host>img.stc-fx-avatar-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}",
+    ".stc-fx-topper{border-color:rgba(245,158,11,.65);background:linear-gradient(135deg,rgba(245,158,11,.18),color-mix(in srgb,var(--accent-violet) 12%,var(--surface)))}",
+    ".stc-fx-topper-main{display:flex;align-items:center;gap:16px;flex-wrap:wrap}",
+    ".stc-fx-topper-who{display:flex;align-items:center;gap:12px;min-width:0}",
+    ".stc-fx-trophy{font-size:2.8rem;line-height:1;animation:stc-fx-flicker 1.6s ease-in-out infinite alternate}",
+    ".stc-fx-profile-main{display:flex;align-items:center;gap:16px;flex-wrap:wrap}",
+    ".stc-fx-modal-photo{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border:1px solid var(--border);border-radius:14px;background:var(--surface-alt);padding:12px 14px;margin:0 0 14px;color:var(--text)}",
+    ".stc-fx-bookmark-btn{flex-shrink:0;width:34px;height:34px;border:1px solid var(--border);border-radius:10px;background:var(--surface-alt);font-size:1rem;line-height:1;cursor:pointer;opacity:.45;filter:grayscale(1);transition:opacity .2s,filter .2s,border-color .2s,transform .2s}",
+    ".stc-fx-bookmark-btn:hover{opacity:1;filter:none;transform:translateY(-1px)}",
+    ".stc-fx-bookmark-btn.on{opacity:1;filter:none;border-color:rgba(245,158,11,.7);background:rgba(245,158,11,.18)}",
+    ".stc-fx-bm-list{max-height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain}",
+    ".stc-fx-bm-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:14px;background:color-mix(in srgb,var(--surface-alt) 45%,var(--surface))}",
+    ".stc-fx-viewer-bookmark{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:12px;z-index:80;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text);font-weight:850;font-size:.88rem;padding:10px 16px;cursor:pointer;box-shadow:0 14px 34px rgba(2,6,23,.45);animation:stc-fx-pop .35s cubic-bezier(.2,1.3,.4,1) both}",
+    ".stc-fx-viewer-bookmark.on{border-color:rgba(245,158,11,.75);background:linear-gradient(135deg,#f59e0b,#f97316);color:#fff}",
+    "@media(max-width:560px){.stc-fx-topper-main{gap:12px}.stc-fx-bm-row{flex-wrap:wrap}}",
+    "@media(prefers-reduced-motion:reduce){.stc-fx-flame,.stc-fx-trophy,.stc-fx-modal,.stc-fx-install,.stc-fx-offline-banner,.stc-fx-viewer-bookmark,.stc-fx-net.on .stc-fx-net-dot{animation:none;transition:none}}"
   ].join("\n");
   var style = document.createElement("style");
   style.id = "stc-fx-style";
@@ -38032,6 +38058,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
   function lbRow(r, user) {
     return "<div class=\"stc-fx-row" + (r.username === user ? " me" : "") + "\">" +
       "<div class=\"stc-fx-rank\">" + medal(r.rank) + "</div>" +
+      avatarHtml(r.username, r.name, 38) +
       "<div class=\"stc-fx-who\"><div class=\"stc-fx-name\">" + esc(r.name) +
       (r.username === user ? " (You)" : "") + "</div>" +
       "<div class=\"stc-fx-user\">@" + esc(r.username) + "</div>" +
@@ -38069,6 +38096,10 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       removeStudentExtras();
       panelSig = "";
       refreshWeekly(false);
+      fetchAllPhotos(false);
+      fetchTopper(false);
+      renderViewerBookmark("");
+      renderAdminAvatars(adminAnchor);
       renderAdminPanel(adminAnchor);
       return;
     }
@@ -38079,6 +38110,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     if (!anchor) {
       if (existing) existing.remove();
       removeStudentExtras();
+      renderViewerBookmark(user);
       panelSig = "";
       return;
     }
@@ -38100,15 +38132,28 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     recordActivity(user, done);
     var cats = catProgress(done);
     renderStudentExtras(anchor, cats);
+    fetchOwnPhoto(user, false);
+    loadBookmarks(user, false);
+    fetchTopper(false);
+    renderHeaderPhoto(user);
+    renderProfileModalPhoto(user, db);
+    renderBookmarkButtons();
+    renderViewerBookmark(user);
+    maybeTopperCongrats(user);
     var unlocked = cats.filter(function (c) { return c.complete; });
     var next = cats.filter(function (c) { return !c.complete; })
       .sort(function (a, b) { return b.pct - a.pct; })[0];
     var streak = streakInfo(activityDays(db, user));
-    var sig = user + "|" + Object.keys(done).length + "|" + streak.current + "|" + unlocked.length;
+    var sig = user + "|" + Object.keys(done).length + "|" + streak.current + "|" + unlocked.length +
+      "|" + (photos[user] ? photosMeta[user] || 1 : 0) + "|" + photoStatus +
+      "|" + bookmarks.map(function (b) { return b.path + (b.key && done[b.key] ? ":done" : ""); }).join(",") +
+      "|" + bookmarkStatus + "|" + topperSig + "|" + (topper ? topper.counts[user] || 0 : 0) +
+      "|" + photosSig;
     if (existing && existing.previousElementSibling === anchor && sig === panelSig) return;
     panelSig = sig;
 
     var html =
+      topperCardHtml(false, user) +
       "<div class=\"stc-fx-card\"><div class=\"stc-fx-head\"><span class=\"stc-fx-title\">🔥 Daily Streak</span></div>" +
       "<div class=\"stc-fx-streak\"><div class=\"stc-fx-flame\">🔥</div><div>" +
       "<div class=\"stc-fx-big\">" + streak.current + " day" + (streak.current === 1 ? "" : "s") + "</div>" +
@@ -38133,7 +38178,9 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
           "</b> — " + next.done + " / " + next.total + " (" + next.pct + "%)</p>" +
           "<div class=\"stc-fx-bar\" style=\"margin-top:8px\"><div class=\"stc-fx-fill\" style=\"width:" + next.pct + "%\"></div></div>"
         : "<p class=\"stc-fx-dim\" style=\"margin:10px 0 0\">All categories complete — amazing work! 🎉</p>") +
-      "</div>";
+      "</div>" +
+      profileCardHtml(user, db) +
+      bookmarksCardHtml(done);
 
     var panel = existing || document.createElement("div");
     panel.id = "stc-fx-panel";
@@ -38142,9 +38189,25 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     if (panel.previousElementSibling !== anchor) anchor.after(panel);
     panel.querySelectorAll("[data-stc-fx]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        openCertificates();
+        var action = btn.getAttribute("data-stc-fx");
+        if (action === "photo-pick") pickPhoto();
+        else if (action === "photo-remove") saveMyPhoto("");
+        else openCertificates();
       });
     });
+    panel.querySelectorAll("[data-stc-bm-open]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        openBookmark(btn.getAttribute("data-stc-bm-open"));
+      });
+    });
+    panel.querySelectorAll("[data-stc-bm-remove]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var path = btn.getAttribute("data-stc-bm-remove");
+        var saved = bookmarks.filter(function (b) { return b.path === path; })[0];
+        if (saved) toggleBookmark(saved);
+      });
+    });
+    bindTopperCertButtons(panel);
     /* Keep the due-date card directly under the streak/certificates panel. */
     var dueCard = document.getElementById("stc-fx-due");
     if (dueCard && dueCard.previousElementSibling !== panel) panel.after(dueCard);
@@ -38286,6 +38349,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
         ? "<p class=\"stc-fx-dim\" style=\"margin:0 0 6px\"><b>Most work this week</b></p>" +
           weekly.top.map(function (r, i) {
             return "<div class=\"stc-fx-week-row\"><div class=\"stc-fx-rank\">" + medal(i + 1) + "</div>" +
+              avatarHtml(r.username, r.name, 34) +
               "<div class=\"stc-fx-who\"><div class=\"stc-fx-name\">" + esc(r.name) + "</div>" +
               "<div class=\"stc-fx-user\">@" + esc(r.username) + " · Last login: " + relLogin(r.daysAgo) + "</div></div>" +
               "<div class=\"stc-fx-week-count\">+" + r.week +
@@ -38311,7 +38375,8 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       "|" + (weekly ? weekly.total + ":" + weekly.activeWeek + ":" + weekly.inactive + ":" +
              weekly.never + ":" + weekly.weekTotal + ":" +
              weekly.top.map(function (r) { return r.username + "=" + r.week; }).join(",") : "weekly-loading") +
-      "|" + adminStatus.ann + "|" + adminStatus.due;
+      "|" + adminStatus.ann + "|" + adminStatus.due +
+      "|" + topperSig + "|" + photosSig;
     if (existing && existing.nextElementSibling === anchor && sig === adminSig && !forceAdminRender) return;
     /* Never wipe text the admin is typing: if a field inside the panel
        has focus, wait for the next render pass after they finish. */
@@ -38388,6 +38453,9 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       (adminStatus.due ? "<p class=\"stc-fx-status\">" + esc(adminStatus.due) + "</p>" : "") +
       "</div>" +
 
+      /* Topper of the Week */
+      topperCardHtml(true, "") +
+
       /* Leaderboard */
       "<div class=\"stc-fx-card stc-fx-span\"><div class=\"stc-fx-head\"><span class=\"stc-fx-title\">🏆 Leaderboard</span>" +
       "<button type=\"button\" class=\"stc-fx-btn\" data-stc-admin=\"leaderboard\">View all</button></div>" +
@@ -38413,6 +38481,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
         else if (action === "due-save") saveDueDates(panel, btn);
       });
     });
+    bindTopperCertButtons(panel);
   }
 
   function postAnnouncement(panel, btn) {
@@ -38490,6 +38559,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     var filter = "all";
     function rowHtml(r) {
       return "<div class=\"stc-fx-week-row" + (r.inactive ? " inactive" : "") + "\">" +
+        avatarHtml(r.username, r.name, 34) +
         "<div class=\"stc-fx-who\"><div class=\"stc-fx-name\">" + esc(r.name) + "</div>" +
         "<div class=\"stc-fx-user\">@" + esc(r.username) + " · " + r.done + " / " + TOTAL +
         " done · Last login: " + relLogin(r.daysAgo) + "</div></div>" +
@@ -38541,6 +38611,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       });
     }
     if (weekly) renderBody();
+    fetchAllPhotos(false).then(function () { if (weekly) renderBody(); });
     fetchWeeklyData().then(function (data) {
       weekly = data;
       weeklyAt = Date.now();
@@ -38577,7 +38648,8 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     var user = currentUser();
     var overlay = openModal("🏆 Leaderboard", "Students ranked by completed assignments. Keep going to climb up!",
       "<p class=\"stc-fx-dim\">Loading rankings…</p>");
-    fetchLeaderboard(readDb()).then(function (list) {
+    Promise.all([fetchLeaderboard(readDb()), fetchAllPhotos(false)]).then(function (res) {
+      var list = res[0];
       var body = overlay.querySelector(".stc-fx-body");
       if (!body) return;
       if (!list.length) { body.innerHTML = "<p class=\"stc-fx-dim\">No students yet.</p>"; return; }
@@ -38616,6 +38688,832 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
         if (cat) downloadCertificate(name, cat);
       });
     });
+  }
+
+  /* ---------- profile photo, bookmarks & topper of the week ----------
+     Photo: each student uploads one photo (cropped square, shrunk on
+     the device). It saves in a per-student settings row
+     (__stc_photo_<username>__, JSON in device_info) in the same
+     Supabase table, so it shows on the student's dashboard + header,
+     in the Admin Registered Students list, the Admin Leaderboard /
+     Weekly Report and the Topper card — on every device. A copy also
+     stays on the device so it shows instantly and offline; removing
+     the photo writes an empty tombstone (the table has no delete
+     policy for the publishable key).
+     Bookmarks: the 🔖 button on every assignment row (and inside the
+     assignment viewer) saves that assignment to the student's
+     Bookmarks card for one-click opening later. Bookmarks sync in a
+     per-student settings row (__stc_bookmarks_<username>__) with
+     last-write-wins, and also live on the device for offline use.
+     Topper of the Week: calculated automatically from the same
+     weekly activity row as the Admin Weekly Report — the student who
+     completed the most assignments in the last 7 days. The topper
+     gets a congratulations popup (once a week) and a downloadable
+     award certificate; Admin sees the topper card too and can
+     download the certificate. Ties share the award. */
+  var PHOTO_LOCAL_KEY = "stc-developers-photo-v1";
+  var BOOKMARK_LOCAL_KEY = "stc-developers-bookmarks-v1";
+  var TOPPER_SEEN_KEY = "stc-developers-topper-seen-v1";
+  var photos = {};       /* username -> photo data URL */
+  var photosMeta = {};   /* username -> photo updated-at (ms) */
+  var photosAt = 0, photosFetching = false, photosSig = "";
+  var ownPhotoFetchedFor = "";
+  var bookmarks = [], bookmarksUser = "", bookmarksAt = 0, bookmarksLoadedFor = "";
+  var photoStatus = "", bookmarkStatus = "";
+  var topper = null, topperAt = 0, topperFetching = false, topperSig = "";
+  var photoInput = null;
+
+  function photoRow(u) { return "__stc_photo_" + u + "__"; }
+  function bookmarkRow(u) { return "__stc_bookmarks_" + u + "__"; }
+  function readJsonKey(k, fallback) {
+    try { return JSON.parse(window.localStorage.getItem(k) || "null") || fallback; }
+    catch (e) { return fallback; }
+  }
+  function writeJsonKey(k, v) {
+    try { window.localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+  }
+  function hueFor(u) {
+    var h = 0, s = String(u || "");
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360;
+    return h;
+  }
+  /* Photos travel through shared Supabase rows, so only ever render a
+     strict base64 image data URL — never arbitrary stored text. */
+  function validPhoto(photo) {
+    return typeof photo === "string" &&
+      /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(photo) ? photo : "";
+  }
+  function avatarHtml(username, name, size) {
+    var photo = validPhoto(photos[username]);
+    var initial = esc(String(name || username || "?").trim().charAt(0).toUpperCase() || "?");
+    return "<span class=\"stc-fx-avatar\" style=\"width:" + size + "px;height:" + size +
+      "px;font-size:" + Math.round(size * 0.42) + "px;background:linear-gradient(135deg,hsl(" +
+      hueFor(username) + ",75%,45%),hsl(" + ((hueFor(username) + 50) % 360) + ",75%,38%))\" aria-hidden=\"true\">" +
+      initial + (photo ? "<img src=\"" + photo + "\" alt=\"\" />" : "") + "</span>";
+  }
+  /* Put (or remove) the student's photo inside an avatar circle the
+     main app already rendered (header chip, profile modal, Admin
+     student rows). Idempotent: the MutationObserver re-runs this on
+     every DOM change, so it must not mutate when nothing changed. */
+  function setAvatarImg(host, username) {
+    if (!host) return;
+    var photo = username ? validPhoto(photos[username]) : "";
+    var img = host.querySelector(":scope > img.stc-fx-avatar-img");
+    if (!photo) {
+      if (img) img.remove();
+      return;
+    }
+    if (!host.classList.contains("stc-fx-avatar-host")) host.classList.add("stc-fx-avatar-host");
+    if (!img) {
+      img = document.createElement("img");
+      img.className = "stc-fx-avatar-img";
+      img.alt = "";
+      host.appendChild(img);
+    }
+    if (img.getAttribute("src") !== photo) img.setAttribute("src", photo);
+  }
+  function updatePhotosSig() {
+    photosSig = Object.keys(photos).sort().map(function (u) {
+      return u + ":" + (photosMeta[u] || 0);
+    }).join(",");
+  }
+  function localPhoto(user) {
+    var all = readJsonKey(PHOTO_LOCAL_KEY, {});
+    return all[user] || null;
+  }
+  function storeLocalPhoto(user, photo, at) {
+    photo = validPhoto(photo);
+    var all = readJsonKey(PHOTO_LOCAL_KEY, {});
+    all[user] = { photo: photo, at: at };
+    writeJsonKey(PHOTO_LOCAL_KEY, all);
+    if (photo) photos[user] = photo; else delete photos[user];
+    photosMeta[user] = at;
+    updatePhotosSig();
+  }
+  function pushPhoto(user, photo, at) {
+    return saveSetting(photoRow(user), "STC Profile Photo " + user, { photo: photo, at: at })
+      .then(function (ok) {
+        photoStatus = ok
+          ? (photo ? "✅ Photo saved — it now shows on your dashboard and in the Admin list."
+                   : "Photo removed.")
+          : "📴 Saved on this device — it will sync when the internet returns.";
+        panelSig = "";
+        schedule();
+        return ok;
+      });
+  }
+  function saveMyPhoto(photo) {
+    var user = currentUser();
+    if (!user) return;
+    var at = Date.now();
+    storeLocalPhoto(user, photo, at);
+    photoStatus = "Saving photo…";
+    panelSig = "";
+    schedule();
+    pushPhoto(user, photo, at);
+  }
+  /* Own photo: show the device copy instantly, then reconcile with
+     the synced copy (newest wins; a newer device copy is pushed up,
+     which is also how an offline photo change syncs later). */
+  function fetchOwnPhoto(user, force) {
+    if (!user) return;
+    var local = localPhoto(user);
+    if (local && validPhoto(local.photo) && !photos[user]) {
+      photos[user] = validPhoto(local.photo);
+      photosMeta[user] = local.at || 0;
+      updatePhotosSig();
+    }
+    if (ownPhotoFetchedFor === user && !force) return;
+    ownPhotoFetchedFor = user;
+    fetchSetting(photoRow(user)).then(function (remote) {
+      if (remote === undefined) { ownPhotoFetchedFor = ""; return; }
+      var mine = localPhoto(user);
+      var remoteAt = remote && remote.at ? remote.at : 0;
+      if (mine && (mine.at || 0) > remoteAt) {
+        pushPhoto(user, mine.photo || "", mine.at);
+        return;
+      }
+      if (remote && typeof remote.photo === "string" && remoteAt !== (mine ? mine.at || 0 : 0)) {
+        storeLocalPhoto(user, validPhoto(remote.photo), remoteAt);
+        panelSig = "";
+        schedule();
+      }
+    });
+  }
+  /* One other student's photo (the Topper) without downloading every
+     photo on a student device. */
+  function fetchPhotoFor(user) {
+    if (!user || photos[user]) return;
+    fetchSetting(photoRow(user)).then(function (remote) {
+      if (remote && validPhoto(remote.photo)) {
+        photos[user] = validPhoto(remote.photo);
+        photosMeta[user] = remote.at || 0;
+        updatePhotosSig();
+        panelSig = ""; adminSig = "";
+        schedule();
+      }
+    });
+  }
+  /* Admin: every student's photo in one query, for the Registered
+     Students list, Leaderboard and Weekly Report. */
+  function fetchAllPhotos(force) {
+    if (photosFetching) return Promise.resolve();
+    if (!force && Date.now() - photosAt < 60000) return Promise.resolve();
+    photosFetching = true;
+    var c = sbCfg(readDb());
+    return fetch(c.base + "/rest/v1/stc_students?select=username,device_info&username=like." +
+      encodeURIComponent("__stc_photo_*") + "&limit=500", { headers: sbHeaders(c.key) })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; })
+      .then(function (rows) {
+        photosFetching = false;
+        if (!rows) return;
+        photosAt = Date.now();
+        var changed = false;
+        rows.forEach(function (r) {
+          var u = String(r.username || "").replace(/^__stc_photo_/, "").replace(/__$/, "").toLowerCase();
+          if (!u) return;
+          var obj = null;
+          try { obj = JSON.parse(r.device_info || "null"); } catch (e) {}
+          if (!obj || typeof obj.photo !== "string") return;
+          obj.photo = validPhoto(obj.photo);
+          var at = obj.at || 0;
+          if ((photos[u] || "") === obj.photo && (photosMeta[u] || 0) === at) return;
+          if (obj.photo) photos[u] = obj.photo; else delete photos[u];
+          photosMeta[u] = at;
+          changed = true;
+        });
+        if (changed) {
+          updatePhotosSig();
+          panelSig = ""; adminSig = "";
+          schedule();
+        }
+      });
+  }
+  function ensurePhotoInput() {
+    if (photoInput) return photoInput;
+    photoInput = document.createElement("input");
+    photoInput.type = "file";
+    photoInput.accept = "image/*";
+    photoInput.style.display = "none";
+    photoInput.setAttribute("aria-hidden", "true");
+    photoInput.tabIndex = -1;
+    photoInput.addEventListener("change", function () {
+      var f = photoInput.files && photoInput.files[0];
+      photoInput.value = "";
+      if (f) processPhotoFile(f);
+    });
+    document.body.appendChild(photoInput);
+    return photoInput;
+  }
+  function pickPhoto() { ensurePhotoInput().click(); }
+  /* Crop the chosen photo square and shrink it to 256px on the device,
+     so the synced copy stays small (about 10–25 KB) and loads fast
+     everywhere, including the Admin list on slow connections. */
+  function processPhotoFile(file) {
+    if (file.type && file.type.indexOf("image/") !== 0) {
+      photoStatus = "⚠️ Please choose an image file (JPG or PNG).";
+      panelSig = ""; schedule();
+      return;
+    }
+    if (file.size > 12 * 1024 * 1024) {
+      photoStatus = "⚠️ That photo is too large. Please choose one under 12 MB.";
+      panelSig = ""; schedule();
+      return;
+    }
+    photoStatus = "Preparing your photo…";
+    panelSig = ""; schedule();
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var size = 256;
+        var canvas = document.createElement("canvas");
+        canvas.width = size; canvas.height = size;
+        var ctx = canvas.getContext("2d");
+        var side = Math.min(img.naturalWidth, img.naturalHeight);
+        ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2,
+          side, side, 0, 0, size, size);
+        var data = canvas.toDataURL("image/jpeg", 0.85);
+        URL.revokeObjectURL(url);
+        saveMyPhoto(data);
+      } catch (e) {
+        URL.revokeObjectURL(url);
+        photoStatus = "⚠️ Could not read that photo. Try a JPG or PNG image.";
+        panelSig = ""; schedule();
+      }
+    };
+    img.onerror = function () {
+      URL.revokeObjectURL(url);
+      photoStatus = "⚠️ Could not read that photo. Try a JPG or PNG image.";
+      panelSig = ""; schedule();
+    };
+    img.src = url;
+  }
+  function renderHeaderPhoto(user) {
+    var btn = document.querySelector("header button[aria-label=\"View profile\"]");
+    if (!btn) return;
+    setAvatarImg(btn.querySelector("span.rounded-full"), user);
+  }
+  /* Photo controls inside the app's own Student Profile modal, right
+     under the name box — the place students naturally look first. */
+  function renderProfileModalPhoto(user, db) {
+    var heads = document.querySelectorAll("h2, h3, h4");
+    var head = null;
+    for (var i = 0; i < heads.length; i++) {
+      if (heads[i].textContent.indexOf("Student Profile & Security") !== -1) { head = heads[i]; break; }
+    }
+    if (!head) return;
+    var box = head.parentElement;
+    var info = box ? box.nextElementSibling : null;
+    if (!info) return;
+    var row = document.getElementById("stc-fx-profile-photo-row");
+    var sig = user + "|" + (photos[user] ? photosMeta[user] || 1 : 0) + "|" + photoStatus;
+    if (row && row.dataset.sig === sig && row.previousElementSibling === info) return;
+    if (!row) {
+      row = document.createElement("div");
+      row.id = "stc-fx-profile-photo-row";
+    }
+    row.dataset.sig = sig;
+    row.className = "stc-fx-modal-photo";
+    row.innerHTML =
+      avatarHtml(user, myName(db, user), 56) +
+      "<div style=\"flex:1;min-width:0\">" +
+      "<p class=\"stc-fx-banner-title\" style=\"margin:0\">Profile Photo</p>" +
+      "<p class=\"stc-fx-dim\" style=\"margin:2px 0 0\">Shows on your dashboard, in the Admin list and on the Topper card.</p>" +
+      (photoStatus ? "<p class=\"stc-fx-status\">" + esc(photoStatus) + "</p>" : "") +
+      "</div>" +
+      "<div class=\"stc-fx-actions\" style=\"margin:0\">" +
+      "<button type=\"button\" class=\"stc-fx-btn stc-fx-btn-primary\" data-stc-photo=\"pick\">" +
+      (photos[user] ? "Change Photo" : "📷 Upload Photo") + "</button>" +
+      (photos[user] ? "<button type=\"button\" class=\"stc-fx-btn stc-fx-btn-danger\" data-stc-photo=\"remove\">Remove</button>" : "") +
+      "</div>";
+    row.querySelectorAll("[data-stc-photo]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (btn.getAttribute("data-stc-photo") === "pick") pickPhoto();
+        else saveMyPhoto("");
+      });
+    });
+    if (row.previousElementSibling !== info) info.after(row);
+  }
+  /* Admin Registered Students rows: photo inside the initial circle. */
+  function renderAdminAvatars(anchor) {
+    var rows = anchor.querySelectorAll("tbody tr");
+    rows.forEach(function (tr) {
+      var td = tr.querySelector("td");
+      if (!td) return;
+      var m = td.textContent.match(/@([^\s]+)/);
+      if (!m) return;
+      setAvatarImg(td.querySelector("span.rounded-full"), m[1].toLowerCase());
+    });
+  }
+
+  /* ---------- bookmarks ---------- */
+  function localBookmarks(user) {
+    var all = readJsonKey(BOOKMARK_LOCAL_KEY, {});
+    return all[user] || null;
+  }
+  function storeLocalBookmarks(user, items, at) {
+    var all = readJsonKey(BOOKMARK_LOCAL_KEY, {});
+    all[user] = { items: items, at: at };
+    writeJsonKey(BOOKMARK_LOCAL_KEY, all);
+  }
+  function loadBookmarks(user, force) {
+    if (bookmarksUser !== user) {
+      bookmarksUser = user;
+      var l = localBookmarks(user);
+      bookmarks = l && Array.isArray(l.items) ? l.items : [];
+      bookmarksAt = l ? l.at || 0 : 0;
+      bookmarksLoadedFor = "";
+    }
+    if (bookmarksLoadedFor === user && !force) return;
+    bookmarksLoadedFor = user;
+    fetchSetting(bookmarkRow(user)).then(function (remote) {
+      if (remote === undefined) { bookmarksLoadedFor = ""; return; }
+      var remoteAt = remote && remote.at ? remote.at : 0;
+      if (bookmarksAt > remoteAt) { pushBookmarks(user); return; }
+      if (remote && Array.isArray(remote.items) && remoteAt !== bookmarksAt) {
+        bookmarks = remote.items;
+        bookmarksAt = remoteAt;
+        storeLocalBookmarks(user, bookmarks, bookmarksAt);
+        panelSig = "";
+        schedule();
+      }
+    });
+  }
+  function pushBookmarks(user) {
+    return saveSetting(bookmarkRow(user), "STC Bookmarks " + user,
+      { items: bookmarks, at: bookmarksAt }).then(function (ok) {
+      if (!ok) {
+        bookmarkStatus = "📴 Bookmarks saved on this device — they will sync when the internet returns.";
+      } else if (bookmarkStatus.indexOf("📴") === 0) {
+        bookmarkStatus = "";
+      }
+      panelSig = "";
+      schedule();
+      return ok;
+    });
+  }
+  function saveBookmarks() {
+    var user = currentUser();
+    if (!user) return;
+    bookmarksAt = Date.now();
+    storeLocalBookmarks(user, bookmarks, bookmarksAt);
+    panelSig = "";
+    schedule();
+    pushBookmarks(user);
+  }
+  function isBookmarked(path) {
+    return bookmarks.some(function (b) { return b.path === path; });
+  }
+  function toggleBookmark(meta) {
+    var found = -1;
+    bookmarks.forEach(function (b, i) { if (b.path === meta.path) found = i; });
+    if (found >= 0) bookmarks.splice(found, 1);
+    else bookmarks.unshift(meta);
+    bookmarkStatus = "";
+    saveBookmarks();
+    refreshBookmarkButtons();
+  }
+  function openBookmark(path) {
+    var href = "#assignment=" + encodeURIComponent(path);
+    var w = null;
+    try { w = window.open(href, "_blank"); } catch (e) {}
+    if (!w) {
+      window.location.hash = href;
+      window.location.reload();
+    }
+  }
+  function catTitleForId(id) {
+    var cat = CATS.filter(function (c) { return c.id === id; })[0];
+    return cat ? (CERT_NAMES[cat.id] || cat.title) : "Assignment";
+  }
+  /* Assignment identity from its dashboard row: key from the row id,
+     file path from the open button's title, name from its label. */
+  function taskMetaFromRow(li) {
+    var link = li.querySelector("button.task-link");
+    if (!link) return null;
+    var title = link.getAttribute("title") || "";
+    var prefix = "Open assignment file in a new tab: ";
+    var path = title.indexOf(prefix) === 0 ? title.slice(prefix.length) : "";
+    if (!path) return null;
+    var nameEl = link.querySelector("span.block");
+    var section = li.closest("section[id^=\"cat-\"]");
+    return {
+      key: li.id.replace(/^task-/, ""),
+      path: path,
+      name: nameEl ? nameEl.textContent.trim() : path.split("/").pop(),
+      cat: section ? catTitleForId(section.id.replace(/^cat-/, "")) : "Assignment",
+      at: Date.now()
+    };
+  }
+  function bookmarkBtnState(btn, on) {
+    var label = on ? "Remove bookmark" : "Bookmark this assignment";
+    if (btn.classList.contains("on") !== on) btn.classList.toggle("on", on);
+    if (btn.getAttribute("aria-pressed") !== String(on)) btn.setAttribute("aria-pressed", String(on));
+    if (btn.getAttribute("title") !== label) btn.setAttribute("title", label);
+    if (btn.getAttribute("aria-label") !== label) btn.setAttribute("aria-label", label);
+  }
+  function refreshBookmarkButtons() {
+    document.querySelectorAll(".stc-fx-bookmark-btn[data-bm-path]").forEach(function (btn) {
+      bookmarkBtnState(btn, isBookmarked(btn.getAttribute("data-bm-path")));
+    });
+    var viewerBtn = document.getElementById("stc-fx-viewer-bookmark");
+    if (viewerBtn) {
+      var on = isBookmarked(viewerBtn.getAttribute("data-bm-path"));
+      var text = on ? "🔖 Bookmarked" : "🔖 Bookmark";
+      if (viewerBtn.textContent !== text) viewerBtn.textContent = text;
+      if (viewerBtn.classList.contains("on") !== on) viewerBtn.classList.toggle("on", on);
+      viewerBtn.setAttribute("aria-pressed", String(on));
+    }
+  }
+  /* 🔖 toggle on every assignment row, before the download icon. */
+  function renderBookmarkButtons() {
+    var rows = document.querySelectorAll("li[id^=\"task-\"]");
+    if (!rows.length) return;
+    var metaChanged = false;
+    rows.forEach(function (li) {
+      var meta = taskMetaFromRow(li);
+      if (!meta) return;
+      /* Backfill name/key/category into a bookmark saved from the
+         assignment viewer, where only the file path was known. */
+      bookmarks.forEach(function (b) {
+        if (b.path === meta.path && (!b.key || !b.name || !b.cat || b.cat === "Assignment")) {
+          b.key = meta.key; b.name = meta.name; b.cat = meta.cat;
+          metaChanged = true;
+        }
+      });
+      var existing = li.querySelector(".stc-fx-bookmark-btn");
+      if (existing) {
+        bookmarkBtnState(existing, isBookmarked(meta.path));
+        return;
+      }
+      var actions = li.children[1];
+      if (!actions) return;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "stc-fx-bookmark-btn";
+      btn.setAttribute("data-bm-path", meta.path);
+      btn.textContent = "🔖";
+      bookmarkBtnState(btn, isBookmarked(meta.path));
+      btn.addEventListener("click", function () { toggleBookmark(meta); });
+      actions.insertBefore(btn, actions.firstChild);
+    });
+    if (metaChanged) {
+      var user = currentUser();
+      if (user) storeLocalBookmarks(user, bookmarks, bookmarksAt);
+      panelSig = "";
+    }
+  }
+  /* 🔖 pill inside the assignment viewer (top-right, clear of the
+     floating Download button at bottom-right). The assignment is
+     identified by the #assignment= hash the viewer was opened with. */
+  function renderViewerBookmark(user) {
+    var existing = document.getElementById("stc-fx-viewer-bookmark");
+    var hash = "";
+    try { hash = window.location.hash.replace(/^#\/?/, ""); } catch (e) {}
+    var viewerOpen = !!document.querySelector(".stc-assign-download-btn");
+    if (!user || !viewerOpen || hash.indexOf("assignment=") !== 0) {
+      if (existing) existing.remove();
+      return;
+    }
+    var path = "";
+    try { path = decodeURIComponent(hash.slice(11)); } catch (e) { path = hash.slice(11); }
+    if (!path) {
+      if (existing) existing.remove();
+      return;
+    }
+    if (existing && existing.getAttribute("data-bm-path") === path) {
+      refreshBookmarkButtons();
+      return;
+    }
+    if (existing) existing.remove();
+    var saved = bookmarks.filter(function (b) { return b.path === path; })[0];
+    var meta = saved || {
+      key: "",
+      path: path,
+      name: path.split("/").pop().replace(/\.html?$/i, "").replace(/[-_]+/g, " "),
+      cat: "Assignment",
+      at: Date.now()
+    };
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "stc-fx-viewer-bookmark";
+    btn.className = "stc-fx-viewer-bookmark";
+    btn.setAttribute("data-bm-path", path);
+    btn.addEventListener("click", function () { toggleBookmark(meta); });
+    document.body.appendChild(btn);
+    refreshBookmarkButtons();
+  }
+
+  /* ---------- topper of the week ---------- */
+  function weekDays() {
+    var days = [];
+    for (var i = 6; i >= 0; i--) days.push(dayKey(new Date(Date.now() - i * 86400000)));
+    return days;
+  }
+  function isoWeekKey(d) {
+    var date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    var dayNum = (date.getUTCDay() + 6) % 7;
+    date.setUTCDate(date.getUTCDate() - dayNum + 3);
+    var firstThursday = new Date(Date.UTC(date.getUTCFullYear(), 0, 4));
+    var fDayNum = (firstThursday.getUTCDay() + 6) % 7;
+    firstThursday.setUTCDate(firstThursday.getUTCDate() - fDayNum + 3);
+    var week = 1 + Math.round((date - firstThursday) / (7 * 86400000));
+    return date.getUTCFullYear() + "-W" + String(week).padStart(2, "0");
+  }
+  function finishTopper(list, counts) {
+    var days = weekDays();
+    var sorted = list.filter(function (r) { return r.week > 0; })
+      .sort(function (a, b) { return b.week - a.week || a.name.localeCompare(b.name); });
+    return {
+      list: sorted.slice(0, 5),
+      leaders: sorted.length
+        ? sorted.filter(function (r) { return r.week === sorted[0].week; })
+        : [],
+      counts: counts || {},
+      from: days[0],
+      to: days[6]
+    };
+  }
+  function buildTopper(rows, act) {
+    var db = readDb();
+    var map = {};
+    function ensure(u, name) {
+      if (!u || u === "admin" || u === "faiz" || u.indexOf("__stc_") === 0) return null;
+      if (!map[u]) map[u] = { username: u, name: name || u, week: 0 };
+      if (name) map[u].name = name;
+      return map[u];
+    }
+    (db.students || []).forEach(function (st) {
+      if (st.role === "admin") return;
+      ensure(String(st.username || "").toLowerCase(), st.name);
+    });
+    (rows || []).forEach(function (st) {
+      if (st.role === "admin" || st.role === "settings") return;
+      ensure(String(st.username || "").toLowerCase(), st.name);
+    });
+    var days = weekDays();
+    var counts = {};
+    Object.keys(map).forEach(function (u) {
+      var n = 0;
+      days.forEach(function (d) { n += (act && act[u] && act[u][d]) || 0; });
+      map[u].week = n;
+      counts[u] = n;
+    });
+    return finishTopper(Object.keys(map).map(function (u) { return map[u]; }), counts);
+  }
+  function setTopper(t) {
+    var sig = JSON.stringify([t.from, t.to,
+      t.list.map(function (r) { return [r.username, r.week]; })]);
+    topper = t;
+    if (sig !== topperSig) {
+      topperSig = sig;
+      panelSig = ""; adminSig = "";
+      schedule();
+    }
+    t.leaders.forEach(function (r) { fetchPhotoFor(r.username); });
+  }
+  function fetchTopper(force) {
+    if (topperFetching) return;
+    if (!force && Date.now() - topperAt < 60000) return;
+    /* Admin already has fresh weekly data — derive, don't refetch. */
+    if (weekly && Date.now() - weeklyAt < 60000) {
+      var counts = {};
+      weekly.list.forEach(function (r) { counts[r.username] = r.week; });
+      setTopper(finishTopper(weekly.list.map(function (r) {
+        return { username: r.username, name: r.name, week: r.week };
+      }), counts));
+      topperAt = Date.now();
+      return;
+    }
+    topperFetching = true;
+    var c = sbCfg(readDb());
+    var studentsP = fetch(c.base + "/rest/v1/stc_students?select=username,name,role&limit=1000",
+      { headers: sbHeaders(c.key) })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .catch(function () { return []; });
+    Promise.all([studentsP, fetchSetting(ACT_ROW)]).then(function (res) {
+      topperFetching = false;
+      topperAt = Date.now();
+      setTopper(buildTopper(res[0] || [],
+        res[1] && typeof res[1] === "object" ? res[1] : {}));
+    });
+  }
+  function topperRangeText() {
+    return topper ? fmtDate(topper.from) + " – " + fmtDate(topper.to) : "";
+  }
+  function topperCardHtml(isAdmin, user) {
+    var head = "<div class=\"stc-fx-card stc-fx-span stc-fx-topper\">" +
+      "<div class=\"stc-fx-head\"><span class=\"stc-fx-title\">🏆 Topper of the Week</span>" +
+      (topper ? "<span class=\"stc-fx-chip warn\">Last 7 days · " + esc(topperRangeText()) + "</span>" : "") +
+      "</div>";
+    if (!topper) {
+      return head + "<p class=\"stc-fx-dim\" style=\"margin:0\">Finding this week's topper…</p></div>";
+    }
+    if (!topper.leaders.length) {
+      return head +
+        "<p class=\"stc-fx-dim\" style=\"margin:0\">No topper yet this week. The student who completes " +
+        "the most assignments in the last 7 days automatically becomes <b>Topper of the Week</b> " +
+        "and earns an award certificate — complete an assignment and take the lead!</p></div>";
+    }
+    var leaders = topper.leaders;
+    var iAmLeader = !isAdmin && leaders.some(function (r) { return r.username === user; });
+    var runners = topper.list.filter(function (r) {
+      return !leaders.some(function (l) { return l.username === r.username; });
+    }).slice(0, 3);
+    var myWeek = !isAdmin && user ? (topper.counts[user] || 0) : 0;
+    return head +
+      "<div class=\"stc-fx-topper-main\">" +
+      "<div class=\"stc-fx-trophy\">🏆</div>" +
+      leaders.map(function (r) {
+        return "<div class=\"stc-fx-topper-who\">" + avatarHtml(r.username, r.name, 64) +
+          "<div><div class=\"stc-fx-name\" style=\"font-size:1.15rem;white-space:normal\">" + esc(r.name) +
+          (!isAdmin && r.username === user ? " (You) 🎉" : "") + "</div>" +
+          "<div class=\"stc-fx-user\" style=\"white-space:normal\">@" + esc(r.username) +
+          " · <b>+" + r.week + " assignments</b> in the last 7 days</div></div></div>";
+      }).join("") +
+      "<div class=\"stc-fx-actions\" style=\"margin:0;margin-left:auto\">" +
+      leaders.filter(function (r) { return isAdmin || r.username === user; }).map(function (r) {
+        return "<button type=\"button\" class=\"stc-fx-dl\" data-stc-topper-cert=\"" +
+          esc(r.username) + "\">⬇ Award Certificate</button>";
+      }).join("") +
+      "</div></div>" +
+      (iAmLeader
+        ? "<p class=\"stc-fx-dim\" style=\"margin:12px 0 0\">🎉 <b>Congratulations — you are the Topper of the Week!</b> " +
+          "Download your award certificate and keep the lead.</p>"
+        : !isAdmin
+          ? "<p class=\"stc-fx-dim\" style=\"margin:12px 0 0\">You completed <b>" + myWeek +
+            "</b> assignment" + (myWeek === 1 ? "" : "s") + " in the last 7 days. " +
+            "Complete more than the topper to take the award!</p>"
+          : "<p class=\"stc-fx-dim\" style=\"margin:12px 0 0\">Calculated automatically from assignments " +
+            "completed in the last 7 days. The topper sees a congratulations popup and can download " +
+            "the award certificate from their dashboard.</p>") +
+      (runners.length
+        ? "<p class=\"stc-fx-dim\" style=\"margin:10px 0 4px\"><b>Close behind</b></p>" +
+          runners.map(function (r, i) {
+            return "<div class=\"stc-fx-week-row\">" +
+              "<div class=\"stc-fx-rank\">" + medal(leaders.length + i + 1) + "</div>" +
+              avatarHtml(r.username, r.name, 34) +
+              "<div class=\"stc-fx-who\"><div class=\"stc-fx-name\">" + esc(r.name) +
+              (!isAdmin && r.username === user ? " (You)" : "") + "</div>" +
+              "<div class=\"stc-fx-user\">@" + esc(r.username) + "</div></div>" +
+              "<div class=\"stc-fx-week-count\">+" + r.week +
+              "<div class=\"stc-fx-user\">this week</div></div></div>";
+          }).join("")
+        : "") +
+      "</div>";
+  }
+  function topperCertificateHtml(leader) {
+    var date = new Date().toLocaleDateString("en-GB",
+      { day: "numeric", month: "long", year: "numeric" });
+    var photo = validPhoto(photos[leader.username]);
+    return "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n" +
+      "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n" +
+      "<title>STC Developers Topper of the Week — " + esc(leader.name) + "</title>\n<style>\n" +
+      "*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;" +
+      "background:linear-gradient(135deg,#451a03,#1e1b4b);font-family:Georgia,'Times New Roman',serif;padding:24px}\n" +
+      ".cert{width:min(920px,100%);background:#fffbeb;color:#1e293b;border-radius:18px;padding:14px;" +
+      "box-shadow:0 30px 80px rgba(0,0,0,.5)}\n" +
+      ".inner{border:3px double #b45309;border-radius:12px;padding:44px 40px;text-align:center;position:relative}\n" +
+      ".brand{font-family:Arial,sans-serif;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#b45309;font-size:.85rem}\n" +
+      "h1{margin:12px 0 4px;font-size:2.5rem;color:#92400e}\n" +
+      ".sub{font-family:Arial,sans-serif;color:#64748b;margin:0 0 20px}\n" +
+      ".photo{width:110px;height:110px;border-radius:50%;object-fit:cover;border:4px solid #f59e0b;" +
+      "box-shadow:0 12px 30px rgba(245,158,11,.45)}\n" +
+      ".trophy{font-size:4rem;line-height:1.1}\n" +
+      ".name{font-size:2.6rem;font-weight:700;color:#7c3aed;margin:10px 0;border-bottom:2px solid #fde68a;" +
+      "display:inline-block;padding:0 28px 10px}\n" +
+      ".text{font-family:Arial,sans-serif;color:#334155;line-height:1.7;max-width:620px;margin:16px auto 0}\n" +
+      ".course{font-size:1.5rem;font-weight:700;color:#b45309;margin:14px 0 0}\n" +
+      ".meta{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:40px;" +
+      "font-family:Arial,sans-serif;font-size:.9rem;color:#475569;text-align:left}\n" +
+      ".meta b{color:#0f172a}.seal{font-size:3rem;line-height:1}\n" +
+      "@media print{body{background:#fff;padding:0}.cert{box-shadow:none}}\n" +
+      "</style>\n</head>\n<body>\n<div class=\"cert\"><div class=\"inner\">\n" +
+      "<div class=\"brand\">STC Developers</div>\n" +
+      (photo ? "<div style=\"margin-top:18px\"><img class=\"photo\" src=\"" + photo +
+        "\" alt=\"Photo of " + esc(leader.name) + "\" /></div>\n"
+             : "<div class=\"trophy\">🏆</div>\n") +
+      "<h1>Topper of the Week</h1>\n" +
+      "<p class=\"sub\">This award is proudly presented to</p>\n" +
+      "<div class=\"name\">" + esc(leader.name) + "</div>\n" +
+      "<p class=\"text\">for completing the most assignments this week — <b>" + leader.week +
+      " assignments</b> in the last 7 days (" + esc(topperRangeText()) + ").</p>\n" +
+      "<p class=\"course\">🏆 Weekly Topper Award</p>\n" +
+      "<p class=\"text\">Your speed, consistency and dedication to learning web development " +
+      "have earned this award. Keep building and keep growing!</p>\n" +
+      "<div class=\"meta\"><div>Date<br><b>" + esc(date) + "</b></div>" +
+      "<div class=\"seal\">🏅</div>" +
+      "<div>Mentored by<br><b>Sir Mukesh</b></div></div>\n" +
+      "</div></div>\n</body>\n</html>";
+  }
+  function downloadTopperCertificate(username) {
+    if (!topper) return;
+    var leader = topper.leaders.filter(function (r) { return r.username === username; })[0] ||
+      topper.list.filter(function (r) { return r.username === username; })[0];
+    if (!leader) return;
+    var blob = new Blob([topperCertificateHtml(leader)], { type: "text/html" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "STC-Topper-of-the-Week-" +
+      leader.name.replace(/[^A-Za-z0-9]+/g, "-") + ".html";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  }
+  /* Congratulations popup for the topper — once per calendar week,
+     only on the dashboard (never over an open assignment). */
+  function maybeTopperCongrats(user) {
+    if (!user || !topper || !topper.leaders.length) return;
+    var me = topper.leaders.filter(function (r) { return r.username === user; })[0];
+    if (!me) return;
+    if (document.getElementById("stc-fx-overlay")) return;
+    if (document.querySelector(".stc-assign-download-btn")) return;
+    var seenKey = user + "|" + isoWeekKey(new Date());
+    try {
+      if (window.localStorage.getItem(TOPPER_SEEN_KEY) === seenKey) return;
+      window.localStorage.setItem(TOPPER_SEEN_KEY, seenKey);
+    } catch (e) { return; }
+    var overlay = openModal("🏆 Topper of the Week!",
+      "Congratulations, " + me.name + " — you completed the most assignments this week.",
+      "<div style=\"text-align:center;padding:8px 0 4px\">" +
+      avatarHtml(me.username, me.name, 84) +
+      "<p class=\"stc-fx-dim\" style=\"margin:14px 0 0\">You completed <b>+" + me.week +
+      " assignments</b> in the last 7 days (" + esc(topperRangeText()) +
+      ") — more than any other student. Your award certificate is ready!</p>" +
+      "<div class=\"stc-fx-actions\" style=\"justify-content:center;margin-top:18px\">" +
+      "<button type=\"button\" class=\"stc-fx-dl\" data-stc-topper-cert=\"" + esc(me.username) +
+      "\">⬇ Download Award Certificate</button>" +
+      "<button type=\"button\" class=\"stc-fx-btn\" id=\"stc-fx-topper-close\">Keep Going 🚀</button>" +
+      "</div></div>");
+    overlay.querySelectorAll("[data-stc-topper-cert]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        downloadTopperCertificate(btn.getAttribute("data-stc-topper-cert"));
+      });
+    });
+    var closeBtn = overlay.querySelector("#stc-fx-topper-close");
+    if (closeBtn) closeBtn.addEventListener("click", closeModal);
+  }
+  function bindTopperCertButtons(root) {
+    root.querySelectorAll("[data-stc-topper-cert]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        downloadTopperCertificate(btn.getAttribute("data-stc-topper-cert"));
+      });
+    });
+  }
+
+  /* ---------- student profile + bookmarks cards ---------- */
+  function profileCardHtml(user, db) {
+    var name = myName(db, user);
+    return "<div class=\"stc-fx-card\"><div class=\"stc-fx-head\">" +
+      "<span class=\"stc-fx-title\">📷 My Profile Photo</span></div>" +
+      "<div class=\"stc-fx-profile-main\">" + avatarHtml(user, name, 84) +
+      "<div style=\"flex:1;min-width:180px\">" +
+      "<div class=\"stc-fx-name\" style=\"font-size:1.08rem;white-space:normal\">" + esc(name) + "</div>" +
+      "<div class=\"stc-fx-user\" style=\"white-space:normal\">@" + esc(user) + "</div>" +
+      "<p class=\"stc-fx-dim\" style=\"margin:8px 0 0\">Your photo shows here, in the header, " +
+      "in the Admin student list and on the Topper card.</p></div></div>" +
+      "<div class=\"stc-fx-actions\" style=\"margin-top:14px\">" +
+      "<button type=\"button\" class=\"stc-fx-btn stc-fx-btn-primary\" data-stc-fx=\"photo-pick\">" +
+      (photos[user] ? "Change Photo" : "📷 Upload Photo") + "</button>" +
+      (photos[user]
+        ? "<button type=\"button\" class=\"stc-fx-btn stc-fx-btn-danger\" data-stc-fx=\"photo-remove\">Remove</button>"
+        : "") +
+      "</div>" +
+      (photoStatus ? "<p class=\"stc-fx-status\">" + esc(photoStatus) + "</p>" : "") +
+      "</div>";
+  }
+  function bookmarksCardHtml(done) {
+    var head = "<div class=\"stc-fx-card\"><div class=\"stc-fx-head\">" +
+      "<span class=\"stc-fx-title\">🔖 My Bookmarks" +
+      (bookmarks.length ? " (" + bookmarks.length + ")" : "") + "</span></div>";
+    if (!bookmarks.length) {
+      return head +
+        "<p class=\"stc-fx-dim\" style=\"margin:0\">No bookmarks yet. Tap the <b>🔖</b> button on any " +
+        "assignment — or inside an open assignment — to save it here, then open it again in one click.</p>" +
+        (bookmarkStatus ? "<p class=\"stc-fx-status\">" + esc(bookmarkStatus) + "</p>" : "") +
+        "</div>";
+    }
+    return head +
+      "<div class=\"stc-fx-bm-list\">" +
+      bookmarks.map(function (b) {
+        var isDone = b.key && done[b.key];
+        return "<div class=\"stc-fx-bm-row\">" +
+          "<div style=\"font-size:1.15rem;line-height:1\">🔖</div>" +
+          "<div class=\"stc-fx-who\"><div class=\"stc-fx-name\" style=\"white-space:normal\">" +
+          esc(b.name || b.path) + "</div>" +
+          "<div class=\"stc-fx-user\" style=\"white-space:normal\">" + esc(b.cat || "Assignment") +
+          (isDone ? " · <b style=\"color:var(--success)\">Done ✅</b>" : "") + "</div></div>" +
+          "<button type=\"button\" class=\"stc-fx-btn stc-fx-btn-primary\" data-stc-bm-open=\"" +
+          esc(b.path) + "\">Open →</button>" +
+          "<button type=\"button\" class=\"stc-fx-banner-x\" data-stc-bm-remove=\"" + esc(b.path) +
+          "\" aria-label=\"Remove bookmark\" title=\"Remove bookmark\">✕</button>" +
+          "</div>";
+      }).join("") +
+      "</div>" +
+      (bookmarkStatus ? "<p class=\"stc-fx-status\">" + esc(bookmarkStatus) + "</p>" : "") +
+      "</div>";
   }
 
   var scheduled = false;
