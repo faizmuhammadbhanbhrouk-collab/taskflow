@@ -37115,11 +37115,7 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
 </script>
 <script>
 /* STC Developers — Leaderboard, Category Certificates, Daily Streak,
-   Category Tests (a separate test card below every assignment category;
-   each test opens in a new tab as a full-screen timed exam — changing
-   tab cancels it — and every result updates the Admin Test Mark Sheet),
-   Offline
-   Mode (files auto-save in the background for offline use — no card on
+   Offline Mode (files auto-save in the background for offline use — no card on
    the dashboard; an Online/Offline pill sits in the header just before
    the Logout button, plus an offline banner + sync on reconnect),
    Admin Announcement, Admin Weekly Report, Category Due Dates & phone
@@ -37156,279 +37152,6 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
     practical: "Practical Web Projects"
   };
   var CAT_ICONS = { progressive: "🚀", html: "📘", css: "🎨", js: "📙", php: "🐘", mysql: "🗄️", programming: "💻", practical: "🛠️" };
-
-  /* ---------- category tests ----------
-     One separate 10-question test per category, shown below that
-     category's assignments. Marks live in a shared settings
-     row (__stc_quiz__) in the same Supabase stc_students table (JSON in
-     device_info), exactly like announcement / due dates / activity, so
-     Sir sees every student's best marks in the Admin portal. Results
-     are saved on the device first, so a test taken offline still counts
-     and syncs by itself when the internet comes back. */
-  var QUIZ_ROW = "__stc_quiz__";
-  var QUIZ_KEY = "stc-developers-quiz-v1";
-  var QUIZ_PASS = 60;
-  var QUIZ_SHORT = { progressive: "Projects", html: "HTML", css: "CSS", js: "JavaScript",
-                     php: "PHP", mysql: "MySQL", programming: "Programming", practical: "Practical" };
-  /* [question, [options], correct option index, short explanation] */
-  var QUIZZES = {
-  progressive: [
-    ["In a website, the part the user sees and clicks in the browser is called…",
-     ["Backend", "Frontend", "Database", "Server"], 1,
-     "Frontend is everything in the browser — HTML, CSS and JavaScript."],
-    ["What is the main job of the backend?",
-     ["Choosing colours", "Server logic, database and security", "Drawing buttons", "Writing headings"], 1,
-     "The backend runs on the server: it checks logins, saves data and applies rules."],
-    ["Where is user data (accounts, marks, orders) stored permanently?",
-     ["In CSS", "In the browser tab title", "In a database", "In an image"], 2,
-     "A database like MySQL stores records safely, even after the browser closes."],
-    ["Which language makes a web page interactive (clicks, popups, live updates)?",
-     ["HTML", "CSS", "JavaScript", "MySQL"], 2,
-     "HTML gives structure, CSS gives style, JavaScript gives behaviour."],
-    ["A form sends its data to the server using…",
-     ["A GET or POST request", "A CSS file", "An image tag", "A heading"], 0,
-     "Forms use method=\"get\" or method=\"post\" to send data to the server."],
-    ["How should passwords be stored in a database?",
-     ["As plain text", "Hashed (scrambled)", "In an HTML comment", "In the CSS file"], 1,
-     "Passwords are hashed so even the database owner cannot read them."],
-    ["What is an API?",
-     ["A type of database", "A way for programs to talk to each other", "A CSS framework", "An image format"], 1,
-     "An API lets one program request data or actions from another program."],
-    ["CRUD stands for…",
-     ["Create, Read, Update, Delete", "Copy, Run, Upload, Download", "Code, Render, Use, Deploy", "Click, Reload, Undo, Done"], 0,
-     "Almost every app does these four things with its data."],
-    ["HTTPS in a website address means…",
-     ["The site is very fast", "The connection is secure and encrypted", "The site has videos", "The site is free"], 1,
-     "HTTPS encrypts data between the browser and the server."],
-    ["A full-stack developer works on…",
-     ["Only design", "Only the database", "Frontend and backend both", "Only testing"], 2,
-     "Full-stack means building the whole app — browser side and server side."]
-  ],
-  html: [
-    ["Which tag creates a clickable link?",
-     ["<link>", "<a>", "<href>", "<url>"], 1,
-     "<a href=\"page.html\">Click</a> makes a hyperlink."],
-    ["Which is the biggest heading tag?",
-     ["<h6>", "<head>", "<h1>", "<heading>"], 2,
-     "Headings go from <h1> (biggest) to <h6> (smallest)."],
-    ["Which image tag is written correctly?",
-     ["<image src=\"cat.jpg\">", "<img href=\"cat.jpg\">", "<img src=\"cat.jpg\" alt=\"A cat\">", "<pic src=\"cat.jpg\">"], 2,
-     "Images use <img> with src for the path and alt for the description."],
-    ["Which tag makes a bullet (unordered) list?",
-     ["<ol>", "<li>", "<list>", "<ul>"], 3,
-     "<ul> is the bullet list; <ol> is the numbered list; <li> is each item."],
-    ["Where does the <title> tag belong?",
-     ["Inside <body>", "Inside <head>", "Inside <footer>", "After </html>"], 1,
-     "The title sits in <head> and shows on the browser tab."],
-    ["Which input type shows dots instead of the typed text?",
-     ["type=\"text\"", "type=\"hidden\"", "type=\"password\"", "type=\"secret\""], 2,
-     "type=\"password\" hides what the user types."],
-    ["In a table, which tag makes one row?",
-     ["<td>", "<tr>", "<th>", "<table-row>"], 1,
-     "<tr> is a row, <td> is a cell inside the row."],
-    ["Which attribute holds the address a link opens?",
-     ["src", "link", "href", "url"], 2,
-     "Links use href; images use src."],
-    ["Which of these is a void element (no closing tag)?",
-     ["<p>", "<div>", "<span>", "<br>"], 3,
-     "<br> (line break) and <img> never have closing tags."],
-    ["Which semantic tag is meant for the main navigation links?",
-     ["<nav>", "<navigate>", "<links>", "<menu-links>"], 0,
-     "<nav> tells browsers and screen readers: this is the navigation."]
-  ],
-  css: [
-    ["Which property changes the text colour?",
-     ["text-color: red;", "font-color: red;", "color: red;", "colour: red;"], 2,
-     "color sets text colour; background-color sets the background."],
-    ["In CSS, a class selector starts with which symbol?",
-     ["#", ".", ":", "*"], 1,
-     ".card selects class=\"card\"; #header selects id=\"header\"."],
-    ["Space INSIDE the border, around the content, is called…",
-     ["Margin", "Gap", "Padding", "Outline"], 2,
-     "Padding is inside the border; margin is outside it."],
-    ["How do you make text bold in CSS?",
-     ["font-style: bold;", "font-weight: bold;", "text-bold: true;", "bold: yes;"], 1,
-     "font-weight controls thickness; font-style controls italic."],
-    ["With Flexbox in a row, which property centres items left-to-right?",
-     ["align-text: center;", "text-align: center;", "justify-content: center;", "float: center;"], 2,
-     "justify-content works on the main axis; align-items on the other axis."],
-    ["Which unit is relative to the root (html) font size?",
-     ["px", "cm", "pt", "rem"], 3,
-     "1rem equals the html font size, so layouts scale nicely."],
-    ["To attach an external CSS file: <link rel=\"___\" href=\"style.css\">",
-     ["css", "stylesheet", "style", "link-css"], 1,
-     "rel=\"stylesheet\" tells the browser this link is a CSS file."],
-    ["Which selector styles a link only while the mouse is over it?",
-     ["a.hover", "a#hover", "a:hover", "a[hover]"], 2,
-     ":hover is a pseudo-class — it applies only in that state."],
-    ["position: fixed means the element…",
-     ["Has a fixed width", "Stays in place while the page scrolls", "Cannot be styled", "Is always centred"], 1,
-     "Fixed elements stick to the screen, like a floating button."],
-    ["Which one hides an element AND removes the space it took?",
-     ["visibility: hidden;", "opacity: 0;", "display: none;", "color: transparent;"], 2,
-     "display: none removes the element from the layout completely."]
-  ],
-  js: [
-    ["Which keyword declares a variable that cannot be reassigned?",
-     ["let", "var", "const", "static"], 2,
-     "Use const for values that never change, let for values that do."],
-    ["What does typeof \"Hello\" return?",
-     ["\"text\"", "\"string\"", "\"char\"", "\"word\""], 1,
-     "Text values in JavaScript are called strings."],
-    ["Which function shows a popup message box?",
-     ["print()", "echo()", "msg()", "alert()"], 3,
-     "alert(\"Hello\") shows a popup; console.log writes to the console."],
-    ["The first item of an array is at index…",
-     ["1", "0", "-1", "first"], 1,
-     "Array counting starts at 0: arr[0] is the first item."],
-    ["Which operator checks value AND type are equal?",
-     ["=", "==", "===", "!=="], 2,
-     "=== is strict equality: 5 === \"5\" is false, 5 == \"5\" is true."],
-    ["How do you select an element with id=\"box\"?",
-     ["document.getElementById(\"box\")", "document.queryId(\"box\")", "getElement(\"box\")", "document.id(\"box\")"], 0,
-     "getElementById returns the element so you can change it."],
-    ["Which loop keeps running while its condition is true?",
-     ["if", "while", "switch", "try"], 1,
-     "while repeats until the condition becomes false."],
-    ["Which method adds an item to the END of an array?",
-     ["pop()", "shift()", "push()", "add()"], 2,
-     "push adds to the end; pop removes from the end."],
-    ["To run code when a button is clicked: btn.addEventListener(\"___\", …)",
-     ["press", "tap", "onclick", "click"], 3,
-     "The event name is \"click\" in addEventListener."],
-    ["let x = 5; x = x + 2; — what is x now?",
-     ["52", "5", "7", "Error"], 2,
-     "x + 2 is 7, and that new value is stored back into x."]
-  ],
-  php: [
-    ["PHP code inside a page starts with…",
-     ["<php>", "<?php", "<%php%>", "{php}"], 1,
-     "Everything between <?php and ?> is PHP code."],
-    ["Every PHP variable name starts with which symbol?",
-     ["@", "#", "$", "%"], 2,
-     "Variables look like $name, $age, $total."],
-    ["Which statement prints output in PHP?",
-     ["echo", "console.log", "write()", "println()"], 0,
-     "echo \"Hello\"; sends text to the page."],
-    ["Form data sent with method=\"post\" is read from…",
-     ["$_GET", "$_FORM", "$POST", "$_POST"], 3,
-     "$_POST holds POST data; $_GET holds data from the URL."],
-    ["Every PHP statement ends with…",
-     [":", ";", ".", ","], 1,
-     "Forgetting the semicolon is the most common PHP error."],
-    ["Which operator joins two strings in PHP?",
-     ["+", "&", ".", ","], 2,
-     "\"Hello \" . $name joins text with a dot in PHP."],
-    ["How do you pull another PHP file (like header.php) into a page?",
-     ["import \"header.php\";", "load \"header.php\";", "include \"header.php\";", "attach \"header.php\";"], 2,
-     "include inserts the file's code at that point."],
-    ["Which function starts a session (for login systems)?",
-     ["start_session()", "session_start()", "session_begin()", "$_SESSION()"], 1,
-     "session_start() must run before you use $_SESSION."],
-    ["Which is a correct single-line comment in PHP?",
-     ["<!-- comment -->", "** comment **", "// comment", "rem comment"], 2,
-     "// comments out one line; /* … */ comments out many lines."],
-    ["PHP code runs…",
-     ["In the browser", "On the server", "Inside CSS", "On the printer"], 1,
-     "The server runs PHP and sends plain HTML to the browser."]
-  ],
-  mysql: [
-    ["Which query gets all rows from the students table?",
-     ["GET * FROM students;", "SELECT * FROM students;", "FETCH students;", "SHOW students;"], 1,
-     "SELECT reads data; * means all columns."],
-    ["Which command adds a new row to a table?",
-     ["ADD ROW INTO", "CREATE ROW", "INSERT INTO", "PUSH INTO"], 2,
-     "INSERT INTO students (name) VALUES ('Ali'); adds a record."],
-    ["Which keyword filters rows, e.g. only students from Umerkot?",
-     ["FILTER", "WHERE", "IF", "WHEN"], 1,
-     "WHERE city = 'Umerkot' keeps only matching rows."],
-    ["The column that uniquely identifies each row is the…",
-     ["MAIN COLUMN", "ID KEY", "FOREIGN TEXT", "PRIMARY KEY"], 3,
-     "A primary key (usually id) is different for every row."],
-    ["Which command changes data that is already saved?",
-     ["UPDATE", "CHANGE", "EDIT", "REWRITE"], 0,
-     "UPDATE students SET city = 'Karachi' WHERE id = 5;"],
-    ["To delete some rows but keep the table, use…",
-     ["DROP TABLE students;", "DELETE FROM students WHERE …;", "REMOVE FROM students;", "ERASE students;"], 1,
-     "DELETE removes rows; DROP TABLE removes the whole table."],
-    ["Which command creates a new table?",
-     ["NEW TABLE", "MAKE TABLE", "CREATE TABLE", "TABLE CREATE"], 2,
-     "CREATE TABLE students (id INT, name VARCHAR(50));"],
-    ["Which keywords sort the results, e.g. by name A to Z?",
-     ["SORT BY", "ORDER BY", "ARRANGE BY", "GROUP SORT"], 1,
-     "ORDER BY name ASC sorts A→Z; DESC sorts Z→A."],
-    ["Which function counts how many rows a query returns?",
-     ["TOTAL()", "SUM_ROWS()", "NUMBER()", "COUNT(*)"], 3,
-     "SELECT COUNT(*) FROM students; gives the total students."],
-    ["Which keyword combines matching data from two tables?",
-     ["JOIN", "MERGE TABLES", "CONNECT", "LINK"], 0,
-     "JOIN matches rows, e.g. orders with the student who placed them."]
-  ],
-  programming: [
-    ["An algorithm is…",
-     ["A programming language", "Step-by-step instructions to solve a problem", "A part of the computer", "A type of error"], 1,
-     "First plan the steps, then write them in code."],
-    ["A variable is…",
-     ["A fixed number", "A loop", "A named storage for a value", "A function"], 2,
-     "Variables hold values you can read and change later."],
-    ["In programming, a \"bug\" means…",
-     ["An insect in the PC", "An error in the code", "A new feature", "Only a virus"], 1,
-     "Finding and fixing bugs is called debugging."],
-    ["An if statement is used to…",
-     ["Repeat code", "Store data", "Make a decision based on a condition", "Style a page"], 2,
-     "if (marks >= 50) { pass } — the code chooses a path."],
-    ["A loop is best for…",
-     ["Repeating an action many times", "Showing one heading", "Saving a file", "Choosing colours"], 0,
-     "Loops save you from writing the same code again and again."],
-    ["The main benefit of a function is…",
-     ["It makes the PC faster", "You write code once and reuse it", "It deletes old code", "It adds colours"], 1,
-     "Define once, call many times — less code, fewer mistakes."],
-    ["Boolean values are…",
-     ["1 and 2", "Yes and No text", "True and False", "On and Off"], 2,
-     "Conditions always answer true or false."],
-    ["Debugging means…",
-     ["Writing new features", "Finding and fixing errors", "Deleting the project", "Designing the logo"], 1,
-     "Read the error, find the line, fix it, test again."],
-    ["Which of these is NOT a programming language?",
-     ["Python", "JavaScript", "PHP", "HTML"], 3,
-     "HTML is a markup language — it describes structure, not logic."],
-    ["Pseudocode is…",
-     ["Fake code that breaks the PC", "A plain-language plan written before real code", "A secret password", "Code without errors"], 1,
-     "Planning in simple words first makes real coding much easier."]
-  ],
-  practical: [
-    ["The homepage file of a website is usually named…",
-     ["homepage.html", "first.html", "index.html", "web.html"], 2,
-     "Servers open index.html automatically as the homepage."],
-    ["Where does the <link> tag for an external CSS file go?",
-     ["Inside <body>", "Inside <head>", "After </html>", "Inside a <p>"], 1,
-     "Stylesheet links belong in the <head>."],
-    ["Images stop loading after uploading a website. Most common cause?",
-     ["Wrong file path", "Too many colours", "Browser name", "Slow internet"], 0,
-     "The src path must match the real folder and file name exactly."],
-    ["A responsive website is one that…",
-     ["Loads in 1 second", "Works well on mobile and desktop sizes", "Has many pages", "Uses only HTML"], 1,
-     "Responsive design adapts the layout to the screen size."],
-    ["Before publishing a project, you should test it…",
-     ["Only on your own PC", "On different screen sizes and browsers", "By printing it", "By deleting extra files"], 1,
-     "Students will open it on phones — test like a real visitor."],
-    ["In a project folder, index.html should usually be…",
-     ["Inside the images folder", "In the main (root) folder", "Inside the css folder", "Anywhere, it never matters"], 1,
-     "The homepage sits at the root; css and images get their own folders."],
-    ["A button that sends a form has…",
-     ["type=\"send\"", "type=\"submit\"", "type=\"go\"", "type=\"form\""], 1,
-     "type=\"submit\" sends the form; type=\"button\" does nothing alone."],
-    ["The alt attribute on an image is for…",
-     ["Making the image bigger", "Describing the image (screen readers / if it fails to load)", "Adding a border", "Hiding the image"], 1,
-     "Good alt text helps everyone understand the image."],
-    ["To put a website online for everyone, its files go to…",
-     ["A web hosting server", "A printer", "Only a pen drive", "An email"], 0,
-     "Hosting (like Cloudflare Pages or Netlify) serves your files to visitors."],
-    ["A link to about.html breaks. First thing to check?",
-     ["The page colour", "That the href matches the real file name exactly", "The font size", "The browser theme"], 1,
-     "About.html and about.html are different files on most servers."]
-  ]
-  };
 
   /* ---------- announcement / due dates / weekly activity / install ---------- */
   var ANN_ROW = "__stc_announcement__", DUE_ROW = "__stc_duedates__", ACT_ROW = "__stc_activity__";
@@ -37975,784 +37698,15 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
   }
 
 
-  var quizData = {};
-  try { quizData = JSON.parse(window.localStorage.getItem(QUIZ_KEY) || "{}") || {}; } catch (e) { quizData = {}; }
-  var quizLoadedAt = 0, quizFetching = false, quizPushing = false;
-  function saveQuizLocal() {
-    try { window.localStorage.setItem(QUIZ_KEY, JSON.stringify(quizData)); } catch (e) {}
-  }
-  function quizEntry(user, catId) {
-    return (quizData[user] && quizData[user][catId]) || null;
-  }
-  function mergeQuizHist(a, b) {
-    var seen = {}, out = [];
-    (a || []).concat(b || []).forEach(function (h) {
-      if (!h || !h.at) return;
-      var id = h.at + "|" + (h.status || "") + "|" + h.score;
-      if (seen[id]) return;
-      seen[id] = true;
-      out.push(h);
-    });
-    out.sort(function (x, y) { return y.at - x.at; });
-    return out.slice(0, 6);
-  }
-  function mergeQuizEntry(a, b) {
-    if (!a) return b || null;
-    if (!b) return a;
-    var newer = (b.at || 0) > (a.at || 0) ? b : a;
-    return {
-      best: Math.max(a.best || 0, b.best || 0),
-      total: newer.total || a.total || b.total || 10,
-      attempts: Math.max(a.attempts || 0, b.attempts || 0),
-      cancelled: Math.max(a.cancelled || 0, b.cancelled || 0),
-      last: newer.last, at: Math.max(a.at || 0, b.at || 0),
-      time: newer.time || 0,
-      hist: mergeQuizHist(a.hist, b.hist),
-      dirty: !!(a.dirty || b.dirty)
-    };
-  }
-  function quizSigFor(user) {
-    var mine = quizData[user] || {};
-    return Object.keys(mine).sort().map(function (k) {
-      var e = mine[k];
-      return k + ":" + e.best + "/" + e.attempts + "/" + (e.cancelled || 0) +
-        "/" + (e.at || 0) + (e.dirty ? "!" : "");
-    }).join(",");
-  }
-  function quizAdminSig() {
-    var users = Object.keys(quizData);
-    var tests = 0, cancelled = 0, latest = 0, sum = 0, n = 0;
-    users.forEach(function (u) {
-      Object.keys(quizData[u] || {}).forEach(function (k) {
-        var e = quizData[u][k];
-        tests += e.attempts || 0;
-        cancelled += e.cancelled || 0;
-        if ((e.at || 0) > latest) latest = e.at;
-        if (e.attempts && e.total) { sum += e.best / e.total * 100; n++; }
-      });
-    });
-    return users.length + ":" + tests + ":" + cancelled + ":" + latest +
-      ":" + (n ? Math.round(sum / n) : 0);
-  }
-  function refreshQuiz(force) {
-    if (quizFetching) return;
-    if (!force && Date.now() - quizLoadedAt < 20000) return;
-    quizFetching = true;
-    fetchSetting(QUIZ_ROW).then(function (server) {
-      quizFetching = false;
-      quizLoadedAt = Date.now();
-      if (server === undefined) return; /* offline: keep local marks */
-      var before = JSON.stringify(quizData);
-      if (server && typeof server === "object") {
-        Object.keys(server).forEach(function (u) {
-          quizData[u] = quizData[u] || {};
-          Object.keys(server[u] || {}).forEach(function (k) {
-            var merged = mergeQuizEntry(quizData[u][k], server[u][k]);
-            /* Server already holds this result: nothing left to push. */
-            if (merged && (server[u][k].at || 0) >= (merged.at || 0) &&
-                (server[u][k].attempts || 0) >= (merged.attempts || 0)) merged.dirty = false;
-            quizData[u][k] = merged;
-          });
-        });
-      }
-      if (JSON.stringify(quizData) !== before) {
-        saveQuizLocal();
-        panelSig = ""; adminSig = "";
-        schedule();
-      }
-      var me = currentUser();
-      if (me && quizSigFor(me).indexOf("!") !== -1) pushQuiz(me);
-    });
-  }
-  function pushQuiz(user) {
-    if (quizPushing || !user) return;
-    quizPushing = true;
-    fetchSetting(QUIZ_ROW).then(function (server) {
-      if (server === undefined) { quizPushing = false; return; }
-      var out = (server && typeof server === "object") ? server : {};
-      out[user] = out[user] || {};
-      Object.keys(quizData[user] || {}).forEach(function (k) {
-        var merged = mergeQuizEntry(out[user][k], quizData[user][k]);
-        if (merged) { delete merged.dirty; out[user][k] = merged; }
-      });
-      saveSetting(QUIZ_ROW, "STC Quiz Marks", out).then(function (ok) {
-        quizPushing = false;
-        if (!ok) return;
-        Object.keys(quizData[user] || {}).forEach(function (k) {
-          if (quizData[user][k]) quizData[user][k].dirty = false;
-        });
-        saveQuizLocal();
-        panelSig = ""; adminSig = "";
-        schedule();
-      });
-    });
-  }
-  function recordQuizResult(user, catId, score, total, extra) {
-    if (!user) return;
-    extra = extra || {};
-    quizData[user] = quizData[user] || {};
-    var old = quizData[user][catId] || { best: 0, attempts: 0, cancelled: 0, hist: [] };
-    var now = Date.now();
-    quizData[user][catId] = {
-      best: Math.max(old.best || 0, score), total: total,
-      attempts: (old.attempts || 0) + 1, cancelled: old.cancelled || 0,
-      last: score, at: now, time: extra.time || 0,
-      hist: mergeQuizHist(old.hist, [{ score: score, total: total, at: now,
-        time: extra.time || 0, status: extra.status || "completed" }]),
-      dirty: true
-    };
-    saveQuizLocal();
-    panelSig = ""; adminSig = "";
-    pushQuiz(user);
-  }
-  /* A cancelled test (tab change / app switch / leaving full screen)
-     saves no marks, but the cancellation itself is recorded so Sir can
-     see it in the mark sheet. */
-  function recordQuizCancel(user, catId, answered, total) {
-    if (!user) return;
-    quizData[user] = quizData[user] || {};
-    var old = quizData[user][catId] || { best: 0, attempts: 0, cancelled: 0, hist: [] };
-    var now = Date.now();
-    quizData[user][catId] = {
-      best: old.best || 0, total: old.total || total,
-      attempts: old.attempts || 0, cancelled: (old.cancelled || 0) + 1,
-      last: old.last, at: now, time: old.time || 0,
-      hist: mergeQuizHist(old.hist, [{ score: null, total: total, at: now,
-        time: 0, status: "cancelled", answered: answered }]),
-      dirty: true
-    };
-    saveQuizLocal();
-    panelSig = ""; adminSig = "";
-    pushQuiz(user);
-  }
-  function quizPct(entry) {
-    return entry && entry.total ? Math.round(entry.best / entry.total * 100) : 0;
-  }
-  function shuffle(list) {
-    var a = list.slice();
-    for (var i = a.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1));
-      var t = a[i]; a[i] = a[j]; a[j] = t;
-    }
-    return a;
-  }
-
-  /* ---------- separate test below every category ----------
-     HTML assignments ke neeche HTML Test, CSS ke neeche CSS Test, and
-     so on — every category has its own test card. Clicking Start opens
-     that test in a NEW TAB as a full-screen timed exam (10 questions,
-     10 minutes, pass mark 60%). Changing tab, switching app or leaving
-     full screen during the test cancels it; finishing — or running out
-     of time — saves the marks at once for the Admin Test Mark Sheet. */
-  function quizMinutes(catId) { return (QUIZZES[catId] || []).length || 10; }
-  function fmtClock(sec) {
-    sec = Math.max(0, Math.round(sec || 0));
-    return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
-  }
-  function fmtWhen(at) {
-    if (!at) return "";
-    var d = new Date(at);
-    return d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + ", " +
-      d.toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit" });
-  }
-  function testCardHtml(user, c) {
-    var e = quizEntry(user, c.id);
-    var attempted = !!(e && e.attempts);
-    var pct = quizPct(e);
-    var testTime = c.complete && (!attempted || pct < QUIZ_PASS);
-    var chip = !attempted
-      ? "<span class=\"stc-fx-chip\">Not attempted yet</span>"
-      : "<span class=\"stc-fx-chip " + (pct >= QUIZ_PASS ? "good" : "bad") + "\">Best: " +
-        e.best + "/" + e.total + " (" + pct + "%)" + (pct >= QUIZ_PASS ? " ✓ Pass" : "") + "</span>";
-    var meta = c.done + " / " + c.total + " assignments done (" + c.pct + "%)" +
-      (attempted
-        ? " · Last result: " + e.last + "/" + e.total + " · " + e.attempts +
-          (e.attempts === 1 ? " attempt" : " attempts") +
-          (e.at ? " · " + fmtWhen(e.at) : "") +
-          (e.dirty ? " · marks will sync when internet returns" : "")
-        : "") +
-      (e && e.cancelled
-        ? " · ⚠️ " + e.cancelled + (e.cancelled === 1 ? " cancelled attempt" : " cancelled attempts")
-        : "");
-    return "<div class=\"stc-fx-test-icon\">" + (CAT_ICONS[c.id] || "📝") + "</div>" +
-      "<div class=\"stc-fx-test-main\">" +
-      "<div class=\"stc-fx-test-title\">" + esc(QUIZ_SHORT[c.id] || c.title) + " Test" +
-      (testTime ? " <span class=\"stc-fx-chip warn\">Category complete — test time!</span>" : "") +
-      "</div>" +
-      "<div class=\"stc-fx-user\" style=\"white-space:normal\">" + meta + "</div>" +
-      "<div class=\"stc-fx-user\" style=\"white-space:normal;margin-top:3px\">" +
-      (QUIZZES[c.id] || []).length + " questions · " + quizMinutes(c.id) +
-      " minutes · Pass mark " + QUIZ_PASS +
-      "% · Opens in a new tab, full screen. Changing tab cancels the test.</div>" +
-      "<div class=\"stc-fx-bar\" style=\"max-width:340px\"><div class=\"stc-fx-fill\" style=\"width:" +
-      c.pct + "%\"></div></div></div>" +
-      chip +
-      "<button type=\"button\" class=\"stc-fx-btn stc-fx-btn-primary stc-fx-test-btn\" data-quiz-cat=\"" +
-      c.id + "\">" + (attempted ? "Retake Test ↗" : "Start Test ↗") + "</button>";
-  }
-  function renderCategoryTests(user, cats) {
-    cats.forEach(function (c) {
-      if (!QUIZZES[c.id]) return;
-      var section = document.getElementById("cat-" + c.id);
-      var card = document.getElementById("stc-fx-test-" + c.id);
-      if (!section) { if (card) card.remove(); return; }
-      var e = quizEntry(user, c.id);
-      var sig = user + "|" + c.done + "/" + c.total + "|" +
-        (e ? e.best + "/" + e.attempts + "/" + (e.cancelled || 0) + "/" +
-             (e.last == null ? "-" : e.last) + "/" + (e.at || 0) + (e.dirty ? "!" : "") : "none");
-      if (card && card.dataset.sig === sig && card.previousElementSibling === section) return;
-      if (!card) {
-        card = document.createElement("div");
-        card.id = "stc-fx-test-" + c.id;
-      }
-      card.className = "stc-fx-test-card" +
-        (c.complete && !(e && e.attempts && quizPct(e) >= QUIZ_PASS) ? " test-time" : "");
-      card.dataset.sig = sig;
-      card.innerHTML = testCardHtml(user, c);
-      if (card.previousElementSibling !== section) section.after(card);
-      card.querySelector("[data-quiz-cat]").addEventListener("click", function () {
-        openQuiz(c.id);
-      });
-    });
-  }
-  function removeCategoryTests() {
-    document.querySelectorAll(".stc-fx-test-card").forEach(function (el) { el.remove(); });
-  }
-
-  /* Start = a separate tab with #stc-test=<category>. If the browser
-     blocks the new tab, the same full-screen exam opens in this tab. */
-  function openQuiz(catId) {
-    var user = currentUser();
-    if (!user || !QUIZZES[catId]) return;
-    var url = window.location.href.split("#")[0] + "#stc-test=" + catId;
-    var win = null;
-    try { win = window.open(url, "_blank"); } catch (err) { win = null; }
-    if (!win) startExam(catId);
-  }
-  function examCatFromHash() {
-    var m = /^#stc-test=([a-z]+)$/.exec(window.location.hash || "");
-    return m && QUIZZES[m[1]] ? m[1] : "";
-  }
-  function maybeExamBoot() {
-    var catId = examCatFromHash();
-    if (catId) startExam(catId);
-  }
-
-  /* Full-screen timed exam. Rules, enforced while the test is running:
-     changing tab, switching app/window, or leaving full screen cancels
-     the test (no marks; the cancellation is recorded for Sir). The
-     timer auto-submits when it reaches zero. Answers are only checked
-     at the end, like a real test. */
-  function startExam(catId) {
-    var questions = QUIZZES[catId] || [];
-    if (!questions.length) return;
-    var user = currentUser();
-    var name = QUIZ_SHORT[catId] || catId;
-    var total = questions.length;
-    var minutes = quizMinutes(catId);
-    var old = document.getElementById("stc-fx-exam");
-    if (old) old.remove();
-    var overlay = document.createElement("div");
-    overlay.id = "stc-fx-exam";
-    overlay.className = "stc-fx-exam";
-    overlay.innerHTML = "<div class=\"stc-fx-exam-box\"></div>";
-    document.body.appendChild(overlay);
-    var box = overlay.querySelector(".stc-fx-exam-box");
-    document.title = name + " Test — STC Developers";
-
-    var state = null;       /* { qs, answers, idx, endsAt, startedAt } */
-    var active = false;     /* test running: tab change cancels */
-    var finished = false;
-    var timerId = null;
-    var confirming = false;
-    var fullscreenEntered = false;
-    var lastFsChange = 0;
-
-    function exitFullscreen() {
-      if (document.fullscreenElement && document.exitFullscreen) {
-        try { document.exitFullscreen(); } catch (err) {}
-      }
-    }
-    function cleanup() {
-      active = false;
-      if (timerId) { window.clearInterval(timerId); timerId = null; }
-      document.removeEventListener("visibilitychange", onVisibility);
-      document.removeEventListener("fullscreenchange", onFullscreen);
-      window.removeEventListener("blur", onBlur);
-      window.removeEventListener("beforeunload", onBeforeUnload);
-    }
-    function closeExam() {
-      cleanup();
-      exitFullscreen();
-      overlay.remove();
-      if (examCatFromHash()) {
-        try {
-          window.history.replaceState(null, "",
-            window.location.pathname + window.location.search);
-        } catch (err) {}
-      }
-      schedule();
-    }
-    function closeTabOrBack() {
-      closeExam();
-      try { window.close(); } catch (err) {}
-    }
-    function onVisibility() {
-      if (active && document.hidden) cancelExam("You changed the tab during the test.");
-    }
-    function onBlur() {
-      if (!active) return;
-      window.setTimeout(function () {
-        if (active && !document.hasFocus() && Date.now() - lastFsChange > 1500) {
-          cancelExam("You switched away from the test tab.");
-        }
-      }, 700);
-    }
-    function onFullscreen() {
-      lastFsChange = Date.now();
-      if (document.fullscreenElement) { fullscreenEntered = true; return; }
-      if (active && fullscreenEntered) {
-        cancelExam("You left full screen during the test.");
-      }
-    }
-    function onBeforeUnload(e) {
-      if (!active) return;
-      e.preventDefault();
-      e.returnValue = "";
-    }
-    document.addEventListener("visibilitychange", onVisibility);
-    document.addEventListener("fullscreenchange", onFullscreen);
-    window.addEventListener("blur", onBlur);
-    window.addEventListener("beforeunload", onBeforeUnload);
-
-    function topBar(rightHtml) {
-      return "<div class=\"stc-fx-exam-top\">" +
-        "<div><div class=\"stc-fx-exam-name\">" + (CAT_ICONS[catId] || "📝") + " " +
-        esc(name) + " Test</div>" +
-        "<div class=\"stc-fx-user\" style=\"white-space:normal\">" +
-        (user ? esc(myName(readDb(), user)) + " · @" + esc(user) : "STC Developers") +
-        "</div></div>" + (rightHtml || "") + "</div>";
-    }
-    function showIntro() {
-      active = false;
-      finished = false;
-      var entry = user ? quizEntry(user, catId) : null;
-      box.innerHTML = topBar("") +
-        "<div class=\"stc-fx-exam-card\">" +
-        (user
-          ? "<p class=\"stc-fx-dim\" style=\"margin:0 0 12px\">" +
-            (entry && entry.attempts
-              ? "Your best so far: <b>" + entry.best + " / " + entry.total + " (" +
-                quizPct(entry) + "%)</b> in " + entry.attempts +
-                (entry.attempts === 1 ? " attempt" : " attempts") +
-                ". Retaking can only improve your best marks."
-              : "This is your first attempt at the " + esc(name) + " test. Good luck!") +
-            "</p>" +
-            "<ul class=\"stc-fx-rules\">" +
-            "<li><b>" + total + " questions</b> · <b>" + minutes + " minutes</b> · Pass mark <b>" +
-            QUIZ_PASS + "%</b>. Questions and options shuffle every attempt.</li>" +
-            "<li>The test runs <b>full screen</b> in this tab. The timer starts when you press Start.</li>" +
-            "<li><b>Changing tab, switching app, or leaving full screen cancels the test</b> — " +
-            "no marks are saved, and the cancellation is recorded for your teacher.</li>" +
-            "<li>When time runs out, the test submits itself. Your marks go straight to " +
-            "your teacher's mark sheet.</li></ul>" +
-            "<div class=\"stc-fx-actions\" style=\"margin-top:16px\">" +
-            "<button type=\"button\" class=\"stc-fx-btn stc-fx-btn-primary stc-fx-exam-start\" data-exam-start>" +
-            "▶ Start Test — Full Screen</button>" +
-            "<button type=\"button\" class=\"stc-fx-btn\" data-exam-close>Close</button></div>"
-          : "<p class=\"stc-fx-dim\" style=\"margin:0\">Please log in first, then start the " +
-            esc(name) + " test from below the " + esc(name) + " assignments.</p>" +
-            "<div class=\"stc-fx-actions\" style=\"margin-top:16px\">" +
-            "<button type=\"button\" class=\"stc-fx-btn stc-fx-btn-primary\" data-exam-close>" +
-            "Go to Login</button></div>") +
-        "</div>";
-      overlay.scrollTop = 0;
-      var startBtn = box.querySelector("[data-exam-start]");
-      if (startBtn) startBtn.addEventListener("click", begin);
-      box.querySelector("[data-exam-close]").addEventListener("click", closeTabOrBack);
-    }
-    function begin() {
-      state = {
-        idx: 0, startedAt: Date.now(), endsAt: Date.now() + minutes * 60000,
-        answers: questions.map(function () { return -1; }),
-        qs: shuffle(questions).map(function (q) {
-          var opts = shuffle(q[1].map(function (text, i) { return { text: text, ok: i === q[2] }; }));
-          return { q: q[0], opts: opts, why: q[3] };
-        })
-      };
-      confirming = false;
-      finished = false;
-      fullscreenEntered = false;
-      var el = document.documentElement;
-      if (el.requestFullscreen) {
-        try {
-          var p = el.requestFullscreen();
-          if (p && p.catch) p.catch(function () {});
-        } catch (err) {}
-      }
-      active = true;
-      if (timerId) window.clearInterval(timerId);
-      timerId = window.setInterval(tick, 250);
-      showQuestion();
-    }
-    function answeredCount() {
-      return state.answers.filter(function (a) { return a >= 0; }).length;
-    }
-    function tick() {
-      if (!active || !state) return;
-      var left = Math.ceil((state.endsAt - Date.now()) / 1000);
-      var timerEl = box.querySelector("[data-exam-timer]");
-      if (timerEl) {
-        timerEl.textContent = "⏱ " + fmtClock(left);
-        timerEl.classList.toggle("low", left <= 60);
-      }
-      if (left <= 0) submitExam(true);
-    }
-    function showQuestion() {
-      var item = state.qs[state.idx];
-      var picked = state.answers[state.idx];
-      var left = Math.ceil((state.endsAt - Date.now()) / 1000);
-      box.innerHTML = topBar(
-          "<div class=\"stc-fx-exam-meta\"><span class=\"stc-fx-timer" +
-          (left <= 60 ? " low" : "") + "\" data-exam-timer>⏱ " + fmtClock(left) + "</span>" +
-          "<span class=\"stc-fx-chip\">Answered " + answeredCount() + " / " + total + "</span></div>") +
-        "<div class=\"stc-fx-exam-card\">" +
-        "<div class=\"stc-fx-quiz-meta\"><span>Question " + (state.idx + 1) + " of " + total +
-        "</span><span>Do not change tab — test will cancel</span></div>" +
-        "<div class=\"stc-fx-bar\" style=\"margin:0 0 16px\"><div class=\"stc-fx-fill\" style=\"width:" +
-        Math.round(answeredCount() / total * 100) + "%\"></div></div>" +
-        "<p class=\"stc-fx-quiz-q\">" + esc(item.q) + "</p>" +
-        item.opts.map(function (o, i) {
-          return "<button type=\"button\" class=\"stc-fx-quiz-opt" + (picked === i ? " selected" : "") +
-            "\" data-opt=\"" + i + "\"><span class=\"stc-fx-quiz-letter\">" + "ABCD"[i] +
-            "</span><span>" + esc(o.text) + "</span></button>";
-        }).join("") +
-        "<div class=\"stc-fx-palette\">" + state.qs.map(function (q, i) {
-          return "<button type=\"button\" class=\"stc-fx-pal" +
-            (state.answers[i] >= 0 ? " answered" : "") +
-            (i === state.idx ? " current" : "") + "\" data-goto=\"" + i +
-            "\" aria-label=\"Go to question " + (i + 1) + "\">" + (i + 1) + "</button>";
-        }).join("") + "</div>" +
-        "<div class=\"stc-fx-actions stc-fx-exam-nav\">" +
-        "<button type=\"button\" class=\"stc-fx-btn\" data-exam-prev" +
-        (state.idx === 0 ? " disabled" : "") + ">← Previous</button>" +
-        (state.idx < total - 1
-          ? "<button type=\"button\" class=\"stc-fx-btn\" data-exam-next>Next →</button>"
-          : "") +
-        "<button type=\"button\" class=\"stc-fx-btn stc-fx-btn-primary\" data-exam-submit " +
-        "style=\"margin-left:auto\">" +
-        (confirming
-          ? "Submit anyway? " + (total - answeredCount()) + " unanswered"
-          : "Submit Test") + "</button></div></div>";
-      overlay.scrollTop = 0;
-      box.querySelectorAll("[data-opt]").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          state.answers[state.idx] = +btn.getAttribute("data-opt");
-          confirming = false;
-          showQuestion();
-        });
-      });
-      box.querySelectorAll("[data-goto]").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          state.idx = +btn.getAttribute("data-goto");
-          showQuestion();
-        });
-      });
-      var prev = box.querySelector("[data-exam-prev]");
-      if (prev) prev.addEventListener("click", function () {
-        if (state.idx > 0) { state.idx--; showQuestion(); }
-      });
-      var next = box.querySelector("[data-exam-next]");
-      if (next) next.addEventListener("click", function () {
-        if (state.idx < total - 1) { state.idx++; showQuestion(); }
-      });
-      box.querySelector("[data-exam-submit]").addEventListener("click", function () {
-        if (answeredCount() < total && !confirming) {
-          confirming = true;
-          showQuestion();
-          window.setTimeout(function () {
-            if (active && confirming) { confirming = false; showQuestion(); }
-          }, 5000);
-          return;
-        }
-        submitExam(false);
-      });
-    }
-    function submitExam(timedOut) {
-      if (!active || finished || !state) return;
-      finished = true;
-      active = false;
-      if (timerId) { window.clearInterval(timerId); timerId = null; }
-      var score = 0, wrong = [];
-      state.qs.forEach(function (item, i) {
-        var picked = state.answers[i] >= 0 ? item.opts[state.answers[i]] : null;
-        if (picked && picked.ok) score++;
-        else wrong.push({ q: item.q, picked: picked ? picked.text : "Not answered",
-          right: item.opts.filter(function (o) { return o.ok; })[0].text, why: item.why });
-      });
-      var timeTaken = Math.min(minutes * 60,
-        Math.round((Date.now() - state.startedAt) / 1000));
-      recordQuizResult(user, catId, score, total,
-        { time: timeTaken, status: timedOut ? "timeout" : "completed" });
-      var entry = quizEntry(user, catId);
-      var pct = Math.round(score / total * 100);
-      var pass = pct >= QUIZ_PASS;
-      exitFullscreen();
-      box.innerHTML = topBar("") +
-        "<div class=\"stc-fx-exam-card\">" +
-        "<div class=\"stc-fx-quiz-result\">" +
-        "<div style=\"font-size:3rem;line-height:1\">" + (pass ? "🎉" : "💪") + "</div>" +
-        "<div class=\"stc-fx-big\" style=\"margin-top:8px\">" + score + " / " + total +
-        " (" + pct + "%)</div>" +
-        "<p class=\"stc-fx-dim\" style=\"margin:6px 0 0\">" +
-        (timedOut ? "⏱ Time finished — your test was submitted automatically. " : "") +
-        (pass
-          ? "Passed! Well done — this proves you really learned " + esc(name) + "."
-          : "Not passed yet (pass mark " + QUIZ_PASS + "%). Review below and retake — your best marks are kept.") +
-        "</p>" +
-        "<p class=\"stc-fx-dim\" style=\"margin:6px 0 0\">Best marks: <b>" + entry.best + " / " +
-        entry.total + "</b> · Attempts: " + entry.attempts + " · Time taken: " +
-        fmtClock(timeTaken) +
-        (entry.dirty
-          ? " · 📴 Marks saved on this device, will sync to your teacher when internet returns."
-          : " · ✓ Marks saved — your teacher can see them in the mark sheet.") +
-        "</p></div>" +
-        (wrong.length
-          ? "<p class=\"stc-fx-dim\" style=\"margin:16px 0 8px\"><b>Review what went wrong</b></p>" +
-            wrong.map(function (w) {
-              return "<div class=\"stc-fx-quiz-review\"><div class=\"stc-fx-name\" style=\"white-space:normal\">" +
-                esc(w.q) + "</div><div class=\"stc-fx-user\" style=\"white-space:normal\">Your answer: " +
-                esc(w.picked) + "<br>Correct answer: <b>" + esc(w.right) + "</b><br>" +
-                esc(w.why) + "</div></div>";
-            }).join("")
-          : "<p class=\"stc-fx-dim\" style=\"margin:16px 0 0\">Perfect score — every answer correct! 🏆</p>") +
-        "<div class=\"stc-fx-actions\" style=\"margin-top:16px\">" +
-        "<button type=\"button\" class=\"stc-fx-btn stc-fx-btn-primary\" data-exam-retake>Retake Test</button>" +
-        "<button type=\"button\" class=\"stc-fx-btn\" data-exam-close>Close Test Tab</button></div>" +
-        "</div>";
-      overlay.scrollTop = 0;
-      box.querySelector("[data-exam-retake]").addEventListener("click", showIntro);
-      box.querySelector("[data-exam-close]").addEventListener("click", closeTabOrBack);
-      schedule();
-    }
-    function cancelExam(reason) {
-      if (!active || finished || !state) return;
-      finished = true;
-      active = false;
-      if (timerId) { window.clearInterval(timerId); timerId = null; }
-      var answered = answeredCount();
-      recordQuizCancel(user, catId, answered, total);
-      var entry = quizEntry(user, catId);
-      exitFullscreen();
-      box.innerHTML = topBar("") +
-        "<div class=\"stc-fx-exam-card\">" +
-        "<div class=\"stc-fx-quiz-result\">" +
-        "<div style=\"font-size:3rem;line-height:1\">🚫</div>" +
-        "<div class=\"stc-fx-big\" style=\"margin-top:8px\">Test Cancelled</div>" +
-        "<p class=\"stc-fx-dim\" style=\"margin:6px 0 0\">" + esc(reason) +
-        " No marks were saved for this attempt (" + answered + " of " + total +
-        " questions answered). The cancellation has been recorded for your teacher" +
-        (entry && entry.cancelled > 1
-          ? " — this is cancelled attempt number " + entry.cancelled + " for this test."
-          : ".") +
-        "</p>" +
-        "<p class=\"stc-fx-dim\" style=\"margin:6px 0 0\">Start again and stay on this tab " +
-        "in full screen until you submit.</p></div>" +
-        "<div class=\"stc-fx-actions\" style=\"margin-top:16px;justify-content:center\">" +
-        "<button type=\"button\" class=\"stc-fx-btn stc-fx-btn-primary\" data-exam-retake>Try Again</button>" +
-        "<button type=\"button\" class=\"stc-fx-btn\" data-exam-close>Close Test Tab</button></div>" +
-        "</div>";
-      overlay.scrollTop = 0;
-      box.querySelector("[data-exam-retake]").addEventListener("click", showIntro);
-      box.querySelector("[data-exam-close]").addEventListener("click", closeTabOrBack);
-      schedule();
-    }
-    showIntro();
-  }
-
-  /* Admin: every student's best marks per category. */
-  function quizNames() {
-    var names = {};
-    (readDb().students || []).forEach(function (s) {
-      var u = String(s.username || "").toLowerCase();
-      if (u && s.name) names[u] = s.name;
-    });
-    (lbCache || []).forEach(function (r) { if (!names[r.username]) names[r.username] = r.name; });
-    return names;
-  }
-  function quizAdminRows() {
-    var names = quizNames();
-    return Object.keys(quizData)
-      .filter(function (u) { return u !== "admin" && u !== "faiz" && u.indexOf("__stc_") !== 0; })
-      .map(function (u) {
-        var cats = CATS.map(function (c) {
-          var e = quizEntry(u, c.id);
-          if (!e || (!e.attempts && !e.cancelled)) return null;
-          return { id: c.id, best: e.best, total: e.total, attempts: e.attempts || 0,
-                   cancelled: e.cancelled || 0, last: e.last, at: e.at || 0,
-                   pct: e.attempts ? quizPct(e) : null };
-        }).filter(Boolean);
-        var attempted = cats.filter(function (c) { return c.attempts; });
-        var avg = attempted.length
-          ? Math.round(attempted.reduce(function (a, c) { return a + c.pct; }, 0) / attempted.length) : 0;
-        return { username: u, name: names[u] || u, cats: cats, avg: avg,
-                 obtained: attempted.reduce(function (a, c) { return a + c.best; }, 0),
-                 possible: attempted.reduce(function (a, c) { return a + c.total; }, 0),
-                 tests: cats.reduce(function (a, c) { return a + c.attempts; }, 0),
-                 cancelled: cats.reduce(function (a, c) { return a + c.cancelled; }, 0),
-                 lastAt: cats.reduce(function (a, c) { return Math.max(a, c.at); }, 0),
-                 passed: attempted.filter(function (c) { return c.pct >= QUIZ_PASS; }).length };
-      })
-      .filter(function (r) { return r.cats.length; })
-      .sort(function (a, b) { return b.avg - a.avg || b.passed - a.passed || a.name.localeCompare(b.name); });
-  }
-  /* Newest results across every student and test — this is how Sir
-     sees, the moment a test finishes, how many marks a student got. */
-  function latestQuizResults(limit) {
-    var names = quizNames();
-    var out = [];
-    Object.keys(quizData).forEach(function (u) {
-      if (u === "admin" || u === "faiz" || u.indexOf("__stc_") === 0) return;
-      Object.keys(quizData[u] || {}).forEach(function (k) {
-        ((quizData[u][k] || {}).hist || []).forEach(function (h) {
-          out.push({ username: u, name: names[u] || u, catId: k, score: h.score,
-                     total: h.total, at: h.at, time: h.time, status: h.status,
-                     answered: h.answered });
-        });
-      });
-    });
-    out.sort(function (a, b) { return b.at - a.at; });
-    return out.slice(0, limit || 5);
-  }
-  function resultLineHtml(r) {
-    var test = esc(QUIZ_SHORT[r.catId] || r.catId) + " Test";
-    if (r.status === "cancelled") {
-      return "<div class=\"stc-fx-week-row inactive\"><div class=\"stc-fx-who\">" +
-        "<div class=\"stc-fx-name\">" + esc(r.name) + " — " + test + "</div>" +
-        "<div class=\"stc-fx-user\">@" + esc(r.username) + " · " + fmtWhen(r.at) +
-        " · answered " + (r.answered || 0) + "/" + r.total + " before cancelling</div></div>" +
-        "<div class=\"stc-fx-week-count\" style=\"color:#f87171\">🚫 Cancelled" +
-        "<div class=\"stc-fx-user\">tab change</div></div></div>";
-    }
-    var pct = r.total ? Math.round(r.score / r.total * 100) : 0;
-    return "<div class=\"stc-fx-week-row\"><div class=\"stc-fx-who\">" +
-      "<div class=\"stc-fx-name\">" + esc(r.name) + " — " + test + "</div>" +
-      "<div class=\"stc-fx-user\">@" + esc(r.username) + " · " + fmtWhen(r.at) +
-      (r.time ? " · took " + fmtClock(r.time) : "") +
-      (r.status === "timeout" ? " · ⏱ time finished" : "") + "</div></div>" +
-      "<div class=\"stc-fx-week-count\" style=\"color:" +
-      (pct >= QUIZ_PASS ? "#34d399" : "#f87171") + "\">" + r.score + "/" + r.total +
-      "<div class=\"stc-fx-user\">" + pct + "%" + (pct >= QUIZ_PASS ? " ✓ Pass" : "") +
-      "</div></div></div>";
-  }
-  function quizAdminCardHtml() {
-    var rows = quizAdminRows();
-    var tests = rows.reduce(function (a, r) { return a + r.tests; }, 0);
-    var cancelled = rows.reduce(function (a, r) { return a + r.cancelled; }, 0);
-    var tested = rows.filter(function (r) { return r.tests; });
-    var avg = tested.length
-      ? Math.round(tested.reduce(function (a, r) { return a + r.avg; }, 0) / tested.length) : 0;
-    var latest = latestQuizResults(5);
-    return "<div class=\"stc-fx-card\"><div class=\"stc-fx-head\">" +
-      "<span class=\"stc-fx-title\">📝 Test Mark Sheet</span>" +
-      (rows.length ? "<button type=\"button\" class=\"stc-fx-btn\" data-stc-admin=\"quiz\">Open Mark Sheet</button>" : "") +
-      "</div>" +
-      "<p class=\"stc-fx-dim\" style=\"margin:0 0 12px\">Every category has its own timed test " +
-      "below its assignments (10 questions, 10 minutes, full screen — changing tab cancels it). " +
-      "Marks update here automatically the moment a student finishes a test.</p>" +
-      (rows.length
-        ? "<div class=\"stc-fx-chips\">" +
-          "<span class=\"stc-fx-chip good\">Students tested: " + tested.length + "</span>" +
-          "<span class=\"stc-fx-chip\">Tests taken: " + tests + "</span>" +
-          "<span class=\"stc-fx-chip warn\">Average best: " + avg + "%</span>" +
-          (cancelled ? "<span class=\"stc-fx-chip bad\">🚫 Cancelled: " + cancelled + "</span>" : "") +
-          "</div>" +
-          (latest.length
-            ? "<p class=\"stc-fx-dim\" style=\"margin:0 0 6px\"><b>Latest results</b></p>" +
-              latest.map(resultLineHtml).join("")
-            : "")
-        : "<p class=\"stc-fx-dim\" style=\"margin:0\">No student has taken a category test yet. " +
-          "Results and marks will appear here automatically as students attempt tests.</p>") +
-      "</div>";
-  }
-  function openQuizAdmin() {
-    var overlay = openModal("📝 Test Mark Sheet",
-      "Best marks per category test — pass mark " + QUIZ_PASS +
-      "%. Updates automatically as students finish tests.",
-      "<p class=\"stc-fx-dim\">Loading mark sheet…</p>");
-    var lastSig = "";
-    function renderBody() {
-      var body = overlay.querySelector(".stc-fx-body");
-      if (!body) return;
-      var rows = quizAdminRows();
-      if (!rows.length) {
-        body.innerHTML = "<p class=\"stc-fx-dim\">No student has taken a category test yet.</p>";
-        return;
-      }
-      var latest = latestQuizResults(10);
-      body.innerHTML =
-        (latest.length
-          ? "<p class=\"stc-fx-dim\" style=\"margin:0 0 6px\"><b>Latest results</b></p>" +
-            latest.map(resultLineHtml).join("") +
-            "<p class=\"stc-fx-dim\" style=\"margin:16px 0 10px\"><b>Mark sheet — every student</b></p>"
-          : "") +
-        rows.map(function (r) {
-          return "<div class=\"stc-fx-quiz-admin-row\">" +
-            "<div class=\"stc-fx-head\" style=\"margin-bottom:8px\"><div style=\"flex:1;min-width:0\">" +
-            "<div class=\"stc-fx-name\">" + esc(r.name) + "</div>" +
-            "<div class=\"stc-fx-user\" style=\"white-space:normal\">@" + esc(r.username) +
-            " · Passed " + r.passed + " / " + CATS.length + " tests · " + r.tests +
-            (r.tests === 1 ? " attempt" : " attempts") +
-            (r.cancelled ? " · 🚫 " + r.cancelled + " cancelled" : "") +
-            (r.lastAt ? " · Last activity " + fmtWhen(r.lastAt) : "") + "</div></div>" +
-            "<span class=\"stc-fx-chip " + (r.avg >= QUIZ_PASS ? "good" : "bad") + "\">" +
-            r.obtained + "/" + r.possible + " marks · Avg best " + r.avg + "%</span></div>" +
-            "<div class=\"stc-fx-mark-grid\">" +
-            CATS.map(function (c) {
-              var got = r.cats.filter(function (x) { return x.id === c.id; })[0];
-              if (!got) {
-                return "<div class=\"stc-fx-mark-cell\"><div class=\"stc-fx-mark-name\">" +
-                  esc(QUIZ_SHORT[c.id]) + "</div><div class=\"stc-fx-user\">Not attempted</div></div>";
-              }
-              var cls = got.attempts ? (got.pct >= QUIZ_PASS ? " good" : " bad") : " bad";
-              return "<div class=\"stc-fx-mark-cell" + cls + "\">" +
-                "<div class=\"stc-fx-mark-name\">" + esc(QUIZ_SHORT[c.id]) + " " +
-                (got.attempts ? got.best + "/" + got.total + " (" + got.pct + "%)" : "—") + "</div>" +
-                "<div class=\"stc-fx-user\" style=\"white-space:normal\">" +
-                (got.attempts
-                  ? "Last: " + got.last + "/" + got.total + " · " + got.attempts +
-                    (got.attempts === 1 ? " attempt" : " attempts")
-                  : "No completed attempt") +
-                (got.cancelled ? "<br>🚫 " + got.cancelled + " cancelled" : "") +
-                (got.at ? "<br>" + fmtWhen(got.at) : "") + "</div></div>";
-            }).join("") + "</div></div>";
-        }).join("") +
-        "<p class=\"stc-fx-dim\" style=\"margin-top:14px\">Green = passed, red = below pass mark " +
-        "or cancelled. This mark sheet refreshes itself — new results appear here without " +
-        "reloading, even for tests taken offline (once the student's internet returns).</p>";
-    }
-    function refresh() {
-      if (!document.body.contains(overlay)) { window.clearInterval(pollId); return; }
-      refreshQuiz(true);
-      var sig = quizAdminSig();
-      if (sig !== lastSig) { lastSig = sig; renderBody(); }
-    }
-    renderBody();
-    lastSig = quizAdminSig();
-    refreshQuiz(true);
-    window.setTimeout(refresh, 1500);
-    var pollId = window.setInterval(refresh, 10000);
-  }
-
   /* ---------- offline mode ----------
      The whole portal (all 304 assignments, the roadmap and every hint)
-     lives in this one page, and progress / quiz marks already save on
+     lives in this one page, and progress already saves on
      the device. A service worker (sw.js beside index.html on the live
      site) caches this page, and the notes PDFs + assignment images
      save themselves quietly in the background while the student is
      online — there is NO Offline Mode card on the dashboard any more.
-     Even with no internet, assignments, roadmap, hints, notes and
-     tests keep working and sync later. The header shows an
+     Even with no internet, assignments, roadmap, hints and notes
+     keep working and sync later. The header shows an
      Online/Offline pill just before the Logout button, and a banner
      explains what keeps working when the net drops. */
   var OFFLINE_CACHE = "stc-offline-v1"; /* keep in sync with sw.js */
@@ -38861,9 +37815,9 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
         "<span class=\"stc-fx-net-text\">" + (online ? "Online" : "Offline") + "</span>";
       if (pill.innerHTML !== html) pill.innerHTML = html;
       var note = online
-        ? "You are online — progress and marks sync automatically"
-        : "You are offline — assignments, roadmap, hints, notes and tests still work; " +
-          "progress and marks sync when the internet returns";
+        ? "You are online — progress syncs automatically"
+        : "You are offline — assignments, roadmap, hints and notes still work; " +
+          "progress syncs when the internet returns";
       if (pill.getAttribute("title") !== note) pill.setAttribute("title", note);
       if (pill.getAttribute("aria-label") !== note) pill.setAttribute("aria-label", note);
       if (pill.getAttribute("role") !== "status") pill.setAttribute("role", "status");
@@ -38881,14 +37835,14 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
         document.body.appendChild(el);
       }
       el.className = "stc-fx-offline-banner";
-      var msg = "📴 You are offline — assignments, roadmap, hints, notes and tests still work. " +
-        "Progress and marks will sync when the internet returns.";
+      var msg = "📴 You are offline — assignments, roadmap, hints and notes still work. " +
+        "Progress will sync when the internet returns.";
       if (el.textContent !== msg) el.textContent = msg;
       return;
     }
     if (el && el.className.indexOf("back") === -1) {
       el.className = "stc-fx-offline-banner back";
-      el.textContent = "✅ Back online — syncing your progress and test marks…";
+      el.textContent = "✅ Back online — syncing your progress…";
       offlineBannerTimer = window.setTimeout(function () {
         var b = document.getElementById("stc-fx-offline-banner");
         if (b) b.remove();
@@ -38906,10 +37860,7 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
     panelSig = ""; adminSig = "";
     offlineAttempted = false; /* net is back: finish the offline copy if it never saved */
     maybeAutoSaveOffline();
-    refreshQuiz(true);
     refreshSettings(true);
-    var me = currentUser();
-    if (me) pushQuiz(me);
     schedule();
   });
   registerOffline();
@@ -38999,26 +37950,6 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
     ".stc-fx-install{position:fixed;right:16px;bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:190;display:flex;align-items:stretch;border-radius:999px;overflow:hidden;box-shadow:0 16px 40px rgba(2,6,23,.5);animation:stc-fx-pop .35s cubic-bezier(.2,1.3,.4,1) both}",
     ".stc-fx-install-main{border:0;background:linear-gradient(135deg,#0284c7,#7c3aed);color:#fff;font-weight:900;font-size:.9rem;padding:13px 18px;cursor:pointer}",
     ".stc-fx-install-x{border:0;background:#1e293b;color:#cbd5e1;padding:0 14px;cursor:pointer;font-size:.95rem}",
-    ".stc-fx-quiz-row{display:flex;align-items:center;gap:10px;padding:10px 6px;border-bottom:1px solid var(--border);border-radius:12px}",
-    ".stc-fx-quiz-row:last-of-type{border-bottom:0}",
-    ".stc-fx-quiz-row.test-time{background:rgba(245,158,11,.1);outline:1px solid rgba(245,158,11,.45)}",
-    "@media(max-width:640px){.stc-fx-quiz-row{flex-wrap:wrap}.stc-fx-quiz-row .stc-fx-btn{margin-left:auto}}",
-    ".stc-fx-quiz-meta{display:flex;justify-content:space-between;gap:10px;color:var(--dim);font-size:.82rem;font-weight:850;margin-bottom:8px}",
-    ".stc-fx-quiz-q{font-size:1.05rem;font-weight:850;line-height:1.5;margin:0 0 14px;word-break:break-word}",
-    ".stc-fx-quiz-opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--border);border-radius:14px;background:var(--surface-alt);color:var(--text);padding:13px 14px;margin:0 0 10px;font:inherit;font-size:.95rem;font-weight:700;cursor:pointer;transition:border-color .2s,transform .2s;word-break:break-word}",
-    ".stc-fx-quiz-opt:hover:not(:disabled){border-color:var(--accent);transform:translateY(-1px)}",
-    ".stc-fx-quiz-opt:disabled{cursor:default;opacity:.92}",
-    ".stc-fx-quiz-opt.right{border-color:rgba(16,185,129,.8);background:rgba(16,185,129,.16)}",
-    ".stc-fx-quiz-opt.wrong{border-color:rgba(239,68,68,.8);background:rgba(239,68,68,.16)}",
-    ".stc-fx-quiz-letter{flex-shrink:0;width:30px;height:30px;border-radius:50%;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.82rem;background:var(--surface)}",
-    ".stc-fx-quiz-opt.right .stc-fx-quiz-letter{background:#059669;color:#fff;border-color:transparent}",
-    ".stc-fx-quiz-opt.wrong .stc-fx-quiz-letter{background:#dc2626;color:#fff;border-color:transparent}",
-    ".stc-fx-quiz-why{border-radius:14px;padding:12px 14px;font-size:.9rem;line-height:1.55;margin:4px 0 14px}",
-    ".stc-fx-quiz-why.good{background:rgba(16,185,129,.14);outline:1px solid rgba(16,185,129,.45)}",
-    ".stc-fx-quiz-why.bad{background:rgba(239,68,68,.12);outline:1px solid rgba(239,68,68,.45)}",
-    ".stc-fx-quiz-result{text-align:center;padding:10px 6px 4px}",
-    ".stc-fx-quiz-review{border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin:0 0 10px;background:color-mix(in srgb,var(--surface-alt) 45%,var(--surface))}",
-    ".stc-fx-quiz-admin-row{border:1px solid var(--border);border-radius:16px;padding:14px;margin:0 0 12px;background:color-mix(in srgb,var(--surface-alt) 45%,var(--surface))}",
     ".stc-fx-offline-banner{position:fixed;bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));left:12px;right:12px;margin:0 auto;z-index:205;width:auto;max-width:620px;box-sizing:border-box;text-align:center;border-radius:16px;padding:11px 16px;font-size:.86rem;font-weight:800;line-height:1.45;color:#fff;background:linear-gradient(135deg,#b45309,#dc2626);box-shadow:0 16px 40px rgba(2,6,23,.5);animation:stc-fx-pop .35s cubic-bezier(.2,1.3,.4,1) both}",
     ".stc-fx-offline-banner.back{background:linear-gradient(135deg,#059669,#0284c7)}",
     ".stc-fx-net{display:inline-flex;align-items:center;gap:6px;height:34px;flex-shrink:0;white-space:nowrap;border-radius:999px;border:1px solid;padding:0 11px;font-size:13px;font-weight:800;line-height:1}",
@@ -39028,39 +37959,7 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
     ".stc-fx-net.on .stc-fx-net-dot{box-shadow:0 0 8px rgba(52,211,153,.9);animation:stc-fx-net-pulse 1.8s ease-in-out infinite}",
     "@keyframes stc-fx-net-pulse{0%,100%{opacity:1}50%{opacity:.45}}",
     "@media(max-width:640px){.stc-fx-net-admin{height:32px;padding:0 9px}.stc-fx-net-admin .stc-fx-net-text{display:none}}",
-    ".stc-fx-test-card{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border:1px solid var(--border);border-radius:18px;background:var(--surface);color:var(--text);padding:18px 20px;margin:0 0 20px}",
-    ".stc-fx-test-card.test-time{border-color:rgba(245,158,11,.6);background:linear-gradient(135deg,rgba(245,158,11,.12),var(--surface))}",
-    ".stc-fx-test-icon{font-size:2rem;line-height:1;flex-shrink:0}",
-    ".stc-fx-test-main{flex:1;min-width:min(260px,100%)}",
-    ".stc-fx-test-title{font-size:1.12rem;font-weight:900;margin-bottom:3px}",
-    ".stc-fx-test-btn{padding:11px 18px;font-size:.88rem;flex-shrink:0}",
-    "@media(max-width:640px){.stc-fx-test-btn{width:100%;text-align:center}}",
-    ".stc-fx-exam{position:fixed;inset:0;z-index:400;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;padding:22px 16px calc(30px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:radial-gradient(circle at top,color-mix(in srgb,var(--accent) 16%,var(--bg)) 0%,var(--bg) 55%);color:var(--text);user-select:none;-webkit-user-select:none}",
-    ".stc-fx-exam-box{max-width:760px;margin:0 auto}",
-    ".stc-fx-exam-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}",
-    ".stc-fx-exam-name{font-size:1.4rem;font-weight:900;line-height:1.2}",
-    ".stc-fx-exam-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}",
-    ".stc-fx-timer{border:1px solid rgba(16,185,129,.55);color:#34d399;border-radius:999px;padding:7px 14px;font-weight:900;font-size:1rem;font-variant-numeric:tabular-nums;background:rgba(16,185,129,.1)}",
-    ".stc-fx-timer.low{border-color:rgba(239,68,68,.7);color:#f87171;background:rgba(239,68,68,.14);animation:stc-fx-net-pulse 1s ease-in-out infinite}",
-    ".stc-fx-exam-card{border:1px solid var(--border);border-radius:20px;background:var(--surface);padding:22px;box-shadow:0 24px 60px rgba(2,6,23,.35)}",
-    "@media(max-width:560px){.stc-fx-exam-card{padding:16px}.stc-fx-exam-name{font-size:1.2rem}}",
-    ".stc-fx-rules{margin:0;padding-left:20px;color:var(--dim);font-size:.92rem;line-height:1.65}",
-    ".stc-fx-exam-start{padding:13px 22px;font-size:.95rem}",
-    ".stc-fx-quiz-opt.selected{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--surface-alt))}",
-    ".stc-fx-quiz-opt.selected .stc-fx-quiz-letter{background:var(--accent);color:#fff;border-color:transparent}",
-    ".stc-fx-palette{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 4px}",
-    ".stc-fx-pal{width:38px;height:38px;border-radius:11px;border:1px solid var(--border);background:var(--surface-alt);color:var(--dim);font-weight:850;font-size:.85rem;cursor:pointer}",
-    ".stc-fx-pal.answered{background:linear-gradient(135deg,#0284c7,#7c3aed);color:#fff;border-color:transparent}",
-    ".stc-fx-pal.current{outline:2px solid var(--accent);outline-offset:1px}",
-    ".stc-fx-exam-nav{margin-top:14px}",
-    ".stc-fx-exam-nav .stc-fx-btn{padding:11px 18px;font-size:.88rem}",
-    ".stc-fx-exam-nav .stc-fx-btn:disabled{opacity:.45;cursor:default;transform:none}",
-    ".stc-fx-mark-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:8px}",
-    ".stc-fx-mark-cell{border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--surface)}",
-    ".stc-fx-mark-cell.good{border-color:rgba(16,185,129,.55)}",
-    ".stc-fx-mark-cell.bad{border-color:rgba(239,68,68,.55)}",
-    ".stc-fx-mark-name{font-weight:850;font-size:.88rem;margin-bottom:2px}",
-    "@media(prefers-reduced-motion:reduce){.stc-fx-flame,.stc-fx-modal,.stc-fx-install,.stc-fx-offline-banner,.stc-fx-quiz-opt,.stc-fx-net.on .stc-fx-net-dot,.stc-fx-timer.low{animation:none;transition:none}}"
+    "@media(prefers-reduced-motion:reduce){.stc-fx-flame,.stc-fx-modal,.stc-fx-install,.stc-fx-offline-banner,.stc-fx-net.on .stc-fx-net-dot{animation:none;transition:none}}"
   ].join("\n");
   var style = document.createElement("style");
   style.id = "stc-fx-style";
@@ -39092,7 +37991,6 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
     renderNetStatus();
     renderOfflineBanner();
     refreshSettings(false);
-    refreshQuiz(false);
     var user = currentUser();
     var anchor = null;
     var adminAnchor = null;
@@ -39108,7 +38006,6 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
       var studentPanel = document.getElementById("stc-fx-panel");
       if (studentPanel) studentPanel.remove();
       removeStudentExtras();
-      removeCategoryTests();
       panelSig = "";
       refreshWeekly(false);
       renderAdminPanel(adminAnchor);
@@ -39121,7 +38018,6 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
     if (!anchor) {
       if (existing) existing.remove();
       removeStudentExtras();
-      removeCategoryTests();
       panelSig = "";
       return;
     }
@@ -39133,7 +38029,6 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
         var el = document.getElementById(id);
         if (el) el.remove();
       });
-      removeCategoryTests();
       renderAnnouncementBanner(anchor);
       panelSig = "";
       return;
@@ -39144,8 +38039,6 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
     recordActivity(user, done);
     var cats = catProgress(done);
     renderStudentExtras(anchor, cats);
-    /* Each category's own test card, directly below its assignments. */
-    renderCategoryTests(user, cats);
     var unlocked = cats.filter(function (c) { return c.complete; });
     var next = cats.filter(function (c) { return !c.complete; })
       .sort(function (a, b) { return b.pct - a.pct; })[0];
@@ -39357,7 +38250,7 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
       "|" + (weekly ? weekly.total + ":" + weekly.activeWeek + ":" + weekly.inactive + ":" +
              weekly.never + ":" + weekly.weekTotal + ":" +
              weekly.top.map(function (r) { return r.username + "=" + r.week; }).join(",") : "weekly-loading") +
-      "|" + adminStatus.ann + "|" + adminStatus.due + "|" + quizAdminSig();
+      "|" + adminStatus.ann + "|" + adminStatus.due;
     if (existing && existing.nextElementSibling === anchor && sig === adminSig && !forceAdminRender) return;
     /* Never wipe text the admin is typing: if a field inside the panel
        has focus, wait for the next render pass after they finish. */
@@ -39389,14 +38282,14 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
         ? "<span class=\"stc-fx-chip good\">Live now</span>"
         : "<span class=\"stc-fx-chip\">No announcement live</span>") +
       "</div>" +
-      "<p class=\"stc-fx-dim\" style=\"margin:0 0 12px\">Post a notice — class timing, test date, holiday — " +
+      "<p class=\"stc-fx-dim\" style=\"margin:0 0 12px\">Post a notice — class timing, holiday, assignment deadline — " +
       "and every student will see it on their dashboard after login.</p>" +
       "<label class=\"stc-fx-label\" for=\"stc-ann-title\">Title</label>" +
       "<input id=\"stc-ann-title\" class=\"stc-fx-input\" data-preserve=\"ann-title\" maxlength=\"80\" " +
-      "placeholder=\"e.g. Test on Friday\" value=\"" + esc(ann && ann.title ? ann.title : "") + "\" />" +
+      "placeholder=\"e.g. Class timing change\" value=\"" + esc(ann && ann.title ? ann.title : "") + "\" />" +
       "<label class=\"stc-fx-label\" for=\"stc-ann-message\">Message</label>" +
       "<textarea id=\"stc-ann-message\" class=\"stc-fx-textarea\" data-preserve=\"ann-message\" maxlength=\"600\" " +
-      "placeholder=\"e.g. Friday ko HTML test hoga. Sab students time par aayen.\">" +
+      "placeholder=\"e.g. Friday ko class 4 baje hogi. Sab students time par aayen.\">" +
       esc(ann && ann.message ? ann.message : "") + "</textarea>" +
       "<label class=\"stc-fx-label\" for=\"stc-ann-expires\">Show until (optional)</label>" +
       "<input id=\"stc-ann-expires\" type=\"date\" class=\"stc-fx-input\" data-preserve=\"ann-expires\" " +
@@ -39413,10 +38306,6 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
 
       /* Weekly report */
       weeklyCardHtml() +
-
-      /* Quiz / test marks */
-      quizAdminCardHtml() +
-
       /* Category due dates editor */
       "<div class=\"stc-fx-card\"><div class=\"stc-fx-head\">" +
       "<span class=\"stc-fx-title\">📅 Category Due Dates</span></div>" +
@@ -39458,7 +38347,6 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
         var action = btn.getAttribute("data-stc-admin");
         if (action === "leaderboard") openLeaderboard();
         else if (action === "weekly") openWeekly();
-        else if (action === "quiz") openQuizAdmin();
         else if (action === "ann-post") postAnnouncement(panel, btn);
         else if (action === "ann-remove") removeAnnouncement(btn);
         else if (action === "due-save") saveDueDates(panel, btn);
@@ -39677,16 +38565,6 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", schedule);
   else schedule();
-  /* A test tab (#stc-test=html) opens straight into the full-screen exam. */
-  maybeExamBoot();
-  /* Marks saved in the test tab appear on the dashboard / mark sheet
-     in this tab at once, without waiting for the next sync. */
-  window.addEventListener("storage", function (e) {
-    if (e.key !== QUIZ_KEY) return;
-    try { quizData = JSON.parse(e.newValue || "{}") || {}; } catch (err) {}
-    panelSig = ""; adminSig = "";
-    schedule();
-  });
   new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });
   window.setInterval(schedule, 5000);
 })();
