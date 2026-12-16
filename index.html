@@ -38283,6 +38283,21 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     ".stc-fx-modal-photo-actions{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;width:100%;margin:2px 0 0}",
     ".stc-fx-modal-photo-actions .stc-fx-btn{flex:1 1 150px;min-height:46px;padding:11px 16px;font-size:.9rem;white-space:normal}",
     "@media(max-width:420px){.stc-fx-modal-photo{gap:12px;padding:14px}.stc-fx-modal-photo .stc-fx-avatar{width:54px!important;height:54px!important;font-size:23px!important}.stc-fx-modal-photo-actions .stc-fx-btn{flex-basis:128px}}",
+    /* Student Profile modal: it is the only dialog without a height
+       cap, and with the photo row + password form it is taller than
+       many screens, so its top and bottom ran off-screen with no way
+       to scroll. Cap it to the visible viewport (dvh, so mobile
+       browser chrome counts too), scroll inside it, and never let it
+       exceed the screen width. overflow-x:clip on the page is a
+       guard against sideways drift (clip, unlike hidden, does not
+       break the sticky category headers). */
+    "html,body{overflow-x:clip}",
+    "div[role=\"dialog\"][aria-label=\"Student profile\"]{padding:12px;box-sizing:border-box}",
+    "div[role=\"dialog\"][aria-label=\"Student profile\"]>div{width:min(440px,100%);max-width:100%;max-height:calc(100dvh - 24px);overflow-y:auto;overflow-x:hidden;box-sizing:border-box;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}",
+    "div[role=\"dialog\"][aria-label=\"Student profile\"] h3{min-width:0;overflow-wrap:break-word}",
+    "div[role=\"dialog\"][aria-label=\"Student profile\"] input,div[role=\"dialog\"][aria-label=\"Student profile\"] button{max-width:100%;box-sizing:border-box}",
+    "@media(max-width:480px){div[role=\"dialog\"][aria-label=\"Student profile\"]{padding:8px}div[role=\"dialog\"][aria-label=\"Student profile\"]>div{max-height:calc(100dvh - 16px);padding:18px 16px;border-radius:18px}}",
+    "@media(max-height:560px){div[role=\"dialog\"][aria-label=\"Student profile\"]{align-items:flex-start}}",
     ".stc-fx-bookmark-btn{flex-shrink:0;width:34px;height:34px;border:1px solid var(--border);border-radius:10px;background:var(--surface-alt);font-size:1rem;line-height:1;cursor:pointer;opacity:.45;filter:grayscale(1);transition:opacity .2s,filter .2s,border-color .2s,transform .2s}",
     ".stc-fx-bookmark-btn:hover{opacity:1;filter:none;transform:translateY(-1px)}",
     ".stc-fx-bookmark-btn.on{opacity:1;filter:none;border-color:rgba(245,158,11,.7);background:rgba(245,158,11,.18)}",
@@ -39200,7 +39215,9 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     if (photoInput) return photoInput;
     photoInput = document.createElement("input");
     photoInput.type = "file";
-    photoInput.accept = "image/*";
+    /* .heic/.heif listed explicitly: some phones hide iPhone photos
+       from an image/* picker, and processPhotoFile converts them. */
+    photoInput.accept = "image/*,.heic,.heif";
     photoInput.style.display = "none";
     photoInput.setAttribute("aria-hidden", "true");
     photoInput.tabIndex = -1;
@@ -39215,46 +39232,153 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
   function pickPhoto() { ensurePhotoInput().click(); }
   /* Crop the chosen photo square and shrink it to 256px on the device,
      so the synced copy stays small (about 10–25 KB) and loads fast
-     everywhere, including the Admin list on slow connections. */
+     everywhere, including the Admin list on slow connections.
+     Decoding is layered because a plain <img> rejects whole families
+     of real student photos ("Could not read that photo"): iPhone
+     HEIC/HEIF files do not decode in Chrome on Windows/Android at
+     all, some Android picks arrive with an empty or octet-stream
+     type, and very large photos can fail a naive draw. So: try
+     createImageBitmap (honours EXIF rotation), fall back to <img>,
+     and for HEIC/HEIF convert to JPEG first with a decoder that is
+     lazy-loaded only when such a photo is actually chosen. */
+  function isHeicFile(file) {
+    return /heic|heif/i.test(file.type || "") ||
+      /\.(heic|heif)$/i.test(file.name || "");
+  }
+  /* HEIC files sometimes arrive renamed or typeless; the ftyp brand
+     in the first bytes still gives them away. */
+  function sniffHeic(file) {
+    if (!file.slice || !file.slice(0, 16).arrayBuffer) return Promise.resolve(false);
+    return file.slice(0, 16).arrayBuffer().then(function (buf) {
+      var b = new Uint8Array(buf);
+      if (b.length < 12) return false;
+      var box = String.fromCharCode(b[4], b[5], b[6], b[7]);
+      var brand = String.fromCharCode(b[8], b[9], b[10], b[11]).toLowerCase();
+      return box === "ftyp" &&
+        ["heic", "heix", "hevc", "heim", "heis", "mif1", "mif2", "msf1"].indexOf(brand) !== -1;
+    }).catch(function () { return false; });
+  }
+  var heicLibPromise = null;
+  function loadHeicLib() {
+    if (window.heic2any) return Promise.resolve(window.heic2any);
+    if (heicLibPromise) return heicLibPromise;
+    var urls = [
+      "https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js",
+      "https://unpkg.com/heic2any@0.0.4/dist/heic2any.min.js"
+    ];
+    heicLibPromise = new Promise(function (resolve, reject) {
+      (function next(i) {
+        if (i >= urls.length) { reject(new Error("heic decoder unavailable")); return; }
+        var s = document.createElement("script");
+        s.src = urls[i];
+        s.onload = function () {
+          if (window.heic2any) resolve(window.heic2any); else next(i + 1);
+        };
+        s.onerror = function () { next(i + 1); };
+        document.head.appendChild(s);
+      })(0);
+    });
+    /* A failed load (offline) must not poison later attempts. */
+    heicLibPromise.catch(function () { heicLibPromise = null; });
+    return heicLibPromise;
+  }
+  function convertHeic(file) {
+    return loadHeicLib().then(function (heic2any) {
+      return heic2any({ blob: file, toType: "image/jpeg", quality: 0.9 });
+    }).then(function (out) {
+      return Array.isArray(out) ? out[0] : out;
+    });
+  }
+  function decodeWithImage(blob) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(blob);
+      var img = new Image();
+      img.onload = function () {
+        if (!img.naturalWidth || !img.naturalHeight) {
+          URL.revokeObjectURL(url);
+          reject(new Error("empty image"));
+          return;
+        }
+        resolve({
+          src: img, w: img.naturalWidth, h: img.naturalHeight,
+          cleanup: function () { URL.revokeObjectURL(url); }
+        });
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        reject(new Error("image decode failed"));
+      };
+      img.src = url;
+    });
+  }
+  function decodePhoto(blob) {
+    if (!window.createImageBitmap) return decodeWithImage(blob);
+    return Promise.resolve()
+      .then(function () {
+        return createImageBitmap(blob, { imageOrientation: "from-image" });
+      })
+      .catch(function () { return createImageBitmap(blob); })
+      .then(function (bmp) {
+        if (!bmp.width || !bmp.height) throw new Error("empty image");
+        return {
+          src: bmp, w: bmp.width, h: bmp.height,
+          cleanup: function () { if (bmp.close) bmp.close(); }
+        };
+      })
+      .catch(function () { return decodeWithImage(blob); });
+  }
+  function drawPhotoSquare(decoded) {
+    var size = 256;
+    var canvas = document.createElement("canvas");
+    canvas.width = size; canvas.height = size;
+    var ctx = canvas.getContext("2d");
+    /* White underlay so a transparent PNG does not turn black. */
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, size, size);
+    var side = Math.min(decoded.w, decoded.h);
+    ctx.drawImage(decoded.src, (decoded.w - side) / 2, (decoded.h - side) / 2,
+      side, side, 0, 0, size, size);
+    var data = canvas.toDataURL("image/jpeg", 0.85);
+    if (!validPhoto(data)) throw new Error("photo encode failed");
+    saveMyPhoto(data);
+  }
   function processPhotoFile(file) {
-    if (file.type && file.type.indexOf("image/") !== 0) {
+    var type = file.type || "";
+    if (type && type.indexOf("image/") !== 0 &&
+        type !== "application/octet-stream" && !isHeicFile(file)) {
       photoStatus = "⚠️ Please choose an image file (JPG or PNG).";
       panelSig = ""; schedule();
       return;
     }
-    if (file.size > 12 * 1024 * 1024) {
-      photoStatus = "⚠️ That photo is too large. Please choose one under 12 MB.";
+    if (file.size > 20 * 1024 * 1024) {
+      photoStatus = "⚠️ That photo is too large. Please choose one under 20 MB.";
       panelSig = ""; schedule();
       return;
     }
     photoStatus = "Preparing your photo…";
     panelSig = ""; schedule();
-    var url = URL.createObjectURL(file);
-    var img = new Image();
-    img.onload = function () {
-      try {
-        var size = 256;
-        var canvas = document.createElement("canvas");
-        canvas.width = size; canvas.height = size;
-        var ctx = canvas.getContext("2d");
-        var side = Math.min(img.naturalWidth, img.naturalHeight);
-        ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2,
-          side, side, 0, 0, size, size);
-        var data = canvas.toDataURL("image/jpeg", 0.85);
-        URL.revokeObjectURL(url);
-        saveMyPhoto(data);
-      } catch (e) {
-        URL.revokeObjectURL(url);
-        photoStatus = "⚠️ Could not read that photo. Try a JPG or PNG image.";
+    function attempt(blob) {
+      return decodePhoto(blob).then(function (decoded) {
+        try { drawPhotoSquare(decoded); }
+        finally { if (decoded.cleanup) decoded.cleanup(); }
+      });
+    }
+    attempt(file).catch(function () {
+      /* Native decode failed: an iPhone HEIC/HEIF photo is the usual
+         cause — convert it to JPEG and try once more. */
+      return sniffHeic(file).then(function (heic) {
+        if (!heic && !isHeicFile(file)) throw new Error("unreadable photo");
+        photoStatus = "Converting your photo…";
         panelSig = ""; schedule();
-      }
-    };
-    img.onerror = function () {
-      URL.revokeObjectURL(url);
-      photoStatus = "⚠️ Could not read that photo. Try a JPG or PNG image.";
+        return convertHeic(file).then(attempt);
+      });
+    }).catch(function () {
+      var ext = (String(file.name || "").match(/\.([a-z0-9]+)$/i) || [])[1];
+      photoStatus = "⚠️ Could not read that photo" +
+        (ext ? " (." + ext.toLowerCase() + ")" : "") +
+        ". Try a JPG or PNG image.";
       panelSig = ""; schedule();
-    };
-    img.src = url;
+    });
   }
   /* The profile lives in the header only (no dashboard card): photo +
      name chip, and tapping it opens the Student Profile modal where
