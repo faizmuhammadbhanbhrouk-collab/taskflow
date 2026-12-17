@@ -21,6 +21,7 @@ var CORE_FILES = [
   "./index.html",
   "assets/manifest.webmanifest",
   "assets/logo.png",
+  "assets/python-logo.png",
   "assets/icon-512.png",
   "assets/icon-maskable-512.png",
   "assets/apple-touch-icon.png"
