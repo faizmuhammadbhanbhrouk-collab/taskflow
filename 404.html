@@ -40377,7 +40377,14 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
    app install, Progress Graph (daily completed counts per student,
    Admin + own dashboard), Doubt Box (student asks on an assignment
    row, Admin replies, answer shows on the student dashboard) and
-   Category ZIP Download (whole category as one offline ZIP). Announcement / due dates / weekly activity live in three
+   Category ZIP Download (whole category as one offline ZIP) and a
+   What's New popup (after the student dashboard loads, a box lists
+   what changed in the latest update; each student sees each update
+   only once — seen state is kept per username on the device and in a
+   per-student settings row, so a new login sees it and the next
+   update shows again; the /advance portal has its own notes and its
+   own seen state, and the normal notes never mention Python).
+   Announcement / due dates / weekly activity live in three
    settings rows (__stc_announcement__, __stc_duedates__, __stc_activity__)
    in the same Supabase stc_students table (JSON in device_info), so no
    new table or column is needed and every device sees the same notice,
@@ -41684,6 +41691,14 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     ".stc-fx-zip-btn:hover{transform:translateY(-1px);border-color:#38bdf8}",
     ".stc-fx-zip-btn:disabled{opacity:.6;cursor:wait;transform:none}",
     "@media(max-width:560px){.stc-fx-graph{gap:3px;height:128px}.stc-fx-gday{font-size:.6rem}.stc-fx-gval{font-size:.64rem}}",
+    /* What's New popup: one row per change in the latest update. */
+    ".stc-fx-update-list{display:flex;flex-direction:column;gap:10px}",
+    ".stc-fx-update-item{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--border);border-radius:14px;padding:12px 14px;background:color-mix(in srgb,var(--surface-alt) 45%,var(--surface))}",
+    ".stc-fx-update-icon{flex-shrink:0;width:40px;height:40px;display:grid;place-items:center;border-radius:12px;font-size:1.25rem;line-height:1;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 22%,var(--surface)),color-mix(in srgb,var(--accent-violet) 22%,var(--surface)))}",
+    ".stc-fx-update-title{font-weight:900;font-size:.95rem;margin:0 0 2px}",
+    ".stc-fx-update-text{margin:0;color:var(--dim);font-size:.88rem;line-height:1.5}",
+    ".stc-fx-update-btn{width:100%;min-height:50px;margin-top:16px;padding:13px 18px;font-size:.95rem}",
+    "@media(max-width:560px){.stc-fx-update-icon{width:36px;height:36px;font-size:1.1rem}.stc-fx-update-item{padding:11px 12px}}",
     "@media(prefers-reduced-motion:reduce){.stc-fx-flame,.stc-fx-trophy,.stc-fx-modal,.stc-fx-install,.stc-fx-offline-banner,.stc-fx-net.on .stc-fx-net-dot{animation:none;transition:none}.rm-tabs .rm-tab-btn,.stc-rm-tab-icon{transition:none}}"
   ].join("\n");
   var style = document.createElement("style");
@@ -41814,6 +41829,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     renderRowDoubts();
     renderCatZip();
     maybeTopperCongrats(pUser);
+    maybeWhatsNew(pUser || user);
     var unlocked = cats.filter(function (c) { return c.complete; });
     var next = cats.filter(function (c) { return !c.complete; })
       .sort(function (a, b) { return b.pct - a.pct; })[0];
@@ -43888,6 +43904,171 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
         viewTopperCertificate(btn.getAttribute("data-stc-topper-view"));
       });
     });
+  }
+
+  /* ---------- What's New popup ----------
+     When a student logs in and the dashboard has loaded, a box opens
+     listing what changed in the latest update. Each student sees each
+     update only ONCE: closing the box remembers it for that username
+     on this device (UPDATE_SEEN_KEY) and in a per-student settings
+     row (__stc_update_seen_<username>__), so it does not come back on
+     the next login — here or on another device — while a different
+     student logging in still sees it. For the NEXT update, change
+     WHATS_NEW.id and the items below; the new id makes the box show
+     again for everyone. The normal portal and the /advance portal
+     have separate notes and separate seen state, and the normal
+     notes must never mention Python or /advance. */
+  var WHATS_NEW = {
+    id: "2026-12-17-graph-doubt-zip",
+    date: "17 Dec 2026",
+    normal: [
+      { icon: "📈", title: "Progress Graph",
+        text: "Dashboard par tumhari last 14 din ki progress ka graph aa gaya hai — roz kitni assignments ki, sab dikhega." },
+      { icon: "❓", title: "Doubt Box",
+        text: "Har assignment ki row par ❓ button hai. Apna sawal bhejo, Admin ka jawab tumhare dashboard par aa jayega." },
+      { icon: "⬇️", title: "Category ZIP Download",
+        text: "Har category par ⬇ ZIP button hai — poori category ki assignments ek hi ZIP file mein download kar lo." },
+      { icon: "⚡", title: "Fast Assignments",
+        text: "Assignment ab usi tab mein foran khulti hai. Wapas aane ke liye neeche ← Dashboard button hai, browser ka Back bhi chalega." },
+      { icon: "📄", title: "JS Text File",
+        text: "JavaScript Task0 ki poori text file ab assignment ke andar hai — GitHub par jaane ki zaroorat nahi." },
+      { icon: "🔖", title: "Bookmark",
+        text: "Har assignment aur project ki row par 🔖 hai — pasandeeda assignment save karo, My Bookmarks se ek click mein dobara kholo." }
+    ],
+    advance: [
+      { icon: "🐍", title: "Python Assignments",
+        text: "36 Python assignments aa gayi hain, aur Roadmap mein Python notes bhi hain — Read Live Notes se kholo." },
+      { icon: "📈", title: "Progress Graph",
+        text: "Dashboard par tumhari last 14 din ki Python progress ka graph aa gaya hai — roz kitni assignments ki, sab dikhega." },
+      { icon: "❓", title: "Doubt Box",
+        text: "Har Python assignment ki row par ❓ button hai. Apna sawal bhejo, Admin ka jawab tumhare dashboard par aa jayega." },
+      { icon: "⬇️", title: "Category ZIP Download",
+        text: "Python category par ⬇ ZIP button hai — saari 36 assignments ek hi ZIP file mein download kar lo." },
+      { icon: "⚡", title: "Fast Assignments",
+        text: "Assignment ab usi tab mein foran khulti hai. Wapas aane ke liye neeche ← Dashboard button hai, browser ka Back bhi chalega." }
+    ]
+  };
+  var UPDATE_SEEN_KEY = "stc-developers-update-seen-v1";
+  var whatsNewState = {}; /* user|mode|update id -> checking / done, this page load */
+  function whatsNewMode() { return window.__stcAdvanceUnlocked ? "advance" : "normal"; }
+  function whatsNewLocalSeen(user) {
+    var map = readJsonKey(UPDATE_SEEN_KEY, {});
+    return !!map && map[user + "|" + whatsNewMode()] === WHATS_NEW.id;
+  }
+  function rememberWhatsNewSeen(user) {
+    var map = readJsonKey(UPDATE_SEEN_KEY, {});
+    if (!map || typeof map !== "object") map = {};
+    map[user + "|" + whatsNewMode()] = WHATS_NEW.id;
+    writeJsonKey(UPDATE_SEEN_KEY, map);
+  }
+  function markWhatsNewSeen(user, remote) {
+    rememberWhatsNewSeen(user);
+    var row = "__stc_update_seen_" + user + "__";
+    var save = function (obj) {
+      if (!obj || typeof obj !== "object") obj = {};
+      obj[whatsNewMode()] = WHATS_NEW.id;
+      obj.at = new Date().toISOString();
+      saveSetting(row, "STC Update Seen", obj);
+    };
+    /* Merge with the saved row so the other portal's seen state in
+       the same row is never wiped. */
+    if (remote !== undefined) save(remote);
+    else fetchSetting(row).then(save);
+  }
+  function maybeWhatsNew(user) {
+    if (!user) return;
+    var key = user + "|" + whatsNewMode() + "|" + WHATS_NEW.id;
+    if (whatsNewState[key]) return;
+    if (whatsNewLocalSeen(user)) { whatsNewState[key] = "done"; return; }
+    whatsNewState[key] = "checking";
+    /* Let the dashboard load and paint first, and meanwhile check the
+       account's saved seen state (the student may already have seen
+       this update on another device). A slow network must not hold
+       the box back for long — after the wait, this device decides. */
+    var remoteP = fetchSetting("__stc_update_seen_" + user + "__");
+    var timeoutP = new Promise(function (resolve) {
+      setTimeout(function () { resolve(undefined); }, 2200);
+    });
+    var delayP = new Promise(function (resolve) { setTimeout(resolve, 900); });
+    Promise.all([Promise.race([remoteP, timeoutP]), delayP]).then(function (res) {
+      var remote = res[0];
+      if (remote && remote[whatsNewMode()] === WHATS_NEW.id) {
+        rememberWhatsNewSeen(user);
+        whatsNewState[key] = "done";
+        return;
+      }
+      tryOpenWhatsNew(user, key, remote);
+    });
+  }
+  function tryOpenWhatsNew(user, key, remote) {
+    /* Logged out, or a different student logged in meanwhile: drop
+       this check — the new student's own check runs on render. */
+    if (photoUser() !== user) { delete whatsNewState[key]; return; }
+    /* Only on the loaded student dashboard, and never over another
+       open box (Topper congratulations, profile, an assignment).
+       Wait and try again instead of replacing what is on screen. */
+    var busy = document.getElementById("stc-fx-overlay") ||
+      document.querySelector('[role="dialog"]') ||
+      document.querySelector(".stc-assign-download-btn");
+    if (busy || !anchorOk(anchorCache, "Overall Progress")) {
+      setTimeout(function () { tryOpenWhatsNew(user, key, remote); }, 1200);
+      return;
+    }
+    if (whatsNewLocalSeen(user)) { whatsNewState[key] = "done"; return; }
+    whatsNewState[key] = "done";
+    openWhatsNew(user, remote);
+  }
+  function openWhatsNew(user, remote) {
+    var items = WHATS_NEW[whatsNewMode()] || WHATS_NEW.normal;
+    var overlay = document.createElement("div");
+    overlay.className = "stc-fx-overlay";
+    overlay.id = "stc-fx-overlay";
+    overlay.innerHTML =
+      "<div class=\"stc-fx-modal\" role=\"dialog\" aria-modal=\"true\" aria-label=\"What's new in STC Developers\">" +
+      "<div class=\"stc-fx-mhead\"><div style=\"flex:1;min-width:0\">" +
+      "<h2 class=\"stc-fx-mtitle\">🎉 Naya Update Aaya Hai!</h2>" +
+      "<p class=\"stc-fx-dim\" style=\"margin:6px 0 0\">STC Developers mein ye naya hua hai · " +
+      esc(WHATS_NEW.date) + "</p></div>" +
+      "<button type=\"button\" class=\"stc-fx-close\" aria-label=\"Close\">✕</button></div>" +
+      "<div class=\"stc-fx-body\"><div class=\"stc-fx-update-list\">" +
+      items.map(function (item) {
+        return "<div class=\"stc-fx-update-item\">" +
+          "<div class=\"stc-fx-update-icon\" aria-hidden=\"true\">" + item.icon + "</div>" +
+          "<div style=\"flex:1;min-width:0\">" +
+          "<p class=\"stc-fx-update-title\">" + esc(item.title) + "</p>" +
+          "<p class=\"stc-fx-update-text\">" + esc(item.text) + "</p>" +
+          "</div></div>";
+      }).join("") +
+      "</div>" +
+      "<p class=\"stc-fx-dim\" style=\"margin:14px 0 0;text-align:center\">" +
+      "Ye box tumhein sirf ek bar dikhega — agla update aane par dobara aayega.</p>" +
+      "<button type=\"button\" class=\"stc-fx-btn stc-fx-btn-primary stc-fx-update-btn\" " +
+      "id=\"stc-fx-update-ok\">Samajh gaya 👍</button>" +
+      "</div></div>";
+    var closed = false;
+    function close() {
+      if (closed) return;
+      closed = true;
+      /* Closing the box is what marks this update as seen for this
+         student — until the next update, it will not open again. */
+      markWhatsNewSeen(user, remote);
+      overlay.remove();
+      document.removeEventListener("keydown", onKey);
+    }
+    function onKey(e) { if (e.key === "Escape") close(); }
+    overlay.addEventListener("click", function (e) { if (e.target === overlay) close(); });
+    overlay.querySelector(".stc-fx-close").addEventListener("click", close);
+    overlay.querySelector("#stc-fx-update-ok").addEventListener("click", close);
+    document.addEventListener("keydown", onKey);
+    document.body.appendChild(overlay);
+    /* Start the list at the top (first update first) — focusing the
+       button without preventScroll would jump the box to the bottom. */
+    var bodyEl = overlay.querySelector(".stc-fx-body");
+    if (bodyEl) bodyEl.scrollTop = 0;
+    var okBtn = overlay.querySelector("#stc-fx-update-ok");
+    if (okBtn) {
+      try { okBtn.focus({ preventScroll: true }); } catch (e) { okBtn.focus(); }
+    }
   }
 
   /* ---------- bookmarks card ---------- */
