@@ -38814,7 +38814,7 @@ export function shout(text) { return text.toUpperCase() + ' !!!'; }</pre>
 <\/script>
 </body>
 </html>
-`},Hs=Object.keys(jt);var ww=window.__stcPython?{...window.__stcPython.files}:{...Ps,...rt,...yt,...jt};var Av=window.__stcPython?Object.keys(window.__stcPython.files):[...hs,...Js,...fs,...Hs],$n=new Set(pD.flatMap((A)=>A.tasks.map((g)=>g.key))),stcAllKeys=new Set([...stcNormalKeys,...Array.from({length:36},(A,g)=>"python_"+g)]),DU=new Map;for(let A of pD)for(let g of A.tasks)DU.set(g.key,{name:g.name,categoryId:A.id,categoryTitle:A.title});function TA(A){return A.trim().toLowerCase()}var sbDef={projectUrl:"https://felghthlmieghdzmecjw.supabase.co",anonKey:"sb_publishable_GN7NQrHFX24zgHl33YoV3w_yvlUmd8i",updatedAt:null,lastSyncAt:null,lastSyncCount:null,lastSyncStatus:null};var nU="stc-developers-static-db-v1";function AU(){return{students:[],loginLogs:[],sessions:[],daily:[],sharedProgress:[],userProgress:[],taskHistory:[],supabase:{...sbDef},supabaseSeeded:!1,supabaseCleared:!1,username123PasswordsV1:!0,nextId:1}}var ow=null;function tA(){try{let A=window.localStorage.getItem(nU);if(A){let g=JSON.parse(A),M={...AU(),...g};if(!M.supabaseCleared&&(!M.supabase||!M.supabase.projectUrl||!M.supabase.anonKey))M.supabase={...sbDef};if(g.username123PasswordsV1!==!0){if(Array.isArray(M.students))for(let D of M.students)if(D&&typeof D.username==="string"&&D.username.trim())D.password=TA(D.username)+"123";M.username123PasswordsV1=!0;jA(M)}return M}}catch{}if(!ow)ow=AU();return ow}function jA(A){ow=A;try{window.localStorage.setItem(nU,JSON.stringify(A))}catch{}}function xD(A){let g=A.nextId;return A.nextId+=1,g}function Tt(A,g=0){return{id:A.id,name:A.name,username:A.username,password:A.password,role:A.role??"student",phone:A.phone,course:A.course,createdAt:A.createdAt,lastLoginAt:A.lastLoginAt,loginCount:g,deviceBound:Boolean(A.boundDeviceId),deviceLabel:stcSplitDeviceInfo(A.boundDeviceLabel).label,boundAt:A.boundAt,importedCompleted:A.importedCompleted??null,importedPercentage:A.importedPercentage??null,isExempt:(A.isExempt??0)===1}}function gU(A){let g=new Map;for(let M of A){let I=M.username.toLowerCase();g.set(I,(g.get(I)??0)+1)}return g}var gv="admin",Mv="admin123";function mt(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let I=M;try{I=decodeURIComponent(M)}catch{}let D=A.split("/").slice(0,-1);for(let n of I.split("/")){if(n===""||n===".")continue;if(n===".."){if(D.length===0)return null;D.pop()}else D.push(n)}return D.join("/")}function ut(A){return/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(A)}function Lt(A){return A.replace(/(?:<\!-- Floating Download Button -->\s*)?<div id="assignment-download-btn-container"[\s\S]*?<\/div>\s*<script>([\s\S]*?function downloadCurrentAssignmentFile\(\)[\s\S]*?)<\/script>/g,function(m,sc){return /^\s*function downloadCurrentAssignmentFile/.test(sc)?"":"<script>"+sc+"<\/script>"}).replace(/<div id="assignment-download-btn-container"[\s\S]*?<\/div>/g,"").replace(/\/\* Floating Download Button \*\/\s*/g,"").replace(/#assignment-download-btn-container[^{]*\{[^}]*\}/g,"").replace(/\/\/ Download Button[\s\S]*?downloadBtn\.onclick = downloadCurrentAssignmentFile;/,"").replace("container.appendChild(downloadBtn);","")}function Iv(A,g,M){let I=M.replace(/<\/script/gi,"<\\/script");if(A.split("/").pop()==="task-hint-helper.js")I=Lt(I).replace("window.location.pathname",JSON.stringify(`/${g}`));return I}function stcHideScrollbars(A){let g="<style>html,body,*{scrollbar-width:none!important;-ms-overflow-style:none!important}*::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}</style>";return/<\/head>/i.test(A)?A.replace(/<\/head>/i,g+"</head>"):g+A}/* STC CSS spacing fix: many CSS assignments had no page spacing at all
+`},Hs=Object.keys(jt);var ww=window.__stcPython?{...window.__stcPython.files}:{...Ps,...rt,...yt,...jt};window.__stcCatData={cats:pD,files:ww};var Av=window.__stcPython?Object.keys(window.__stcPython.files):[...hs,...Js,...fs,...Hs],$n=new Set(pD.flatMap((A)=>A.tasks.map((g)=>g.key))),stcAllKeys=new Set([...stcNormalKeys,...Array.from({length:36},(A,g)=>"python_"+g)]),DU=new Map;for(let A of pD)for(let g of A.tasks)DU.set(g.key,{name:g.name,categoryId:A.id,categoryTitle:A.title});function TA(A){return A.trim().toLowerCase()}var sbDef={projectUrl:"https://felghthlmieghdzmecjw.supabase.co",anonKey:"sb_publishable_GN7NQrHFX24zgHl33YoV3w_yvlUmd8i",updatedAt:null,lastSyncAt:null,lastSyncCount:null,lastSyncStatus:null};var nU="stc-developers-static-db-v1";function AU(){return{students:[],loginLogs:[],sessions:[],daily:[],sharedProgress:[],userProgress:[],taskHistory:[],supabase:{...sbDef},supabaseSeeded:!1,supabaseCleared:!1,username123PasswordsV1:!0,nextId:1}}var ow=null;function tA(){try{let A=window.localStorage.getItem(nU);if(A){let g=JSON.parse(A),M={...AU(),...g};if(!M.supabaseCleared&&(!M.supabase||!M.supabase.projectUrl||!M.supabase.anonKey))M.supabase={...sbDef};if(g.username123PasswordsV1!==!0){if(Array.isArray(M.students))for(let D of M.students)if(D&&typeof D.username==="string"&&D.username.trim())D.password=TA(D.username)+"123";M.username123PasswordsV1=!0;jA(M)}return M}}catch{}if(!ow)ow=AU();return ow}function jA(A){ow=A;try{window.localStorage.setItem(nU,JSON.stringify(A))}catch{}}function xD(A){let g=A.nextId;return A.nextId+=1,g}function Tt(A,g=0){return{id:A.id,name:A.name,username:A.username,password:A.password,role:A.role??"student",phone:A.phone,course:A.course,createdAt:A.createdAt,lastLoginAt:A.lastLoginAt,loginCount:g,deviceBound:Boolean(A.boundDeviceId),deviceLabel:stcSplitDeviceInfo(A.boundDeviceLabel).label,boundAt:A.boundAt,importedCompleted:A.importedCompleted??null,importedPercentage:A.importedPercentage??null,isExempt:(A.isExempt??0)===1}}function gU(A){let g=new Map;for(let M of A){let I=M.username.toLowerCase();g.set(I,(g.get(I)??0)+1)}return g}var gv="admin",Mv="admin123";function mt(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let I=M;try{I=decodeURIComponent(M)}catch{}let D=A.split("/").slice(0,-1);for(let n of I.split("/")){if(n===""||n===".")continue;if(n===".."){if(D.length===0)return null;D.pop()}else D.push(n)}return D.join("/")}function ut(A){return/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(A)}function Lt(A){return A.replace(/(?:<\!-- Floating Download Button -->\s*)?<div id="assignment-download-btn-container"[\s\S]*?<\/div>\s*<script>([\s\S]*?function downloadCurrentAssignmentFile\(\)[\s\S]*?)<\/script>/g,function(m,sc){return /^\s*function downloadCurrentAssignmentFile/.test(sc)?"":"<script>"+sc+"<\/script>"}).replace(/<div id="assignment-download-btn-container"[\s\S]*?<\/div>/g,"").replace(/\/\* Floating Download Button \*\/\s*/g,"").replace(/#assignment-download-btn-container[^{]*\{[^}]*\}/g,"").replace(/\/\/ Download Button[\s\S]*?downloadBtn\.onclick = downloadCurrentAssignmentFile;/,"").replace("container.appendChild(downloadBtn);","")}function Iv(A,g,M){let I=M.replace(/<\/script/gi,"<\\/script");if(A.split("/").pop()==="task-hint-helper.js")I=Lt(I).replace("window.location.pathname",JSON.stringify(`/${g}`));return I}function stcHideScrollbars(A){let g="<style>html,body,*{scrollbar-width:none!important;-ms-overflow-style:none!important}*::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}</style>";return/<\/head>/i.test(A)?A.replace(/<\/head>/i,g+"</head>"):g+A}/* STC CSS spacing fix: many CSS assignments had no page spacing at all
    (content stuck to the edges, buttons/inputs/table cells cramped).
    When a CSS assignment is opened or downloaded, inject gentle spacing.
    :where() keeps specificity at zero, so the assignment's own styles
@@ -40373,8 +40373,11 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
    Offline Mode (files auto-save in the background for offline use — no card on
    the dashboard; the Online/Offline pill sits in the header next to
    the Logout button, plus an offline banner + sync on reconnect),
-   Admin Announcement, Admin Weekly Report, Category Due Dates & phone
-   app install. Announcement / due dates / weekly activity live in three
+   Admin Announcement, Admin Weekly Report, Category Due Dates, phone
+   app install, Progress Graph (daily completed counts per student,
+   Admin + own dashboard), Doubt Box (student asks on an assignment
+   row, Admin replies, answer shows on the student dashboard) and
+   Category ZIP Download (whole category as one offline ZIP). Announcement / due dates / weekly activity live in three
    settings rows (__stc_announcement__, __stc_duedates__, __stc_activity__)
    in the same Supabase stc_students table (JSON in device_info), so no
    new table or column is needed and every device sees the same notice,
@@ -40427,6 +40430,17 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
 
   /* ---------- announcement / due dates / weekly activity / install ---------- */
   var ANN_ROW = "__stc_announcement__", DUE_ROW = "__stc_duedates__", ACT_ROW = window.__stcAdvanceUnlocked ? "__stc_activity_advance__" : "__stc_activity__";
+  var DOUBT_PREFIX = window.__stcAdvanceUnlocked ? "__stc-doubt-a-" : "__stc-doubt-n-";
+  var doubtsScope = "";
+  var DOUBT_CACHE_KEY = "stc-developers-doubts-cache-v1" + (window.__stcAdvanceUnlocked ? "-advance" : "");
+  var doubts = [], doubtsSig = "", doubtsLoadedAt = 0, doubtsFetching = false;
+  var doubtStatus = "";
+  try {
+    var cachedDoubts = JSON.parse(window.localStorage.getItem(DOUBT_CACHE_KEY) || "[]");
+    if (Array.isArray(cachedDoubts)) doubts = cachedDoubts;
+  } catch (e) {}
+  var activityData = null, activitySig = "", activityLoadedAt = 0, activityFetching = false;
+  var graphSel = "";
   var SEEN_KEY = "stc-developers-announcement-seen-v1";
   var SETTINGS_CACHE_KEY = "stc-developers-settings-cache-v1";
   var ACT_SNAP_KEY = "stc-developers-activity-snapshot-v1";
@@ -40617,7 +40631,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       var pending = mine.pending;
       act[user] = act[user] || {};
       Object.keys(pending).forEach(function (d) { act[user][d] = (act[user][d] || 0) + pending[d]; });
-      var cutoff = dayKey(new Date(Date.now() - 21 * 86400000));
+      var cutoff = dayKey(new Date(Date.now() - 60 * 86400000));
       Object.keys(act).forEach(function (u) {
         Object.keys(act[u]).forEach(function (d) { if (d < cutoff) delete act[u][d]; });
         if (!Object.keys(act[u]).length) delete act[u];
@@ -40699,7 +40713,9 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       .then(function (r) { return r.ok ? r.json() : []; })
       .catch(function () { return []; });
     return Promise.all([studentsP, fetchSetting(ACT_ROW)]).then(function (res) {
-      return buildWeekly(res[0] || [], res[1] && typeof res[1] === "object" ? res[1] : {});
+      var act = res[1] && typeof res[1] === "object" ? res[1] : {};
+      setActivityData(act);
+      return buildWeekly(res[0] || [], act);
     });
   }
   function refreshWeekly(force) {
@@ -41442,6 +41458,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     offlineAttempted = false; /* net is back: finish the offline copy if it never saved */
     maybeAutoSaveOffline();
     refreshSettings(true);
+    refreshDoubts(true, doubtsScope || "mine");
     var backUser = currentUser();
     if (backUser) {
       fetchOwnPhoto(photoUser(), true);
@@ -41650,6 +41667,23 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     ".rm-tabs .rm-tab-btn[aria-selected=\"true\"]{color:var(--tab)!important;text-shadow:0 0 14px color-mix(in srgb,var(--tab) 65%,transparent)}",
     ".rm-tabs .rm-tab-btn[aria-selected=\"true\"] .stc-rm-tab-icon{border-color:var(--tab);color:var(--tab);transform:scale(1.07);box-shadow:0 0 16px color-mix(in srgb,var(--tab) 75%,transparent),0 0 34px color-mix(in srgb,var(--tab) 35%,transparent),inset 0 0 12px color-mix(in srgb,var(--tab) 25%,transparent)}",
     "@media(max-width:640px){.rm-tabs{gap:2px;padding:8px;border-radius:26px;margin-bottom:26px}.rm-tabs .rm-tab-btn{flex-basis:calc(25% - 2px);font-size:.72rem;padding:7px 2px 6px}.stc-rm-tab-icon{width:42px;height:42px}.stc-rm-tab-icon svg{width:21px;height:21px}}",
+    ".stc-fx-graph{display:flex;align-items:flex-end;gap:5px;height:150px;margin-top:16px;padding:0 2px}",
+    ".stc-fx-gcol{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:5px}",
+    ".stc-fx-gval{font-size:.72rem;font-weight:900;color:var(--text);line-height:1}",
+    ".stc-fx-gbar{width:100%;max-width:34px;min-height:4px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,#38bdf8,#7c3aed)}",
+    ".stc-fx-gbar.zero{background:var(--surface-alt);border:1px solid var(--border);box-sizing:border-box}",
+    ".stc-fx-gbar.today{background:linear-gradient(180deg,#f59e0b,#ef4444)}",
+    ".stc-fx-gday{font-size:.68rem;font-weight:800;color:var(--dim);line-height:1.25;text-align:center;white-space:nowrap}",
+    ".stc-fx-doubt{border:1px solid var(--border);border-radius:14px;padding:13px 15px;margin-bottom:10px;background:color-mix(in srgb,var(--surface-alt) 45%,var(--surface))}",
+    ".stc-fx-doubt-q{margin:6px 0 0;font-size:.93rem;line-height:1.55;white-space:pre-wrap;word-break:break-word}",
+    ".stc-fx-doubt-a{margin:10px 0 0;padding:10px 12px;border-radius:11px;border:1px solid rgba(16,185,129,.5);background:rgba(16,185,129,.1);font-size:.93rem;line-height:1.55;white-space:pre-wrap;word-break:break-word}",
+    ".stc-fx-doubt-meta{color:var(--dim);font-size:.78rem;font-weight:750}",
+    ".stc-fx-doubt-btn{flex-shrink:0;width:36px;height:36px;margin-left:2px;border:1px solid var(--border);border-radius:50%;background:var(--surface-alt);font-size:.95rem;line-height:1;cursor:pointer;opacity:.75;transition:opacity .18s,border-color .18s,transform .18s}",
+    ".stc-fx-doubt-btn:hover{opacity:1;border-color:var(--accent);transform:translateY(-1px)}",
+    ".stc-fx-zip-btn{flex-shrink:0;border:1px solid rgba(56,189,248,.55);border-radius:999px;background:color-mix(in srgb,#38bdf8 14%,var(--surface));color:var(--text);padding:7px 13px;font-size:.78rem;font-weight:850;cursor:pointer;white-space:nowrap;transition:transform .18s,border-color .18s}",
+    ".stc-fx-zip-btn:hover{transform:translateY(-1px);border-color:#38bdf8}",
+    ".stc-fx-zip-btn:disabled{opacity:.6;cursor:wait;transform:none}",
+    "@media(max-width:560px){.stc-fx-graph{gap:3px;height:128px}.stc-fx-gday{font-size:.6rem}.stc-fx-gval{font-size:.64rem}}",
     "@media(prefers-reduced-motion:reduce){.stc-fx-flame,.stc-fx-trophy,.stc-fx-modal,.stc-fx-install,.stc-fx-offline-banner,.stc-fx-net.on .stc-fx-net-dot{animation:none;transition:none}.rm-tabs .rm-tab-btn,.stc-rm-tab-icon{transition:none}}"
   ].join("\n");
   var style = document.createElement("style");
@@ -41736,6 +41770,8 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       removeStudentExtras();
       panelSig = "";
       refreshWeekly(false);
+      refreshDoubts(false, "admin");
+      refreshActivity(false);
       fetchAllPhotos(false);
       fetchTopper(false);
       renderAdminAvatars(adminAnchor);
@@ -41761,6 +41797,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
         if (el) el.remove();
       });
       renderAnnouncementBanner(anchor);
+      renderCatZip();
       panelSig = "";
       return;
     }
@@ -41772,7 +41809,10 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     renderStudentExtras(anchor, cats);
     loadBookmarks(user, false);
     fetchTopper(false);
+    refreshDoubts(false, "mine");
     renderRowBookmarks();
+    renderRowDoubts();
+    renderCatZip();
     maybeTopperCongrats(pUser);
     var unlocked = cats.filter(function (c) { return c.complete; });
     var next = cats.filter(function (c) { return !c.complete; })
@@ -41781,7 +41821,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     var sig = user + "|" + Object.keys(done).length + "|" + streak.current + "|" + unlocked.length +
       "|" + bookmarks.map(function (b) { return b.path + (b.key && done[b.key] ? ":done" : ""); }).join(",") +
       "|" + bookmarkStatus + "|" + topperSig + "|" + (topper ? topper.counts[pUser] || 0 : 0) +
-      "|" + photosSig;
+      "|" + photosSig + "|" + doubtsSig + "|" + doubtStatus;
     if (existing && existing.previousElementSibling === anchor && sig === panelSig) return;
     panelSig = sig;
 
@@ -41812,6 +41852,8 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
           "<div class=\"stc-fx-bar\" style=\"margin-top:8px\"><div class=\"stc-fx-fill\" style=\"width:" + next.pct + "%\"></div></div>"
         : "<p class=\"stc-fx-dim\" style=\"margin:10px 0 0\">All categories complete — amazing work! 🎉</p>") +
       "</div>" +
+      myGraphCardHtml(db, user, pUser) +
+      myDoubtsCardHtml(pUser, user) +
       bookmarksCardHtml(done);
 
     var panel = existing || document.createElement("div");
@@ -41827,6 +41869,14 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     panel.querySelectorAll("[data-stc-bm-open]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         openBookmark(btn.getAttribute("data-stc-bm-open"));
+      });
+    });
+    panel.querySelectorAll("[data-stc-doubt-ask]").forEach(function (btn) {
+      btn.addEventListener("click", function () { openAskDoubt(null); });
+    });
+    panel.querySelectorAll("[data-stc-doubt-del]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        deleteDoubt(btn.getAttribute("data-stc-doubt-del"), btn);
       });
     });
     panel.querySelectorAll("[data-stc-bm-remove]").forEach(function (btn) {
@@ -42005,12 +42055,13 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
              weekly.never + ":" + weekly.weekTotal + ":" +
              weekly.top.map(function (r) { return r.username + "=" + r.week; }).join(",") : "weekly-loading") +
       "|" + adminStatus.ann + "|" + adminStatus.due +
-      "|" + topperSig + "|" + photosSig;
+      "|" + topperSig + "|" + photosSig + "|" + doubtsSig + "|" + activitySig +
+      "|" + graphSel + "|" + doubtStatus;
     if (existing && existing.nextElementSibling === anchor && sig === adminSig && !forceAdminRender) return;
     /* Never wipe text the admin is typing: if a field inside the panel
        has focus, wait for the next render pass after they finish. */
     if (existing && !forceAdminRender && existing.contains(document.activeElement) &&
-        /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName || "")) return;
+        /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName || "")) return;
     forceAdminRender = false;
     adminSig = sig;
     var preserved = {};
@@ -42085,6 +42136,10 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       /* Topper of the Week */
       topperCardHtml(true, "") +
 
+      /* Progress graph + Doubt Box */
+      adminGraphCardHtml() +
+      adminDoubtsCardHtml() +
+
       /* Leaderboard */
       "<div class=\"stc-fx-card stc-fx-span\"><div class=\"stc-fx-head\"><span class=\"stc-fx-title\">🏆 Leaderboard</span>" +
       "<button type=\"button\" class=\"stc-fx-btn\" data-stc-admin=\"leaderboard\">View all</button></div>" +
@@ -42111,6 +42166,24 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       });
     });
     bindTopperCertButtons(panel);
+    var graphSelect = panel.querySelector("[data-stc-graph-sel]");
+    if (graphSelect) {
+      graphSelect.addEventListener("change", function () {
+        graphSel = graphSelect.value;
+        forceAdminRender = true;
+        renderPanel();
+      });
+    }
+    panel.querySelectorAll("[data-stc-doubt-reply]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        replyDoubt(panel, btn.getAttribute("data-stc-doubt-reply"), btn);
+      });
+    });
+    panel.querySelectorAll("[data-stc-doubt-del]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        deleteDoubt(btn.getAttribute("data-stc-doubt-del"), btn);
+      });
+    });
   }
 
   function postAnnouncement(panel, btn) {
@@ -42991,6 +43064,586 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
         });
       });
       actions.insertBefore(btn, actions.firstChild);
+    });
+  }
+
+
+  /* ---------- progress graph / doubt box / category ZIP ---------- */
+  function sigOf(obj) {
+    var str = "";
+    try { str = JSON.stringify(obj) || ""; } catch (e) {}
+    var h = 7;
+    for (var i = 0; i < str.length; i++) h = ((h * 31) + str.charCodeAt(i)) >>> 0;
+    return str.length + ":" + h;
+  }
+  function setActivityData(act) {
+    activityData = act && typeof act === "object" ? act : {};
+    activityLoadedAt = Date.now();
+    var sig = sigOf(activityData);
+    if (sig !== activitySig) {
+      activitySig = sig;
+      panelSig = ""; adminSig = "";
+      schedule();
+    }
+  }
+  function refreshActivity(force) {
+    if (activityFetching) return;
+    if (!force && Date.now() - activityLoadedAt < 60000) return;
+    activityFetching = true;
+    fetchSetting(ACT_ROW).then(function (act) {
+      activityFetching = false;
+      if (act === undefined) { activityLoadedAt = Date.now(); return; }
+      setActivityData(act);
+    });
+  }
+  /* Daily completed counts for one student. Activity rows are keyed
+     by the name the student device reported, so merge every key that
+     can belong to this student (login username + display name). */
+  function dailyCounts(keys) {
+    var out = {};
+    if (!activityData) return out;
+    keys.forEach(function (k) {
+      var days = activityData[String(k || "").toLowerCase()];
+      if (!days) return;
+      Object.keys(days).forEach(function (d) { out[d] = (out[d] || 0) + (days[d] || 0); });
+    });
+    return out;
+  }
+  function graphHtml(counts, days) {
+    var list = [];
+    for (var i = days - 1; i >= 0; i--) {
+      var d = new Date(Date.now() - i * 86400000);
+      list.push({ key: dayKey(d), date: d, n: counts[dayKey(d)] || 0, today: i === 0 });
+    }
+    var max = 1, total = 0, active = 0;
+    list.forEach(function (x) {
+      if (x.n > max) max = x.n;
+      total += x.n;
+      if (x.n > 0) active++;
+    });
+    var bars = list.map(function (x) {
+      var h = x.n ? Math.max(10, Math.round(x.n / max * 100)) : 4;
+      var label = x.date.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+      return "<div class=\"stc-fx-gcol\" title=\"" + esc(label) + ": " + x.n +
+        " assignment" + (x.n === 1 ? "" : "s") + " done\">" +
+        "<div class=\"stc-fx-gval\">" + (x.n || "") + "</div>" +
+        "<div class=\"stc-fx-gbar" + (x.n ? "" : " zero") + (x.today ? " today" : "") +
+        "\" style=\"height:" + h + "%\"></div>" +
+        "<div class=\"stc-fx-gday\">" + "SMTWTFS"[x.date.getDay()] + "<br>" +
+        x.date.getDate() + "</div></div>";
+    }).join("");
+    return { bars: bars, total: total, active: active, days: days,
+             today: list[list.length - 1].n };
+  }
+  function regularityChip(g) {
+    if (!g.total) return "<span class=\"stc-fx-chip bad\">No work recorded yet</span>";
+    if (g.active >= 10) return "<span class=\"stc-fx-chip good\">⭐ Very regular</span>";
+    if (g.active >= 6) return "<span class=\"stc-fx-chip good\">✅ Regular</span>";
+    if (g.active >= 3) return "<span class=\"stc-fx-chip warn\">🙂 Sometimes active</span>";
+    return "<span class=\"stc-fx-chip bad\">⚠️ Rarely active</span>";
+  }
+  function graphSummaryHtml(g) {
+    return "<div class=\"stc-fx-chips\" style=\"margin:12px 0 0\">" +
+      regularityChip(g) +
+      "<span class=\"stc-fx-chip\">" + g.total + " done in " + g.days + " days</span>" +
+      "<span class=\"stc-fx-chip\">Active " + g.active + " / " + g.days + " days</span>" +
+      "<span class=\"stc-fx-chip\">Today: " + g.today + "</span></div>";
+  }
+  function myGraphCardHtml(db, user, pUser) {
+    /* Own graph from this device's completion records only — a
+       student never downloads other students' activity. */
+    var counts = {};
+    (db.userProgress || []).forEach(function (pr) {
+      var u = String(pr.username || "").toLowerCase();
+      if (u !== user && u !== pUser) return;
+      if (!VALID_KEYS[pr.taskKey] || !pr.completedAt) return;
+      var d = new Date(pr.completedAt);
+      if (!isNaN(d)) counts[dayKey(d)] = (counts[dayKey(d)] || 0) + 1;
+    });
+    var g = graphHtml(counts, 14);
+    return "<div class=\"stc-fx-card\"><div class=\"stc-fx-head\">" +
+      "<span class=\"stc-fx-title\">📈 My Progress Graph</span>" +
+      "<span class=\"stc-fx-chip\">Last 14 days</span></div>" +
+      "<p class=\"stc-fx-dim\" style=\"margin:0\">Assignments you completed each day. " +
+      "Roz thora thora kaam karo — regular rehna hi asal progress hai.</p>" +
+      "<div class=\"stc-fx-graph\">" + g.bars + "</div>" +
+      graphSummaryHtml(g) + "</div>";
+  }
+  function graphStudents() {
+    var db = readDb(), map = {};
+    function ensure(u, name) {
+      u = String(u || "").toLowerCase();
+      if (!u || u === "admin" || u === "faiz" || u.indexOf("__stc_") === 0) return;
+      if (!map[u]) map[u] = { username: u, name: name || u };
+      if (name) map[u].name = name;
+    }
+    (db.students || []).forEach(function (st) {
+      if (st.role !== "admin") ensure(st.username, st.name);
+    });
+    if (weekly) weekly.list.forEach(function (r) { ensure(r.username, r.name); });
+    if (lbCache) lbCache.forEach(function (r) { ensure(r.username, r.name); });
+    Object.keys(activityData || {}).forEach(function (u) { ensure(u, ""); });
+    return Object.keys(map).map(function (u) {
+      var r = map[u];
+      r.counts = dailyCounts([r.username, r.name]);
+      r.g = graphHtml(r.counts, 14);
+      return r;
+    }).sort(function (a, b) {
+      return b.g.total - a.g.total || a.name.localeCompare(b.name);
+    });
+  }
+  function adminGraphCardHtml() {
+    var list = graphStudents();
+    var head = "<div class=\"stc-fx-card stc-fx-span\"><div class=\"stc-fx-head\">" +
+      "<span class=\"stc-fx-title\">📈 Progress Graph</span>" +
+      "<span class=\"stc-fx-chip\">Last 14 days</span></div>" +
+      "<p class=\"stc-fx-dim\" style=\"margin:0 0 12px\">Har student ki roz ki progress — " +
+      "kaun regular hai, kaun ruk gaya hai, graph se saaf pata chalega.</p>";
+    if (!list.length) {
+      return head + "<p class=\"stc-fx-dim\">No students yet.</p></div>";
+    }
+    var sel = list.filter(function (r) { return r.username === graphSel; })[0] || list[0];
+    var opts = list.map(function (r) {
+      return "<option value=\"" + esc(r.username) + "\"" +
+        (r.username === sel.username ? " selected" : "") + ">" +
+        esc(r.name) + " (@" + esc(r.username) + ") — " + r.g.total +
+        " done, active " + r.g.active + "/14 days</option>";
+    }).join("");
+    return head +
+      "<label class=\"stc-fx-label\" for=\"stc-graph-sel\">Student</label>" +
+      "<select id=\"stc-graph-sel\" class=\"stc-fx-input\" data-stc-graph-sel=\"1\">" +
+      opts + "</select>" +
+      "<div class=\"stc-fx-graph\">" + sel.g.bars + "</div>" +
+      graphSummaryHtml(sel.g) +
+      "<p class=\"stc-fx-dim\" style=\"margin:10px 0 0\">Graph counting shuru hone ke baad " +
+      "complete ki gayi assignments dikhata hai; purana kaam is mein nahi aata.</p></div>";
+  }
+
+  /* Doubt Box: one settings row per doubt
+     (__stc-doubt-<id>, name "doubt:<username>", JSON in device_info;
+     the advance portal uses __stc-doubt-a- and normal __stc-doubt-n-, so neither prefix matches the other mode). A student fetches
+     only their own rows; only the Admin portal fetches them all,
+     and only a student's own doubts are cached on their device.
+     Delete writes a tombstone (the table has no anon delete). */
+  function setDoubts(list) {
+    doubts = (Array.isArray(list) ? list : []).filter(function (d) {
+      return d && d.id && !d.deleted;
+    });
+    if (doubtsScope === "mine") {
+      try { window.localStorage.setItem(DOUBT_CACHE_KEY, JSON.stringify(doubts)); } catch (e) {}
+    }
+    var sig = sigOf(doubts);
+    if (sig !== doubtsSig) {
+      doubtsSig = sig;
+      panelSig = ""; adminSig = "";
+      schedule();
+    }
+  }
+  function refreshDoubts(force, scope) {
+    scope = scope === "admin" ? "admin" : "mine";
+    if (scope !== doubtsScope) { doubtsScope = scope; force = true; }
+    if (doubtsFetching) return;
+    if (!force && Date.now() - doubtsLoadedAt < 60000) return;
+    var c = sbCfg(readDb());
+    var url = c.base + "/rest/v1/stc_students?select=device_info&limit=500" +
+      "&username=like." + encodeURIComponent(DOUBT_PREFIX) + "%25";
+    if (scope === "mine") {
+      var me = photoUser();
+      if (!me) return;
+      url += "&name=eq." + encodeURIComponent("doubt:" + me);
+    }
+    doubtsFetching = true;
+    sbFetch(url, { headers: sbHeaders(c.key), signal: sbTimeout(6000) })
+      .then(function (r) { return r.ok ? r.json() : undefined; })
+      .then(function (rows) {
+        doubtsFetching = false;
+        doubtsLoadedAt = Date.now();
+        if (!Array.isArray(rows)) return;
+        var list = [];
+        rows.forEach(function (row) {
+          try {
+            var d = JSON.parse(row.device_info);
+            if (d && d.id && !d.deleted) list.push(d);
+          } catch (e) {}
+        });
+        list.sort(function (a, b) { return String(a.at).localeCompare(String(b.at)); });
+        setDoubts(list);
+      })
+      .catch(function () { doubtsFetching = false; doubtsLoadedAt = Date.now(); });
+  }
+  function saveDoubt(d) {
+    return saveSetting(DOUBT_PREFIX + d.id, "doubt:" + d.username, d)
+      .then(function (ok) {
+        if (ok) {
+          doubtsLoadedAt = Date.now();
+          var list = doubts.filter(function (x) { return x.id !== d.id; });
+          if (!d.deleted) list.push(d);
+          setDoubts(list);
+        }
+        return ok;
+      });
+  }
+  function doubtDate(at) {
+    var d = new Date(at);
+    if (isNaN(d)) return "";
+    return d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + ", " +
+      d.toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit" });
+  }
+  function openAskDoubt(meta) {
+    var user = photoUser();
+    if (!user) return;
+    var title = meta && meta.name ? meta.name : "";
+    var overlay = openModal("❓ Doubt Box",
+      "Apna sawal likho — Admin jawab dega aur jawab tumhein dashboard par dikhega.",
+      (title
+        ? "<p class=\"stc-fx-dim\" style=\"margin:0 0 10px\">Assignment: <b>" +
+          esc(title) + "</b>" + (meta.cat ? " · " + esc(meta.cat) : "") + "</p>"
+        : "<label class=\"stc-fx-label\" for=\"stc-doubt-assignment\">Assignment name (optional)</label>" +
+          "<input id=\"stc-doubt-assignment\" class=\"stc-fx-input\" maxlength=\"120\" " +
+          "placeholder=\"e.g. Task 3 — Table banana\" />") +
+      "<label class=\"stc-fx-label\" for=\"stc-doubt-question\">Your question</label>" +
+      "<textarea id=\"stc-doubt-question\" class=\"stc-fx-textarea\" maxlength=\"500\" " +
+      "placeholder=\"e.g. Sir, is assignment mein table ke andar image kaise lagaoon? Code chal nahi raha.\"></textarea>" +
+      "<div class=\"stc-fx-actions\">" +
+      "<button type=\"button\" class=\"stc-fx-btn stc-fx-btn-primary\" data-stc-doubt-send=\"1\">Send Doubt</button>" +
+      "</div><p class=\"stc-fx-status\" data-stc-doubt-status=\"1\"></p>");
+    var qEl = overlay.querySelector("#stc-doubt-question");
+    if (qEl) qEl.focus();
+    overlay.querySelector("[data-stc-doubt-send]").addEventListener("click", function () {
+      var btn = this;
+      var status = overlay.querySelector("[data-stc-doubt-status]");
+      var question = qEl.value.trim();
+      if (!question) {
+        status.textContent = "⚠️ Pehle apna sawal likho, phir Send karo.";
+        qEl.focus();
+        return;
+      }
+      var assignment = title;
+      if (!assignment) {
+        var aEl = overlay.querySelector("#stc-doubt-assignment");
+        assignment = aEl ? aEl.value.trim() : "";
+      }
+      btn.disabled = true;
+      btn.textContent = "Sending…";
+      saveDoubt({
+        id: Date.now() + "-" + Math.random().toString(36).slice(2, 8),
+        username: user,
+        name: displayName(myName(readDb(), user)) || user,
+        assignment: assignment || "General Doubt",
+        category: meta && meta.cat ? meta.cat : "",
+        question: question,
+        answer: "",
+        at: new Date().toISOString(),
+        answeredAt: ""
+      }).then(function (ok) {
+        if (ok) {
+          doubtStatus = "✅ Doubt bhej diya gaya — Admin ka jawab yahin dashboard par aayega.";
+          panelSig = "";
+          closeModal();
+          schedule();
+        } else {
+          btn.disabled = false;
+          btn.textContent = "Send Doubt";
+          status.textContent = "❌ Doubt nahi gaya. Internet check kar ke dobara try karo.";
+        }
+      });
+    });
+  }
+  function myDoubtsCardHtml(pUser, user) {
+    var mine = doubts.filter(function (d) {
+      return d.username === pUser || d.username === user;
+    }).slice().reverse();
+    var pending = mine.filter(function (d) { return !d.answer; }).length;
+    var body = mine.length
+      ? mine.slice(0, 10).map(function (d) {
+          return "<div class=\"stc-fx-doubt\">" +
+            "<div class=\"stc-fx-doubt-meta\">" + esc(d.assignment || "General Doubt") +
+            (d.category ? " · " + esc(d.category) : "") + " · " + esc(doubtDate(d.at)) + "</div>" +
+            "<p class=\"stc-fx-doubt-q\">❓ " + esc(d.question) + "</p>" +
+            (d.answer
+              ? "<p class=\"stc-fx-doubt-a\">✅ <b>Admin ka jawab:</b> " + esc(d.answer) +
+                (d.answeredAt ? "<br><span class=\"stc-fx-doubt-meta\">" +
+                  esc(doubtDate(d.answeredAt)) + "</span>" : "") + "</p>"
+              : "<p class=\"stc-fx-dim\" style=\"margin:8px 0 0\">⏳ Jawab ka intezaar hai…</p>") +
+            "<div class=\"stc-fx-actions\" style=\"margin-top:8px\">" +
+            "<button type=\"button\" class=\"stc-fx-btn stc-fx-btn-danger\" data-stc-doubt-del=\"" +
+            esc(d.id) + "\">Delete</button></div></div>";
+        }).join("")
+      : "<p class=\"stc-fx-dim\" style=\"margin:0\">Abhi koi doubt nahi poochha. " +
+        "Kisi assignment par atak jao to us ki row par ❓ button dabao, ya yahan se poochho.</p>";
+    return "<div class=\"stc-fx-card\"><div class=\"stc-fx-head\">" +
+      "<span class=\"stc-fx-title\">❓ My Doubts</span>" +
+      (pending ? "<span class=\"stc-fx-chip warn\">" + pending + " waiting</span>"
+               : "<button type=\"button\" class=\"stc-fx-btn\" data-stc-doubt-ask=\"1\">Ask a Doubt</button>") +
+      "</div>" + body +
+      (pending
+        ? "<div class=\"stc-fx-actions\"><button type=\"button\" class=\"stc-fx-btn\" " +
+          "data-stc-doubt-ask=\"1\">Ask another Doubt</button></div>"
+        : "") +
+      (doubtStatus ? "<p class=\"stc-fx-status\">" + esc(doubtStatus) + "</p>" : "") +
+      "</div>";
+  }
+  function adminDoubtsCardHtml() {
+    var all = doubts.slice().reverse();
+    var pending = all.filter(function (d) { return !d.answer; });
+    var answered = all.filter(function (d) { return d.answer; });
+    function item(d, withReply) {
+      return "<div class=\"stc-fx-doubt\">" +
+        "<div class=\"stc-fx-doubt-meta\"><b>" + esc(d.name || d.username) + "</b> (@" +
+        esc(d.username) + ") · " + esc(d.assignment || "General Doubt") +
+        (d.category ? " · " + esc(d.category) : "") + " · " + esc(doubtDate(d.at)) + "</div>" +
+        "<p class=\"stc-fx-doubt-q\">❓ " + esc(d.question) + "</p>" +
+        (d.answer
+          ? "<p class=\"stc-fx-doubt-a\">✅ <b>Jawab:</b> " + esc(d.answer) +
+            (d.answeredAt ? "<br><span class=\"stc-fx-doubt-meta\">" +
+              esc(doubtDate(d.answeredAt)) + "</span>" : "") + "</p>"
+          : "") +
+        (withReply
+          ? "<label class=\"stc-fx-label\" style=\"margin-top:10px\" for=\"stc-doubt-reply-" +
+            esc(d.id) + "\">Your answer</label>" +
+            "<textarea id=\"stc-doubt-reply-" + esc(d.id) + "\" class=\"stc-fx-textarea\" " +
+            "maxlength=\"1000\" data-preserve=\"doubt-" + esc(d.id) + "\" " +
+            "placeholder=\"Student ko jawab likho…\"></textarea>"
+          : "") +
+        "<div class=\"stc-fx-actions\">" +
+        (withReply
+          ? "<button type=\"button\" class=\"stc-fx-btn stc-fx-btn-primary\" " +
+            "data-stc-doubt-reply=\"" + esc(d.id) + "\">Send Answer</button>"
+          : "") +
+        "<button type=\"button\" class=\"stc-fx-btn stc-fx-btn-danger\" data-stc-doubt-del=\"" +
+        esc(d.id) + "\">Delete</button></div></div>";
+    }
+    return "<div class=\"stc-fx-card stc-fx-span\"><div class=\"stc-fx-head\">" +
+      "<span class=\"stc-fx-title\">❓ Doubt Box</span>" +
+      (pending.length
+        ? "<span class=\"stc-fx-chip warn\">" + pending.length + " waiting for answer</span>"
+        : "<span class=\"stc-fx-chip good\">Sab jawab mil gaye ✅</span>") +
+      "</div>" +
+      "<p class=\"stc-fx-dim\" style=\"margin:0 0 12px\">Students ke sawal yahan aate hain. " +
+      "Jawab bhejte hi student ko us ke dashboard par dikhega.</p>" +
+      (pending.length
+        ? pending.map(function (d) { return item(d, true); }).join("")
+        : "<p class=\"stc-fx-dim\">Abhi koi naya doubt nahi hai.</p>") +
+      (answered.length
+        ? "<p class=\"stc-fx-dim\" style=\"margin:14px 0 10px\"><b>Answered (" +
+          answered.length + ")</b></p>" +
+          answered.slice(0, 10).map(function (d) { return item(d, false); }).join("")
+        : "") +
+      (doubtStatus ? "<p class=\"stc-fx-status\">" + esc(doubtStatus) + "</p>" : "") +
+      "</div>";
+  }
+  function replyDoubt(panel, id, btn) {
+    var input = panel.querySelector("[data-preserve=\"doubt-" + id + "\"]");
+    var answer = input ? input.value.trim() : "";
+    if (!answer) {
+      doubtStatus = "⚠️ Pehle jawab likho, phir Send Answer dabao.";
+      forceAdminRender = true;
+      renderPanel();
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = "Sending…";
+    var target = doubts.filter(function (d) { return d.id === id; })[0];
+    if (!target) {
+      doubtStatus = "❌ Ye doubt ab maujood nahi hai.";
+      forceAdminRender = true;
+      renderPanel();
+      return;
+    }
+    var updated = {};
+    Object.keys(target).forEach(function (k) { updated[k] = target[k]; });
+    updated.answer = answer;
+    updated.answeredAt = new Date().toISOString();
+    saveDoubt(updated).then(function (ok) {
+      doubtStatus = ok
+        ? "✅ Jawab bhej diya — student ko dashboard par dikhega."
+        : "❌ Jawab nahi gaya. Internet check kar ke dobara try karo.";
+      forceAdminRender = true;
+      renderPanel();
+    });
+  }
+  function deleteDoubt(id, btn) {
+    if (btn) { btn.disabled = true; btn.textContent = "Deleting…"; }
+    var target = doubts.filter(function (d) { return d.id === id; })[0];
+    saveDoubt({ id: id, username: target ? target.username : photoUser(),
+                deleted: true }).then(function (ok) {
+      doubtStatus = ok ? "Doubt delete ho gaya."
+        : "❌ Delete nahi hua. Internet check kar ke dobara try karo.";
+      forceAdminRender = true;
+      panelSig = ""; adminSig = "";
+      renderPanel();
+    });
+  }
+  /* ❓ on every assignment/project row, next to the 🔖 — student
+     asks about that exact assignment. */
+  function renderRowDoubts() {
+    document.querySelectorAll('li[id^="task-"]').forEach(function (li) {
+      if (li.querySelector(".stc-fx-doubt-btn")) return;
+      var link = li.querySelector(".task-link");
+      if (!link) return;
+      var actions = li.querySelector(":scope > span:last-child");
+      if (!actions) return;
+      var nameEl = link.querySelector("span");
+      var name = nameEl ? nameEl.textContent.replace(/\s+/g, " ").trim() : "";
+      var section = li.closest('section[id^="cat-"]');
+      var catId = section ? section.id.replace(/^cat-/, "") : "";
+      var cat = CATS.filter(function (c) { return c.id === catId; })[0];
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "stc-fx-doubt-btn";
+      btn.textContent = "❓";
+      btn.setAttribute("title", "Ask a doubt about this assignment");
+      btn.setAttribute("aria-label", "Ask a doubt about this assignment");
+      btn.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        openAskDoubt({ name: name, cat: cat ? cat.title : "" });
+      });
+      var bm = actions.querySelector(".stc-fx-bookmark-btn");
+      if (bm && bm.nextSibling) actions.insertBefore(btn, bm.nextSibling);
+      else if (bm) actions.appendChild(btn);
+      else actions.insertBefore(btn, actions.firstChild);
+    });
+  }
+
+  /* Category ZIP: the whole category's assignment files in one
+     store-only ZIP built right here (CRC32 + local headers), so it
+     works offline too once the portal has loaded. */
+  var crcTable = null;
+  function crc32(bytes) {
+    if (!crcTable) {
+      crcTable = [];
+      for (var n = 0; n < 256; n++) {
+        var c = n;
+        for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+        crcTable[n] = c >>> 0;
+      }
+    }
+    var crc = 0xFFFFFFFF;
+    for (var i = 0; i < bytes.length; i++) {
+      crc = crcTable[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+    }
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+  function zipBlob(files) {
+    var enc = new TextEncoder();
+    var chunks = [], central = [], offset = 0;
+    var now = new Date();
+    var dosTime = ((now.getHours() & 31) << 11) | ((now.getMinutes() & 63) << 5) |
+      ((Math.floor(now.getSeconds() / 2)) & 31);
+    var dosDate = (((Math.max(1980, now.getFullYear()) - 1980) & 127) << 9) |
+      (((now.getMonth() + 1) & 15) << 5) | (now.getDate() & 31);
+    files.forEach(function (f) {
+      var nameBytes = enc.encode(f.name);
+      var crc = crc32(f.data);
+      var local = new DataView(new ArrayBuffer(30));
+      local.setUint32(0, 0x04034b50, true);
+      local.setUint16(4, 20, true);
+      local.setUint16(6, 0x0800, true); /* UTF-8 names */
+      local.setUint16(8, 0, true);      /* stored, no compression */
+      local.setUint16(10, dosTime, true);
+      local.setUint16(12, dosDate, true);
+      local.setUint32(14, crc, true);
+      local.setUint32(18, f.data.length, true);
+      local.setUint32(22, f.data.length, true);
+      local.setUint16(26, nameBytes.length, true);
+      local.setUint16(28, 0, true);
+      chunks.push(new Uint8Array(local.buffer), nameBytes, f.data);
+      var cen = new DataView(new ArrayBuffer(46));
+      cen.setUint32(0, 0x02014b50, true);
+      cen.setUint16(4, 20, true);
+      cen.setUint16(6, 20, true);
+      cen.setUint16(8, 0x0800, true);
+      cen.setUint16(10, 0, true);
+      cen.setUint16(12, dosTime, true);
+      cen.setUint16(14, dosDate, true);
+      cen.setUint32(16, crc, true);
+      cen.setUint32(20, f.data.length, true);
+      cen.setUint32(24, f.data.length, true);
+      cen.setUint16(28, nameBytes.length, true);
+      cen.setUint32(42, offset, true);
+      central.push(new Uint8Array(cen.buffer), nameBytes);
+      offset += 30 + nameBytes.length + f.data.length;
+    });
+    var centralSize = central.reduce(function (a, c) { return a + c.length; }, 0);
+    var end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true);
+    end.setUint16(8, files.length, true);
+    end.setUint16(10, files.length, true);
+    end.setUint32(12, centralSize, true);
+    end.setUint32(16, offset, true);
+    return new Blob(chunks.concat(central, [new Uint8Array(end.buffer)]),
+      { type: "application/zip" });
+  }
+  function downloadCategoryZip(catId, btn) {
+    var data = window.__stcCatData;
+    var cat = data && data.cats.filter(function (c) { return c.id === catId; })[0];
+    if (!cat) return;
+    var label = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "⏳ ZIP ban raha hai…";
+    window.setTimeout(function () {
+      try {
+        var enc = new TextEncoder();
+        var files = [];
+        var lines = ["STC Developers — " + cat.title,
+          cat.tasks.length + " assignments", "",
+          "Har assignment ki file is ZIP mein hai. File ko browser mein kholo",
+          "aur offline kaam karo. Kuch files ke andar ke links/images internet",
+          "mang sakte hain, lekin assignment ka kaam offline ho jayega.", ""];
+        cat.tasks.forEach(function (t, i) {
+          var content = data.files[t.path];
+          if (typeof content !== "string") return;
+          files.push({ name: t.path, data: enc.encode(content) });
+          lines.push((i + 1) + ". " + t.name + "  —  " + t.path);
+        });
+        files.unshift({ name: "00-README.txt", data: enc.encode(lines.join("\n")) });
+        var blob = zipBlob(files);
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = cat.title.replace(/[^A-Za-z0-9]+/g, "-") + "-Assignments.zip";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.setTimeout(function () { URL.revokeObjectURL(url); }, 8000);
+        btn.textContent = "✅ ZIP download ho gaya";
+      } catch (e) {
+        btn.textContent = "❌ ZIP nahi bana, dobara try karo";
+      }
+      window.setTimeout(function () {
+        btn.disabled = false;
+        btn.textContent = label;
+      }, 3500);
+    }, 30);
+  }
+  /* ⬇ ZIP button on every category card header. */
+  function renderCatZip() {
+    if (!window.__stcCatData) return;
+    document.querySelectorAll('section[id^="cat-"]').forEach(function (section) {
+      if (section.querySelector(".stc-fx-zip-btn")) return;
+      var catId = section.id.replace(/^cat-/, "");
+      var cat = window.__stcCatData.cats.filter(function (c) {
+        return c.id === catId;
+      })[0];
+      if (!cat) return;
+      var host = section.querySelector(".stc-cat-stats") ||
+        section.querySelector(".stc-cat-head");
+      if (!host) return;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "stc-fx-zip-btn";
+      btn.textContent = "⬇ ZIP (" + cat.tasks.length + ")";
+      btn.setAttribute("title",
+        "Download all " + cat.tasks.length + " assignments of this category in one ZIP");
+      btn.setAttribute("aria-label",
+        "Download all assignments of " + cat.title + " in one ZIP");
+      btn.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        downloadCategoryZip(catId, btn);
+      });
+      host.appendChild(btn);
     });
   }
 
