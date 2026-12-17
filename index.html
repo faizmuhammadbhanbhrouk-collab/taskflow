@@ -37142,12 +37142,16 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
 </script>
 <script>
 /* STC Developers — Leaderboard, Category Certificates, Daily Streak,
-   Student Profile Photo, Assignment Bookmarks, Topper of the Week
+   Student Profile Photo, Dashboard Card Bookmarks (the 🔖 lives only
+   on each dashboard category card — not on assignment/project rows
+   and not inside an open assignment), Topper of the Week
    (auto award certificate for the most assignments done in 7 days),
+   Roadmap tabs (dark glass pill bar with a glowing ring on the
+   active tab, and a fast voice that speaks the tab name — "HTML",
+   "CSS", … — whenever a student goes to a tab),
    Offline Mode (files auto-save in the background for offline use — no card on
-   the dashboard; the Online/Offline pill sits in the footer at the
-   bottom of the page and the Logout button stays in the header,
-   plus an offline banner + sync on reconnect),
+   the dashboard; the Online/Offline pill sits in the header next to
+   the Logout button, plus an offline banner + sync on reconnect),
    Admin Announcement, Admin Weekly Report, Category Due Dates & phone
    app install. Announcement / due dates / weekly activity live in three
    settings rows (__stc_announcement__, __stc_duedates__, __stc_activity__)
@@ -38008,11 +38012,12 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
   }
   /* The Logout button lives in the header at the top of the page —
      it is the app's own button, left exactly where React put it, so
-     signing out works as before for students and Admin alike. Only
-     the Online/Offline pill sits in the footer at the bottom; it
-     flips by itself the moment the net drops or returns. On the
-     login screen there is no header Logout button, so no footer is
-     shown either. */
+     signing out works as before for students and Admin alike. The
+     Online/Offline pill sits in the header too, right before the
+     Logout button; it flips by itself the moment the net drops or
+     returns. The footer at the bottom keeps only the credit line.
+     On the login screen there is no header Logout button, so no
+     pill and no footer are shown either. */
   function headerLogoutButtons() {
     var found = [];
     var btns = document.querySelectorAll("header button, nav button");
@@ -38027,18 +38032,14 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
   function renderNetStatus() {
     var online = navigator.onLine;
     var logoutBtns = headerLogoutButtons();
-    /* Logout stays visible in the header: undo the hiding an older
-       version of this script applied, and drop any pill it may have
-       left up there. */
     logoutBtns.forEach(function (btn) {
       btn.classList.remove("stc-fx-header-logout-hidden");
     });
-    document.querySelectorAll("header .stc-fx-net, nav .stc-fx-net").forEach(function (pill) {
-      pill.remove();
-    });
     var footer = document.getElementById("stc-fx-footer");
+    var pill = document.getElementById("stc-fx-net-pill");
     if (!logoutBtns.length) {
       if (footer) footer.remove();
+      if (pill) pill.remove();
       return;
     }
     if (!footer) {
@@ -38048,16 +38049,22 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       footer.innerHTML =
         "<div class=\"stc-fx-footer-inner\">" +
           "<p class=\"stc-fx-footer-credit\">STC Developers — Mentored by: Sir Mukesh · Developed by: Faiz Muhammad</p>" +
-          "<div class=\"stc-fx-footer-actions\">" +
-            "<span class=\"stc-fx-net\" role=\"status\"></span>" +
-          "</div>" +
         "</div>";
       document.body.appendChild(footer);
     }
-    /* No Logout in the footer any more — it is in the header. */
-    var staleFooterLogout = footer.querySelector(".stc-fx-footer-logout");
-    if (staleFooterLogout) staleFooterLogout.remove();
-    var pill = footer.querySelector(".stc-fx-net");
+    /* The pill and Logout both live in the header now — clear any
+       copies an older version left in the footer. */
+    footer.querySelectorAll(".stc-fx-net, .stc-fx-footer-logout, .stc-fx-footer-actions")
+      .forEach(function (el) { el.remove(); });
+    if (!pill) {
+      pill = document.createElement("span");
+      pill.id = "stc-fx-net-pill";
+      pill.setAttribute("role", "status");
+    }
+    var logout = logoutBtns[0];
+    if (pill.nextElementSibling !== logout || pill.parentNode !== logout.parentNode) {
+      logout.parentNode.insertBefore(pill, logout);
+    }
     var cls = "stc-fx-net " + (online ? "on" : "off");
     if (pill.className !== cls) pill.className = cls;
     var html = "<span class=\"stc-fx-net-dot\" aria-hidden=\"true\"></span>" +
@@ -38079,7 +38086,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
          the rest of this offline spell. renderPanel() re-runs on every
          DOM change and every 5s, so without this flag the banner would
          keep coming straight back after the timer removes it. The
-         footer Online/Offline pill stays visible the whole time. */
+         header Online/Offline pill stays visible the whole time. */
       if (offlineBannerShown) return;
       offlineBannerShown = true;
       if (!el) {
@@ -38234,8 +38241,8 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     ".stc-fx-net-dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex-shrink:0}",
     ".stc-fx-net.on .stc-fx-net-dot{box-shadow:0 0 8px rgba(52,211,153,.9);animation:stc-fx-net-pulse 1.8s ease-in-out infinite}",
     "@keyframes stc-fx-net-pulse{0%,100%{opacity:1}50%{opacity:.45}}",
-    /* Assignment cards: the title and the action row (bookmark,
-       download, Hint, Done/Complete) used to share one flex row, so
+    /* Assignment cards: the title and the action row (download,
+       Hint, Done/Complete) used to share one flex row, so
        in a grid card the actions ate the width and the title was
        squeezed into a two-letter column ("tas / k1"). The title now
        keeps a readable minimum width and the actions wrap onto
@@ -38246,14 +38253,15 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     "li[id^=\"task-\"]>.task-link>span:first-child{line-height:1.45;word-break:normal;overflow-wrap:break-word}",
     "li[id^=\"task-\"]>span:last-child{flex-wrap:wrap;justify-content:flex-end;margin-left:auto;max-width:100%}",
     "li[id^=\"task-\"] label{white-space:nowrap}",
-    /* Footer: credit on one side, the Online/Offline pill on the
-       other (Logout is in the header); stacks centered on a narrow
-       phone screen. */
+    /* Footer: credit line only — the Online/Offline pill and Logout
+       are both in the header. The header pill stays compact so it
+       fits the crowded header row on a phone (the row wraps). */
     ".stc-fx-footer{border-top:1px solid var(--border);background:var(--surface);color:var(--text);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}",
-    ".stc-fx-footer-inner{max-width:1400px;margin:0 auto;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}",
+    ".stc-fx-footer-inner{max-width:1400px;margin:0 auto;padding:18px 24px;display:flex;align-items:center;justify-content:center;text-align:center}",
     ".stc-fx-footer-credit{margin:0;color:var(--dim);font-size:.85rem;font-weight:600;line-height:1.5}",
-    ".stc-fx-footer-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}",
-    "@media(max-width:640px){.stc-fx-footer-inner{flex-direction:column;justify-content:center;text-align:center;padding:16px}.stc-fx-footer-actions{justify-content:center}}",
+    "@media(max-width:640px){.stc-fx-footer-inner{padding:16px}}",
+    "header .stc-fx-net,nav .stc-fx-net{height:32px;padding:0 10px;font-size:12.5px}",
+    "@media(max-width:420px){header .stc-fx-net,nav .stc-fx-net{height:30px;padding:0 8px;font-size:12px;gap:5px}}",
     ".stc-fx-avatar{position:relative;flex-shrink:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:900;overflow:hidden}",
     ".stc-fx-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}",
     ".stc-fx-avatar-host{position:relative!important;overflow:hidden!important}",
@@ -38298,15 +38306,38 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     "div[role=\"dialog\"][aria-label=\"Student profile\"] input,div[role=\"dialog\"][aria-label=\"Student profile\"] button{max-width:100%;box-sizing:border-box}",
     "@media(max-width:480px){div[role=\"dialog\"][aria-label=\"Student profile\"]{padding:8px}div[role=\"dialog\"][aria-label=\"Student profile\"]>div{max-height:calc(100dvh - 16px);padding:18px 16px;border-radius:18px}}",
     "@media(max-height:560px){div[role=\"dialog\"][aria-label=\"Student profile\"]{align-items:flex-start}}",
-    ".stc-fx-bookmark-btn{flex-shrink:0;width:34px;height:34px;border:1px solid var(--border);border-radius:10px;background:var(--surface-alt);font-size:1rem;line-height:1;cursor:pointer;opacity:.45;filter:grayscale(1);transition:opacity .2s,filter .2s,border-color .2s,transform .2s}",
+    /* 🔖 on each dashboard category card header (in its stats row,
+       before the chevron) — nowhere else. */
+    ".stc-fx-bookmark-btn{flex-shrink:0;width:36px;height:36px;margin-left:2px;border:1px solid var(--border);border-radius:50%;background:var(--surface-alt);font-size:1rem;line-height:1;cursor:pointer;opacity:.45;filter:grayscale(1);transition:opacity .18s,filter .18s,border-color .18s,transform .18s}",
     ".stc-fx-bookmark-btn:hover{opacity:1;filter:none;transform:translateY(-1px)}",
-    ".stc-fx-bookmark-btn.on{opacity:1;filter:none;border-color:rgba(245,158,11,.7);background:rgba(245,158,11,.18)}",
+    ".stc-fx-bookmark-btn.on{opacity:1;filter:none;border-color:rgba(245,158,11,.75);background:rgba(245,158,11,.2);box-shadow:0 0 12px rgba(245,158,11,.35)}",
     ".stc-fx-bm-list{max-height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain}",
     ".stc-fx-bm-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:14px;background:color-mix(in srgb,var(--surface-alt) 45%,var(--surface))}",
-    ".stc-fx-viewer-bookmark{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:12px;z-index:80;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text);font-weight:850;font-size:.88rem;padding:10px 16px;cursor:pointer;box-shadow:0 14px 34px rgba(2,6,23,.45);animation:stc-fx-pop .35s cubic-bezier(.2,1.3,.4,1) both}",
-    ".stc-fx-viewer-bookmark.on{border-color:rgba(245,158,11,.75);background:linear-gradient(135deg,#f59e0b,#f97316);color:#fff}",
+    "section[id^=\"cat-\"].stc-fx-cat-flash{outline:3px solid rgba(245,158,11,.8);outline-offset:2px}",
     "@media(max-width:560px){.stc-fx-topper-main{gap:12px}.stc-fx-bm-row{flex-wrap:wrap}}",
-    "@media(prefers-reduced-motion:reduce){.stc-fx-flame,.stc-fx-trophy,.stc-fx-modal,.stc-fx-install,.stc-fx-offline-banner,.stc-fx-viewer-bookmark,.stc-fx-net.on .stc-fx-net-dot{animation:none;transition:none}}"
+    /* Roadmap tabs, like the reference video: one dark glass pill bar,
+       an outline icon over each label, and the active tab gets a
+       glowing ring around its icon in that tab's own colour with the
+       label lit the same colour. Fast (.18s) transitions. The bar
+       stays dark in light theme too, like the video. */
+    ".rm-tabs{display:flex;flex-wrap:wrap;justify-content:stretch;gap:4px;margin:0 auto 34px;max-width:980px;padding:10px 12px;border-radius:30px;border:1px solid rgba(148,163,184,.22);background:linear-gradient(180deg,rgba(30,41,59,.92),rgba(10,15,30,.96));box-shadow:0 18px 44px rgba(2,6,23,.45),inset 0 1px 0 rgba(255,255,255,.08)}",
+    ".rm-tabs .rm-tab-btn{--tab:#38bdf8;flex:1 1 76px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;min-height:0;padding:8px 4px 7px;border:0!important;border-radius:20px;background:transparent!important;box-shadow:none!important;color:#aebdd0!important;font-size:.8rem;font-weight:650;line-height:1.25;text-align:center;cursor:pointer;transition:color .18s ease,background .18s ease}",
+    ".rm-tabs .rm-tab-btn:nth-child(1){--tab:#ff7a59}",
+    ".rm-tabs .rm-tab-btn:nth-child(2){--tab:#38bdf8}",
+    ".rm-tabs .rm-tab-btn:nth-child(3){--tab:#f7df1e}",
+    ".rm-tabs .rm-tab-btn:nth-child(4){--tab:#a5b4fc}",
+    ".rm-tabs .rm-tab-btn:nth-child(5){--tab:#34d399}",
+    ".rm-tabs .rm-tab-btn:nth-child(6){--tab:#f472b6}",
+    ".rm-tabs .rm-tab-btn:nth-child(7){--tab:#fbbf24}",
+    ".rm-tabs .rm-tab-btn:hover{color:#f1f5f9!important;background:rgba(255,255,255,.05)!important}",
+    ".rm-tabs .rm-tab-btn:focus-visible{outline:2px solid var(--tab);outline-offset:-2px}",
+    ".stc-rm-tab-icon{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:2px solid transparent;color:inherit;transition:border-color .18s ease,box-shadow .18s ease,color .18s ease,transform .18s ease}",
+    ".stc-rm-tab-icon svg{width:23px;height:23px}",
+    ".rm-tabs .rm-tab-btn:hover .stc-rm-tab-icon{border-color:color-mix(in srgb,var(--tab) 45%,transparent)}",
+    ".rm-tabs .rm-tab-btn[aria-selected=\"true\"]{color:var(--tab)!important;text-shadow:0 0 14px color-mix(in srgb,var(--tab) 65%,transparent)}",
+    ".rm-tabs .rm-tab-btn[aria-selected=\"true\"] .stc-rm-tab-icon{border-color:var(--tab);color:var(--tab);transform:scale(1.07);box-shadow:0 0 16px color-mix(in srgb,var(--tab) 75%,transparent),0 0 34px color-mix(in srgb,var(--tab) 35%,transparent),inset 0 0 12px color-mix(in srgb,var(--tab) 25%,transparent)}",
+    "@media(max-width:640px){.rm-tabs{gap:2px;padding:8px;border-radius:26px;margin-bottom:26px}.rm-tabs .rm-tab-btn{flex-basis:calc(25% - 2px);font-size:.72rem;padding:7px 2px 6px}.stc-rm-tab-icon{width:42px;height:42px}.stc-rm-tab-icon svg{width:21px;height:21px}}",
+    "@media(prefers-reduced-motion:reduce){.stc-fx-flame,.stc-fx-trophy,.stc-fx-modal,.stc-fx-install,.stc-fx-offline-banner,.stc-fx-net.on .stc-fx-net-dot{animation:none;transition:none}.rm-tabs .rm-tab-btn,.stc-rm-tab-icon{transition:none}}"
   ].join("\n");
   var style = document.createElement("style");
   style.id = "stc-fx-style";
@@ -38338,6 +38369,11 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     renderInstallPill();
     renderNetStatus();
     renderOfflineBanner();
+    renderRoadmapTabs();
+    /* The bookmark pill inside an open assignment is gone — 🔖 now
+       lives only on the dashboard category cards. */
+    var staleViewerBookmark = document.getElementById("stc-fx-viewer-bookmark");
+    if (staleViewerBookmark) staleViewerBookmark.remove();
     refreshSettings(false);
     var user = currentUser();
     /* Header + profile-modal photo on EVERY view, not just the
@@ -38369,7 +38405,6 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       refreshWeekly(false);
       fetchAllPhotos(false);
       fetchTopper(false);
-      renderViewerBookmark("");
       renderAdminAvatars(adminAnchor);
       renderAdminPanel(adminAnchor);
       return;
@@ -38381,7 +38416,6 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     if (!anchor) {
       if (existing) existing.remove();
       removeStudentExtras();
-      renderViewerBookmark(user);
       panelSig = "";
       return;
     }
@@ -38405,8 +38439,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     renderStudentExtras(anchor, cats);
     loadBookmarks(user, false);
     fetchTopper(false);
-    renderBookmarkButtons();
-    renderViewerBookmark(user);
+    renderCardBookmarks();
     maybeTopperCongrats(pUser);
     var unlocked = cats.filter(function (c) { return c.complete; });
     var next = cats.filter(function (c) { return !c.complete; })
@@ -38971,9 +39004,10 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
      stays on the device so it shows instantly and offline; removing
      the photo writes an empty tombstone (the table has no delete
      policy for the publishable key).
-     Bookmarks: the 🔖 button on every assignment row (and inside the
-     assignment viewer) saves that assignment to the student's
-     Bookmarks card for one-click opening later. Bookmarks sync in a
+     Bookmarks: the 🔖 button on every dashboard category card
+     (only there — not on assignment/project rows, not inside an
+     open assignment) saves that card to the student's Bookmarks
+     card; Open jumps back to the card. Bookmarks sync in a
      per-student settings row (__stc_bookmarks_<username>__) with
      last-write-wins, and also live on the device for offline use.
      Topper of the Week: calculated automatically from the same
@@ -39521,6 +39555,26 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     refreshBookmarkButtons();
   }
   function openBookmark(path) {
+    /* Dashboard card bookmark: jump to that category card on this
+       page, opening it first if it is closed. */
+    if (path.indexOf("cat:") === 0) {
+      var section = document.getElementById("cat-" + path.slice(4));
+      if (!section) return;
+      var head = section.querySelector(".stc-cat-head");
+      if (head && head.getAttribute("aria-expanded") === "false" &&
+          head.getAttribute("aria-disabled") !== "true") {
+        head.click();
+      }
+      window.setTimeout(function () {
+        var now = document.getElementById(section.id) || section;
+        now.scrollIntoView({ behavior: "smooth", block: "start" });
+        now.classList.add("stc-fx-cat-flash");
+        window.setTimeout(function () { now.classList.remove("stc-fx-cat-flash"); }, 1600);
+      }, 60);
+      return;
+    }
+    /* Bookmarks saved before this change point at an assignment
+       file — they still open exactly as before. */
     var href = "#assignment=" + encodeURIComponent(path);
     var w = null;
     try { w = window.open(href, "_blank"); } catch (e) {}
@@ -39529,31 +39583,8 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       window.location.reload();
     }
   }
-  function catTitleForId(id) {
-    var cat = CATS.filter(function (c) { return c.id === id; })[0];
-    return cat ? (CERT_NAMES[cat.id] || cat.title) : "Assignment";
-  }
-  /* Assignment identity from its dashboard row: key from the row id,
-     file path from the open button's title, name from its label. */
-  function taskMetaFromRow(li) {
-    var link = li.querySelector("button.task-link");
-    if (!link) return null;
-    var title = link.getAttribute("title") || "";
-    var prefix = "Open assignment file in a new tab: ";
-    var path = title.indexOf(prefix) === 0 ? title.slice(prefix.length) : "";
-    if (!path) return null;
-    var nameEl = link.querySelector("span.block");
-    var section = li.closest("section[id^=\"cat-\"]");
-    return {
-      key: li.id.replace(/^task-/, ""),
-      path: path,
-      name: nameEl ? nameEl.textContent.trim() : path.split("/").pop(),
-      cat: section ? catTitleForId(section.id.replace(/^cat-/, "")) : "Assignment",
-      at: Date.now()
-    };
-  }
   function bookmarkBtnState(btn, on) {
-    var label = on ? "Remove bookmark" : "Bookmark this assignment";
+    var label = on ? "Remove bookmark" : "Bookmark this dashboard card";
     if (btn.classList.contains("on") !== on) btn.classList.toggle("on", on);
     if (btn.getAttribute("aria-pressed") !== String(on)) btn.setAttribute("aria-pressed", String(on));
     if (btn.getAttribute("title") !== label) btn.setAttribute("title", label);
@@ -39563,92 +39594,49 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     document.querySelectorAll(".stc-fx-bookmark-btn[data-bm-path]").forEach(function (btn) {
       bookmarkBtnState(btn, isBookmarked(btn.getAttribute("data-bm-path")));
     });
-    var viewerBtn = document.getElementById("stc-fx-viewer-bookmark");
-    if (viewerBtn) {
-      var on = isBookmarked(viewerBtn.getAttribute("data-bm-path"));
-      var text = on ? "🔖 Bookmarked" : "🔖 Bookmark";
-      if (viewerBtn.textContent !== text) viewerBtn.textContent = text;
-      if (viewerBtn.classList.contains("on") !== on) viewerBtn.classList.toggle("on", on);
-      viewerBtn.setAttribute("aria-pressed", String(on));
-    }
   }
-  /* 🔖 toggle on every assignment row, before the download icon. */
-  function renderBookmarkButtons() {
-    var rows = document.querySelectorAll("li[id^=\"task-\"]");
-    if (!rows.length) return;
-    var metaChanged = false;
-    rows.forEach(function (li) {
-      var meta = taskMetaFromRow(li);
-      if (!meta) return;
-      /* Backfill name/key/category into a bookmark saved from the
-         assignment viewer, where only the file path was known. */
-      bookmarks.forEach(function (b) {
-        if (b.path === meta.path && (!b.key || !b.name || !b.cat || b.cat === "Assignment")) {
-          b.key = meta.key; b.name = meta.name; b.cat = meta.cat;
-          metaChanged = true;
-        }
-      });
-      var existing = li.querySelector(".stc-fx-bookmark-btn");
+  /* 🔖 toggle on every dashboard category card (HTML, CSS, Website
+     Projects, …), in the card header's stats row before the
+     chevron. Assignment/project rows and the assignment viewer no
+     longer carry a bookmark button. The button sits inside the
+     header button's stats span, so its click stops there and never
+     opens/closes the category. */
+  function renderCardBookmarks() {
+    document.querySelectorAll('li[id^="task-"] .stc-fx-bookmark-btn').forEach(function (btn) {
+      btn.remove();
+    });
+    document.querySelectorAll('section[id^="cat-"]').forEach(function (section) {
+      var id = section.id.replace(/^cat-/, "");
+      var cat = CATS.filter(function (c) { return c.id === id; })[0];
+      if (!cat) return;
+      var path = "cat:" + id;
+      var existing = section.querySelector(".stc-fx-bookmark-btn");
       if (existing) {
-        bookmarkBtnState(existing, isBookmarked(meta.path));
+        bookmarkBtnState(existing, isBookmarked(path));
         return;
       }
-      var actions = li.children[1];
-      if (!actions) return;
+      var stats = section.querySelector(".stc-cat-stats");
+      if (!stats) return;
+      var meta = {
+        key: path,
+        path: path,
+        name: (CAT_ICONS[id] ? CAT_ICONS[id] + " " : "") + cat.title,
+        cat: "Dashboard card",
+        at: Date.now()
+      };
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "stc-fx-bookmark-btn";
-      btn.setAttribute("data-bm-path", meta.path);
+      btn.setAttribute("data-bm-path", path);
       btn.textContent = "🔖";
-      bookmarkBtnState(btn, isBookmarked(meta.path));
-      btn.addEventListener("click", function () { toggleBookmark(meta); });
-      actions.insertBefore(btn, actions.firstChild);
+      bookmarkBtnState(btn, isBookmarked(path));
+      btn.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        toggleBookmark(meta);
+      });
+      stats.insertBefore(btn, stats.lastElementChild);
     });
-    if (metaChanged) {
-      var user = currentUser();
-      if (user) storeLocalBookmarks(user, bookmarks, bookmarksAt);
-      panelSig = "";
-    }
-  }
-  /* 🔖 pill inside the assignment viewer (top-right, clear of the
-     floating Download button at bottom-right). The assignment is
-     identified by the #assignment= hash the viewer was opened with. */
-  function renderViewerBookmark(user) {
-    var existing = document.getElementById("stc-fx-viewer-bookmark");
-    var hash = "";
-    try { hash = window.location.hash.replace(/^#\/?/, ""); } catch (e) {}
-    var viewerOpen = !!document.querySelector(".stc-assign-download-btn");
-    if (!user || !viewerOpen || hash.indexOf("assignment=") !== 0) {
-      if (existing) existing.remove();
-      return;
-    }
-    var path = "";
-    try { path = decodeURIComponent(hash.slice(11)); } catch (e) { path = hash.slice(11); }
-    if (!path) {
-      if (existing) existing.remove();
-      return;
-    }
-    if (existing && existing.getAttribute("data-bm-path") === path) {
-      refreshBookmarkButtons();
-      return;
-    }
-    if (existing) existing.remove();
-    var saved = bookmarks.filter(function (b) { return b.path === path; })[0];
-    var meta = saved || {
-      key: "",
-      path: path,
-      name: path.split("/").pop().replace(/\.html?$/i, "").replace(/[-_]+/g, " "),
-      cat: "Assignment",
-      at: Date.now()
-    };
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.id = "stc-fx-viewer-bookmark";
-    btn.className = "stc-fx-viewer-bookmark";
-    btn.setAttribute("data-bm-path", path);
-    btn.addEventListener("click", function () { toggleBookmark(meta); });
-    document.body.appendChild(btn);
-    refreshBookmarkButtons();
   }
 
   /* ---------- topper of the week ---------- */
@@ -39901,7 +39889,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     if (!bookmarks.length) {
       return head +
         "<p class=\"stc-fx-dim\" style=\"margin:0\">No bookmarks yet. Tap the <b>🔖</b> button on any " +
-        "assignment — or inside an open assignment — to save it here, then open it again in one click.</p>" +
+        "dashboard card — HTML, CSS, Website Projects and the rest — to save it here, then jump back to it in one click.</p>" +
         (bookmarkStatus ? "<p class=\"stc-fx-status\">" + esc(bookmarkStatus) + "</p>" : "") +
         "</div>";
     }
@@ -39924,6 +39912,104 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       "</div>" +
       (bookmarkStatus ? "<p class=\"stc-fx-status\">" + esc(bookmarkStatus) + "</p>" : "") +
       "</div>";
+  }
+
+  /* ---------- roadmap tabs: icons + fast voice ---------- */
+  var RM_TAB_ICONS = {
+    html: '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/><line x1="13.5" y1="4" x2="10.5" y2="20"/>',
+    css: '<circle cx="12" cy="12" r="9"/><circle cx="8.6" cy="10" r="1.15" fill="currentColor" stroke="none"/><circle cx="12" cy="7.6" r="1.15" fill="currentColor" stroke="none"/><circle cx="15.4" cy="10" r="1.15" fill="currentColor" stroke="none"/><circle cx="9.2" cy="15" r="1.15" fill="currentColor" stroke="none"/>',
+    js: '<polygon points="13 2 4.5 13.5 11 13.5 10 22 19.5 10 13 10 13 2"/>',
+    php: '<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><line x1="7" y1="7.5" x2="7.01" y2="7.5"/><line x1="7" y1="16.5" x2="7.01" y2="16.5"/>',
+    projects: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+    progressive: '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
+    order: '<line x1="9" y1="6" x2="21" y2="6"/><line x1="9" y1="12" x2="21" y2="12"/><line x1="9" y1="18" x2="21" y2="18"/><line x1="4" y1="6" x2="4.01" y2="6"/><line x1="4" y1="12" x2="4.01" y2="12"/><line x1="4" y1="18" x2="4.01" y2="18"/>'
+  };
+  function roadmapTabInfo(btn) {
+    var label = (btn.textContent || "").replace(/[🚀🔒]/g, "").replace(/\s+/g, " ").trim();
+    if (/^HTML/.test(label)) return { key: "html", spoken: "HTML" };
+    if (/^CSS/.test(label)) return { key: "css", spoken: "CSS" };
+    if (/^JavaScript/.test(label)) return { key: "js", spoken: "JavaScript" };
+    if (/^PHP/.test(label)) return { key: "php", spoken: "PHP" };
+    if (/^Projects/.test(label)) return { key: "projects", spoken: "Projects" };
+    if (/Progressive/.test(label)) return { key: "progressive", spoken: "Progressive Pathway" };
+    if (/Learning Order/.test(label)) return { key: "order", spoken: "Learning Order" };
+    return { key: "", spoken: label };
+  }
+  var roadmapVoiceToken = 0;
+  function speakRoadmapTab(btn) {
+    if (!btn || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+    var info = roadmapTabInfo(btn);
+    if (!info.spoken) return;
+    var text = info.spoken +
+      (btn.getAttribute("aria-disabled") === "true" ? ", locked" : "");
+    var token = ++roadmapVoiceToken;
+    var speak = function () {
+      if (token !== roadmapVoiceToken) return;
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      u.rate = 1.25; /* fast voice */
+      u.pitch = 1;
+      try {
+        var voices = window.speechSynthesis.getVoices() || [];
+        var voice = voices.filter(function (v) { return /^en([-_]|$)/i.test(v.lang || ""); })[0];
+        if (voice) u.voice = voice;
+      } catch (e) {}
+      window.speechSynthesis.speak(u);
+    };
+    /* Stop the previous tab name at once so fast tab-to-tab taps
+       never queue up; Chrome can swallow a speak() issued in the
+       same tick as cancel(), so give it a breath only then. */
+    if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+      window.speechSynthesis.cancel();
+      window.setTimeout(speak, 50);
+    } else {
+      speak();
+    }
+  }
+  var roadmapOpen = false;
+  var userInteracted = false;
+  ["pointerdown", "keydown"].forEach(function (type) {
+    document.addEventListener(type, function () { userInteracted = true; }, { once: true, passive: true });
+  });
+  document.addEventListener("click", function (event) {
+    var btn = event.target && event.target.closest
+      ? event.target.closest(".rm-tabs .rm-tab-btn")
+      : null;
+    if (btn) speakRoadmapTab(btn);
+  });
+  function renderRoadmapTabs() {
+    var tabs = document.querySelector(".rm-tabs");
+    if (!tabs) {
+      roadmapOpen = false;
+      return;
+    }
+    tabs.querySelectorAll(".rm-tab-btn").forEach(function (btn) {
+      /* The 🚀 in the Progressive label is replaced by its icon. */
+      btn.childNodes.forEach(function (node) {
+        if (node.nodeType === 3 && node.textContent.indexOf("🚀") !== -1) {
+          node.textContent = node.textContent.replace(/🚀\s*/, "");
+        }
+      });
+      if (btn.querySelector(".stc-rm-tab-icon")) return;
+      var info = roadmapTabInfo(btn);
+      if (!info.key || !RM_TAB_ICONS[info.key]) return;
+      var icon = document.createElement("span");
+      icon.className = "stc-rm-tab-icon";
+      icon.setAttribute("aria-hidden", "true");
+      icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+        RM_TAB_ICONS[info.key] + "</svg>";
+      btn.insertBefore(icon, btn.firstChild);
+    });
+    if (!roadmapOpen) {
+      roadmapOpen = true;
+      /* Entering the roadmap lands on a tab (HTML first) — speak it,
+         but only after a real tap/keypress so a page reload never
+         talks by itself. */
+      if (userInteracted) {
+        speakRoadmapTab(tabs.querySelector('.rm-tab-btn[aria-selected="true"]'));
+      }
+    }
   }
 
   var scheduled = false;
