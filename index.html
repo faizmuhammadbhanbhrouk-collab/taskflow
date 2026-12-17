@@ -37142,13 +37142,12 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
 </script>
 <script>
 /* STC Developers — Leaderboard, Category Certificates, Daily Streak,
-   Student Profile Photo, Dashboard Card Bookmarks (the 🔖 lives only
-   on each dashboard category card — not on assignment/project rows
-   and not inside an open assignment), Topper of the Week
+   Student Profile Photo, Assignment Bookmarks (the 🔖 lives on
+   every assignment/project row — not on the category cards, and
+   not inside an assignment/project opened in a new tab), Topper of the Week
    (auto award certificate for the most assignments done in 7 days),
    Roadmap tabs (dark glass pill bar with a glowing ring on the
-   active tab, and a fast voice that speaks the tab name — "HTML",
-   "CSS", … — whenever a student goes to a tab),
+   active tab — no voice when a student goes to a tab),
    Offline Mode (files auto-save in the background for offline use — no card on
    the dashboard; the Online/Offline pill sits in the header next to
    the Logout button, plus an offline banner + sync on reconnect),
@@ -38306,8 +38305,9 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     "div[role=\"dialog\"][aria-label=\"Student profile\"] input,div[role=\"dialog\"][aria-label=\"Student profile\"] button{max-width:100%;box-sizing:border-box}",
     "@media(max-width:480px){div[role=\"dialog\"][aria-label=\"Student profile\"]{padding:8px}div[role=\"dialog\"][aria-label=\"Student profile\"]>div{max-height:calc(100dvh - 16px);padding:18px 16px;border-radius:18px}}",
     "@media(max-height:560px){div[role=\"dialog\"][aria-label=\"Student profile\"]{align-items:flex-start}}",
-    /* 🔖 on each dashboard category card header (in its stats row,
-       before the chevron) — nowhere else. */
+    /* 🔖 on every assignment/project row (first in its action row,
+       before download/Hint/Done) — not on the category cards, and
+       not inside an assignment opened in a new tab. */
     ".stc-fx-bookmark-btn{flex-shrink:0;width:36px;height:36px;margin-left:2px;border:1px solid var(--border);border-radius:50%;background:var(--surface-alt);font-size:1rem;line-height:1;cursor:pointer;opacity:.45;filter:grayscale(1);transition:opacity .18s,filter .18s,border-color .18s,transform .18s}",
     ".stc-fx-bookmark-btn:hover{opacity:1;filter:none;transform:translateY(-1px)}",
     ".stc-fx-bookmark-btn.on{opacity:1;filter:none;border-color:rgba(245,158,11,.75);background:rgba(245,158,11,.2);box-shadow:0 0 12px rgba(245,158,11,.35)}",
@@ -38370,10 +38370,14 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     renderNetStatus();
     renderOfflineBanner();
     renderRoadmapTabs();
-    /* The bookmark pill inside an open assignment is gone — 🔖 now
-       lives only on the dashboard category cards. */
+    /* No bookmark inside an open assignment/project (the new tab),
+       and none on the category card headers — 🔖 lives on the
+       assignment/project rows only. */
     var staleViewerBookmark = document.getElementById("stc-fx-viewer-bookmark");
     if (staleViewerBookmark) staleViewerBookmark.remove();
+    document.querySelectorAll(".stc-cat-stats .stc-fx-bookmark-btn").forEach(function (btn) {
+      btn.remove();
+    });
     refreshSettings(false);
     var user = currentUser();
     /* Header + profile-modal photo on EVERY view, not just the
@@ -38439,7 +38443,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     renderStudentExtras(anchor, cats);
     loadBookmarks(user, false);
     fetchTopper(false);
-    renderCardBookmarks();
+    renderRowBookmarks();
     maybeTopperCongrats(pUser);
     var unlocked = cats.filter(function (c) { return c.complete; });
     var next = cats.filter(function (c) { return !c.complete; })
@@ -39004,10 +39008,10 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
      stays on the device so it shows instantly and offline; removing
      the photo writes an empty tombstone (the table has no delete
      policy for the publishable key).
-     Bookmarks: the 🔖 button on every dashboard category card
-     (only there — not on assignment/project rows, not inside an
-     open assignment) saves that card to the student's Bookmarks
-     card; Open jumps back to the card. Bookmarks sync in a
+     Bookmarks: the 🔖 button on every assignment/project row
+     (not on the category cards, and not inside an assignment or
+     project opened in a new tab) saves it to the student's
+     Bookmarks card; Open opens it in a new tab. Bookmarks sync in a
      per-student settings row (__stc_bookmarks_<username>__) with
      last-write-wins, and also live on the device for offline use.
      Topper of the Week: calculated automatically from the same
@@ -39555,8 +39559,8 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     refreshBookmarkButtons();
   }
   function openBookmark(path) {
-    /* Dashboard card bookmark: jump to that category card on this
-       page, opening it first if it is closed. */
+    /* Bookmarks saved while 🔖 sat on the category cards still
+       jump back to that card, opening it first if it is closed. */
     if (path.indexOf("cat:") === 0) {
       var section = document.getElementById("cat-" + path.slice(4));
       if (!section) return;
@@ -39573,8 +39577,8 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       }, 60);
       return;
     }
-    /* Bookmarks saved before this change point at an assignment
-       file — they still open exactly as before. */
+    /* Assignment/project bookmark: open it in a new tab, exactly
+       like tapping its row. No bookmark shows inside that tab. */
     var href = "#assignment=" + encodeURIComponent(path);
     var w = null;
     try { w = window.open(href, "_blank"); } catch (e) {}
@@ -39584,7 +39588,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     }
   }
   function bookmarkBtnState(btn, on) {
-    var label = on ? "Remove bookmark" : "Bookmark this dashboard card";
+    var label = on ? "Remove bookmark" : "Bookmark this assignment";
     if (btn.classList.contains("on") !== on) btn.classList.toggle("on", on);
     if (btn.getAttribute("aria-pressed") !== String(on)) btn.setAttribute("aria-pressed", String(on));
     if (btn.getAttribute("title") !== label) btn.setAttribute("title", label);
@@ -39595,35 +39599,40 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       bookmarkBtnState(btn, isBookmarked(btn.getAttribute("data-bm-path")));
     });
   }
-  /* 🔖 toggle on every dashboard category card (HTML, CSS, Website
-     Projects, …), in the card header's stats row before the
-     chevron. Assignment/project rows and the assignment viewer no
-     longer carry a bookmark button. The button sits inside the
-     header button's stats span, so its click stops there and never
-     opens/closes the category. */
-  function renderCardBookmarks() {
-    document.querySelectorAll('li[id^="task-"] .stc-fx-bookmark-btn').forEach(function (btn) {
+  /* 🔖 toggle on every assignment/project row, first in the row's
+     action group (before download / Hint / Done) — as it was
+     before. No bookmark on the category card headers, and none
+     inside an assignment/project opened in a new tab (the viewer
+     never gets one; renderPanel also strips any stale pill).
+     The row's path and name come from its own link button, the
+     category from the section the row sits in. */
+  function renderRowBookmarks() {
+    document.querySelectorAll(".stc-cat-stats .stc-fx-bookmark-btn").forEach(function (btn) {
       btn.remove();
     });
-    document.querySelectorAll('section[id^="cat-"]').forEach(function (section) {
-      var id = section.id.replace(/^cat-/, "");
-      var cat = CATS.filter(function (c) { return c.id === id; })[0];
-      if (!cat) return;
-      var path = "cat:" + id;
-      var existing = section.querySelector(".stc-fx-bookmark-btn");
+    document.querySelectorAll('li[id^="task-"]').forEach(function (li) {
+      var link = li.querySelector(".task-link");
+      if (!link) return;
+      var title = link.getAttribute("title") || "";
+      var path = title.replace(/^Open assignment file in a new tab:\s*/, "");
+      if (!path || path === title) return;
+      var existing = li.querySelector(".stc-fx-bookmark-btn");
       if (existing) {
         bookmarkBtnState(existing, isBookmarked(path));
         return;
       }
-      var stats = section.querySelector(".stc-cat-stats");
-      if (!stats) return;
-      var meta = {
-        key: path,
-        path: path,
-        name: (CAT_ICONS[id] ? CAT_ICONS[id] + " " : "") + cat.title,
-        cat: "Dashboard card",
-        at: Date.now()
-      };
+      var actions = li.querySelector(":scope > span:last-child");
+      if (!actions) return;
+      var nameEl = link.querySelector("span");
+      var name = nameEl ? nameEl.textContent.replace(/\s+/g, " ").trim() : "";
+      if (!name) {
+        name = (link.getAttribute("aria-label") || path)
+          .replace(/^Open assignment file in a new tab:\s*/, "");
+      }
+      var section = li.closest('section[id^="cat-"]');
+      var catId = section ? section.id.replace(/^cat-/, "") : "";
+      var cat = CATS.filter(function (c) { return c.id === catId; })[0];
+      var key = li.id.replace(/^task-/, "");
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "stc-fx-bookmark-btn";
@@ -39633,9 +39642,15 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       btn.addEventListener("click", function (event) {
         event.preventDefault();
         event.stopPropagation();
-        toggleBookmark(meta);
+        toggleBookmark({
+          key: key,
+          path: path,
+          name: name,
+          cat: cat ? cat.title : "Assignment",
+          at: Date.now()
+        });
       });
-      stats.insertBefore(btn, stats.lastElementChild);
+      actions.insertBefore(btn, actions.firstChild);
     });
   }
 
@@ -39889,7 +39904,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     if (!bookmarks.length) {
       return head +
         "<p class=\"stc-fx-dim\" style=\"margin:0\">No bookmarks yet. Tap the <b>🔖</b> button on any " +
-        "dashboard card — HTML, CSS, Website Projects and the rest — to save it here, then jump back to it in one click.</p>" +
+        "assignment or project to save it here, then open it again in one click.</p>" +
         (bookmarkStatus ? "<p class=\"stc-fx-status\">" + esc(bookmarkStatus) + "</p>" : "") +
         "</div>";
     }
@@ -39914,7 +39929,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       "</div>";
   }
 
-  /* ---------- roadmap tabs: icons + fast voice ---------- */
+  /* ---------- roadmap tabs: icons only (no voice) ---------- */
   var RM_TAB_ICONS = {
     html: '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/><line x1="13.5" y1="4" x2="10.5" y2="20"/>',
     css: '<circle cx="12" cy="12" r="9"/><circle cx="8.6" cy="10" r="1.15" fill="currentColor" stroke="none"/><circle cx="12" cy="7.6" r="1.15" fill="currentColor" stroke="none"/><circle cx="15.4" cy="10" r="1.15" fill="currentColor" stroke="none"/><circle cx="9.2" cy="15" r="1.15" fill="currentColor" stroke="none"/>',
@@ -39926,63 +39941,18 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
   };
   function roadmapTabInfo(btn) {
     var label = (btn.textContent || "").replace(/[🚀🔒]/g, "").replace(/\s+/g, " ").trim();
-    if (/^HTML/.test(label)) return { key: "html", spoken: "HTML" };
-    if (/^CSS/.test(label)) return { key: "css", spoken: "CSS" };
-    if (/^JavaScript/.test(label)) return { key: "js", spoken: "JavaScript" };
-    if (/^PHP/.test(label)) return { key: "php", spoken: "PHP" };
-    if (/^Projects/.test(label)) return { key: "projects", spoken: "Projects" };
-    if (/Progressive/.test(label)) return { key: "progressive", spoken: "Progressive Pathway" };
-    if (/Learning Order/.test(label)) return { key: "order", spoken: "Learning Order" };
-    return { key: "", spoken: label };
+    if (/^HTML/.test(label)) return { key: "html" };
+    if (/^CSS/.test(label)) return { key: "css" };
+    if (/^JavaScript/.test(label)) return { key: "js" };
+    if (/^PHP/.test(label)) return { key: "php" };
+    if (/^Projects/.test(label)) return { key: "projects" };
+    if (/Progressive/.test(label)) return { key: "progressive" };
+    if (/Learning Order/.test(label)) return { key: "order" };
+    return { key: "" };
   }
-  var roadmapVoiceToken = 0;
-  function speakRoadmapTab(btn) {
-    if (!btn || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
-    var info = roadmapTabInfo(btn);
-    if (!info.spoken) return;
-    var text = info.spoken +
-      (btn.getAttribute("aria-disabled") === "true" ? ", locked" : "");
-    var token = ++roadmapVoiceToken;
-    var speak = function () {
-      if (token !== roadmapVoiceToken) return;
-      var u = new SpeechSynthesisUtterance(text);
-      u.lang = "en-US";
-      u.rate = 1.25; /* fast voice */
-      u.pitch = 1;
-      try {
-        var voices = window.speechSynthesis.getVoices() || [];
-        var voice = voices.filter(function (v) { return /^en([-_]|$)/i.test(v.lang || ""); })[0];
-        if (voice) u.voice = voice;
-      } catch (e) {}
-      window.speechSynthesis.speak(u);
-    };
-    /* Stop the previous tab name at once so fast tab-to-tab taps
-       never queue up; Chrome can swallow a speak() issued in the
-       same tick as cancel(), so give it a breath only then. */
-    if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
-      window.speechSynthesis.cancel();
-      window.setTimeout(speak, 50);
-    } else {
-      speak();
-    }
-  }
-  var roadmapOpen = false;
-  var userInteracted = false;
-  ["pointerdown", "keydown"].forEach(function (type) {
-    document.addEventListener(type, function () { userInteracted = true; }, { once: true, passive: true });
-  });
-  document.addEventListener("click", function (event) {
-    var btn = event.target && event.target.closest
-      ? event.target.closest(".rm-tabs .rm-tab-btn")
-      : null;
-    if (btn) speakRoadmapTab(btn);
-  });
   function renderRoadmapTabs() {
     var tabs = document.querySelector(".rm-tabs");
-    if (!tabs) {
-      roadmapOpen = false;
-      return;
-    }
+    if (!tabs) return;
     tabs.querySelectorAll(".rm-tab-btn").forEach(function (btn) {
       /* The 🚀 in the Progressive label is replaced by its icon. */
       btn.childNodes.forEach(function (node) {
@@ -40001,15 +39971,6 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
         RM_TAB_ICONS[info.key] + "</svg>";
       btn.insertBefore(icon, btn.firstChild);
     });
-    if (!roadmapOpen) {
-      roadmapOpen = true;
-      /* Entering the roadmap lands on a tab (HTML first) — speak it,
-         but only after a real tap/keypress so a page reload never
-         talks by itself. */
-      if (userInteracted) {
-        speakRoadmapTab(tabs.querySelector('.rm-tab-btn[aria-selected="true"]'));
-      }
-    }
   }
 
   var scheduled = false;
