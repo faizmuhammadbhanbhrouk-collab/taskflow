@@ -5,6 +5,285 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <script>(function(){var t="dark";try{if(window.localStorage.getItem("stc-developers-theme-v2")==="light")t="light";}catch(e){}document.documentElement.dataset.theme=t;var c="blue";try{var sc=window.localStorage.getItem("stc-developers-color-v1");if(["purple","green","orange","pink","red"].indexOf(sc)>-1)c=sc;}catch(e){}document.documentElement.dataset.color=c;document.documentElement.style.colorScheme=t;var m=document.querySelector('meta[name="color-scheme"]');if(m)m.setAttribute("content",t);})();window.__stcBase=/\/(?:admin|advance-off|advance)\/$/.test(window.location.pathname)?"../":"";</script>
+    <script>
+      /* Personal / Not Personal device choice.
+         Jab user logged out ho aur STC khole, login se pehle do boxes
+         aate hain: "Personal Device" ya "Not Personal".
+         - Personal: login localStorage mein rehta hai (pehle jaisa) —
+           browser ya STC band kar ke dobara kholo to seedha dashboard.
+         - Not Personal: login sirf is tab ki sessionStorage mein
+           rehta hai — tab ya browser band karte hi auto logout.
+           Refresh par login barqarar rehta hai.
+         App ke chaar session keys (username, login-username,
+         session-id, admin-session) Not Personal mode mein
+         sessionStorage ki taraf redirect ho jate hain, is liye
+         bundle aur baaki features bina change ke kaam karte hain.
+         Progress, theme, device lock waghera dono modes mein waisay
+         hi rehte hain. Logout ke baad ye screen phir aati hai taake
+         agla user apna option khud chune. */
+      (function () {
+        var MODE_KEY = "stc-developers-device-mode-v1";
+        var SESSION_KEYS = [
+          "stc-developers-username",
+          "stc-developers-login-username",
+          "stc-developers-session-id",
+          "stc-developers-admin-session"
+        ];
+        function store(name) {
+          try { return window[name] || null; } catch (e) { return null; }
+        }
+        var L = store("localStorage");
+        var S = store("sessionStorage");
+        var proto = window.Storage ? Storage.prototype : null;
+        var oGet = proto && proto.getItem;
+        var oSet = proto && proto.setItem;
+        var oRem = proto && proto.removeItem;
+        function rawGet(st, k) {
+          try { return st && oGet ? oGet.call(st, k) : null; }
+          catch (e) { return null; }
+        }
+        function rawSet(st, k, v) {
+          try { if (st && oSet) oSet.call(st, k, v); } catch (e) {}
+        }
+        function rawRem(st, k) {
+          try { if (st && oRem) oRem.call(st, k); } catch (e) {}
+        }
+        /* sessionStorage sach mein likhi ja sakti hai ya nahi
+           (kuch browsers private mode mein rok dete hain) */
+        var tabStoreOk = false;
+        if (S) {
+          rawSet(S, "__stc_probe__", "1");
+          tabStoreOk = rawGet(S, "__stc_probe__") === "1";
+          rawRem(S, "__stc_probe__");
+        }
+
+        var mode = rawGet(L, MODE_KEY);
+        if (mode !== "personal" && mode !== "shared") {
+          /* Purane users jo pehle se logged in hain: un ka login
+             Personal samjho, unhein achanak logout mat karo. */
+          mode = rawGet(L, SESSION_KEYS[0]) ? "personal" : null;
+          if (mode) rawSet(L, MODE_KEY, mode);
+        }
+        if (mode === "shared" && !tabStoreOk) mode = null;
+        /* Jo store is mode mein use nahi hota, wahan pari purani
+           session kabhi khud-ba-khud wapas nahi aani chahiye. */
+        var stale = mode === "shared" ? L : S;
+        SESSION_KEYS.forEach(function (k) { rawRem(stale, k); });
+        window.__stcDeviceMode = mode;
+
+        function activeSession() {
+          if (mode === "personal") return !!rawGet(L, SESSION_KEYS[0]);
+          if (mode === "shared") return !!rawGet(S, SESSION_KEYS[0]);
+          return false;
+        }
+
+        /* Not Personal mode mein session keys sessionStorage mein
+           jayen — tab band, session khatam, auto logout. */
+        if (L && S && proto) {
+          function redirect(st, k) {
+            return st === L &&
+              window.__stcDeviceMode === "shared" &&
+              SESSION_KEYS.indexOf(k) > -1;
+          }
+          proto.getItem = function (k) {
+            return redirect(this, k) ? oGet.call(S, k)
+              : oGet.apply(this, arguments);
+          };
+          proto.setItem = function (k, v) {
+            if (redirect(this, k)) { oSet.call(S, k, v); return; }
+            oSet.apply(this, arguments);
+          };
+          proto.removeItem = function (k) {
+            if (redirect(this, k)) { oRem.call(S, k); return; }
+            oRem.apply(this, arguments);
+          };
+        }
+
+        var css = [
+          "html[data-stc-device-choice] #root{visibility:hidden}",
+          ".stc-dev-overlay{position:fixed;inset:0;z-index:2147483000;overflow-y:auto;background:var(--bg,#0b1220);color:var(--text,#f1f5f9);font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;opacity:0;transition:opacity .28s ease}",
+          ".stc-dev-overlay::before{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(640px 420px at 18% -6%,color-mix(in srgb,var(--accent,#38bdf8) 22%,transparent),transparent 70%),radial-gradient(640px 420px at 86% 108%,color-mix(in srgb,var(--accent-violet,#a78bfa) 18%,transparent),transparent 70%)}",
+          ".stc-dev-overlay.stc-dev-in{opacity:1}",
+          ".stc-dev-overlay.stc-dev-leaving{opacity:0;pointer-events:none}",
+          ".stc-dev-inner{position:relative;max-width:900px;min-height:100%;margin:0 auto;padding:34px 20px calc(34px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));display:flex;flex-direction:column;justify-content:center;box-sizing:border-box;transform:translateY(14px);transition:transform .34s cubic-bezier(.22,.61,.36,1)}",
+          ".stc-dev-overlay.stc-dev-in .stc-dev-inner{transform:none}",
+          ".stc-dev-overlay.stc-dev-leaving .stc-dev-inner{transform:translateY(-10px) scale(.988)}",
+          ".stc-dev-head{text-align:center;margin-bottom:26px}",
+          ".stc-dev-logo{display:block;margin:0 auto;width:58px;height:58px;border-radius:15px;background:#fff;object-fit:contain;padding:3px;box-sizing:border-box;box-shadow:0 10px 28px rgba(0,0,0,.35)}",
+          ".stc-dev-brand{margin-top:12px;font-size:12px;font-weight:800;letter-spacing:.22em;color:var(--accent,#38bdf8)}",
+          ".stc-dev-title{margin:8px 0 0;font-size:clamp(25px,4.6vw,36px);line-height:1.15;font-weight:850;letter-spacing:-.01em}",
+          ".stc-dev-sub{margin:12px auto 0;max-width:620px;font-size:15.5px;line-height:1.6;color:var(--dim,#a9bcd3)}",
+          ".stc-dev-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:stretch}",
+          "@media (max-width:680px){.stc-dev-grid{grid-template-columns:1fr}.stc-dev-inner{justify-content:flex-start;padding-top:26px}}",
+          ".stc-dev-card{position:relative;display:flex;flex-direction:column;text-align:left;width:100%;box-sizing:border-box;padding:24px 24px 22px;border-radius:20px;border:1.5px solid var(--border,#2e405c);background:color-mix(in srgb,var(--surface,#111c2e) 92%,transparent);color:inherit;font:inherit;cursor:pointer;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease,background .18s ease;-webkit-tap-highlight-color:transparent}",
+          ".stc-dev-card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--accent,#38bdf8) 65%,var(--border,#2e405c));box-shadow:0 18px 40px rgba(0,0,0,.32)}",
+          ".stc-dev-card:active{transform:translateY(-1px) scale(.995)}",
+          ".stc-dev-card:focus-visible{outline:3px solid color-mix(in srgb,var(--accent,#38bdf8) 60%,transparent);outline-offset:3px}",
+          ".stc-dev-card.stc-dev-main{border-color:color-mix(in srgb,var(--accent,#38bdf8) 55%,var(--border,#2e405c));background:linear-gradient(160deg,color-mix(in srgb,var(--accent,#38bdf8) 13%,var(--surface,#111c2e)),var(--surface,#111c2e) 58%)}",
+          ".stc-dev-card.stc-dev-picked{border-color:var(--accent,#38bdf8);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent,#38bdf8) 45%,transparent),0 18px 40px rgba(0,0,0,.32)}",
+          ".stc-dev-card[disabled]{opacity:.55;cursor:not-allowed;transform:none}",
+          ".stc-dev-badge{align-self:flex-start;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:5px 10px;border-radius:999px;background:var(--surface-alt,#1a2942);color:var(--dim,#a9bcd3);border:1px solid var(--border,#2e405c)}",
+          ".stc-dev-main .stc-dev-badge{background:var(--accent,#38bdf8);border-color:transparent;color:var(--on-accent,#06283d)}",
+          ".stc-dev-icon{margin-top:18px;width:54px;height:54px;border-radius:15px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--accent,#38bdf8) 16%,var(--surface-alt,#1a2942));color:var(--accent,#38bdf8)}",
+          ".stc-dev-icon svg{width:28px;height:28px}",
+          ".stc-dev-card h2{margin:16px 0 0;font-size:22px;font-weight:820;line-height:1.2}",
+          ".stc-dev-tag{margin:6px 0 0;font-size:14.5px;line-height:1.5;color:var(--dim,#a9bcd3)}",
+          ".stc-dev-list{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-direction:column;gap:11px}",
+          ".stc-dev-list li{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.55}",
+          ".stc-dev-list svg{flex:0 0 auto;width:18px;height:18px;margin-top:2px;color:var(--accent,#38bdf8)}",
+          ".stc-dev-cta{margin-top:auto;padding-top:22px;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;color:var(--accent,#38bdf8)}",
+          ".stc-dev-cta svg{width:18px;height:18px;transition:transform .18s ease}",
+          ".stc-dev-card:hover .stc-dev-cta svg{transform:translateX(3px)}",
+          ".stc-dev-note{margin:24px auto 0;max-width:640px;text-align:center;font-size:13.5px;line-height:1.65;color:var(--dim,#a9bcd3)}",
+          "@media (prefers-reduced-motion:reduce){.stc-dev-overlay,.stc-dev-inner,.stc-dev-card,.stc-dev-cta svg{transition:none}.stc-dev-inner{transform:none}.stc-dev-card:hover{transform:none}}"
+        ].join("\n");
+        var styleEl = document.createElement("style");
+        styleEl.textContent = css;
+        (document.head || document.documentElement).appendChild(styleEl);
+
+        /* Logged out hai to login screen flash na ho — pehle choice
+           screen aayegi. Safety: kuch bhi ho, portal chhupa na rahe. */
+        if (!activeSession()) {
+          document.documentElement.setAttribute("data-stc-device-choice", "1");
+          setTimeout(function () {
+            document.documentElement.removeAttribute("data-stc-device-choice");
+          }, 6000);
+        }
+
+        var ICON_PHONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M12 18h.01"/></svg>';
+        var ICON_USERS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
+        var ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+        var ICON_SHIELD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><path d="m9 11.5 2 2 4-4.5"/></svg>';
+        var ICON_ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>';
+
+        var overlay = null;
+        var picked = false;
+        var prevOverflow = "";
+
+        function reducedMotion() {
+          try {
+            return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          } catch (e) { return false; }
+        }
+
+        function pick(next, card) {
+          if (picked) return;
+          picked = true;
+          mode = next;
+          window.__stcDeviceMode = next;
+          rawSet(L, MODE_KEY, next);
+          /* Saaf slate: purani session dono stores se hata do, taake
+             login hamesha fresh username/password se ho. */
+          SESSION_KEYS.forEach(function (k) { rawRem(L, k); rawRem(S, k); });
+          if (card) card.classList.add("stc-dev-picked");
+          var wait = reducedMotion() ? 0 : 230;
+          setTimeout(function () {
+            if (overlay) overlay.classList.add("stc-dev-leaving");
+            setTimeout(function () {
+              if (overlay && overlay.parentNode) {
+                overlay.parentNode.removeChild(overlay);
+              }
+              overlay = null;
+              document.body.style.overflow = prevOverflow;
+              var input = document.getElementById("login-username");
+              if (input) { try { input.focus(); } catch (e) {} }
+            }, reducedMotion() ? 0 : 290);
+          }, wait);
+        }
+
+        function show() {
+          if (overlay || !document.body) return;
+          var base = window.__stcBase || "";
+          overlay = document.createElement("div");
+          overlay.className = "stc-dev-overlay";
+          overlay.setAttribute("role", "dialog");
+          overlay.setAttribute("aria-modal", "true");
+          overlay.setAttribute("aria-labelledby", "stc-dev-title");
+          overlay.innerHTML =
+            '<div class="stc-dev-inner">' +
+              '<div class="stc-dev-head">' +
+                '<img class="stc-dev-logo" src="' + base + 'assets/logo.png" alt="" />' +
+                '<div class="stc-dev-brand">STC DEVELOPERS</div>' +
+                '<h1 class="stc-dev-title" id="stc-dev-title">Ye device personal hai ya shared?</h1>' +
+                '<p class="stc-dev-sub">Login se pehle ek option chuno. Isi se decide hoga ke browser band karne par tum <strong>logged in raho ge</strong> ya <strong>auto logout</strong> ho jayega.</p>' +
+              '</div>' +
+              '<div class="stc-dev-grid">' +
+                '<button type="button" class="stc-dev-card stc-dev-main" data-stc-device="personal">' +
+                  '<span class="stc-dev-badge">Apne device ke liye</span>' +
+                  '<span class="stc-dev-icon">' + ICON_PHONE + '</span>' +
+                  '<h2>Personal Device</h2>' +
+                  '<p class="stc-dev-tag">Ye mera apna mobile / PC hai, sirf mein use karta hoon.</p>' +
+                  '<ul class="stc-dev-list">' +
+                    '<li>' + ICON_CHECK + '<span><strong>Login yaad rahega</strong> — browser ya STC band kar ke dobara kholo ge to seedha dashboard khulega.</span></li>' +
+                    '<li>' + ICON_CHECK + '<span>Har dafa username aur password nahi likhna parega.</span></li>' +
+                    '<li>' + ICON_CHECK + '<span>Sirf tab chuno jab device sirf tum use karte ho.</span></li>' +
+                  '</ul>' +
+                  '<span class="stc-dev-cta">Personal hai — login yaad rakho ' + ICON_ARROW + '</span>' +
+                '</button>' +
+                '<button type="button" class="stc-dev-card" data-stc-device="shared"' +
+                  (tabStoreOk ? '' : ' disabled') + '>' +
+                  '<span class="stc-dev-badge">Shared device ke liye</span>' +
+                  '<span class="stc-dev-icon">' + ICON_USERS + '</span>' +
+                  '<h2>Not Personal</h2>' +
+                  '<p class="stc-dev-tag">Ye academy, dost ya kisi aur ka device hai.</p>' +
+                  '<ul class="stc-dev-list">' +
+                    '<li>' + ICON_CHECK + '<span><strong>Tab ya browser band karte hi auto logout</strong> ho jayega.</span></li>' +
+                    '<li>' + ICON_CHECK + '<span>Dobara kholne par pehle ye option aayega, phir login karna parega.</span></li>' +
+                    '<li>' + ICON_SHIELD + '<span>Tumhara account mehfooz rahega — koi aur tumhare dashboard mein nahi ja sakega.</span></li>' +
+                    (tabStoreOk ? '' :
+                      '<li>' + ICON_CHECK + '<span>Is browser mein ye option kaam nahi karega, Personal chuno.</span></li>') +
+                  '</ul>' +
+                  '<span class="stc-dev-cta">Personal nahi hai — auto logout karo ' + ICON_ARROW + '</span>' +
+                '</button>' +
+              '</div>' +
+              '<p class="stc-dev-note">Ghalat option chun liya? Logout kar ke dobara login karo, ye screen phir aa jayegi aur tum doosra option chun sakte ho. Tumhari progress dono options mein save rehti hai.</p>' +
+            '</div>';
+          prevOverflow = document.body.style.overflow || "";
+          document.body.style.overflow = "hidden";
+          document.body.appendChild(overlay);
+          document.documentElement.removeAttribute("data-stc-device-choice");
+          var cards = overlay.querySelectorAll("[data-stc-device]");
+          cards.forEach(function (card) {
+            card.addEventListener("click", function () {
+              pick(card.getAttribute("data-stc-device"), card);
+            });
+          });
+          requestAnimationFrame(function () {
+            if (overlay) overlay.classList.add("stc-dev-in");
+          });
+          var first = overlay.querySelector(".stc-dev-main");
+          if (first) { try { first.focus(); } catch (e) {} }
+        }
+
+        function sessionNow() {
+          /* Wahi jo app dekhti hai (patched storage ke through) */
+          try { return !!(L && L.getItem(SESSION_KEYS[0])); }
+          catch (e) { return false; }
+        }
+        var checkQueued = false;
+        function check() {
+          checkQueued = false;
+          if (sessionNow()) { picked = false; return; }
+          if (picked || overlay) return;
+          if (document.getElementById("login-username")) show();
+        }
+        function queueCheck() {
+          if (checkQueued) return;
+          checkQueued = true;
+          requestAnimationFrame(check);
+        }
+        function startWatching() {
+          check();
+          new MutationObserver(queueCheck).observe(
+            document.documentElement, { childList: true, subtree: true });
+        }
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", startWatching);
+        } else {
+          startWatching();
+        }
+      })();
+    </script>
     <link rel="icon" type="image/png" href="assets/logo.png" />
     <link rel="manifest" href="assets/manifest.webmanifest" />
     <script>window.__stcInstallPrompt=null;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__stcInstallPrompt=e;});window.addEventListener("appinstalled",function(){window.__stcInstallPrompt=null;});</script>
@@ -44408,27 +44687,19 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
      have separate notes and separate seen state, and the normal
      notes must never mention Python or /advance. */
   var WHATS_NEW = {
-    id: "2026-12-18-animations",
+    id: "2026-12-18-device-choice",
     date: "18 Dec 2026",
     normal: [
-      { icon: "✨", title: "Nayi Animations",
-        text: "Login karte hi logo zoom ho kar dashboard khulega, dashboard ke cards ek ek kar ke neeche se upar aayenge, aur Dashboard se Roadmap jaane par page slide ho kar badlega." },
-      { icon: "🎉", title: "Confetti",
-        text: "Koi category 100% complete karo ya Topper of the Week bano to screen par confetti barsay gi." },
-      { icon: "🔥", title: "Streak Flame + Attendance Tick",
-        text: "Daily streak ki aag jalti hui dikhegi aur streak barhne par badi hoti jayegi. Hazri lagne par bara green tick draw ho kar aayega." },
-      { icon: "👆", title: "Button Ripple",
-        text: "Har button dabane par us par paani jaisi lehar phailay gi. Ye saari animations halki aur fast hain — site slow ya hang nahi hogi." }
+      { icon: "📱", title: "Personal ya Not Personal?",
+        text: "Ab login se pehle do boxes aayenge. Apna mobile/PC hai to Personal Device chuno — browser band kar ke dobara kholo ge to seedha dashboard khulega, dobara login nahi karna parega." },
+      { icon: "🛡️", title: "Shared Device par Auto Logout",
+        text: "Academy ya dost ke device par Not Personal chuno — tab ya browser band karte hi auto logout ho jayega aur tumhara account mehfooz rahega. Logout kar ke dobara login karo to ye screen phir aayegi, option badal sakte ho." }
     ],
     advance: [
-      { icon: "✨", title: "Nayi Animations",
-        text: "Login karte hi logo zoom ho kar dashboard khulega, dashboard ke cards ek ek kar ke neeche se upar aayenge, aur Dashboard se Roadmap jaane par page slide ho kar badlega." },
-      { icon: "🎉", title: "Confetti",
-        text: "Koi category 100% complete karo ya Topper of the Week bano to screen par confetti barsay gi." },
-      { icon: "🔥", title: "Streak Flame + Attendance Tick",
-        text: "Daily streak ki aag jalti hui dikhegi aur streak barhne par badi hoti jayegi. Hazri lagne par bara green tick draw ho kar aayega." },
-      { icon: "👆", title: "Button Ripple",
-        text: "Har button dabane par us par paani jaisi lehar phailay gi. Ye saari animations halki aur fast hain — site slow ya hang nahi hogi." }
+      { icon: "📱", title: "Personal ya Not Personal?",
+        text: "Ab login se pehle do boxes aayenge. Apna mobile/PC hai to Personal Device chuno — browser band kar ke dobara kholo ge to seedha dashboard khulega, dobara login nahi karna parega." },
+      { icon: "🛡️", title: "Shared Device par Auto Logout",
+        text: "Academy ya dost ke device par Not Personal chuno — tab ya browser band karte hi auto logout ho jayega aur tumhara account mehfooz rahega. Logout kar ke dobara login karo to ye screen phir aayegi, option badal sakte ho." }
     ]
   };
   var UPDATE_SEEN_KEY = "stc-developers-update-seen-v1";
