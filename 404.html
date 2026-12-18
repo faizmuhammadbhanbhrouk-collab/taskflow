@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
-    <script>(function(){var t="dark";try{if(window.localStorage.getItem("stc-developers-theme-v2")==="light")t="light";}catch(e){}document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;var m=document.querySelector('meta[name="color-scheme"]');if(m)m.setAttribute("content",t);})();window.__stcBase=/\/(?:admin|advance-off|advance)\/$/.test(window.location.pathname)?"../":"";</script>
+    <script>(function(){var t="dark";try{if(window.localStorage.getItem("stc-developers-theme-v2")==="light")t="light";}catch(e){}document.documentElement.dataset.theme=t;var c="blue";try{var sc=window.localStorage.getItem("stc-developers-color-v1");if(["purple","green","orange","pink","red"].indexOf(sc)>-1)c=sc;}catch(e){}document.documentElement.dataset.color=c;document.documentElement.style.colorScheme=t;var m=document.querySelector('meta[name="color-scheme"]');if(m)m.setAttribute("content",t);})();window.__stcBase=/\/(?:admin|advance-off|advance)\/$/.test(window.location.pathname)?"../":"";</script>
     <link rel="icon" type="image/png" href="assets/logo.png" />
     <link rel="manifest" href="assets/manifest.webmanifest" />
     <script>window.__stcInstallPrompt=null;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__stcInstallPrompt=e;});window.addEventListener("appinstalled",function(){window.__stcInstallPrompt=null;});</script>
@@ -304,6 +304,53 @@
       .stc-hint-foot strong{color:var(--text)}
       @media(max-width:640px){.stc-hint-overlay{padding:10px}.stc-hint-head{padding:16px 16px 12px}.stc-hint-body{padding:14px 14px 4px}.stc-hint-item{padding:14px}.stc-hint-foot{padding-left:16px;padding-right:16px}.stc-assign-download-btn{padding:11px 17px}}
       @media(prefers-reduced-motion:reduce){.stc-assign-download-btn,.stc-assign-prev-btn,.stc-hint-overlay,.stc-hint-modal,.stc-hint-item{animation:none}.stc-assign-download-btn::after,.back-to-top-btn::after,.stc-dl-icon,.back-to-top-btn>span,.stc-hint-bulb{animation:none}.stc-assign-download-btn,.stc-assign-prev-btn,.back-to-top-btn,.stc-hint-btn,.stc-hint-close{transition:none}.stc-assign-download-btn:hover,.stc-assign-prev-btn:hover,.back-to-top-btn:hover,.stc-hint-btn:hover,.stc-hint-close:hover{transform:none}}
+
+      /* Theme Colors: student apni pasand ka rang chunta hai (🎨 button
+         Dark/Light toggle ke saath). Rang data-color se lagta hai aur
+         Dark/Light dono mode mein kaam karta hai; default Neela (blue)
+         bilkul pehle jaisa hai. Theme badalne par naya rang icon se
+         gol phail kar poore page tak aata hai (View Transition clip). */
+      :root[data-color="purple"]{--bg:#140b24;--surface:#1e1236;--surface-alt:#2a1a4a;--surface-trans:rgba(30,18,54,.6);--dim:#c4b5e3;--border:#453069;--accent:#c084fc;--on-accent:#2e1065;--accent-violet:#f472b6;--accent-text:#2e1065;--info:#c084fc;--code-bg:#2a1450;--code-text:#e9d5ff;--header-bg:rgba(20,11,36,.94);--footer-bg:linear-gradient(180deg,#1a0f30 0%,#140b24 100%);--login-bg:linear-gradient(135deg,#2e1065 0%,#500f3a 100%)}
+      :root[data-theme="light"][data-color="purple"]{--bg:#f3eefc;--surface:#fff;--surface-alt:#ede6fa;--surface-trans:rgba(255,255,255,.6);--dim:#655a7d;--border:#cfc0e8;--accent:#7c3aed;--on-accent:#fff;--accent-violet:#db2777;--accent-text:#fff;--info:#7c3aed;--code-bg:#ede9fe;--code-text:#5b21b6;--header-bg:rgba(255,255,255,.94);--footer-bg:linear-gradient(180deg,#faf7ff 0%,#ece3fb 100%);--login-bg:linear-gradient(135deg,#ede9fe 0%,#fce7f3 100%)}
+      :root[data-color="green"]{--bg:#071a12;--surface:#0d281c;--surface-alt:#143826;--surface-trans:rgba(13,40,28,.6);--dim:#a7cbb8;--border:#245c40;--accent:#34d399;--on-accent:#052e1b;--accent-violet:#a3e635;--accent-text:#052e1b;--info:#34d399;--code-bg:#0a2e1f;--code-text:#6ee7b7;--header-bg:rgba(7,26,18,.94);--footer-bg:linear-gradient(180deg,#0a2117 0%,#071a12 100%);--login-bg:linear-gradient(135deg,#064e3b 0%,#1a2e05 100%)}
+      :root[data-theme="light"][data-color="green"]{--bg:#ecf7f0;--surface:#fff;--surface-alt:#dcf0e4;--surface-trans:rgba(255,255,255,.6);--dim:#52705f;--border:#b5d8c2;--accent:#059669;--on-accent:#fff;--accent-violet:#65a30d;--accent-text:#fff;--info:#059669;--code-bg:#d1fae5;--code-text:#065f46;--header-bg:rgba(255,255,255,.94);--footer-bg:linear-gradient(180deg,#f6fbf7 0%,#e2f2e8 100%);--login-bg:linear-gradient(135deg,#d1fae5 0%,#ecfccb 100%)}
+      :root[data-color="orange"]{--bg:#1d1005;--surface:#2b1a0a;--surface-alt:#3d2510;--surface-trans:rgba(43,26,10,.6);--dim:#d8bfa5;--border:#66401f;--accent:#fb923c;--on-accent:#431407;--accent-violet:#facc15;--accent-text:#431407;--info:#fb923c;--code-bg:#3a1e05;--code-text:#fdba74;--header-bg:rgba(29,16,5,.94);--footer-bg:linear-gradient(180deg,#251505 0%,#1d1005 100%);--login-bg:linear-gradient(135deg,#7c2d12 0%,#422006 100%)}
+      :root[data-theme="light"][data-color="orange"]{--bg:#fdf3e7;--surface:#fff;--surface-alt:#fbe8d3;--surface-trans:rgba(255,255,255,.6);--dim:#7d6350;--border:#ecc9a3;--accent:#ea580c;--on-accent:#fff;--accent-violet:#ca8a04;--accent-text:#fff;--info:#ea580c;--code-bg:#ffedd5;--code-text:#9a3412;--header-bg:rgba(255,255,255,.94);--footer-bg:linear-gradient(180deg,#fffaf2 0%,#fdeed9 100%);--login-bg:linear-gradient(135deg,#ffedd5 0%,#fef9c3 100%)}
+      :root[data-color="pink"]{--bg:#200a16;--surface:#30101f;--surface-alt:#43182c;--surface-trans:rgba(48,16,31,.6);--dim:#e3b7cb;--border:#6b2a47;--accent:#f472b6;--on-accent:#500f2e;--accent-violet:#c084fc;--accent-text:#500f2e;--info:#f472b6;--code-bg:#3d0f27;--code-text:#f9a8d4;--header-bg:rgba(32,10,22,.94);--footer-bg:linear-gradient(180deg,#280d1c 0%,#200a16 100%);--login-bg:linear-gradient(135deg,#500f2e 0%,#2e1065 100%)}
+      :root[data-theme="light"][data-color="pink"]{--bg:#fdf0f6;--surface:#fff;--surface-alt:#fbe0ee;--surface-trans:rgba(255,255,255,.6);--dim:#7d5a6b;--border:#f0bcd4;--accent:#db2777;--on-accent:#fff;--accent-violet:#9333ea;--accent-text:#fff;--info:#db2777;--code-bg:#fce7f3;--code-text:#9d174d;--header-bg:rgba(255,255,255,.94);--footer-bg:linear-gradient(180deg,#fff7fb 0%,#fbe3f0 100%);--login-bg:linear-gradient(135deg,#fce7f3 0%,#ede9fe 100%)}
+      :root[data-color="red"]{--bg:#1e0a0a;--surface:#2d1111;--surface-alt:#401818;--surface-trans:rgba(45,17,17,.6);--dim:#dfb3b3;--border:#6e2b2b;--accent:#f87171;--on-accent:#450a0a;--accent-violet:#fb923c;--accent-text:#450a0a;--info:#f87171;--code-bg:#3a0d0d;--code-text:#fca5a5;--header-bg:rgba(30,10,10,.94);--footer-bg:linear-gradient(180deg,#260d0d 0%,#1e0a0a 100%);--login-bg:linear-gradient(135deg,#450a0a 0%,#431407 100%)}
+      :root[data-theme="light"][data-color="red"]{--bg:#fdf0f0;--surface:#fff;--surface-alt:#fbe0e0;--surface-trans:rgba(255,255,255,.6);--dim:#7d5a5a;--border:#efb8b8;--accent:#dc2626;--on-accent:#fff;--accent-violet:#ea580c;--accent-text:#fff;--info:#dc2626;--code-bg:#fee2e2;--code-text:#991b1b;--header-bg:rgba(255,255,255,.94);--footer-bg:linear-gradient(180deg,#fff7f7 0%,#fbe3e3 100%);--login-bg:linear-gradient(135deg,#fee2e2 0%,#ffedd5 100%)}
+      /* Jo jagah rang hardcode tha (gradient buttons/bars), wahan bhi
+         chuna hua rang aaye — sirf default Neela par purana gradient. */
+      html[data-color]:not([data-color="blue"]) .brand-gradient-text{background:linear-gradient(90deg,var(--accent),var(--accent-violet));-webkit-background-clip:text;background-clip:text}
+      html[data-color]:not([data-color="blue"]) .stc-fx-fill{background:linear-gradient(90deg,var(--accent),var(--accent-violet))}
+      html[data-color]:not([data-color="blue"]) .stc-fx-btn-primary,html[data-color]:not([data-color="blue"]) .stc-fx-install-main{background:linear-gradient(135deg,var(--accent),var(--accent-violet));color:var(--on-accent)}
+      html[data-color]:not([data-color="blue"]) .stc-fx-gbar:not(.zero):not(.today){background:linear-gradient(180deg,var(--accent),var(--accent-violet))}
+      html[data-color]:not([data-color="blue"]) .stc-assign-download-btn{background:linear-gradient(135deg,var(--accent),var(--accent-violet));color:var(--on-accent);box-shadow:0 12px 28px color-mix(in srgb,var(--accent) 45%,transparent),0 4px 12px color-mix(in srgb,var(--accent-violet) 35%,transparent),inset 0 1px 0 rgba(255,255,255,.35)}
+      html[data-color]:not([data-color="blue"]) .stc-fx-zip-btn{border-color:color-mix(in srgb,var(--accent) 55%,transparent);background:color-mix(in srgb,var(--accent) 14%,var(--surface))}
+      html[data-color]:not([data-color="blue"]) .stc-fx-zip-btn:hover{border-color:var(--accent)}
+      /* Theme badalne ki animation: naya rang/mode icon se gol phailta
+         hua poore page tak aata hai. */
+      ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+      ::view-transition-old(root){z-index:1}
+      ::view-transition-new(root){z-index:2}
+      .stc-theme-reveal{position:fixed;inset:0;z-index:400;pointer-events:none}
+      /* 🎨 rang chunne wala button, Dark/Light toggle ke bilkul saath */
+      .stc-color-btn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;min-height:34px;margin-left:6px;padding:0;border:1px solid var(--border);border-radius:50%;background:var(--surface-alt);font-size:1rem;line-height:1;cursor:pointer;flex-shrink:0;transition:border-color .2s,transform .2s,box-shadow .2s}
+      .stc-color-btn:hover{border-color:var(--accent);transform:translateY(-1px) rotate(-8deg);box-shadow:0 0 14px color-mix(in srgb,var(--accent) 45%,transparent)}
+      .stc-color-btn:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:2px}
+      .stc-color-pop{position:fixed;z-index:320;width:min(300px,calc(100vw - 24px));box-sizing:border-box;border:1px solid var(--border);border-radius:20px;background:var(--surface);color:var(--text);box-shadow:0 26px 60px rgba(2,6,23,.55);padding:16px;animation:stc-hint-pop .32s cubic-bezier(.2,1.3,.4,1) both}
+      .stc-color-pop-title{margin:0;font-size:1rem;font-weight:900}
+      .stc-color-pop-sub{margin:5px 0 14px;color:var(--dim);font-size:.84rem;line-height:1.5}
+      .stc-color-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+      .stc-color-swatch{display:flex;flex-direction:column;align-items:center;gap:7px;padding:11px 4px 9px;border:1px solid var(--border);border-radius:15px;background:color-mix(in srgb,var(--surface-alt) 55%,var(--surface));color:var(--text);font:inherit;font-size:.76rem;font-weight:800;cursor:pointer;transition:transform .18s,border-color .18s}
+      .stc-color-swatch:hover{transform:translateY(-2px)}
+      .stc-color-swatch:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 50%,transparent);outline-offset:2px}
+      .stc-color-dot{position:relative;width:42px;height:42px;border-radius:50%;box-shadow:inset 0 2px 6px rgba(255,255,255,.45),0 8px 18px rgba(2,6,23,.35)}
+      .stc-color-swatch.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--surface))}
+      .stc-color-swatch.on .stc-color-dot{box-shadow:0 0 0 3px var(--surface),0 0 0 6px var(--accent),0 8px 18px rgba(2,6,23,.35)}
+      .stc-color-swatch.on .stc-color-dot::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:1.05rem;font-weight:900;text-shadow:0 1px 4px rgba(0,0,0,.55)}
+      @media(prefers-reduced-motion:reduce){.stc-color-btn,.stc-color-swatch{transition:none}.stc-color-btn:hover,.stc-color-swatch:hover{transform:none}.stc-color-pop{animation:none}}
     </style>
   </head>
   <body>
@@ -40377,7 +40424,14 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
    app install, Progress Graph (daily completed counts per student,
    Admin + own dashboard), Doubt Box (student asks on an assignment
    row, Admin replies, answer shows on the student dashboard) and
-   Category ZIP Download (whole category as one offline ZIP) and a
+   Category ZIP Download (whole category as one offline ZIP),
+   Attendance (din ki pehli login par hazri khud lag jati hai — din
+   mein sirf ek bar, ek chhota sa message bhi aata hai; student ko
+   dashboard par is month ki hazri ka calendar card dikhta hai aur
+   Admin ko monthly report milti hai; har student ki hazri us ki
+   apni settings row __stc_attendance_<username>__ mein sync hoti
+   hai, is liye dusre device se login par bhi din mein ek hi hazri
+   rehti hai) and a
    What's New popup (after the student dashboard loads, a box lists
    what changed in the latest update; each student sees each update
    only once — seen state is kept per username on the device and in a
@@ -40441,6 +40495,17 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
   var doubtsScope = "";
   var DOUBT_CACHE_KEY = "stc-developers-doubts-cache-v1" + (window.__stcAdvanceUnlocked ? "-advance" : "");
   var doubts = [], doubtsSig = "", doubtsLoadedAt = 0, doubtsFetching = false;
+  /* Attendance: har student ki apni row, taake hazri har device par
+     ek hi rahe aur kisi dusre student ki hazri kabhi na mite. */
+  var ATT_CACHE_KEY = "stc-developers-attendance-v1";
+  var attOwn = { user: "", days: {}, pending: [] };
+  var attSyncState = {}; /* user -> busy / done, this page load */
+  var attToastTimer = null;
+  var attAdmin = null, attAdminAt = 0, attAdminFetching = false, attSig = "";
+  var attMonth = (function () {
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+  })();
   var doubtStatus = "";
   try {
     var cachedDoubts = JSON.parse(window.localStorage.getItem(DOUBT_CACHE_KEY) || "[]");
@@ -41691,6 +41756,26 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     ".stc-fx-zip-btn:hover{transform:translateY(-1px);border-color:#38bdf8}",
     ".stc-fx-zip-btn:disabled{opacity:.6;cursor:wait;transform:none}",
     "@media(max-width:560px){.stc-fx-graph{gap:3px;height:128px}.stc-fx-gday{font-size:.6rem}.stc-fx-gval{font-size:.64rem}}",
+    /* Attendance: student ka month calendar, Admin ki monthly
+       report list, aur hazri lagne par neeche aane wala message. */
+    ".stc-fx-att-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:14px}",
+    ".stc-fx-att-dow{text-align:center;font-size:.68rem;font-weight:900;color:var(--dim);padding:2px 0}",
+    ".stc-fx-att-day{text-align:center;padding:7px 0;border-radius:9px;border:1px solid var(--border);font-size:.8rem;font-weight:800;color:var(--dim)}",
+    ".stc-fx-att-day.present{background:linear-gradient(135deg,#059669,#34d399);color:#fff;border-color:transparent}",
+    ".stc-fx-att-day.today{outline:2px solid var(--accent);outline-offset:1px;color:var(--text)}",
+    ".stc-fx-att-day.today.present{color:#fff}",
+    ".stc-fx-att-day.future{opacity:.4}",
+    ".stc-fx-att-day.blank{border-color:transparent}",
+    ".stc-fx-att-list{max-height:440px;overflow-y:auto;overscroll-behavior:contain;margin-top:6px}",
+    ".stc-fx-att-month{display:inline-flex;align-items:center;gap:8px}",
+    ".stc-fx-att-month .stc-fx-btn{width:34px;height:34px;padding:0;font-size:1rem;line-height:1}",
+    ".stc-fx-att-month .stc-fx-btn:disabled{opacity:.4;cursor:default;transform:none}",
+    ".stc-fx-att-month-name{font-weight:900;font-size:.95rem;min-width:118px;text-align:center}",
+    ".stc-fx-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:330;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;text-align:center;border-radius:16px;padding:13px 20px;color:#fff;background:linear-gradient(135deg,#059669,#0284c7);box-shadow:0 18px 44px rgba(2,6,23,.55);cursor:pointer;animation:stc-fx-toast-in .45s cubic-bezier(.2,1.4,.4,1) both}",
+    ".stc-fx-toast-title{margin:0;font-weight:900;font-size:.98rem;line-height:1.35}",
+    ".stc-fx-toast-sub{margin:3px 0 0;font-size:.82rem;font-weight:700;opacity:.92;line-height:1.4}",
+    "@keyframes stc-fx-toast-in{from{transform:translate(-50%,26px) scale(.92);opacity:0}to{transform:translate(-50%,0) scale(1);opacity:1}}",
+    "@media(prefers-reduced-motion:reduce){.stc-fx-toast{animation:none}}",
     /* What's New popup: one row per change in the latest update. */
     ".stc-fx-update-list{display:flex;flex-direction:column;gap:10px}",
     ".stc-fx-update-item{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--border);border-radius:14px;padding:12px 14px;background:color-mix(in srgb,var(--surface-alt) 45%,var(--surface))}",
@@ -41785,6 +41870,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       removeStudentExtras();
       panelSig = "";
       refreshWeekly(false);
+      refreshAttendanceAdmin(false);
       refreshDoubts(false, "admin");
       refreshActivity(false);
       fetchAllPhotos(false);
@@ -41817,6 +41903,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       return;
     }
     recordToday(user);
+    maybeMarkAttendance(pUser);
     var db = readDb();
     var done = myCompleted(db, user);
     recordActivity(user, done);
@@ -41837,7 +41924,8 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     var sig = user + "|" + Object.keys(done).length + "|" + streak.current + "|" + unlocked.length +
       "|" + bookmarks.map(function (b) { return b.path + (b.key && done[b.key] ? ":done" : ""); }).join(",") +
       "|" + bookmarkStatus + "|" + topperSig + "|" + (topper ? topper.counts[pUser] || 0 : 0) +
-      "|" + photosSig + "|" + doubtsSig + "|" + doubtStatus;
+      "|" + photosSig + "|" + doubtsSig + "|" + doubtStatus +
+      "|" + attOwnSig(pUser);
     if (existing && existing.previousElementSibling === anchor && sig === panelSig) return;
     panelSig = sig;
 
@@ -41852,6 +41940,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
         return "<div class=\"stc-fx-day" + (d.active ? " on" : "") + (d.today ? " today" : "") + "\">" + d.label + "</div>";
       }).join("") + "</div>" +
       "<p class=\"stc-fx-dim\" style=\"margin:12px 0 0\">Login every day to keep your streak alive — complete assignments to make it count.</p></div>" +
+      attendanceCardHtml(pUser) +
 
       "<div class=\"stc-fx-card\"><div class=\"stc-fx-head\"><span class=\"stc-fx-title\">🎓 Certificates</span>" +
       "<button type=\"button\" class=\"stc-fx-btn\" data-stc-fx=\"certificates\">View all</button></div>" +
@@ -42072,7 +42161,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
              weekly.top.map(function (r) { return r.username + "=" + r.week; }).join(",") : "weekly-loading") +
       "|" + adminStatus.ann + "|" + adminStatus.due +
       "|" + topperSig + "|" + photosSig + "|" + doubtsSig + "|" + activitySig +
-      "|" + graphSel + "|" + doubtStatus;
+      "|" + graphSel + "|" + doubtStatus + "|" + attSig + "|" + attMonth;
     if (existing && existing.nextElementSibling === anchor && sig === adminSig && !forceAdminRender) return;
     /* Never wipe text the admin is typing: if a field inside the panel
        has focus, wait for the next render pass after they finish. */
@@ -42128,6 +42217,8 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
 
       /* Weekly report */
       weeklyCardHtml() +
+      /* Attendance monthly report */
+      adminAttendanceCardHtml() +
       /* Category due dates editor */
       "<div class=\"stc-fx-card\"><div class=\"stc-fx-head\">" +
       "<span class=\"stc-fx-title\">📅 Category Due Dates</span></div>" +
@@ -42190,6 +42281,13 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
         renderPanel();
       });
     }
+    panel.querySelectorAll("[data-stc-att-nav]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        attMonth = attShiftMonth(attMonth, Number(btn.getAttribute("data-stc-att-nav")) || 0);
+        forceAdminRender = true;
+        renderPanel();
+      });
+    });
     panel.querySelectorAll("[data-stc-doubt-reply]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         replyDoubt(panel, btn.getAttribute("data-stc-doubt-reply"), btn);
@@ -43663,6 +43761,345 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     });
   }
 
+  /* ---------- attendance ----------
+     Roz din ki PEHLI login par hazri khud lag jati hai — din mein
+     sirf ek bar. Dashboard load hote hi aaj ki tareekh student ki
+     apni settings row (__stc_attendance_<username>__, JSON in
+     device_info) mein likh di jati hai; usi din dobara login par
+     na hazri dobara lagti hai, na message aata hai. Dusre device
+     se login ho to saved row se pata chal jata hai ke aaj ki hazri
+     pehle se lagi hai. Offline ho to hazri device par mehfooz rehti
+     hai aur net aate hi sync ho jati hai. Student ko dashboard par
+     is month ka calendar card dikhta hai; Admin ko monthly report
+     (month badal kar purane month bhi) milti hai. Normal aur
+     /advance dono portal ki hazri ek hi hai — hazri student ki
+     hoti hai, category ki nahi. */
+  function attRow(user) { return "__stc_attendance_" + user + "__"; }
+  function attNowTime() {
+    var d = new Date();
+    return String(d.getHours()).padStart(2, "0") + ":" +
+      String(d.getMinutes()).padStart(2, "0");
+  }
+  function fmtAttTime(t) {
+    var p = String(t || "").split(":");
+    var h = Number(p[0]);
+    if (isNaN(h) || p.length < 2) return "";
+    var suffix = h >= 12 ? "PM" : "AM";
+    var h12 = h % 12 === 0 ? 12 : h % 12;
+    return h12 + ":" + String(p[1]).padStart(2, "0") + " " + suffix;
+  }
+  function pruneAttDays(days) {
+    var cutoff = dayKey(new Date(Date.now() - 400 * 86400000));
+    Object.keys(days).forEach(function (d) { if (d < cutoff) delete days[d]; });
+    return days;
+  }
+  function attLoadOwn(user) {
+    if (!user || attOwn.user === user) return;
+    var map = readJsonKey(ATT_CACHE_KEY, {});
+    var mine = (map && typeof map === "object" && map[user]) || {};
+    attOwn = {
+      user: user,
+      days: (mine.days && typeof mine.days === "object") ? mine.days : {},
+      pending: Array.isArray(mine.pending) ? mine.pending : []
+    };
+  }
+  function attSaveOwn() {
+    if (!attOwn.user) return;
+    var map = readJsonKey(ATT_CACHE_KEY, {});
+    if (!map || typeof map !== "object") map = {};
+    map[attOwn.user] = { days: attOwn.days, pending: attOwn.pending };
+    writeJsonKey(ATT_CACHE_KEY, map);
+  }
+  function attOwnSig(user) {
+    if (!user) return "";
+    attLoadOwn(user);
+    var today = dayKey(new Date());
+    return user + ":" + Object.keys(attOwn.days).length + ":" +
+      (attOwn.days[today] || "-");
+  }
+  function showAttToast(time) {
+    var old = document.getElementById("stc-fx-att-toast");
+    if (old) old.remove();
+    if (!document.body) return;
+    var el = document.createElement("div");
+    el.id = "stc-fx-att-toast";
+    el.className = "stc-fx-toast";
+    el.setAttribute("role", "status");
+    el.innerHTML =
+      "<p class=\"stc-fx-toast-title\">✅ Aaj ki attendance lag gayi hai!</p>" +
+      "<p class=\"stc-fx-toast-sub\">" +
+      esc(new Date().toLocaleDateString("en-GB",
+        { weekday: "long", day: "numeric", month: "long", year: "numeric" })) +
+      (time ? " · " + esc(fmtAttTime(time)) : "") +
+      " · Din mein sirf ek bar lagti hai</p>";
+    el.addEventListener("click", function () { el.remove(); });
+    document.body.appendChild(el);
+    window.setTimeout(function () { if (el.parentNode) el.remove(); }, 5000);
+  }
+  function maybeMarkAttendance(user) {
+    if (!user) return;
+    attLoadOwn(user);
+    var today = dayKey(new Date());
+    var isNewToday = !attOwn.days[today];
+    if (isNewToday) {
+      attOwn.days[today] = attNowTime();
+      if (attOwn.pending.indexOf(today) === -1) attOwn.pending.push(today);
+      attSaveOwn();
+      panelSig = "";
+      /* Message tab aaye jab pakka ho jaye ke aaj ki hazri pehle se
+         kisi dusre device par nahi lagi thi. Net slow/offline ho to
+         thodi der baad message aa jata hai — hazri device par lag
+         chuki hoti hai. */
+      if (attToastTimer) window.clearTimeout(attToastTimer);
+      attToastTimer = window.setTimeout(function () {
+        attToastTimer = null;
+        showAttToast(attOwn.days[today]);
+      }, 1800);
+    }
+    if (attSyncState[user] === "busy") return;
+    if (attSyncState[user] === "done" && !attOwn.pending.length) return;
+    attSyncState[user] = "busy";
+    fetchSetting(attRow(user)).then(function (remote) {
+      if (remote === undefined) {
+        /* Offline: hazri device par mehfooz hai, agle render par
+           sync phir try hoga. */
+        attSyncState[user] = "";
+        return;
+      }
+      attSyncState[user] = "done";
+      var remoteDays = (remote && remote.days && typeof remote.days === "object")
+        ? remote.days : {};
+      var alreadyToday = !!remoteDays[today];
+      if (alreadyToday && attToastTimer) {
+        /* Aaj ki hazri dusre device se pehle hi lagi thi — message
+           dobara nahi aayega. */
+        window.clearTimeout(attToastTimer);
+        attToastTimer = null;
+      } else if (isNewToday && attToastTimer) {
+        window.clearTimeout(attToastTimer);
+        attToastTimer = null;
+        showAttToast(attOwn.days[today]);
+      }
+      var merged = {};
+      Object.keys(remoteDays).forEach(function (d) { merged[d] = remoteDays[d]; });
+      var changed = false;
+      Object.keys(attOwn.days).forEach(function (d) {
+        if (!merged[d] || attOwn.days[d] < merged[d]) {
+          merged[d] = attOwn.days[d];
+          changed = true;
+        }
+      });
+      pruneAttDays(merged);
+      var ownChanged = JSON.stringify(merged) !== JSON.stringify(attOwn.days);
+      attOwn.days = merged;
+      attOwn.pending = [];
+      attSaveOwn();
+      if (ownChanged) { panelSig = ""; schedule(); }
+      if (changed) {
+        saveSetting(attRow(user), "attendance:" + user,
+          { days: merged, updatedAt: new Date().toISOString() })
+          .then(function (ok) { if (!ok) attSyncState[user] = ""; });
+      }
+    });
+  }
+  function attMonthLabel(ym) {
+    var p = String(ym).split("-").map(Number);
+    return new Date(p[0], (p[1] || 1) - 1, 1)
+      .toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+  }
+  function attShiftMonth(ym, delta) {
+    var p = String(ym).split("-").map(Number);
+    var d = new Date(p[0], (p[1] || 1) - 1 + delta, 1);
+    var out = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+    var now = new Date();
+    var cur = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+    return out > cur ? cur : out;
+  }
+  function attDaysInMonth(ym) {
+    var p = String(ym).split("-").map(Number);
+    return new Date(p[0], p[1] || 1, 0).getDate();
+  }
+  function attPresentInMonth(days, ym) {
+    var n = 0;
+    Object.keys(days || {}).forEach(function (d) {
+      if (d.indexOf(ym + "-") === 0) n++;
+    });
+    return n;
+  }
+  /* Student card: is month ki hazri, aaj ka status aur calendar. */
+  function attendanceCardHtml(user) {
+    attLoadOwn(user);
+    var now = new Date();
+    var ym = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+    var today = dayKey(now);
+    var present = attPresentInMonth(attOwn.days, ym);
+    var todayTime = attOwn.days[today] || "";
+    var totalDays = attDaysInMonth(ym);
+    var firstDow = new Date(now.getFullYear(), now.getMonth(), 1).getDay();
+    var cells = ["S", "M", "T", "W", "T", "F", "S"].map(function (d) {
+      return "<div class=\"stc-fx-att-dow\">" + d + "</div>";
+    }).join("");
+    for (var b = 0; b < firstDow; b++) {
+      cells += "<div class=\"stc-fx-att-day blank\"></div>";
+    }
+    for (var day = 1; day <= totalDays; day++) {
+      var key = ym + "-" + String(day).padStart(2, "0");
+      var cls = "stc-fx-att-day" +
+        (attOwn.days[key] ? " present" : "") +
+        (key === today ? " today" : "") +
+        (key > today ? " future" : "");
+      cells += "<div class=\"" + cls + "\"" +
+        (attOwn.days[key]
+          ? " title=\"Present · " + esc(fmtAttTime(attOwn.days[key])) + "\""
+          : "") + ">" + day + "</div>";
+    }
+    return "<div class=\"stc-fx-card\"><div class=\"stc-fx-head\">" +
+      "<span class=\"stc-fx-title\">📋 My Attendance</span>" +
+      "<span class=\"stc-fx-chip\">" + esc(attMonthLabel(ym)) + "</span></div>" +
+      "<div class=\"stc-fx-streak\"><div style=\"font-size:2.6rem;line-height:1\">📋</div><div>" +
+      "<div class=\"stc-fx-big\">" + present + " din present</div>" +
+      "<div class=\"stc-fx-dim\">" +
+      (todayTime
+        ? "Aaj ki hazri lag gayi hai ✅ · " + esc(fmtAttTime(todayTime))
+        : "Aaj ki hazri abhi nahi lagi") +
+      "</div></div></div>" +
+      "<div class=\"stc-fx-att-cal\">" + cells + "</div>" +
+      "<p class=\"stc-fx-dim\" style=\"margin:12px 0 0\">Roz din ki pehli login par " +
+      "hazri khud lag jati hai — din mein sirf ek bar. Green din = present.</p></div>";
+  }
+  /* Admin monthly report data: sab students ki hazri rows. */
+  function refreshAttendanceAdmin(force) {
+    if (attAdminFetching) return;
+    if (!force && Date.now() - attAdminAt < 60000) return;
+    var c = sbCfg(readDb());
+    attAdminFetching = true;
+    sbFetch(c.base + "/rest/v1/stc_students?select=username,name,device_info&limit=1000" +
+      "&name=like." + encodeURIComponent("attendance:") + "%25",
+      { headers: sbHeaders(c.key), signal: sbTimeout(6000) })
+      .then(function (r) { return r.ok ? r.json() : undefined; })
+      .then(function (rows) {
+        attAdminFetching = false;
+        attAdminAt = Date.now();
+        if (!Array.isArray(rows)) return;
+        var map = {};
+        rows.forEach(function (row) {
+          var u = String(row.name || "").replace(/^attendance:/, "").toLowerCase();
+          if (!u) return;
+          try {
+            var obj = JSON.parse(row.device_info);
+            if (obj && obj.days && typeof obj.days === "object") map[u] = obj.days;
+          } catch (e) {}
+        });
+        attAdmin = map;
+        var sig = sigOf(map);
+        if (sig !== attSig) { attSig = sig; adminSig = ""; schedule(); }
+      })
+      .catch(function () { attAdminFetching = false; attAdminAt = Date.now(); });
+  }
+  function attStudents() {
+    var db = readDb(), map = {}, byName = {};
+    function ensure(u, name) {
+      u = String(u || "").toLowerCase();
+      if (!u || u === "admin" || u === "faiz" || u.indexOf("__stc_") === 0) return null;
+      if (!map[u]) map[u] = { username: u, name: name || u, days: {} };
+      if (name) {
+        map[u].name = name;
+        byName[String(name).toLowerCase()] = u;
+      }
+      return map[u];
+    }
+    (db.students || []).forEach(function (st) {
+      if (st.role !== "admin") ensure(st.username, st.name);
+    });
+    if (weekly) weekly.list.forEach(function (r) { ensure(r.username, r.name); });
+    if (lbCache) lbCache.forEach(function (r) { ensure(r.username, r.name); });
+    Object.keys(attAdmin || {}).forEach(function (u) {
+      /* Kuch purani rows naam se keyed ho sakti hain — us student
+         ki row mein mila do, alag student na banao. */
+      var target = map[u] ? u : byName[u];
+      var r = target ? map[target] : ensure(u, "");
+      if (!r) return;
+      Object.keys(attAdmin[u]).forEach(function (d) {
+        if (!r.days[d] || attAdmin[u][d] < r.days[d]) r.days[d] = attAdmin[u][d];
+      });
+    });
+    return Object.keys(map).map(function (u) { return map[u]; });
+  }
+  function adminAttendanceCardHtml() {
+    var now = new Date();
+    var curYm = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+    var isCurrent = attMonth === curYm;
+    var today = dayKey(now);
+    var head = "<div class=\"stc-fx-card stc-fx-span\"><div class=\"stc-fx-head\">" +
+      "<span class=\"stc-fx-title\">📋 Attendance — Monthly Report</span>" +
+      "<span class=\"stc-fx-att-month\">" +
+      "<button type=\"button\" class=\"stc-fx-btn\" data-stc-att-nav=\"-1\" " +
+      "aria-label=\"Previous month\">‹</button>" +
+      "<span class=\"stc-fx-att-month-name\">" + esc(attMonthLabel(attMonth)) + "</span>" +
+      "<button type=\"button\" class=\"stc-fx-btn\" data-stc-att-nav=\"1\" " +
+      "aria-label=\"Next month\"" + (isCurrent ? " disabled" : "") + ">›</button>" +
+      "</span></div>" +
+      "<p class=\"stc-fx-dim\" style=\"margin:0 0 12px\">Roz din ki pehli login par " +
+      "hazri khud lag jati hai — din mein sirf ek bar. Counting is feature ke " +
+      "live hone se shuru hai, is se pehle ke din khali dikhenge.</p>";
+    if (attAdmin === null) {
+      return head + "<p class=\"stc-fx-dim\">Loading attendance…</p></div>";
+    }
+    var list = attStudents().map(function (r) {
+      r.present = attPresentInMonth(r.days, attMonth);
+      r.todayTime = isCurrent ? (r.days[today] || "") : "";
+      var last = "";
+      Object.keys(r.days).forEach(function (d) {
+        if (d.indexOf(attMonth + "-") === 0 && d > last) last = d;
+      });
+      r.last = last;
+      return r;
+    }).sort(function (a, b) {
+      return b.present - a.present || a.name.localeCompare(b.name);
+    });
+    if (!list.length) {
+      return head + "<p class=\"stc-fx-dim\">No students yet.</p></div>";
+    }
+    var elapsed = isCurrent ? now.getDate() : attDaysInMonth(attMonth);
+    var presentToday = list.filter(function (r) { return r.todayTime; }).length;
+    var monthTotal = list.reduce(function (a, r) { return a + r.present; }, 0);
+    var avgPct = elapsed && list.length
+      ? Math.round(monthTotal / (list.length * elapsed) * 100) : 0;
+    return head +
+      "<div class=\"stc-fx-chips\">" +
+      (isCurrent
+        ? "<span class=\"stc-fx-chip good\">Aaj present: " + presentToday +
+          " / " + list.length + "</span>"
+        : "") +
+      "<span class=\"stc-fx-chip\">Is month kul hazri: " + monthTotal + " din</span>" +
+      "<span class=\"stc-fx-chip\">Average: " + avgPct + "%</span>" +
+      "<span class=\"stc-fx-chip\">Guzre din: " + elapsed + "</span>" +
+      "</div>" +
+      "<div class=\"stc-fx-att-list\">" +
+      list.map(function (r) {
+        var pct = elapsed ? Math.min(100, Math.round(r.present / elapsed * 100)) : 0;
+        return "<div class=\"stc-fx-week-row" +
+          (isCurrent && !r.todayTime ? " inactive" : "") + "\">" +
+          avatarHtml(r.username, r.name, 34) +
+          "<div class=\"stc-fx-who\"><div class=\"stc-fx-name\">" + esc(r.name) + "</div>" +
+          "<div class=\"stc-fx-user\">@" + esc(r.username) +
+          (r.last ? " · Last present: " + fmtDate(r.last) : " · Is month hazri nahi") +
+          "</div>" +
+          "<div class=\"stc-fx-bar\"><div class=\"stc-fx-fill\" style=\"width:" +
+          pct + "%\"></div></div></div>" +
+          "<div class=\"stc-fx-week-count\">" + r.present + " din" +
+          "<div class=\"stc-fx-user\">" + pct + "%" +
+          (isCurrent
+            ? (r.todayTime
+              ? " · <b style=\"color:var(--success)\">Aaj ✓ " +
+                esc(fmtAttTime(r.todayTime)) + "</b>"
+              : " · Aaj absent")
+            : "") +
+          "</div></div></div>";
+      }).join("") +
+      "</div></div>";
+  }
+
   /* ---------- topper of the week ---------- */
   function weekDays() {
     var days = [];
@@ -43919,33 +44356,33 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
      have separate notes and separate seen state, and the normal
      notes must never mention Python or /advance. */
   var WHATS_NEW = {
-    id: "2026-12-17-graph-doubt-zip",
-    date: "17 Dec 2026",
+    id: "2026-12-18-attendance-theme-colors",
+    date: "18 Dec 2026",
     normal: [
+      { icon: "📋", title: "Attendance",
+        text: "Roz din ki pehli login par tumhari hazri khud lag jayegi — din mein sirf ek bar, message bhi aayega. Dashboard par My Attendance card mein is month ki hazri ka calendar dekho." },
+      { icon: "🎨", title: "Theme Colors",
+        text: "Upar 🎨 button se apni pasand ka rang chuno — Neela, Jamni, Hara, Narangi, Gulabi ya Lal. Rang icon se phail kar poore portal par aa jayega." },
+      { icon: "☀️", title: "Dark / Light Animation",
+        text: "Dark aur Light mode badalne par bhi wahi animation chalegi — naya mode icon se shuru ho kar poore page tak phail jayega." },
       { icon: "📈", title: "Progress Graph",
-        text: "Dashboard par tumhari last 14 din ki progress ka graph aa gaya hai — roz kitni assignments ki, sab dikhega." },
+        text: "Dashboard par tumhari last 14 din ki progress ka graph hai — roz kitni assignments ki, sab dikhega." },
       { icon: "❓", title: "Doubt Box",
-        text: "Har assignment ki row par ❓ button hai. Apna sawal bhejo, Admin ka jawab tumhare dashboard par aa jayega." },
-      { icon: "⬇️", title: "Category ZIP Download",
-        text: "Har category par ⬇ ZIP button hai — poori category ki assignments ek hi ZIP file mein download kar lo." },
-      { icon: "⚡", title: "Fast Assignments",
-        text: "Assignment ab usi tab mein foran khulti hai. Wapas aane ke liye neeche ← Dashboard button hai, browser ka Back bhi chalega." },
-      { icon: "📄", title: "JS Text File",
-        text: "JavaScript Task0 ki poori text file ab assignment ke andar hai — GitHub par jaane ki zaroorat nahi." },
-      { icon: "🔖", title: "Bookmark",
-        text: "Har assignment aur project ki row par 🔖 hai — pasandeeda assignment save karo, My Bookmarks se ek click mein dobara kholo." }
+        text: "Har assignment ki row par ❓ button hai. Apna sawal bhejo, Admin ka jawab tumhare dashboard par aa jayega." }
     ],
     advance: [
+      { icon: "📋", title: "Attendance",
+        text: "Roz din ki pehli login par tumhari hazri khud lag jayegi — din mein sirf ek bar, message bhi aayega. Dashboard par My Attendance card mein is month ki hazri ka calendar dekho." },
+      { icon: "🎨", title: "Theme Colors",
+        text: "Upar 🎨 button se apni pasand ka rang chuno — Neela, Jamni, Hara, Narangi, Gulabi ya Lal. Rang icon se phail kar poore portal par aa jayega." },
+      { icon: "☀️", title: "Dark / Light Animation",
+        text: "Dark aur Light mode badalne par bhi wahi animation chalegi — naya mode icon se shuru ho kar poore page tak phail jayega." },
       { icon: "🐍", title: "Python Assignments",
-        text: "36 Python assignments aa gayi hain, aur Roadmap mein Python notes bhi hain — Read Live Notes se kholo." },
+        text: "36 Python assignments hain, aur Roadmap mein Python notes bhi hain — Read Live Notes se kholo." },
       { icon: "📈", title: "Progress Graph",
-        text: "Dashboard par tumhari last 14 din ki Python progress ka graph aa gaya hai — roz kitni assignments ki, sab dikhega." },
+        text: "Dashboard par tumhari last 14 din ki Python progress ka graph hai — roz kitni assignments ki, sab dikhega." },
       { icon: "❓", title: "Doubt Box",
-        text: "Har Python assignment ki row par ❓ button hai. Apna sawal bhejo, Admin ka jawab tumhare dashboard par aa jayega." },
-      { icon: "⬇️", title: "Category ZIP Download",
-        text: "Python category par ⬇ ZIP button hai — saari 36 assignments ek hi ZIP file mein download kar lo." },
-      { icon: "⚡", title: "Fast Assignments",
-        text: "Assignment ab usi tab mein foran khulti hai. Wapas aane ke liye neeche ← Dashboard button hai, browser ka Back bhi chalega." }
+        text: "Har Python assignment ki row par ❓ button hai. Apna sawal bhejo, Admin ka jawab tumhare dashboard par aa jayega." }
     ]
   };
   var UPDATE_SEEN_KEY = "stc-developers-update-seen-v1";
@@ -44365,5 +44802,257 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
         document.addEventListener("pointerover", warm, true);
       })();
     </script>
+    <script>
+/* STC Developers — Theme Colors + Dark/Light animation.
+   Dark/Light toggle ke bilkul saath ek 🎨 button aata hai; us se
+   student apni pasand ka rang chunta hai (Neela default, Jamni,
+   Hara, Narangi, Gulabi, Lal) aur poora portal usi rang mein ho
+   jata hai — Dark aur Light dono mode mein. Rang device par yaad
+   rehta hai (stc-developers-color-v1) aur page khulte hi head wala
+   chhota script use laga deta hai, is liye purana rang jhalakta
+   nahi.
+   Animation: theme change ho — rang ho ya Dark/Light mode — naya
+   rang icon se gol phailta hua poore page tak aata hai. Ye View
+   Transition se hota hai (purani screen ke upar nayi screen ka
+   gol hissa icon se bara hota jata hai); jo browser ye na de, wahan
+   naye rang ka gola icon se phail kar phir ghul jata hai. Reduced
+   motion par theme foran badal jata hai, bina animation ke. */
+(function () {
+  "use strict";
+  var COLOR_KEY = "stc-developers-color-v1";
+  var THEME_KEY = "stc-developers-theme-v2";
+  var COLORS = [
+    { id: "blue",   name: "Neela",   en: "Blue",   c1: "#38bdf8", c2: "#a855f7" },
+    { id: "purple", name: "Jamni",   en: "Purple", c1: "#c084fc", c2: "#f472b6" },
+    { id: "green",  name: "Hara",    en: "Green",  c1: "#34d399", c2: "#a3e635" },
+    { id: "orange", name: "Narangi", en: "Orange", c1: "#fb923c", c2: "#facc15" },
+    { id: "pink",   name: "Gulabi",  en: "Pink",   c1: "#f472b6", c2: "#c084fc" },
+    { id: "red",    name: "Lal",     en: "Red",    c1: "#f87171", c2: "#fb923c" }
+  ];
+  var popover = null;
+  var animating = false;
+
+  function currentColor() {
+    var c = document.documentElement.dataset.color;
+    for (var i = 0; i < COLORS.length; i++) {
+      if (COLORS[i].id === c) return c;
+    }
+    return "blue";
+  }
+  function reducedMotion() {
+    return !!(window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+  function syncMetaThemeColor() {
+    try {
+      var bg = window.getComputedStyle(document.documentElement)
+        .getPropertyValue("--bg").trim();
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta && bg) meta.setAttribute("content", bg);
+    } catch (e) {}
+  }
+  /* Naya theme icon (x, y) se gol phail kar poore page tak. */
+  function applyWithReveal(x, y, apply) {
+    if (reducedMotion() || animating || !document.body) { apply(); return; }
+    var radius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y));
+    var from = "circle(0px at " + x + "px " + y + "px)";
+    var to = "circle(" + Math.ceil(radius) + "px at " + x + "px " + y + "px)";
+    if (document.startViewTransition) {
+      animating = true;
+      var vt = document.startViewTransition(function () {
+        apply();
+        /* React ko naya theme paint karne ka mauqa do, phir snapshot. */
+        return new Promise(function (resolve) {
+          requestAnimationFrame(function () {
+            requestAnimationFrame(resolve);
+          });
+        });
+      });
+      vt.ready.then(function () {
+        document.documentElement.animate(
+          { clipPath: [from, to] },
+          { duration: 680, easing: "cubic-bezier(.4,0,.2,1)",
+            pseudoElement: "::view-transition-new(root)" });
+      }).catch(function () {});
+      var done = function () { animating = false; };
+      if (vt.finished && vt.finished.then) vt.finished.then(done, done);
+      else window.setTimeout(done, 800);
+      return;
+    }
+    /* Fallback: naye rang ka gola icon se phailta hai, phir ghul
+       kar nayi theme dikha deta hai. */
+    animating = true;
+    apply();
+    var ov = document.createElement("div");
+    ov.className = "stc-theme-reveal";
+    ov.setAttribute("aria-hidden", "true");
+    try {
+      ov.style.background = window.getComputedStyle(document.documentElement)
+        .getPropertyValue("--bg").trim() || "#0b1220";
+    } catch (e) { ov.style.background = "#0b1220"; }
+    document.body.appendChild(ov);
+    var grow = ov.animate(
+      { clipPath: [from, to] },
+      { duration: 620, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" });
+    grow.onfinish = function () {
+      var fade = ov.animate({ opacity: [1, 0] },
+        { duration: 280, easing: "ease", fill: "forwards" });
+      fade.onfinish = function () { ov.remove(); animating = false; };
+    };
+  }
+  function setColor(id, x, y) {
+    if (id === currentColor()) { markSelected(); return; }
+    applyWithReveal(x, y, function () {
+      document.documentElement.dataset.color = id;
+      try { window.localStorage.setItem(COLOR_KEY, id); } catch (e) {}
+      syncMetaThemeColor();
+      markSelected();
+    });
+  }
+  function setMode(mode, x, y) {
+    applyWithReveal(x, y, function () {
+      var de = document.documentElement;
+      de.dataset.theme = mode;
+      de.style.colorScheme = mode;
+      var meta = document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.setAttribute("content", mode);
+      try { window.localStorage.setItem(THEME_KEY, mode); } catch (e) {}
+      syncMetaThemeColor();
+    });
+  }
+  function markSelected() {
+    if (!popover) return;
+    var cur = currentColor();
+    popover.querySelectorAll("[data-stc-color]").forEach(function (btn) {
+      var on = btn.getAttribute("data-stc-color") === cur;
+      btn.classList.toggle("on", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+  function buildPopover() {
+    var el = document.createElement("div");
+    el.className = "stc-color-pop";
+    el.id = "stc-color-pop";
+    el.setAttribute("role", "dialog");
+    el.setAttribute("aria-label", "Theme color chuno");
+    el.innerHTML =
+      "<p class=\"stc-color-pop-title\">🎨 Theme Color</p>" +
+      "<p class=\"stc-color-pop-sub\">Apni pasand ka rang chuno — " +
+      "rang icon se phail kar poore portal par aa jayega.</p>" +
+      "<div class=\"stc-color-grid\">" +
+      COLORS.map(function (c) {
+        return "<button type=\"button\" class=\"stc-color-swatch\" " +
+          "data-stc-color=\"" + c.id + "\" aria-pressed=\"false\" " +
+          "aria-label=\"" + c.name + " (" + c.en + ") theme\">" +
+          "<span class=\"stc-color-dot\" aria-hidden=\"true\" " +
+          "style=\"background:linear-gradient(135deg," + c.c1 + "," + c.c2 + ")\"></span>" +
+          "<span>" + c.name + "</span></button>";
+      }).join("") +
+      "</div>";
+    document.body.appendChild(el);
+    return el;
+  }
+  function closePopover() {
+    if (popover) { popover.remove(); popover = null; }
+  }
+  function togglePopover(btn) {
+    if (popover) { closePopover(); return; }
+    popover = buildPopover();
+    markSelected();
+    var r = btn.getBoundingClientRect();
+    var w = popover.offsetWidth, h = popover.offsetHeight;
+    var left = Math.min(Math.max(12, r.right - w), window.innerWidth - w - 12);
+    var top = r.bottom + 10;
+    if (top + h > window.innerHeight - 12) top = Math.max(12, r.top - h - 10);
+    popover.style.left = left + "px";
+    popover.style.top = top + "px";
+    var sel = popover.querySelector("[data-stc-color=\"" + currentColor() + "\"]");
+    if (sel) {
+      try { sel.focus({ preventScroll: true }); } catch (e) {}
+    }
+  }
+  /* 🎨 button har Dark/Light toggle ke bilkul saath (header, login
+     page, Roadmap) — app jab bhi toggle dobara banaye, button wapas
+     lag jata hai. */
+  function injectColorButtons() {
+    document.querySelectorAll(".theme-toggle-btn").forEach(function (btn) {
+      var next = btn.nextElementSibling;
+      if (next && next.classList.contains("stc-color-btn")) return;
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "stc-color-btn";
+      b.setAttribute("aria-label", "Theme color chuno");
+      b.title = "Theme Color";
+      b.innerHTML = "<span aria-hidden=\"true\">🎨</span>";
+      btn.after(b);
+    });
+  }
+  var injectQueued = false;
+  function queueInject() {
+    if (injectQueued) return;
+    injectQueued = true;
+    requestAnimationFrame(function () {
+      injectQueued = false;
+      injectColorButtons();
+    });
+  }
+  /* Capture phase: Dark/Light click hum khud sambhalte hain taake
+     animation icon se shuru ho; app ka toggle data-theme badalte hi
+     apna icon/label khud update kar leta hai (MutationObserver). */
+  document.addEventListener("click", function (event) {
+    var t = event.target;
+    if (!t || !t.closest) return;
+    var toggle = t.closest(".theme-toggle-btn");
+    if (toggle) {
+      event.preventDefault();
+      event.stopPropagation();
+      closePopover();
+      var r = toggle.getBoundingClientRect();
+      var next = document.documentElement.dataset.theme === "light"
+        ? "dark" : "light";
+      setMode(next, r.left + r.width / 2, r.top + r.height / 2);
+      return;
+    }
+    var colorBtn = t.closest(".stc-color-btn");
+    if (colorBtn) {
+      event.preventDefault();
+      event.stopPropagation();
+      togglePopover(colorBtn);
+      return;
+    }
+    var swatch = t.closest("[data-stc-color]");
+    if (swatch) {
+      event.preventDefault();
+      event.stopPropagation();
+      var sr = swatch.getBoundingClientRect();
+      setColor(swatch.getAttribute("data-stc-color"),
+        sr.left + sr.width / 2, sr.top + sr.height / 2);
+      return;
+    }
+    if (popover && !t.closest(".stc-color-pop")) closePopover();
+  }, true);
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") closePopover();
+  });
+  window.addEventListener("resize", closePopover);
+  document.addEventListener("scroll", function (event) {
+    if (popover && event.target !== popover &&
+        !(event.target && event.target.closest &&
+          event.target.closest(".stc-color-pop"))) {
+      closePopover();
+    }
+  }, true);
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", queueInject);
+  } else {
+    queueInject();
+  }
+  new MutationObserver(queueInject)
+    .observe(document.documentElement, { childList: true, subtree: true });
+  syncMetaThemeColor();
+})();
+</script>
   </body>
 </html>
