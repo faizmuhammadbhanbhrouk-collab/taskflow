@@ -359,6 +359,20 @@
       .stc-color-swatch.on .stc-color-dot{box-shadow:0 0 0 3px var(--surface),0 0 0 6px var(--accent),0 8px 18px rgba(2,6,23,.35)}
       .stc-color-swatch.on .stc-color-dot::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:1.05rem;font-weight:900;text-shadow:0 1px 4px rgba(0,0,0,.55)}
       @media(prefers-reduced-motion:reduce){.stc-color-btn,.stc-color-swatch{transition:none}.stc-color-btn:hover,.stc-color-swatch:hover{transform:none}.stc-color-pop{animation:none}}
+
+      /* Animations (login logo zoom, confetti, button ripple):
+         sirf transform/opacity par chalti hain (GPU), is liye page
+         par lag ya hang nahi aata. Cards stagger aur page
+         transition WAAPI se hote hain (neeche wala script), un ki
+         CSS yahan nahi chahiye. Streak flame aur attendance tick
+         fx script ke style mein hain. */
+      .stc-anim-login{position:fixed;inset:0;z-index:300;display:grid;place-items:center;pointer-events:none;background:var(--login-bg,var(--bg))}
+      .stc-anim-login-box{display:flex;flex-direction:column;align-items:center;gap:14px;color:var(--text);font-size:24px;font-weight:900;letter-spacing:-.3px;text-align:center;padding:20px}
+      .stc-anim-login-box img{width:88px;height:88px;border-radius:22px;background:#fff;object-fit:contain;padding:6px;box-shadow:0 24px 60px rgba(2,6,23,.45)}
+      .stc-anim-confetti{position:fixed;inset:0;z-index:420;width:100%;height:100%;pointer-events:none}
+      .stc-anim-ripple-wrap{position:fixed;z-index:430;overflow:hidden;pointer-events:none}
+      .stc-anim-ripple{position:absolute;border-radius:50%;background:currentColor;pointer-events:none;will-change:transform,opacity}
+      @media(prefers-reduced-motion:reduce){.stc-anim-login,.stc-anim-confetti,.stc-anim-ripple-wrap{display:none}}
     </style>
   </head>
   <body>
@@ -41567,7 +41581,12 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     ".stc-fx-btn{border:1px solid var(--border);border-radius:999px;background:var(--surface-alt);color:var(--text);padding:7px 14px;font-size:.8rem;font-weight:800;cursor:pointer;transition:transform .2s,border-color .2s}",
     ".stc-fx-btn:hover{transform:translateY(-1px);border-color:var(--accent)}",
     ".stc-fx-streak{display:flex;align-items:center;gap:14px}",
-    ".stc-fx-flame{font-size:2.6rem;line-height:1;animation:stc-fx-flicker 1.6s ease-in-out infinite alternate}",
+    /* Streak flame: aag jalti hui hilti hai (transform-origin neeche,
+       jaise asli shola), aur streak jitni bari, flame utni bari —
+       size renderPanel streak ke hisaab se inline deta hai. */
+    ".stc-fx-flame{font-size:2.6rem;line-height:1;transform-origin:50% 88%;animation:stc-fx-flame-dance 1.15s ease-in-out infinite alternate}",
+    "@keyframes stc-fx-flame-dance{from{transform:scale(1,1) rotate(-2.5deg) skewX(-2deg)}to{transform:scale(1.06,1.16) rotate(2.5deg) skewX(2deg)}}",
+    ".stc-fx-flame.out{filter:grayscale(1);opacity:.45;animation:none}",
     "@keyframes stc-fx-flicker{from{transform:scale(1) rotate(-2deg)}to{transform:scale(1.12) rotate(2deg)}}",
     ".stc-fx-big{font-size:1.9rem;font-weight:900;line-height:1.1}",
     ".stc-fx-dim{color:var(--dim);font-size:.86rem;line-height:1.5}",
@@ -41783,7 +41802,15 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     ".stc-fx-toast-title{margin:0;font-weight:900;font-size:.98rem;line-height:1.35}",
     ".stc-fx-toast-sub{margin:3px 0 0;font-size:.82rem;font-weight:700;opacity:.92;line-height:1.4}",
     "@keyframes stc-fx-toast-in{from{transform:translate(-50%,26px) scale(.92);opacity:0}to{transform:translate(-50%,0) scale(1);opacity:1}}",
-    "@media(prefers-reduced-motion:reduce){.stc-fx-toast{animation:none}}",
+    /* Attendance tick: hazri lagne par bara green tick draw ho kar
+       aata hai — pehle gola banta hai, phir us ke andar tick. Sirf
+       stroke-dashoffset/transform, is liye halka hai. */
+    ".stc-fx-att-tick{display:block;width:58px;height:58px;margin:0 auto 8px;animation:stc-fx-tick-pop .45s cubic-bezier(.2,1.4,.4,1) both}",
+    ".stc-fx-att-tick circle{fill:rgba(255,255,255,.16);stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-dasharray:151;stroke-dashoffset:151;transform:rotate(-90deg);transform-origin:center;animation:stc-fx-tick-draw .5s ease-out forwards}",
+    ".stc-fx-att-tick path{fill:none;stroke:#fff;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:36;stroke-dashoffset:36;animation:stc-fx-tick-draw .38s ease-out .38s forwards}",
+    "@keyframes stc-fx-tick-draw{to{stroke-dashoffset:0}}",
+    "@keyframes stc-fx-tick-pop{from{transform:scale(.6)}to{transform:scale(1)}}",
+    "@media(prefers-reduced-motion:reduce){.stc-fx-toast,.stc-fx-att-tick,.stc-fx-att-tick circle,.stc-fx-att-tick path{animation:none}.stc-fx-att-tick circle,.stc-fx-att-tick path{stroke-dashoffset:0}}",
     /* What's New popup: one row per change in the latest update. */
     ".stc-fx-update-list{display:flex;flex-direction:column;gap:10px}",
     ".stc-fx-update-item{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--border);border-radius:14px;padding:12px 14px;background:color-mix(in srgb,var(--surface-alt) 45%,var(--surface))}",
@@ -41940,7 +41967,16 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     var html =
       topperCardHtml(false, pUser) +
       "<div class=\"stc-fx-card\"><div class=\"stc-fx-head\"><span class=\"stc-fx-title\">🔥 Daily Streak</span></div>" +
-      "<div class=\"stc-fx-streak\"><div class=\"stc-fx-flame\">🔥</div><div>" +
+      /* Streak jitni bari, aag utni bari (30 din par sab se bari);
+         streak 0 ho to aag bujhi hui (grey) dikhti hai. */
+      "<div class=\"stc-fx-streak\"><div class=\"stc-fx-flame" +
+      (streak.current > 0 ? "" : " out") + "\" aria-hidden=\"true\" style=\"font-size:" +
+      (2.15 + Math.min(streak.current, 30) * 0.045).toFixed(2) + "rem" +
+      (streak.current >= 7
+        ? ";filter:drop-shadow(0 0 " + Math.min(6 + streak.current, 22) +
+          "px rgba(249,115,22,.75))"
+        : "") +
+      "\">🔥</div><div>" +
       "<div class=\"stc-fx-big\">" + streak.current + " day" + (streak.current === 1 ? "" : "s") + "</div>" +
       "<div class=\"stc-fx-dim\">Best streak: " + streak.best + " days" +
       (streak.activeToday ? " · Active today ✓" : " · Come back tomorrow to keep it alive!") + "</div></div></div>" +
@@ -43834,7 +43870,10 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     el.className = "stc-fx-toast";
     el.setAttribute("role", "status");
     el.innerHTML =
-      "<p class=\"stc-fx-toast-title\">✅ Aaj ki attendance lag gayi hai!</p>" +
+      "<svg class=\"stc-fx-att-tick\" viewBox=\"0 0 52 52\" aria-hidden=\"true\">" +
+      "<circle cx=\"26\" cy=\"26\" r=\"24\"></circle>" +
+      "<path d=\"M15 27l7.5 7.5L37 19\"></path></svg>" +
+      "<p class=\"stc-fx-toast-title\">Aaj ki attendance lag gayi hai!</p>" +
       "<p class=\"stc-fx-toast-sub\">" +
       esc(new Date().toLocaleDateString("en-GB",
         { weekday: "long", day: "numeric", month: "long", year: "numeric" })) +
@@ -44335,6 +44374,11 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       "<button type=\"button\" class=\"stc-fx-btn\" id=\"stc-fx-topper-close\">Keep Going 🚀</button>" +
       "</div></div>");
     bindTopperCertButtons(overlay);
+    /* Topper banne ki khushi mein confetti bhi barsay (animations
+       script deta hai; na ho to popup waise hi khulta hai). */
+    if (window.__stcConfetti) {
+      window.setTimeout(function () { window.__stcConfetti(); }, 250);
+    }
     var closeBtn = overlay.querySelector("#stc-fx-topper-close");
     if (closeBtn) closeBtn.addEventListener("click", closeModal);
   }
@@ -44364,33 +44408,27 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
      have separate notes and separate seen state, and the normal
      notes must never mention Python or /advance. */
   var WHATS_NEW = {
-    id: "2026-12-18-attendance-theme-colors",
+    id: "2026-12-18-animations",
     date: "18 Dec 2026",
     normal: [
-      { icon: "📋", title: "Attendance",
-        text: "Roz din ki pehli login par tumhari hazri khud lag jayegi — din mein sirf ek bar, message bhi aayega. Dashboard par My Attendance card mein is month ki hazri ka calendar dekho." },
-      { icon: "🎨", title: "Theme Colors",
-        text: "Upar 🎨 button se apni pasand ka rang chuno — Neela, Jamni, Hara, Narangi, Gulabi ya Lal. Rang icon se phail kar poore portal par aa jayega." },
-      { icon: "☀️", title: "Dark / Light Animation",
-        text: "Dark aur Light mode badalne par bhi wahi animation chalegi — naya mode icon se shuru ho kar poore page tak phail jayega." },
-      { icon: "📈", title: "Progress Graph",
-        text: "Dashboard par tumhari last 14 din ki progress ka graph hai — roz kitni assignments ki, sab dikhega." },
-      { icon: "❓", title: "Doubt Box",
-        text: "Har assignment ki row par ❓ button hai. Apna sawal bhejo, Admin ka jawab tumhare dashboard par aa jayega." }
+      { icon: "✨", title: "Nayi Animations",
+        text: "Login karte hi logo zoom ho kar dashboard khulega, dashboard ke cards ek ek kar ke neeche se upar aayenge, aur Dashboard se Roadmap jaane par page slide ho kar badlega." },
+      { icon: "🎉", title: "Confetti",
+        text: "Koi category 100% complete karo ya Topper of the Week bano to screen par confetti barsay gi." },
+      { icon: "🔥", title: "Streak Flame + Attendance Tick",
+        text: "Daily streak ki aag jalti hui dikhegi aur streak barhne par badi hoti jayegi. Hazri lagne par bara green tick draw ho kar aayega." },
+      { icon: "👆", title: "Button Ripple",
+        text: "Har button dabane par us par paani jaisi lehar phailay gi. Ye saari animations halki aur fast hain — site slow ya hang nahi hogi." }
     ],
     advance: [
-      { icon: "📋", title: "Attendance",
-        text: "Roz din ki pehli login par tumhari hazri khud lag jayegi — din mein sirf ek bar, message bhi aayega. Dashboard par My Attendance card mein is month ki hazri ka calendar dekho." },
-      { icon: "🎨", title: "Theme Colors",
-        text: "Upar 🎨 button se apni pasand ka rang chuno — Neela, Jamni, Hara, Narangi, Gulabi ya Lal. Rang icon se phail kar poore portal par aa jayega." },
-      { icon: "☀️", title: "Dark / Light Animation",
-        text: "Dark aur Light mode badalne par bhi wahi animation chalegi — naya mode icon se shuru ho kar poore page tak phail jayega." },
-      { icon: "🐍", title: "Python Assignments",
-        text: "36 Python assignments hain, aur Roadmap mein Python notes bhi hain — Read Live Notes se kholo." },
-      { icon: "📈", title: "Progress Graph",
-        text: "Dashboard par tumhari last 14 din ki Python progress ka graph hai — roz kitni assignments ki, sab dikhega." },
-      { icon: "❓", title: "Doubt Box",
-        text: "Har Python assignment ki row par ❓ button hai. Apna sawal bhejo, Admin ka jawab tumhare dashboard par aa jayega." }
+      { icon: "✨", title: "Nayi Animations",
+        text: "Login karte hi logo zoom ho kar dashboard khulega, dashboard ke cards ek ek kar ke neeche se upar aayenge, aur Dashboard se Roadmap jaane par page slide ho kar badlega." },
+      { icon: "🎉", title: "Confetti",
+        text: "Koi category 100% complete karo ya Topper of the Week bano to screen par confetti barsay gi." },
+      { icon: "🔥", title: "Streak Flame + Attendance Tick",
+        text: "Daily streak ki aag jalti hui dikhegi aur streak barhne par badi hoti jayegi. Hazri lagne par bara green tick draw ho kar aayega." },
+      { icon: "👆", title: "Button Ripple",
+        text: "Har button dabane par us par paani jaisi lehar phailay gi. Ye saari animations halki aur fast hain — site slow ya hang nahi hogi." }
     ]
   };
   var UPDATE_SEEN_KEY = "stc-developers-update-seen-v1";
@@ -45160,5 +45198,376 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
   syncMetaThemeColor();
 })();
 </script>
+    <script>
+/* STC Developers — animations (Faiz ki list se 1, 2, 3, 5, 6, 7, 8;
+   4 Progress Bar Fill nahi banana tha).
+   1 Login Animation: login hote hi logo zoom ho kar dashboard
+     khulta hai. 2 Cards Stagger: dashboard cards ek ek kar ke
+     neeche se upar aate hain. 3 Confetti: category 100% complete
+     ya Topper banne par barsati hai. 5 Button Ripple: har button
+     click par lehar phailti hai. 6 Page Transition: Dashboard,
+     Roadmap, assignment aur Admin ke darmiyan page slide/fade ho
+     kar badalta hai. 7 Streak Flame aur 8 Attendance Tick fx
+     script mein hain (flame streak ke saath badi hoti hai, hazri
+     par green tick draw hota hai).
+   Faiz ki shart: in se lag, hang ya loading slow bilkul na ho.
+   Is liye: koi library nahi, sirf transform/opacity (GPU) ki
+   chhoti fast animations, confetti ek chhota canvas hai jo khatam
+   ho kar khud hat jata hai, aur koi cheez animation ke khatam
+   hone ka wait nahi karti — dashboard pehle render hota hai,
+   animation us ke upar chalti hai, click bhi kahin rukta nahi.
+   Reduced motion par saari animations band hain. */
+(function () {
+  "use strict";
+  var mq = window.matchMedia
+    ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  function reduced() { return !!(mq && mq.matches); }
+  function animate(el, frames, opts) {
+    if (!el || !el.animate || reduced()) return null;
+    try { return el.animate(frames, opts); } catch (e) { return null; }
+  }
+
+  /* ---------- 3. Confetti ---------- */
+  var confettiCanvas = null, confettiCtx = null, confettiParts = [];
+  var confettiRaf = 0, confettiEnd = 0, confettiLast = 0;
+  function stopConfetti() {
+    if (confettiRaf) cancelAnimationFrame(confettiRaf);
+    confettiRaf = 0;
+    confettiParts = [];
+    if (confettiCanvas) confettiCanvas.remove();
+    confettiCanvas = null;
+    confettiCtx = null;
+  }
+  function confettiFrame(now) {
+    confettiRaf = 0;
+    if (!confettiCtx || now >= confettiEnd) { stopConfetti(); return; }
+    var step = confettiLast
+      ? Math.min((now - confettiLast) / 16.7, 2.5) : 1;
+    confettiLast = now;
+    var ctx = confettiCtx;
+    var w = confettiCanvas.width, h = confettiCanvas.height;
+    var fade = Math.min(1, (confettiEnd - now) / 450);
+    ctx.clearRect(0, 0, w, h);
+    for (var i = 0; i < confettiParts.length; i++) {
+      var p = confettiParts[i];
+      p.x += p.vx * step;
+      p.y += p.vy * step;
+      p.vy += p.g * step;
+      p.vx *= 0.995;
+      p.r += p.vr * step;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, fade);
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.r);
+      ctx.fillStyle = p.c;
+      if (p.circle) {
+        ctx.beginPath();
+        ctx.arc(0, 0, p.s * 0.45, 0, 6.2832);
+        ctx.fill();
+      } else {
+        ctx.fillRect(-p.s / 2, -p.s * 0.32, p.s, p.s * 0.64);
+      }
+      ctx.restore();
+    }
+    confettiRaf = requestAnimationFrame(confettiFrame);
+  }
+  window.__stcConfetti = function () {
+    if (reduced() || !document.body) return;
+    if (!confettiCanvas) {
+      confettiCanvas = document.createElement("canvas");
+      confettiCanvas.className = "stc-anim-confetti";
+      confettiCanvas.setAttribute("aria-hidden", "true");
+      document.body.appendChild(confettiCanvas);
+      confettiCtx = confettiCanvas.getContext("2d");
+      if (!confettiCtx) { stopConfetti(); return; }
+    }
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    var w = Math.round(window.innerWidth * dpr);
+    var h = Math.round(window.innerHeight * dpr);
+    confettiCanvas.width = w;
+    confettiCanvas.height = h;
+    var accent = "";
+    try {
+      accent = getComputedStyle(document.documentElement)
+        .getPropertyValue("--accent").trim();
+    } catch (e) {}
+    var colors = ["#f59e0b", accent || "#38bdf8", "#a855f7",
+      "#34d399", "#f472b6", "#facc15"];
+    /* Phone par kam pieces, taake slow phone par bhi smooth rahe. */
+    var count = window.innerWidth < 640 ? 60 : 90;
+    if (confettiParts.length > 60) {
+      confettiParts.splice(0, confettiParts.length - 60);
+    }
+    for (var i = 0; i < count; i++) {
+      confettiParts.push({
+        x: Math.random() * w,
+        y: -Math.random() * h * 0.3 - 10,
+        vx: (Math.random() - 0.5) * 1.7 * dpr,
+        vy: (2.3 + Math.random() * 2.4) * dpr,
+        g: 0.05 * dpr,
+        s: (6 + Math.random() * 7) * dpr,
+        r: Math.random() * 6.2832,
+        vr: (Math.random() - 0.5) * 0.28,
+        c: colors[i % colors.length],
+        circle: i % 4 === 0
+      });
+    }
+    confettiEnd = (window.performance && performance.now
+      ? performance.now() : Date.now()) + 1900;
+    if (!confettiRaf) {
+      confettiLast = 0;
+      confettiRaf = requestAnimationFrame(confettiFrame);
+    }
+  };
+  /* Category 100% complete: app ka task-toggle handler har Done par
+     window.__stcTaskSound bulata hai (dashboard checkbox ho ya
+     assignment ke andar wala Done button) — wahi se pata chalta hai
+     ke is Done se poori category complete ho gayi. Sound wala
+     kaam pehle waise hi hota hai, confetti us ke baad. */
+  var prevTaskSound = window.__stcTaskSound;
+  window.__stcTaskSound = function (task, cat, checked, nextDone) {
+    if (prevTaskSound) prevTaskSound(task, cat, checked, nextDone);
+    if (!checked || !cat || !cat.tasks || !cat.tasks.length ||
+        !nextDone || !nextDone.has) return;
+    for (var i = 0; i < cat.tasks.length; i++) {
+      if (!nextDone.has(cat.tasks[i].key)) return;
+    }
+    window.setTimeout(function () { window.__stcConfetti(); }, 380);
+  };
+
+  /* ---------- 5. Button Ripple ---------- */
+  function ripple(btn, x, y) {
+    if (reduced() || !btn || btn.disabled || !document.body) return;
+    if (btn.getAttribute && btn.getAttribute("aria-disabled") === "true") return;
+    var r = btn.getBoundingClientRect();
+    if (r.width < 8 || r.height < 8) return;
+    var cs = null;
+    try { cs = getComputedStyle(btn); } catch (e) {}
+    var wrap = document.createElement("span");
+    wrap.className = "stc-anim-ripple-wrap";
+    wrap.setAttribute("aria-hidden", "true");
+    wrap.style.left = r.left + "px";
+    wrap.style.top = r.top + "px";
+    wrap.style.width = r.width + "px";
+    wrap.style.height = r.height + "px";
+    wrap.style.borderRadius = cs ? cs.borderTopLeftRadius : "12px";
+    var d = Math.max(r.width, r.height) * 2.3;
+    var circle = document.createElement("span");
+    circle.className = "stc-anim-ripple";
+    circle.style.width = d + "px";
+    circle.style.height = d + "px";
+    circle.style.left = (x - r.left - d / 2) + "px";
+    circle.style.top = (y - r.top - d / 2) + "px";
+    if (cs) circle.style.color = cs.color;
+    wrap.appendChild(circle);
+    document.body.appendChild(wrap);
+    var anim = animate(circle, [
+      { transform: "scale(0)", opacity: 0.35 },
+      { transform: "scale(1)", opacity: 0 }
+    ], { duration: 560, easing: "cubic-bezier(.22,.61,.36,1)" });
+    if (anim) anim.onfinish = function () { wrap.remove(); };
+    window.setTimeout(function () { wrap.remove(); }, 640);
+  }
+  function rippleTarget(event) {
+    var t = event.target;
+    if (!t || !t.closest) return null;
+    return t.closest(
+      "button, input[type='button'], input[type='submit'], [role='button']");
+  }
+  document.addEventListener("pointerdown", function (event) {
+    if (event.button !== undefined && event.button !== 0) return;
+    var btn = rippleTarget(event);
+    if (btn) ripple(btn, event.clientX, event.clientY);
+  }, true);
+  /* Keyboard se button dabaye (Enter/Space) to lehar beech se phailay. */
+  document.addEventListener("click", function (event) {
+    if (event.detail !== 0) return;
+    var btn = rippleTarget(event);
+    if (!btn) return;
+    var r = btn.getBoundingClientRect();
+    ripple(btn, r.left + r.width / 2, r.top + r.height / 2);
+  }, true);
+
+  /* ---------- 1. Login Animation ---------- */
+  function loginOverlay() {
+    if (reduced() || !document.body) return;
+    var old = document.getElementById("stc-anim-login");
+    if (old) old.remove();
+    var el = document.createElement("div");
+    el.id = "stc-anim-login";
+    el.className = "stc-anim-login";
+    el.setAttribute("aria-hidden", "true");
+    el.innerHTML = "<div class=\"stc-anim-login-box\">" +
+      "<img src=\"" + (window.__stcBase || "") +
+      "assets/logo.png\" alt=\"\" />" +
+      "<div>STC Developers</div></div>";
+    document.body.appendChild(el);
+    animate(el.firstElementChild, [
+      { transform: "scale(.55)", opacity: 0 },
+      { transform: "scale(1.08)", opacity: 1, offset: 0.55 },
+      { transform: "scale(1)", opacity: 1 }
+    ], { duration: 520, easing: "cubic-bezier(.22,.61,.36,1)",
+         fill: "both" });
+    var fade = animate(el, [
+      { opacity: 1 },
+      { opacity: 1, offset: 0.55 },
+      { opacity: 0 }
+    ], { duration: 720, easing: "ease", fill: "both" });
+    if (fade) fade.onfinish = function () { el.remove(); };
+    window.setTimeout(function () { el.remove(); }, 900);
+  }
+
+  /* ---------- 2. Cards Stagger ---------- */
+  function staggerEls(els, baseDelay) {
+    if (reduced()) return;
+    var n = 0;
+    els.forEach(function (el) {
+      if (!el || n >= 14) return;
+      var r = el.getBoundingClientRect();
+      /* Jo card screen se bohat neeche hai use chhor do — wahan tak
+         scroll karne par animation khatam ho chuki hogi, aur
+         bekaar ka kaam bhi nahi hoga. */
+      if (r.bottom < 0 || r.top > window.innerHeight * 1.35) return;
+      animate(el, [
+        { transform: "translateY(18px)", opacity: 0 },
+        { transform: "translateY(0)", opacity: 1 }
+      ], { duration: 430, delay: baseDelay + n * 48,
+           easing: "cubic-bezier(.22,.61,.36,1)", fill: "backwards" });
+      n++;
+    });
+  }
+  var panelStaggered = false;
+  function staggerPanel() {
+    var els = [];
+    document.querySelectorAll(
+      "#stc-fx-panel > .stc-fx-card, #stc-fx-due > .stc-fx-card"
+    ).forEach(function (el) { els.push(el); });
+    if (!els.length) return false;
+    staggerEls(els, 110);
+    return true;
+  }
+  function staggerDashboard() {
+    var main = document.querySelector("main");
+    if (!main) return;
+    var els = [];
+    ["stc-fx-announce", "stc-fx-overdue"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) els.push(el);
+    });
+    var sections = main.querySelectorAll(":scope > section");
+    if (sections[0]) els.push(sections[0]);
+    /* fx cards (Topper, Streak, Attendance...) agar aa chuke hon to
+       isi cascade mein; na aaye hon to jab aayenge tab staggerPanel
+       unhein alag se cascade karega. */
+    var panelEls = [];
+    document.querySelectorAll(
+      "#stc-fx-panel > .stc-fx-card, #stc-fx-due > .stc-fx-card"
+    ).forEach(function (el) { panelEls.push(el); });
+    if (panelEls.length) {
+      panelStaggered = true;
+      els = els.concat(panelEls);
+    }
+    if (sections[1]) els.push(sections[1]);
+    var cats = document.querySelectorAll('section[id^="cat-"]');
+    for (var i = 0; i < cats.length && i < 4; i++) els.push(cats[i]);
+    staggerEls(els, 60);
+  }
+
+  /* ---------- 6. Page Transition ---------- */
+  function pageTransition(next, prev) {
+    if (reduced() || !prev || prev === "login") return;
+    var el = null, fromX = 26;
+    if (next === "roadmap") {
+      el = document.querySelector(".rm-container");
+      fromX = 30;
+    } else if (next === "dashboard") {
+      el = document.querySelector("main");
+      fromX = (prev === "roadmap" || prev === "assignment") ? -30 : 26;
+    } else if (next === "assignment") {
+      var back = document.querySelector(".stc-assign-back-btn");
+      el = back && back.parentElement;
+      fromX = 30;
+    } else if (next === "notes") {
+      el = document.querySelector(".stc-notes-wrap");
+      fromX = 30;
+    } else if (next === "admin") {
+      el = document.querySelector("main");
+      fromX = -26;
+    } else if (next === "login") {
+      var input = document.getElementById("login-username");
+      var form = input && input.closest ? input.closest("form") : null;
+      el = form && form.parentElement;
+      fromX = -20;
+    }
+    animate(el, [
+      { transform: "translateX(" + fromX + "px)", opacity: 0.35 },
+      { transform: "translateX(0)", opacity: 1 }
+    ], { duration: 300, easing: "cubic-bezier(.22,.61,.36,1)" });
+  }
+
+  /* ---------- view pehchanna (login / dashboard / roadmap ...) ---------- */
+  var view = "", sawLogin = false, dashboardStaggered = false;
+  function detectView() {
+    if (document.getElementById("login-username")) return "login";
+    if (document.querySelector(".stc-assign-back-btn")) return "assignment";
+    if (document.querySelector(".stc-notes-wrap")) return "notes";
+    if (document.querySelector(".rm-page")) return "roadmap";
+    if (document.getElementById("task-search")) return "dashboard";
+    if (document.querySelector('button[title="Logout Admin"]')) return "admin";
+    return "";
+  }
+  var checkQueued = false;
+  function check() {
+    checkQueued = false;
+    var next = detectView();
+    if (!next) return;
+    if (next === "login") {
+      sawLogin = true;
+      dashboardStaggered = false;
+      panelStaggered = false;
+    }
+    if (next !== view) {
+      var prev = view;
+      view = next;
+      if ((next === "dashboard" || next === "admin") &&
+          sawLogin && prev === "login") {
+        /* Login ho gaya: logo zoom, phir cards cascade. Dashboard
+           peeche pehle se render hai — overlay sirf dikhawa hai,
+           click bhi nahi rokta (pointer-events none). */
+        sawLogin = false;
+        loginOverlay();
+        if (next === "dashboard" && !dashboardStaggered) {
+          dashboardStaggered = true;
+          staggerDashboard();
+        }
+      } else {
+        pageTransition(next, prev);
+        if (next === "dashboard" && !dashboardStaggered) {
+          dashboardStaggered = true;
+          staggerDashboard();
+        }
+      }
+    }
+    /* fx cards dashboard ke baad aate hain (idle mein bante hain):
+       pehli bar aate hi cascade, phir dobara nahi — progress
+       update par panel dobara bane to cards phir se nahi hilte. */
+    if (view === "dashboard" && !panelStaggered) {
+      if (staggerPanel()) panelStaggered = true;
+    }
+  }
+  function queueCheck() {
+    if (checkQueued) return;
+    checkQueued = true;
+    requestAnimationFrame(check);
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", queueCheck);
+  } else {
+    queueCheck();
+  }
+  new MutationObserver(queueCheck)
+    .observe(document.documentElement, { childList: true, subtree: true });
+})();
+    </script>
   </body>
 </html>
