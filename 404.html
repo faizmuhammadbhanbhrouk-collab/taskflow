@@ -331,10 +331,19 @@
       html[data-color]:not([data-color="blue"]) .stc-fx-zip-btn:hover{border-color:var(--accent)}
       /* Theme badalne ki animation: naya rang/mode icon se gol phailta
          hua poore page tak aata hai. */
-      ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+      ::view-transition-group(root),::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
       ::view-transition-old(root){z-index:1}
       ::view-transition-new(root){z-index:2}
-      .stc-theme-reveal{position:fixed;inset:0;z-index:400;pointer-events:none}
+      /* Theme badalte waqt har element ki apni color transition band:
+         warna sainkadon transitions ek saath chal kar lag karti hain
+         aur gol animation ke andar rang aadha purana dikhta hai.
+         Roadmap cards ki ghumti border animation bhi us pal ruk
+         jati hai taake snapshot halka bane. */
+      html.stc-theme-switching *,html.stc-theme-switching *::before,html.stc-theme-switching *::after{transition:none!important}
+      html.stc-theme-switching .rm-card::before,html.stc-theme-switching .rm-project-card::before,html.stc-theme-switching .rm-flow-step-card::before,html.stc-theme-switching .rm-timeline-content::before{animation-play-state:paused!important}
+      /* Fallback gola: JS size/position deta hai, transform:scale se
+         phailta hai (GPU) — page repaint nahi hota, lag nahi aata. */
+      .stc-theme-reveal{position:fixed;z-index:400;pointer-events:none;border-radius:50%;transform:scale(0);will-change:transform,opacity}
       /* 🎨 rang chunne wala button, Dark/Light toggle ke bilkul saath */
       .stc-color-btn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;min-height:34px;margin-left:6px;padding:0;border:1px solid var(--border);border-radius:50%;background:var(--surface-alt);font-size:1rem;line-height:1;cursor:pointer;flex-shrink:0;transition:border-color .2s,transform .2s,box-shadow .2s}
       .stc-color-btn:hover{border-color:var(--accent);transform:translateY(-1px) rotate(-8deg);box-shadow:0 0 14px color-mix(in srgb,var(--accent) 45%,transparent)}
@@ -44815,8 +44824,16 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
    rang icon se gol phailta hua poore page tak aata hai. Ye View
    Transition se hota hai (purani screen ke upar nayi screen ka
    gol hissa icon se bara hota jata hai); jo browser ye na de, wahan
-   naye rang ka gola icon se phail kar phir ghul jata hai. Reduced
-   motion par theme foran badal jata hai, bina animation ke. */
+   naye rang ka gola icon se phail kar page dhakta hai, phir theme
+   badal kar gola ghul jata hai. Reduced motion par theme foran
+   badal jata hai, bina animation ke.
+   Lag fix: View Transition ke andar koi wait nahi hota (pehle
+   double requestAnimationFrame ka wait tha — transition ke doran
+   rendering ruki hoti hai, wo frame aata hi nahi tha, screen atak
+   jati thi aur theme bina animation ke badal jata tha). Theme
+   badalte pal har element ki apni transition bhi band rehti hai
+   (stc-theme-switching class), taake sainkadon color transitions
+   ek saath chal kar page ko bhari na karein. */
 (function () {
   "use strict";
   var COLOR_KEY = "stc-developers-color-v1";
@@ -44831,6 +44848,28 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
   ];
   var popover = null;
   var animating = false;
+  var currentVT = null;
+  var revealToken = 0;
+  /* Har rang/mode ka background (CSS ke --bg se match rakho).
+     Fallback gole aur meta theme-color ke liye yahi istemal hota
+     hai, taake getComputedStyle se poori page ka style dobara
+     calculate na karna pare. */
+  var BG = {
+    blue:   { dark: "#0b1220", light: "#eef2f7" },
+    purple: { dark: "#140b24", light: "#f3eefc" },
+    green:  { dark: "#071a12", light: "#ecf7f0" },
+    orange: { dark: "#1d1005", light: "#fdf3e7" },
+    pink:   { dark: "#200a16", light: "#fdf0f6" },
+    red:    { dark: "#1e0a0a", light: "#fdf0f0" }
+  };
+  function currentMode() {
+    return document.documentElement.dataset.theme === "light"
+      ? "light" : "dark";
+  }
+  function bgFor(color, mode) {
+    var row = BG[color] || BG.blue;
+    return row[mode] || row.dark;
+  }
 
   function currentColor() {
     var c = document.documentElement.dataset.color;
@@ -44843,75 +44882,129 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     return !!(window.matchMedia &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }
-  function syncMetaThemeColor() {
+  function syncMetaThemeColor(bg) {
     try {
-      var bg = window.getComputedStyle(document.documentElement)
-        .getPropertyValue("--bg").trim();
       var meta = document.querySelector('meta[name="theme-color"]');
-      if (meta && bg) meta.setAttribute("content", bg);
+      if (meta) {
+        meta.setAttribute("content",
+          bg || bgFor(currentColor(), currentMode()));
+      }
     } catch (e) {}
   }
+  /* Bina animation theme badlo, lekin us pal element transitions
+     band rakho taake rang ek jhatke mein, bina lag ke badle. */
+  function applyInstant(apply) {
+    var de = document.documentElement;
+    de.classList.add("stc-theme-switching");
+    apply();
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        de.classList.remove("stc-theme-switching");
+      });
+    });
+  }
   /* Naya theme icon (x, y) se gol phail kar poore page tak. */
-  function applyWithReveal(x, y, apply) {
-    if (reducedMotion() || animating || !document.body) { apply(); return; }
+  function applyWithReveal(x, y, apply, targetBg) {
+    if (reducedMotion() || !document.body) { applyInstant(apply); return; }
+    /* Pichli animation abhi chal rahi ho to use wahin rok kar nayi
+       shuru karo — tez click par bhi kuch atakta nahi. */
+    if (currentVT) {
+      try { currentVT.skipTransition(); } catch (e) {}
+      currentVT = null;
+    }
+    var token = ++revealToken;
+    var de = document.documentElement;
     var radius = Math.hypot(
       Math.max(x, window.innerWidth - x),
       Math.max(y, window.innerHeight - y));
     var from = "circle(0px at " + x + "px " + y + "px)";
     var to = "circle(" + Math.ceil(radius) + "px at " + x + "px " + y + "px)";
+    function finish() {
+      if (token !== revealToken) return;
+      animating = false;
+      currentVT = null;
+      de.classList.remove("stc-theme-switching");
+    }
     if (document.startViewTransition) {
       animating = true;
-      var vt = document.startViewTransition(function () {
-        apply();
-        /* React ko naya theme paint karne ka mauqa do, phir snapshot. */
-        return new Promise(function (resolve) {
-          requestAnimationFrame(function () {
-            requestAnimationFrame(resolve);
-          });
+      var vt = null;
+      try {
+        vt = document.startViewTransition(function () {
+          /* Yahan sirf theme badlo, koi wait NAHI. Pehle yahan
+             double requestAnimationFrame ka wait tha: View
+             Transition ke doran page ki rendering ruki hoti hai,
+             is liye wo frame kabhi aata hi nahi tha — screen atak
+             jati thi (lag) aur phir theme bina animation ke badal
+             jata tha. Ab apply foran hota hai, nayi screen ka
+             snapshot foran banta hai aur gola foran phailta hai. */
+          de.classList.add("stc-theme-switching");
+          apply();
         });
-      });
-      vt.ready.then(function () {
-        document.documentElement.animate(
-          { clipPath: [from, to] },
-          { duration: 680, easing: "cubic-bezier(.4,0,.2,1)",
-            pseudoElement: "::view-transition-new(root)" });
-      }).catch(function () {});
-      var done = function () { animating = false; };
-      if (vt.finished && vt.finished.then) vt.finished.then(done, done);
-      else window.setTimeout(done, 800);
+      } catch (e) {
+        animating = false;
+        applyInstant(apply);
+        return;
+      }
+      currentVT = vt;
+      if (vt.ready && vt.ready.then) {
+        vt.ready.then(function () {
+          if (token !== revealToken) return;
+          try {
+            de.animate(
+              { clipPath: [from, to] },
+              { duration: 540, easing: "cubic-bezier(.22,.61,.36,1)",
+                fill: "both",
+                pseudoElement: "::view-transition-new(root)" });
+          } catch (e) {}
+        }).catch(function () {});
+      }
+      if (vt.finished && vt.finished.then) vt.finished.then(finish, finish);
+      else window.setTimeout(finish, 700);
       return;
     }
-    /* Fallback: naye rang ka gola icon se phailta hai, phir ghul
-       kar nayi theme dikha deta hai. */
+    /* Fallback (jo browser View Transition na de): naye rang ka
+       gola icon se transform:scale se phailta hai — ye GPU par
+       chalta hai, page repaint nahi hota, is liye lag nahi aata.
+       Gola poora page dhak le to theme badalta hai, phir gola
+       ghul kar nayi theme dikha deta hai. (Pehle theme pehle badal
+       jata tha aur gola usi rang ka hota tha, is liye animation
+       dikhti hi nahi thi.) */
     animating = true;
-    apply();
     var ov = document.createElement("div");
     ov.className = "stc-theme-reveal";
     ov.setAttribute("aria-hidden", "true");
-    try {
-      ov.style.background = window.getComputedStyle(document.documentElement)
-        .getPropertyValue("--bg").trim() || "#0b1220";
-    } catch (e) { ov.style.background = "#0b1220"; }
+    var d = Math.ceil(radius) * 2;
+    ov.style.width = d + "px";
+    ov.style.height = d + "px";
+    ov.style.left = (x - d / 2) + "px";
+    ov.style.top = (y - d / 2) + "px";
+    ov.style.background = targetBg || bgFor(currentColor(), currentMode());
     document.body.appendChild(ov);
     var grow = ov.animate(
-      { clipPath: [from, to] },
-      { duration: 620, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" });
+      { transform: ["scale(0)", "scale(1)"] },
+      { duration: 460, easing: "cubic-bezier(.22,.61,.36,1)",
+        fill: "forwards" });
     grow.onfinish = function () {
+      if (token !== revealToken) { ov.remove(); return; }
+      de.classList.add("stc-theme-switching");
+      apply();
       var fade = ov.animate({ opacity: [1, 0] },
-        { duration: 280, easing: "ease", fill: "forwards" });
-      fade.onfinish = function () { ov.remove(); animating = false; };
+        { duration: 240, easing: "ease", fill: "forwards" });
+      fade.onfinish = function () { ov.remove(); finish(); };
     };
   }
   function setColor(id, x, y) {
     if (id === currentColor()) { markSelected(); return; }
+    var targetBg = bgFor(id, currentMode());
     applyWithReveal(x, y, function () {
       document.documentElement.dataset.color = id;
       try { window.localStorage.setItem(COLOR_KEY, id); } catch (e) {}
-      syncMetaThemeColor();
+      syncMetaThemeColor(targetBg);
       markSelected();
-    });
+    }, targetBg);
   }
   function setMode(mode, x, y) {
+    var targetBg = bgFor(currentColor(), mode);
     applyWithReveal(x, y, function () {
       var de = document.documentElement;
       de.dataset.theme = mode;
@@ -44919,8 +45012,22 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       var meta = document.querySelector('meta[name="color-scheme"]');
       if (meta) meta.setAttribute("content", mode);
       try { window.localStorage.setItem(THEME_KEY, mode); } catch (e) {}
-      syncMetaThemeColor();
-    });
+      syncMetaThemeColor(targetBg);
+      /* Toggle ka icon/label yahin foran badal do taake animation
+         wali screen mein bhi naya icon dikhe; app ka observer baad
+         mein wahi state set kar deta hai, koi takrao nahi hota. */
+      var dark = mode === "dark";
+      document.querySelectorAll(".theme-toggle-btn").forEach(function (btn) {
+        btn.setAttribute("aria-label",
+          dark ? "Switch to light theme" : "Switch to dark theme");
+        btn.setAttribute("aria-pressed", dark ? "true" : "false");
+        btn.title = dark ? "Light theme" : "Dark theme";
+        var icon = btn.querySelector("span");
+        if (icon) icon.textContent = dark ? "☀️" : "🌙";
+        var label = btn.querySelector(".theme-toggle-label");
+        if (label) label.textContent = dark ? "Light" : "Dark";
+      });
+    }, targetBg);
   }
   function markSelected() {
     if (!popover) return;
