@@ -110,13 +110,12 @@
       :root[data-theme="dark"] .smart-btn:not(.smart-btn-primary),:root[data-theme="dark"] .accordion-toggle-btn,:root[data-theme="dark"] .filter-pill:not(.active){background:color-mix(in srgb,var(--surface-alt) 80%,transparent)}
       :root[data-theme="dark"] .text-\[\#64748b\]{color:#94a3b8}
       :root[data-theme="dark"] input,:root[data-theme="dark"] select,:root[data-theme="dark"] textarea{color-scheme:dark}
-      .theme-toggle-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:6px 12px;border:1px solid var(--border);border-radius:999px;background:var(--surface-alt);color:var(--text);font-size:.82rem;font-weight:700;line-height:1;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:background .2s,border-color .2s,transform .2s}
+      .theme-toggle-btn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;min-height:34px;padding:0;border:1px solid var(--border);border-radius:50%;background:var(--surface-alt);color:var(--text);font-size:1rem;line-height:1;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:background .2s,border-color .2s,transform .2s}
+      .theme-toggle-btn .theme-toggle-label{display:none}
       .theme-toggle-btn:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 15%,var(--surface-alt));transform:translateY(-1px)}
       .theme-toggle-btn:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:2px}
       .theme-toggle-row{display:flex;justify-content:flex-end;margin-bottom:12px}
-      .theme-toggle-compact{width:32px;height:32px;min-height:32px;padding:0}
-      .theme-toggle-compact .theme-toggle-label{display:none}
-      @media(min-width:64rem){.theme-toggle-compact{width:auto;height:auto;min-height:34px;padding:6px 12px}.theme-toggle-compact .theme-toggle-label{display:inline}}
+      .theme-toggle-compact{width:34px;height:34px;min-height:34px;padding:0}
       @media(prefers-reduced-motion:reduce){.theme-toggle-btn{transition:none}.theme-toggle-btn:hover{transform:none}}
 
       /* Read Live Notes: full-width PDF viewer for easier reading */
