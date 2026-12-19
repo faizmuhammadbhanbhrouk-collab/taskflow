@@ -498,65 +498,122 @@
         .stc-portal-header{background:var(--header-bg)!important}
       }
       @media print{.stc-sticky-header{position:static;transform:none!important}.stc-portal-header{box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}}
-      /* Mobile par header hamesha 3 saaf lines mein rehta hai.
-         Pehle chips jahan jagah milti wahan toot kar doosri line par
-         chale jate thay, is liye har phone par header alag aur
-         bikhra hua lagta tha — kabhi Logout akela neeche, kabhi mode
-         icons beech mein phans jate. Ab tartib tay hai:
-           Line 1: logo + STC Developers + credits | profile chip
-           Line 2: focus timer | badges | rank
-           Line 3: Device Bound | Online | Dark/Light | rang | Logout
-         Chips wale dabbe ko display:contents kiya hai, taake brand
-         aur saari chips ek hi flex mein aa kar order se lag saken —
-         React ke DOM ko idhar udhar nahi kiya gaya, is liye koi render
-         nahi tootta, aur baad mein aane wale Online pill aur rang wala
-         button bhi apni tay jagah par hi baithte hain. Har line ke
-         hisse feesad mein baante hain, to chhota phone ho ya bara,
-         lines teen hi rehti hain, koi chip akeli neeche nahi girti aur
-         koi cheez screen se bahar nahi jaati. Lamba username ya lamba
-         rank ho to wo chip ke andar ... se kat jata hai, line nahi
-         tootti. Desktop aur bari screen par kuch nahi badla. */
+      /* Header ka hamburger (☰) menu — Faiz ki screenshot jaisa.
+         Jab tak saari cheezein (logo, timer, badges, rank, profile,
+         Device Bound, Online, Dark/Light, rang, Logout) ek hi line
+         mein aaram se aati hain, header bilkul pehle jaisa rehta
+         hai. Screen itni chhoti ho jaye ke header do line ka hone
+         lage — chhota laptop, tablet ya phone — to header ek saaf
+         si ek-line wali glass bar ban jata hai: left par logo aur
+         naam, right par gol corners wala ☰ button. Baaki sab cheezein
+         usi button ke neeche khulne wale glass menu mein chali jaati
+         hain, kuch bhi ghayab nahi hota.
+         Ye faisla kisi andazay wale size par nahi hota: neeche wala
+         script header ki asal chauraai naapta hai, is liye lamba
+         username ya Admin button ho to menu zara pehle aa jata hai
+         aur chhota naam ho to header zyada dair ek line mein rehta
+         hai. Chips wala dabba hi menu banta hai — React ke DOM ko
+         idhar udhar nahi kiya gaya, is liye timer, profile aur baaki
+         sab button menu ke andar bhi waisay hi kaam karte hain, aur
+         baad mein aane wale Online pill aur rang wale button ki jagah
+         bhi khud ban jaati hai. */
+      .stc-portal-header:not(.stc-sticky-header){position:relative}
+      /* ☰ button: screenshot ki tarah chaura sa dabba, gol corners,
+         theme ke rang ki kinari aur beech mein teen lines. Bari
+         screen par ye button hota hi nahi. */
+      .stc-header-menu-btn{display:none}
+      .stc-portal-header.stc-header-compact .stc-header-menu-btn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;flex:0 0 auto;width:48px;height:40px;min-height:40px;padding:0;border:1.5px solid var(--accent);border-radius:10px;background:color-mix(in srgb,var(--surface) 55%,transparent);color:var(--text);cursor:pointer;transition:background .2s,border-color .2s,box-shadow .2s}
+      .stc-header-menu-btn:hover{background:color-mix(in srgb,var(--accent) 14%,transparent);box-shadow:0 0 14px color-mix(in srgb,var(--accent) 35%,transparent)}
+      .stc-header-menu-btn:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 50%,transparent);outline-offset:2px}
+      .stc-portal-header.stc-header-menu-open .stc-header-menu-btn{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+      .stc-header-menu-line{display:block;width:18px;height:2px;border-radius:2px;background:currentColor;transition:transform .22s ease,opacity .18s ease}
+      /* Menu khula ho to teen lines X ban jaati hain, taake saaf pata
+         ho ke dobara dabane se menu band hoga. */
+      .stc-portal-header.stc-header-menu-open .stc-header-menu-line:nth-child(1){transform:translateY(6px) rotate(45deg)}
+      .stc-portal-header.stc-header-menu-open .stc-header-menu-line:nth-child(2){opacity:0;transform:scaleX(.4)}
+      .stc-portal-header.stc-header-menu-open .stc-header-menu-line:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+      /* Ek line wali bar: logo/naam left, ☰ right, beech mein khaali
+         saaf jagah. Glass, gol corners aur shadow upar wale hisse se
+         waisay hi aate hain, unhein nahi chheda gaya. */
+      .stc-portal-header.stc-header-compact>div{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:12px}
+      .stc-portal-header.stc-header-compact .stc-header-brand{min-width:0}
+      .stc-portal-header.stc-header-compact .stc-header-brand>span{min-width:0}
+      .stc-portal-header.stc-header-compact .stc-header-brand>span>span{white-space:nowrap}
+      .stc-portal-header.stc-header-compact .stc-header-chips{display:none}
+      /* Khula menu header ke neeche tairta hua glass dabba hai, page
+         ke andar jagah nahi leta — is liye menu kholne par neeche
+         wali cards bilkul nahi hilteen aur sticky header ka hisaab
+         bhi waisa hi rehta hai. Glass header se zara gehra hai taake
+         chips cards ke upar bhi saaf parhi jaayen. */
+      .stc-portal-header.stc-header-compact.stc-header-menu-open .stc-header-chips{
+        display:flex;position:absolute;top:calc(100% + 8px);right:0;z-index:45;
+        width:min(440px,100%);box-sizing:border-box;flex-wrap:wrap;align-items:center;gap:8px;padding:14px;
+        border:1px solid color-mix(in srgb,var(--accent) 22%,var(--border));border-radius:18px;
+        background:linear-gradient(180deg,color-mix(in srgb,var(--surface-alt) 95%,transparent),color-mix(in srgb,var(--surface) 97%,transparent));
+        -webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);
+        box-shadow:0 24px 50px -12px rgba(0,0,0,.5),0 4px 14px rgba(0,0,0,.2),inset 0 1px 0 color-mix(in srgb,var(--text) 13%,transparent);
+        transform-origin:top right;animation:stc-header-menu-in .22s cubic-bezier(.2,1.2,.4,1) both
+      }
+      :root[data-theme="light"] .stc-portal-header.stc-header-compact.stc-header-menu-open .stc-header-chips{box-shadow:0 24px 46px -14px rgba(15,23,42,.3),0 4px 14px rgba(15,23,42,.1),inset 0 1px 0 rgba(255,255,255,.9)}
+      @keyframes stc-header-menu-in{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+      /* Menu ke andar tartib: sab se upar profile (poori chauraai,
+         naam poora nazar aata hai), phir timer / badges / rank, phir
+         Device Bound aur Online, aur aakhir mein Dark/Light, rang,
+         Admin (agar ho) aur Logout. Chips apni line ki khaali jagah
+         baant leti hain, is liye koi chip akeli latki hui nahi lagti
+         aur har cheez ungli se dabane ke liye kaafi bari hai. */
+      .stc-portal-header.stc-header-menu-open .stc-header-chips>*{height:38px;min-height:38px;justify-content:center;white-space:nowrap}
+      .stc-portal-header.stc-header-menu-open .stc-header-chips [aria-label="View profile"]{order:1;flex:1 1 100%;max-width:none;justify-content:flex-start;gap:8px;padding-right:12px}
+      .stc-portal-header.stc-header-menu-open .stc-header-chips [aria-label="View profile"] .stc-fx-header-name{max-width:none;font-size:13.5px}
+      .stc-portal-header.stc-header-menu-open .stc-header-chips [aria-label="View profile"] .stc-fx-header-gear{display:inline;margin-left:auto}
+      .stc-portal-header.stc-header-menu-open .stc-header-chips [aria-label="Focus timer"]{order:2;flex:1 1 auto;gap:5px}
+      .stc-portal-header.stc-header-menu-open .stc-header-chips [aria-label="Focus timer"] .timer-btn{width:26px;height:26px;min-height:26px}
+      .stc-portal-header.stc-header-menu-open .stc-header-chips [aria-label^="View milestones"]{order:3;flex:1 1 auto}
+      .stc-portal-header.stc-header-menu-open .stc-header-chips .rank-badge{order:4;flex:1 1 auto}
+      .stc-portal-header.stc-header-menu-open .stc-header-chips span.header-chip[role="status"]{order:5;flex:1 1 auto}
+      .stc-portal-header.stc-header-menu-open .stc-header-chips #stc-fx-net-pill{order:6;flex:1 1 auto}
+      .stc-portal-header.stc-header-menu-open .stc-header-chips .theme-toggle-btn{order:7;flex:0 0 38px;width:38px}
+      .stc-portal-header.stc-header-menu-open .stc-header-chips .stc-color-btn{order:8;flex:0 0 38px;width:38px;margin-left:0}
+      .stc-portal-header.stc-header-menu-open .stc-header-chips [aria-label="Admin Panel"]{order:9;flex:1 1 auto}
+      .stc-portal-header.stc-header-menu-open .stc-header-chips>button:last-child{order:10;flex:1 1 auto}
+      /* Naapne wala pal: script ek lamhe ke liye chips ko un ke asal
+         desktop size mein ek line mein rakh kar chauraai naapta hai.
+         Ye sab ek hi frame ke andar hota hai aur dabba chhupa hota
+         hai, is liye screen par kuch nazar nahi aata aur koi cheez
+         hilti bhi nahi. */
+      .stc-portal-header.stc-header-measuring>div{column-gap:8px!important}
+      .stc-portal-header.stc-header-measuring .stc-header-chips{display:flex!important;position:absolute!important;top:0;left:0;right:auto;width:max-content!important;max-width:none!important;flex-wrap:nowrap!important;gap:6px!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;visibility:hidden!important;pointer-events:none!important;animation:none!important}
+      .stc-portal-header.stc-header-measuring .stc-header-chips>*{flex:0 0 auto!important;order:0!important}
+      .stc-portal-header.stc-header-measuring .stc-header-chips [aria-label="View profile"]{max-width:280px!important}
+      .stc-portal-header.stc-header-measuring .stc-header-chips .stc-fx-header-name{max-width:180px!important}
+      .stc-portal-header.stc-header-measuring .stc-header-chips .timer-btn{width:22px!important;height:22px!important;min-height:22px!important}
+      .stc-portal-header.stc-header-measuring .stc-header-chips .theme-toggle-btn,.stc-portal-header.stc-header-measuring .stc-header-chips .stc-color-btn{width:34px!important}
+      .stc-portal-header.stc-header-measuring .stc-header-chips .stc-color-btn{margin-left:6px!important}
+      /* Phone par wahi ek line wali bar, sirf kinariyon ke qareeb aur
+         naam zara chhota taake credits bhi poore nazar aayen. Menu
+         header jitna chaura khulta hai. */
       @media(max-width:700px){
         .stc-portal-header{margin:10px 8px 0;border-radius:18px}
         .stc-sticky-header{top:10px}
-        .stc-portal-header>div{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 5px;padding:9px 8px}
-        .stc-portal-header>div>div:last-child{display:contents}
-        .stc-portal-header>div>div:first-child{order:1;flex:0 0 calc((100% - 5px)*.56);min-width:0;gap:8px}
-        .stc-portal-header>div>div:first-child>img{width:33px;height:33px}
-        .stc-portal-header>div>div:first-child>span{min-width:0}
-        .stc-portal-header>div>div:first-child>span>span:first-child{font-size:16px;white-space:nowrap}
-        .stc-portal-header>div>div:first-child>span>span:nth-child(n+2){font-size:10px;line-height:1.3;white-space:nowrap}
-        .stc-portal-header .header-chip,.stc-portal-header .rank-badge,.stc-portal-header #stc-fx-net-pill{height:33px;min-height:33px;justify-content:center;padding:0 7px;font-size:12px;white-space:nowrap;overflow:hidden}
-        .stc-portal-header [aria-label="View profile"]{order:2;flex:0 0 calc((100% - 5px)*.44);min-width:0;padding-left:4px}
-        .stc-portal-header [aria-label="View profile"]>span:nth-child(2){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px}
-        .stc-portal-header [aria-label="Focus timer"]{order:3;flex:0 0 calc((100% - 10px)*.39);gap:3px}
-        .stc-portal-header [aria-label="Focus timer"] .timer-btn{width:19px;height:19px;min-height:19px;flex-shrink:0}
-        .stc-portal-header [aria-label^="View milestones"]{order:4;flex:0 0 calc((100% - 10px)*.17)}
-        .stc-portal-header .rank-badge{order:5;flex:0 0 calc((100% - 10px)*.44);min-width:0;text-overflow:ellipsis;font-size:12px}
-        .stc-portal-header span.header-chip[role="status"]{order:6;flex:0 0 calc((100% - 86px)*.43);min-width:0;font-size:11.5px}
-        .stc-portal-header span.header-chip[role="status"]>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-        .stc-portal-header #stc-fx-net-pill{order:7;flex:0 0 calc((100% - 86px)*.28);min-width:0;gap:5px;padding:0 6px;font-size:12px}
-        .stc-portal-header .theme-toggle-btn{order:8;flex:0 0 33px;width:33px;height:33px;min-height:33px}
-        .stc-portal-header .stc-color-btn{order:9;flex:0 0 33px;width:33px;height:33px;min-height:33px;margin-left:0}
-        .stc-portal-header>div>div:last-child>button:last-child{order:11;flex:0 0 calc((100% - 86px)*.29);min-width:0;height:33px;justify-content:center;padding:0 6px;gap:5px;font-size:12.5px;overflow:hidden}
-        /* Admin button sirf admin ke student portal mein hota hai.
-           Phone par wo gol dhaal icon ban kar pehli line mein profile
-           se pehle baith jata hai, taake admin ke liye bhi header
-           teen lines ka hi rahe — naam aria-label aur title mein
-           maujood hai, dabane par wahi Admin Panel khulta hai. */
-        .stc-portal-header [aria-label="Admin Panel"]{order:2;flex:0 0 33px;width:33px;height:33px;justify-content:center;padding:0;gap:0;font-size:0;border-radius:50%}
-        .stc-portal-header [aria-label="Admin Panel"]>span{font-size:15px;line-height:1}
-        .stc-portal-header>div:has([aria-label="Admin Panel"])>div:first-child{flex-basis:calc((100% - 43px)*.60)}
-        .stc-portal-header>div:has([aria-label="Admin Panel"]) [aria-label="View profile"]{flex-basis:calc((100% - 43px)*.40)}
+        .stc-portal-header.stc-header-compact>div{gap:10px;padding:9px 10px 9px 12px}
+        .stc-portal-header.stc-header-compact .stc-header-brand{gap:9px}
+        .stc-portal-header.stc-header-compact .stc-header-brand>img{width:34px;height:34px}
+        .stc-portal-header.stc-header-compact .stc-header-brand>span>span:first-child{font-size:16px}
+        .stc-portal-header.stc-header-compact .stc-header-brand>span>span:nth-child(n+2){font-size:10px;line-height:1.35}
       }
-      /* Bohat chhota phone (320px waghera): wahi 3 lines, sirf
-         likhai zara chhoti taake Device Bound aur credits bhi
-         poore nazar aayen. */
       @media(max-width:359px){
-        .stc-portal-header>div>div:first-child>span>span:first-child{font-size:15px}
-        .stc-portal-header>div>div:first-child>span>span:nth-child(n+2){font-size:9.5px}
-        .stc-portal-header .header-chip,.stc-portal-header .rank-badge,.stc-portal-header #stc-fx-net-pill{font-size:11.5px;padding:0 5px}
-        .stc-portal-header span.header-chip[role="status"]{font-size:11px}
+        .stc-portal-header.stc-header-compact .stc-header-brand>span>span:first-child{font-size:15px}
+        .stc-portal-header.stc-header-compact .stc-header-brand>span>span:nth-child(n+2){font-size:9.5px}
+        .stc-portal-header.stc-header-compact .stc-header-menu-btn{width:44px}
+      }
+      @media(prefers-reduced-motion:reduce){
+        .stc-portal-header.stc-header-compact.stc-header-menu-open .stc-header-chips{animation:none}
+        .stc-header-menu-line,.stc-header-menu-btn{transition:none}
+      }
+      /* Print mein ☰ ka koi matlab nahi — chips wapas saamne. */
+      @media print{
+        .stc-portal-header .stc-header-menu-btn{display:none!important}
+        .stc-portal-header.stc-header-compact .stc-header-chips{display:flex!important;position:static!important;flex-wrap:wrap;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;animation:none}
       }
       @media(min-width:640px){
         .stc-cat-head{padding:20px 24px 16px}
@@ -46117,6 +46174,194 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     if (event.target && header.contains(event.target)) window.scrollTo(0, 0);
   });
 
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", queueCheck);
+  } else {
+    queueCheck();
+  }
+  new MutationObserver(queueCheck)
+    .observe(document.documentElement, { childList: true, subtree: true });
+})();
+    </script>
+    <script>
+/* STC Developers — header ka hamburger (☰) menu.
+
+   Faiz ne screenshot dikha kar kaha tha: jab screen thodi chhoti ho
+   aur header do line ka hone lage, to header aisa ho jaye — ek saaf
+   si bar, left par naam, right par gol corners wala menu button.
+   Ye script bilkul wahi karti hai, aur kisi andazay wale size par
+   nahi chalti: ye header ki asal chauraai naapti hai (logo + naam +
+   saari chips un ke desktop size mein). Jagah ek line ke liye kaafi
+   ho to header pehle jaisa rehta hai, saari cheezein saamne. Jagah
+   kam par jaye — chhota laptop, aadhi screen wali window, tablet ya
+   phone — to header ek line wali glass bar ban jata hai aur baaki
+   sab cheezein ☰ button ke neeche khulne wale menu mein chali jaati
+   hain. Lamba username ya Admin button ho to menu zara pehle aa
+   jata hai, chhota naam ho to header zyada dair ek line mein rehta
+   hai; window bari karte hi sab kuch wapas saamne aa jata hai.
+
+   Chips wala dabba hi menu banta hai, React ke DOM ko idhar udhar
+   nahi kiya gaya — timer, badges, profile, Device Bound, Online,
+   Dark/Light, rang, Admin aur Logout menu ke andar bhi waisay hi
+   kaam karte hain, aur baad mein aane wale Online pill aur 🎨 button
+   apni jagah khud bana lete hain. Menu tairta hua dabba hai, page
+   mein jagah nahi leta, is liye kholne par cards nahi hilteen aur
+   sticky header ka hisaab bhi waisa hi rehta hai.
+
+   Menu band kab hota hai: dobara ☰ dabane par, bahar kahin dabane
+   par, Escape par, scroll ya resize par, aur profile / badges /
+   Admin / Logout dabane par (wo apna box khol dete hain). Timer
+   chalane-rokne, Dark/Light aur rang badalne par menu khula rehta
+   hai, kyun ke student wahi cheez dekh raha hota hai.
+
+   Lag na ho, is ka khayal hai: naapna sirf tab hota hai jab header
+   ki chauraai ya us ke andar ka samaan sach mein badla ho, wo bhi
+   ek frame mein ek dafa. Phone aur tablet par naapna hota hi nahi —
+   wahan header ek line mein aa hi nahi sakta, seedha menu aata hai. */
+(function () {
+  "use strict";
+  var header = null, inner = null, brand = null, chips = null, btn = null;
+  var lastSig = "";
+  var queued = false;
+  /* Bundle ka header 64rem se neeche khud do hisson mein bant jata
+     hai (lg:flex-row), is liye us se neeche naapne ka matlab hi nahi. */
+  var wide = window.matchMedia("(min-width:64rem)");
+
+  function isOpen() {
+    return !!header && header.classList.contains("stc-header-menu-open");
+  }
+  function setOpen(open) {
+    if (!header || !btn) return;
+    header.classList.toggle("stc-header-menu-open", open);
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    btn.setAttribute("aria-label", open ? "Close header menu" : "Open header menu");
+    btn.title = open ? "Close menu" : "Menu";
+  }
+  function closeMenu() { if (isOpen()) setOpen(false); }
+
+  function setup(head) {
+    var box = head.querySelector(":scope > div");
+    if (!box) return false;
+    var parts = [];
+    for (var i = 0; i < box.children.length; i++) {
+      if (box.children[i].tagName === "DIV") parts.push(box.children[i]);
+    }
+    if (parts.length < 2) return false;
+    header = head;
+    inner = box;
+    brand = parts[0];
+    chips = parts[1];
+    brand.classList.add("stc-header-brand");
+    chips.classList.add("stc-header-chips");
+    if (!chips.id) chips.id = "stc-header-menu";
+    btn = box.querySelector(":scope > .stc-header-menu-btn");
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "stc-header-menu-btn";
+      btn.setAttribute("aria-expanded", "false");
+      btn.setAttribute("aria-label", "Open header menu");
+      btn.setAttribute("aria-controls", chips.id);
+      btn.title = "Menu";
+      btn.innerHTML =
+        '<span class="stc-header-menu-line" aria-hidden="true"></span>' +
+        '<span class="stc-header-menu-line" aria-hidden="true"></span>' +
+        '<span class="stc-header-menu-line" aria-hidden="true"></span>';
+      btn.addEventListener("click", function () { setOpen(!isOpen()); });
+      box.appendChild(btn);
+    }
+    return true;
+  }
+
+  /* Header ko ek line mein kitni jagah chahiye. Ek lamhe ke liye
+     chips apne asal desktop size mein ek line mein aa jaati hain
+     (.stc-header-measuring, chhupi hui) aur chauraai parh li jaati
+     hai — ye sab ek hi frame ke andar hota hai, screen par kuch
+     nazar nahi aata. */
+  function neededWidth() {
+    header.classList.add("stc-header-measuring");
+    var cs = window.getComputedStyle(inner);
+    var needed = (parseFloat(cs.paddingLeft) || 0) +
+      (parseFloat(cs.paddingRight) || 0) +
+      (parseFloat(cs.columnGap) || 0) +
+      brand.offsetWidth + chips.offsetWidth;
+    header.classList.remove("stc-header-measuring");
+    return needed;
+  }
+
+  function check() {
+    queued = false;
+    var head = document.querySelector(".stc-portal-header");
+    if (!head) {
+      /* Dashboard nahi hai (login / Roadmap / notes / Admin). */
+      header = inner = brand = chips = btn = null;
+      lastSig = "";
+      return;
+    }
+    if (head !== header || !btn || !document.contains(btn) ||
+        !chips.classList.contains("stc-header-chips")) {
+      lastSig = "";
+      if (!setup(head)) return;
+    }
+    /* Timer ke ank har second badalte hain lekin us ki chauraai nahi
+       badalti, is liye waqt ko pehchan se bahar rakha hai — warna
+       timer chalte hue har second naapna parta. */
+    var sig = inner.clientWidth + "|" + chips.children.length + "|" +
+      (brand.textContent || "") + "|" +
+      (chips.textContent || "").replace(/\d{1,2}:\d{2}/, "T");
+    if (sig === lastSig) return;
+    lastSig = sig;
+    var compact = !wide.matches || neededWidth() > inner.clientWidth;
+    if (compact === header.classList.contains("stc-header-compact")) return;
+    header.classList.toggle("stc-header-compact", compact);
+    /* Window bari ho gayi aur sab kuch wapas saamne aa gaya, to khula
+       menu peeche nahi rehna chahiye. */
+    if (!compact) setOpen(false);
+  }
+  function queueCheck() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(check);
+  }
+
+  document.addEventListener("click", function (event) {
+    if (!isOpen()) return;
+    var t = event.target;
+    if (!t || !t.closest) return;
+    /* Rang chunne wala box menu ke upar khulta hai; us ke andar
+       dabane se menu band nahi hona chahiye. */
+    if (t.closest(".stc-color-pop")) return;
+    if (!header.contains(t)) { closeMenu(); return; }
+    if (!chips.contains(t)) return;
+    var b = t.closest("button");
+    if (!b) return;
+    /* Timer, Dark/Light aur rang par menu khula rehta hai; baaki
+       button apna box khol dete hain ya logout kar dete hain, wahan
+       menu ka khula rehna ajeeb lagta. */
+    if (b.classList.contains("timer-btn") ||
+        b.classList.contains("theme-toggle-btn") ||
+        b.classList.contains("stc-color-btn")) return;
+    closeMenu();
+  });
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "Escape" || !isOpen()) return;
+    closeMenu();
+    if (btn) btn.focus();
+  });
+  /* Scroll par menu band: header assignments tak saath chalta hai aur
+     phir dhakel kar bahar ho jata hai, khula menu wahan latka reh
+     jata. Rang wala box bhi scroll par band hota hai, yahi rawaiya. */
+  window.addEventListener("scroll", closeMenu, { passive: true });
+  window.addEventListener("resize", function () {
+    closeMenu();
+    queueCheck();
+  }, { passive: true });
+  if (wide.addEventListener) wide.addEventListener("change", queueCheck);
+  /* Font baad mein load ho to likhai ki chauraai thodi badal sakti
+     hai, ek dafa dobara naap lo. */
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () { lastSig = ""; queueCheck(); });
+  }
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", queueCheck);
   } else {
