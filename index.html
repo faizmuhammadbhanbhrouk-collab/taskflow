@@ -815,8 +815,9 @@
          transition WAAPI se hote hain (neeche wala script), un ki
          CSS yahan nahi chahiye. Streak flame aur attendance tick
          fx script ke style mein hain. */
-      /* Welcome animation: login hote hi logo glow ke saath aata
-         hai, rings phailti hain, code ke nishaan (</>, { }) peeche
+      /* Welcome animation: login par, aur har reload/open par bhi,
+         logo glow ke saath aata hai, rings phailti hain, code ke
+         nishaan (</>, { }) peeche
          tairte hain, "STC Developers" harf ba harf uthta hai aur
          student ke naam ke saath greeting aati hai. Rang saare
          theme ke variables se aate hain, is liye Dark/Light aur
@@ -45664,8 +45665,9 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     <script>
 /* STC Developers — animations (Faiz ki list se 1, 2, 3, 5, 6, 7, 8;
    4 Progress Bar Fill nahi banana tha).
-   1 Welcome Animation: login hote hi logo glow ke saath aata
-     hai, "Welcome to STC Developers" harf ba harf uthta hai aur
+   1 Welcome Animation: login hote hi, aur site har dafa reload
+     ya dobara open karne par bhi, logo glow ke saath aata hai,
+     "Welcome to STC Developers" harf ba harf uthta hai aur
      student ke naam ke saath greeting ke baad dashboard khulta
      hai (tap par foran hat jati hai). 2 Cards Stagger: dashboard cards ek ek kar ke
      neeche se upar aate hain. 3 Confetti: category 100% complete
@@ -45864,18 +45866,14 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
      ka hai, tap ya koi key dabate hi foran hat jata hai, aur
      dashboard peeche pehle se render hota hai — cards ka cascade
      welcome hat-te hi shuru hota hai, taake wo parde ke peeche
-     zaya na ho. Personal device par site dobara kholne se bhi
-     (har tab mein ek dafa) welcome aata hai; refresh par nahi,
-     warna har refresh par 2 second rukna parega. */
+     zaya na ho.
+     Faiz ne kaha ye sirf login par na ho: site reload ho ya
+     dobara open ho to bhi aaye. Is liye ab koi "is tab mein dikh
+     chuki hai" wali rok nahi hai — har nayi page load par, jahan
+     student pehle se logged in ho, welcome chalta hai. Portal ke
+     andar Dashboard se Roadmap jaane ya wapas aane par nahi
+     aata, warna har click par 2 second rukna parega. */
   var welcomeActive = false;
-  function welcomeSeen() {
-    try { return window.sessionStorage.getItem("stc-welcome-shown") === "1"; }
-    catch (e) { return false; }
-  }
-  function markWelcome() {
-    try { window.sessionStorage.setItem("stc-welcome-shown", "1"); }
-    catch (e) {}
-  }
   function loginOverlay(kind, onReveal) {
     if (reduced() || !document.body) {
       if (onReveal) onReveal();
@@ -46191,23 +46189,34 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     if (next !== view) {
       var prev = view;
       view = next;
-      if ((next === "dashboard" || next === "admin") &&
-          ((sawLogin && prev === "login") ||
-           (prev === "" && !welcomeSeen()))) {
-        /* Login ho gaya — ya Personal device par site is tab mein
-           pehli dafa khuli hai: welcome animation chalti hai, aur
-           cards ka cascade us ke hat-te hi shuru hota hai (tap par
-           foran). Dashboard peeche pehle se render hota hai, is
-           liye loading par koi asar nahi parta. */
+      if (next !== "login" &&
+          (prev === "" || (sawLogin && prev === "login"))) {
+        /* Welcome ke do mauqe hain. Pehla: prev khaali hai, matlab
+           ye is page load ki sab se pehli screen hai aur student
+           pehle se logged in hai — chahe site abhi open hui ho ya
+           reload hui ho, aur chahe reload Dashboard par hua ho ya
+           Roadmap, khuli assignment ya notes par, welcome har
+           dafa aata hai. Doosra: student abhi login kar ke andar
+           aaya hai. Is ke ilawa har tabdeeli portal ke andar ki
+           hai (Dashboard se Roadmap, assignment se wapas), wahan
+           welcome nahi aata.
+           Cards ka cascade welcome ke hat-te hi shuru hota hai
+           (tap par foran), aur screen peeche pehle se render hoti
+           hai, is liye loading par koi asar nahi parta. */
         sawLogin = false;
-        markWelcome();
-        var welcomeKind = next;
-        loginOverlay(welcomeKind, function () {
-          if (welcomeKind === "dashboard" && !dashboardStaggered) {
-            dashboardStaggered = true;
-            staggerDashboard();
-          }
-        });
+        var welcomeView = next;
+        loginOverlay(welcomeView === "admin" ? "admin" : "dashboard",
+          function () {
+            /* Reload kisi khuli assignment par hua ho to Dashboard
+               ek lamhe ke liye pehle bhi aa sakta hai — cascade
+               sirf tab, jab welcome hat-te waqt sach mein
+               Dashboard hi saamne ho. */
+            if (welcomeView === "dashboard" && view === "dashboard" &&
+                !dashboardStaggered) {
+              dashboardStaggered = true;
+              staggerDashboard();
+            }
+          });
       } else {
         pageTransition(next, prev);
         if (next === "dashboard" && !dashboardStaggered) {
