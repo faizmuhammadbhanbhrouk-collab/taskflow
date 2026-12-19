@@ -845,6 +845,42 @@
       .stc-anim-ripple-wrap{position:fixed;z-index:430;overflow:hidden;pointer-events:none}
       .stc-anim-ripple{position:absolute;border-radius:50%;background:currentColor;pointer-events:none;will-change:transform,opacity}
       @media(prefers-reduced-motion:reduce){.stc-anim-login,.stc-anim-confetti,.stc-anim-ripple-wrap{display:none}}
+
+      /* Dashboard ka zinda background: welcome animation wala hi
+         asar — do glow orbs, tairte code ke nishaan, phailti rings
+         aur chamakte sparks — lekin bohat halka aur dheema, taake
+         cards aur text bilkul saaf parhe jayen. Layer fixed hai aur
+         sab se peeche (z-index:-1) rehti hai; cards apne thos rang
+         ke saath is ke upar rehte hain, animation sirf cards ke
+         aas paas ki khaali jagah mein nazar aati hai. Saari harkat
+         transform/opacity par hai (GPU), ginti kam hai, aur tab
+         chhupa ho, theme badal raha ho ya dashboard saamne na ho to
+         animations ruk jaati hain — lag ya battery ka masla nahi.
+         Rang theme ke variables se aate hain, is liye Dark/Light
+         aur 6 theme colors mein khud theek ho jata hai. */
+      html.stc-bg-on body{background:transparent}
+      .stc-bg-host{background:transparent!important;background-image:none!important}
+      .stc-bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .7s ease,visibility 0s linear .7s}
+      .stc-bg.on{opacity:1;visibility:visible;transition:opacity .7s ease}
+      .stc-bg:not(.on) *,.stc-bg.paused *,html.stc-theme-switching .stc-bg *{animation-play-state:paused!important}
+      .stc-bg-orb{position:absolute;width:72vmin;height:72vmin;border-radius:50%;will-change:transform,opacity}
+      .stc-bg-orb.a{left:-20vmin;top:-26vmin;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 30%,transparent) 0%,transparent 68%);animation:stc-bg-orb-a 19s ease-in-out infinite}
+      .stc-bg-orb.b{right:-22vmin;bottom:-28vmin;background:radial-gradient(circle,color-mix(in srgb,var(--accent-violet,var(--accent)) 28%,transparent) 0%,transparent 68%);animation:stc-bg-orb-b 23s ease-in-out infinite}
+      :root[data-theme="light"] .stc-bg-orb{opacity:.6}
+      @keyframes stc-bg-orb-a{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(7vmin,5vmin) scale(1.14)}}
+      @keyframes stc-bg-orb-b{0%,100%{transform:translate(0,0) scale(1.1)}50%{transform:translate(-6vmin,-6vmin) scale(.96)}}
+      .stc-bg-code{position:absolute;padding:5px 11px;border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);border-radius:999px;background:color-mix(in srgb,var(--surface) 45%,transparent);color:var(--accent);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;font-weight:800;white-space:nowrap;opacity:0;will-change:transform,opacity;animation:stc-bg-drift 12s ease-in-out infinite}
+      @keyframes stc-bg-drift{0%,100%{transform:translate(0,var(--dy,18px)) rotate(-3deg);opacity:calc(var(--o,.5) * .72)}50%{transform:translate(var(--dx,10px),calc(var(--dy,18px) * -1)) rotate(2.5deg);opacity:var(--o,.5)}}
+      .stc-bg-ring{position:absolute;width:260px;height:260px;border:2px solid color-mix(in srgb,var(--accent) 55%,transparent);border-radius:50%;opacity:0;will-change:transform,opacity;animation:stc-bg-ring 11s cubic-bezier(.22,.61,.36,1) infinite}
+      .stc-bg-ring.a{right:-70px;top:-80px}
+      .stc-bg-ring.b{left:-80px;bottom:-70px;border-color:color-mix(in srgb,var(--accent-violet,var(--accent)) 55%,transparent);animation-delay:-5.5s}
+      @keyframes stc-bg-ring{0%{transform:scale(.35);opacity:0}18%{opacity:.26}100%{transform:scale(1.2);opacity:0}}
+      .stc-bg-spark{position:absolute;width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 9px currentColor;opacity:0;will-change:transform,opacity;animation:stc-bg-spark 8s ease-in-out infinite}
+      @keyframes stc-bg-spark{0%{transform:translateY(28px) scale(.5);opacity:0}20%{opacity:var(--o,.8)}55%{opacity:calc(var(--o,.8) * .45)}80%{opacity:var(--o,.8)}100%{transform:translateY(-48px) scale(1);opacity:0}}
+      /* Phone par bheed bhi na ho aur kaam bhi halka rahe. */
+      @media(max-width:640px){.stc-bg-extra{display:none}.stc-bg-code{font-size:12px;padding:4px 9px}.stc-bg-ring{width:190px;height:190px}}
+      @media(prefers-reduced-motion:reduce){.stc-bg{display:none}}
+      @media print{.stc-bg{display:none}}
     </style>
   </head>
   <body>
@@ -46598,6 +46634,172 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(function () { lastSig = ""; queueCheck(); });
   }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", queueCheck);
+  } else {
+    queueCheck();
+  }
+  new MutationObserver(queueCheck)
+    .observe(document.documentElement, { childList: true, subtree: true });
+})();
+    </script>
+    <script>
+/* STC Developers — main page (student dashboard) ke background mein
+   welcome animation wala asar.
+
+   Faiz ne kaha: "flal man page pa bg ma ya animation rakho" — matlab
+   login/reload par jo welcome scene chalta hai, usi ka peeche wala
+   hissa (theme ke rang ke do glow orbs, tairte hue code ke nishaan
+   </>, { }, =>, phailti hui rings aur chamakte sparks) dashboard ke
+   background mein halka sa chalta rahe. Logo, naam aur greeting
+   background mein nahi aate — wo welcome scene ki pehchan hain,
+   background mein sirf mahaul rehta hai.
+
+   Ye sirf student dashboard par hai, jahan #task-search maujood hota
+   hai (/advance ka dashboard bhi wahi hai, wahan bhi chalega). Login,
+   Roadmap, notes, khuli assignment aur Admin bilkul pehle jaisay
+   rehte hain — wahan se layer narm fade ke saath hat jaati hai aur
+   us ki animations ruk jaati hain.
+
+   Parhai aur speed ka khaas khayal hai:
+   - Layer sab se peeche hai (z-index:-1) aur cards ke thos rang
+     waisay hi hain, is liye text ke peeche kabhi kuch nahi hilta;
+     animation sirf cards ke aas paas ki khaali jagah mein dikhti hai.
+   - Harkat bohat dheemi hai (orbs 19-23 second, code nishaan
+     10-16 second) aur rang halke hain, taake nazar na kheenche.
+   - Saari animation CSS keyframes se transform/opacity par hai —
+     JavaScript ka koi loop nahi chalta, scroll par koi kaam nahi
+     hota, aur phone par nishaan/sparks kam ho jaate hain.
+   - Tab chhupa ho ya theme badal raha ho to animations ruk jaati
+     hain; reduced-motion walon ke liye layer banti hi nahi.
+   Rang --accent / --accent-violet se aate hain, is liye Dark/Light
+   aur chhe theme colors mein background khud theme ke saath badal
+   jaata hai. */
+(function () {
+  "use strict";
+  if (window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  var layer = null;
+  var host = null;      /* dashboard ka sab se bahar wala div */
+  var shown = false;
+  var checkQueued = false;
+
+  function el(tag, cls, parent) {
+    var n = document.createElement(tag);
+    n.className = cls;
+    parent.appendChild(n);
+    return n;
+  }
+
+  function build() {
+    layer = document.createElement("div");
+    layer.className = "stc-bg";
+    layer.id = "stc-bg";
+    layer.setAttribute("aria-hidden", "true");
+
+    /* Glow orbs — welcome walay hi, bas halke aur bohat dheemay. */
+    el("div", "stc-bg-orb a", layer);
+    el("div", "stc-bg-orb b", layer);
+    /* Logo se phailti rings ki yaad: konon se halki rings nikalti
+       hain aur ghul jaati hain. */
+    el("div", "stc-bg-ring a", layer);
+    el("div", "stc-bg-ring b", layer);
+
+    /* Tairte code ke nishaan. Zyada tar kinaron ki taraf rakhe hain,
+       jahan badi screen par content ke dono taraf jagah khaali hoti
+       hai; beech walay sab se halke hain. Har ek ki raftaar, rukh
+       aur shuruaat alag hai (negative delay = pehle se harkat ke
+       beech mein), is liye kabhi sab ek saath nahi hilte.
+       [nishaan, left%, top%, opacity, second, dx, dy, phone par?] */
+    var codes = [
+      ["</>",    4, 14, .62, 13,  12, 20, 1],
+      ["{ }",   91, 10, .62, 15, -10, 18, 1],
+      ["=>",     7, 72, .58, 11,  14, 22, 1],
+      ["( )",   93, 68, .58, 14, -12, 16, 1],
+      ["++",    12, 42, .5,  12,   8, 18, 0],
+      ["[ ]",   88, 40, .5,  16,  -8, 20, 0],
+      ["/* */", 16, 88, .52, 14,  10, 14, 1],
+      [";",     84, 90, .55, 10,  -6, 24, 1],
+      ["$",     22,  6, .42, 15,   8, 14, 0],
+      ["#",     76,  5, .42, 12,  -9, 16, 0],
+      ["&&",    30, 94, .38, 13,  10, 12, 0],
+      ["01",    68, 95, .38, 16, -10, 13, 1]
+    ];
+    codes.forEach(function (c, i) {
+      var chip = el("span", "stc-bg-code" + (c[7] ? "" : " stc-bg-extra"),
+        layer);
+      chip.textContent = c[0];
+      chip.style.left = c[1] + "%";
+      chip.style.top = c[2] + "%";
+      chip.style.setProperty("--o", c[3]);
+      chip.style.setProperty("--dx", c[5] + "px");
+      chip.style.setProperty("--dy", c[6] + "px");
+      chip.style.animationDuration = c[4] + "s";
+      chip.style.animationDelay = (-(i * 1.7) % c[4]) + "s";
+    });
+
+    /* Sparks: welcome mein logo se phat-te thay, yahan halke se
+       upar uthte aur timtimatay hain. Rang wahi chaar. */
+    var colors = ["var(--accent)", "var(--accent-violet,var(--accent))",
+      "#facc15", "#34d399"];
+    var sparks = [
+      [9,26],[18,58],[5,84],[26,20],[36,8],[48,14],[60,7],[72,16],
+      [83,26],[95,52],[90,82],[78,88],[64,92],[42,90],[14,94],[52,96],
+      [97,20],[3,52]
+    ];
+    sparks.forEach(function (s, i) {
+      var sp = el("span",
+        "stc-bg-spark" + (i % 2 ? " stc-bg-extra" : ""), layer);
+      sp.style.left = s[0] + "%";
+      sp.style.top = s[1] + "%";
+      sp.style.color = colors[i % colors.length];
+      var size = 4 + (i % 3) * 2;
+      sp.style.width = size + "px";
+      sp.style.height = size + "px";
+      sp.style.setProperty("--o", .55 + (i % 4) * .11);
+      var dur = 6.5 + (i % 5) * 1.3;
+      sp.style.animationDuration = dur + "s";
+      sp.style.animationDelay = (-(i * 1.31) % dur) + "s";
+    });
+
+    document.body.appendChild(layer);
+  }
+
+  function check() {
+    checkQueued = false;
+    var search = document.getElementById("task-search");
+    var main = search && search.closest ? search.closest("main") : null;
+    var next = main ? main.parentElement : null;
+    if (next !== host) {
+      /* Dashboard ka bahar wala div apna thos background rakhta hai;
+         sirf usi ko shaffaf karo taake peeche wali layer dikhe.
+         Cards, header aur footer ke rang bilkul nahi badalte, aur
+         page ka bunyaadi rang <html> par waisa hi rehta hai. */
+      if (host) host.classList.remove("stc-bg-host");
+      host = next;
+      if (host) host.classList.add("stc-bg-host");
+    }
+    var on = !!host;
+    if (on === shown) return;
+    shown = on;
+    document.documentElement.classList.toggle("stc-bg-on", on);
+    if (on && !layer) build();
+    if (layer) layer.classList.toggle("on", on);
+  }
+
+  function queueCheck() {
+    if (checkQueued) return;
+    checkQueued = true;
+    requestAnimationFrame(check);
+  }
+
+  /* Tab peeche chala jaye to harkat rok do — battery aur CPU dono
+     bachte hain, wapas aane par wahin se chal parti hai. */
+  document.addEventListener("visibilitychange", function () {
+    if (layer) layer.classList.toggle("paused", document.hidden);
+  });
+
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", queueCheck);
   } else {
