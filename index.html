@@ -445,6 +445,23 @@
       .stc-cat-head{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--surface) 94%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 1px 0 var(--border),0 14px 28px -18px rgba(0,0,0,.55)}
       .stc-cat-head:hover{background:color-mix(in srgb,var(--accent) 9%,var(--surface))}
       .stc-cat-head:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:-3px}
+      /* Upar wala portal header (logo, timer, rank, profile, Device
+         Bound, theme, Online, Logout) scroll par assignments tak
+         saath chalta hai, us se aage nahi aata. Ye class sirf student
+         dashboard ke header ko milti hai (neeche wala sticky-header
+         script lagata hai): header top par chipka rehta hai jab tak
+         assignments ka search section us tak nahi pohchta, phir wahi
+         section use dhakel kar screen se bahar kar deta hai. Us ke
+         baad assignments ke andar sirf category ka apna sticky header
+         (.stc-cat-head) rehta hai, dono kabhi ek doosre ko nahi
+         dhaanpte. z-index 40 category header (30) se upar lekin har
+         modal/viewer (50+) se neeche hai. Background pehle se 94%
+         opaque hai, blur usay glass jaisa rakhta hai taake neeche
+         scroll hoti cards header ke text ko kharab na karen.
+         Transform par koi transition nahi — header scroll ke saath
+         bilkul 1:1 chalna chahiye, peeche nahi rehna chahiye. */
+      .stc-sticky-header{position:sticky;top:0;z-index:40;transition:none;-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4)}
+      @media print{.stc-sticky-header{position:static;transform:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}}
       @media(min-width:640px){
         .stc-cat-head{padding:20px 24px 16px}
         .stc-cat-stats{gap:12px}
@@ -45831,6 +45848,171 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     checkQueued = true;
     requestAnimationFrame(check);
   }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", queueCheck);
+  } else {
+    queueCheck();
+  }
+  new MutationObserver(queueCheck)
+    .observe(document.documentElement, { childList: true, subtree: true });
+})();
+    </script>
+    <script>
+/* STC Developers — upar wala header assignments tak saath chalta hai,
+   us se aage nahi aata.
+
+   Dashboard par scroll karte hue header (logo, timer, rank, profile,
+   Device Bound, theme, Online, Logout) top par chipka rehta hai —
+   Overall Progress, Topper, Streak, Attendance, Certificates,
+   Progress Graph, Doubts aur Bookmarks cards ke dauran ye sab
+   buttons hamesha haath ke neeche rehte hain. Jaise hi assignments
+   ka search section header tak pohchta hai, wahi section header ko
+   dhakel kar upar screen se bahar kar deta hai: header ki neeche wali
+   kinari kabhi search section ke upar nahi jaati, is liye wo
+   assignments ko kabhi nahi dhaanpta. Assignments ke andar sirf
+   category ka apna sticky header rehta hai (pehle jaisa), aur upar
+   wapas scroll karne par portal header khud wapas aa jata hai.
+
+   Header ko CSS ki position:sticky chipkati hai (.stc-sticky-header)
+   aur ye script sirf us ka transform badalti hai jab search section
+   use dhakel raha ho. React ke DOM ko idhar udhar nahi kiya gaya —
+   header aur main apni jagah rehte hain, is liye koi render nahi
+   tootta. Ye sirf student dashboard par lagta hai, jahan
+   #task-search maujood hota hai: /advance par bhi wahi dashboard
+   hai to wahan bhi yahi hoga, jab ke login, Roadmap, notes, Admin
+   aur khuli assignment bilkul pehle jaisi rehti hain.
+
+   Lag na ho, is ka khaas khayal hai: scroll listener passive hai,
+   har frame mein zyada se zyada ek dafa kaam hota hai (rAF), us mein
+   bhi sirf search section ki position parhi jaati hai aur transform
+   tabhi likha jata hai jab wo sach mein badla ho. Koi layout nahi
+   badalta, koi cheez is ka wait nahi karti. */
+(function () {
+  "use strict";
+  var header = null;    /* dashboard ka <header> */
+  var boundary = null;  /* assignments ka search section */
+  var headerH = 0;
+  var lastY = null;
+  var raf = 0;
+  var checkQueued = false;
+  var pointerAt = 0;
+
+  /* Header ki height badal sakti hai (chips doosri line par aa jayen,
+     Online pill ya 🎨 button aa jaye, phone ghuma diya jaye) aur
+     search section ke upar wali cards ki height bhi (fx cards aana,
+     announcement, font load). Dono par nazar rakho taake dhakelne ki
+     jagah hamesha theek rahe. */
+  var ro = window.ResizeObserver
+    ? new window.ResizeObserver(function () { measure(); queueUpdate(); })
+    : null;
+
+  function measure() {
+    if (header) headerH = header.offsetHeight || 0;
+  }
+
+  function update() {
+    raf = 0;
+    if (!header || !boundary) return;
+    if (!document.contains(header) || !document.contains(boundary)) return;
+    if (!headerH) measure();
+    if (!headerH) return;
+    /* Search section header se neeche hai to header chipka rehta hai
+       (y = 0). Section upar aaye to header utna hi upar khisakta hai
+       jitna section use dhakelta hai — dono ki kinariyan mili rehti
+       hain. Section screen ke top tak pohche to header poora bahar
+       ho jata hai; 32px extra us ke shadow ko bhi le jata hai, warna
+       assignments ke upar halki si parchhai reh jaati. */
+    var top = boundary.getBoundingClientRect().top;
+    var y = Math.round(Math.max(-(headerH + 32), Math.min(0, top - headerH)));
+    if (y === lastY) return;
+    lastY = y;
+    header.style.transform = y ? "translate3d(0," + y + "px,0)" : "";
+  }
+
+  function queueUpdate() {
+    if (raf || !header) return;
+    raf = requestAnimationFrame(update);
+  }
+
+  function detach() {
+    if (ro) ro.disconnect();
+    if (header) {
+      header.classList.remove("stc-sticky-header");
+      header.style.transform = "";
+    }
+    header = null;
+    boundary = null;
+    headerH = 0;
+    lastY = null;
+  }
+
+  function find() {
+    checkQueued = false;
+    var search = document.getElementById("task-search");
+    var section = search && search.closest ? search.closest("section") : null;
+    var main = section && section.closest ? section.closest("main") : null;
+    /* Portal header main se pehle wala <header> hai. Isi pehchan se
+       Roadmap ka apna <header> (title wala) kabhi nahi pakra jata. */
+    var head = null;
+    if (main) {
+      var sib = main.previousElementSibling;
+      while (sib && sib.tagName !== "HEADER") sib = sib.previousElementSibling;
+      head = sib;
+    }
+    if (!head || !section) {
+      /* Dashboard nahi hai (login / Roadmap / notes / Admin) —
+         jo header pakra tha use chhor do, bilkul pehle jaisa. */
+      if (header) detach();
+      return;
+    }
+    if (head === header && section === boundary) {
+      /* Wahi dashboard hai; upar wali cards badli hon to jagah
+         dobara theek kar lo. */
+      queueUpdate();
+      return;
+    }
+    if (header) detach();
+    header = head;
+    boundary = section;
+    header.classList.add("stc-sticky-header");
+    measure();
+    lastY = null;
+    if (ro) {
+      ro.observe(header);
+      ro.observe(main);
+    }
+    /* Foran theek karo, agle frame ka wait nahi: dashboard assignment
+       se wapas aane ya scroll restore par neeche se bhi khul sakta
+       hai, wahan header ek pal ke liye bhi assignments par nahi
+       dikhna chahiye. */
+    update();
+  }
+
+  function queueCheck() {
+    if (checkQueued) return;
+    checkQueued = true;
+    requestAnimationFrame(find);
+  }
+
+  window.addEventListener("scroll", queueUpdate, { passive: true });
+  window.addEventListener("resize", function () {
+    measure();
+    queueUpdate();
+  }, { passive: true });
+
+  /* Keyboard se Tab kar ke student header tak pohche aur header
+     assignments ki wajah se screen se bahar ho, to page ko upar le
+     jao — warna focus nazar hi nahi aayega. Mouse/finger ke click par
+     ye nahi hota, wahan header pehle se nazar aa raha hota hai. */
+  document.addEventListener("pointerdown", function () {
+    pointerAt = Date.now();
+  }, true);
+  document.addEventListener("focusin", function (event) {
+    if (!header || lastY === null || lastY >= 0) return;
+    if (Date.now() - pointerAt < 400) return;
+    if (event.target && header.contains(event.target)) window.scrollTo(0, 0);
+  });
+
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", queueCheck);
   } else {
