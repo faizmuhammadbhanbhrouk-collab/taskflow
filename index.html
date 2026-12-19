@@ -45003,7 +45003,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     date: "19 Dec 2026",
     normal: [
       { icon: "🎮", title: "Code Practice Games aa gaye!",
-        text: "Progressive Full-Stack Projects Pathway ke bilkul neeche ek nayi category hai: HTML, CSS, JS & More. Pehle HTML highlight hoga, phir isi order mein CSS, JavaScript, PHP aur MySQL — kul 36 chhote coding missions, har ek par XP milega." },
+        text: "Sab categories se pehle, assignments ki list ke bilkul upar ek nayi category hai: HTML, CSS, JS & More. Pehle HTML highlight hoga, phir isi order mein CSS, JavaScript, PHP aur MySQL — kul 36 chhote coding missions, har ek par XP milega." },
       { icon: "⌨️", title: "Code likho, foran result dekho",
         text: "HTML aur CSS ka live preview tumhare code ke saath saath banta jayega, JavaScript sach mein run ho kar console output dikhayega, aur PHP/MySQL ka checker tumhari har requirement ko alag tick karega. Atak jao to Hint aur Example dono maujood hain." },
       { icon: "⭐", title: "Tumhari practice save rahegi",
@@ -46780,13 +46780,14 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     </script>
     <script>
 /* STC Developers — Code Practice Games (HTML, CSS, JS & More).
-   Faiz ne kaha: Progressive Full-Stack Projects Pathway ke neeche
-   ek category banao jis mein pehle HTML highlight ho, us mein HTML
-   ke game tasks hon taake student wahan practice kar sake, phir CSS,
-   phir JS, isi tarah aage bhi.
-
-   Is liye dashboard ki aakhri category ke bilkul neeche ye practice
-   category aati hai. HTML hamesha pehle selected/highlight hota hai
+   Faiz ne pehle kaha: Progressive Full-Stack Projects Pathway ke
+   neeche ek category banao jis mein pehle HTML highlight ho, us mein
+   HTML ke game tasks hon taake student wahan practice kar sake, phir
+   CSS, phir JS, isi tarah aage bhi. Banne ke foran baad us ne kaha
+   "ab ya sub sa phala rakho", is liye ye practice category ab sab
+   categories se pehle aati hai — assignments ki list ke bilkul upar,
+   search aur filter wale box ke theek neeche. Student ko practice
+   dhoondne ke liye poori list scroll nahi karni parti. HTML hamesha pehle selected/highlight hota hai
    aur us par "Start Here" bhi laga hai; us ke baad CSS, JavaScript,
    PHP aur MySQL ke tabs hain. Koi lock nahi hai — student jis tab
    aur jis mission par chahe ja sakta hai, bilkul baaki portal ki
@@ -47981,16 +47982,32 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
   }
 
   /* ---------- placement ----------
-     Category hamesha Progressive Pathway ke bilkul neeche rehti hai.
-     React jab dashboard dobara banata hai to observer isay wapas
-     usi jagah rakh deta hai; search ke dauran ye chhup jati hai
+     Category hamesha sab categories se pehle rehti hai: assignments
+     ki list ka pehla card, search/filter box ke theek neeche.
+     Progressive Pathway ab bhi sirf ye pehchanne ke liye dhoonda
+     jata hai ke ye normal dashboard hai (/advance par wo hota hi
+     nahi, aur Admin/Roadmap/assignment views par bhi nahi); phir us
+     ke apne list wale dabbe ke andar pehli asli category se pehle
+     ye section lagta hai. Pehli category code mein likhi nahi hai —
+     list jis order mein bhi bane, games us ke sab se upar rehte
+     hain. React jab dashboard dobara banata hai to observer isay
+     wapas usi jagah rakh deta hai; search ke dauran ye chhup jati hai
      taake assignment results saaf nazar aayen. */
   var queued = false;
   function check() {
     queued = false;
     var progressive = document.getElementById("cat-progressive");
+    var list = progressive && progressive.parentNode;
+    var first = null;
+    if (list) {
+      for (var i = 0; i < list.children.length; i++) {
+        var child = list.children[i];
+        if (child.id && child.id.indexOf("cat-") === 0 &&
+            child.id !== "cat-code-games") { first = child; break; }
+      }
+    }
     var me = user();
-    if (!progressive || !me) {
+    if (!progressive || !first || !me) {
       if (section && section.parentNode) section.remove();
       section = null;
       return;
@@ -48009,10 +48026,11 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       section.id = "cat-code-games";
       section.className =
         "mb-5 scroll-mt-28 overflow-hidden rounded-2xl border stc-game-section";
-      progressive.after(section);
+      list.insertBefore(section, first);
       render();
-    } else if (progressive.nextElementSibling !== section) {
-      progressive.after(section);
+    } else if (section.parentNode !== list ||
+               section.nextElementSibling !== first) {
+      list.insertBefore(section, first);
     }
     var search = document.getElementById("task-search");
     var searching = !!(search && search.value && search.value.trim());
