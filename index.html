@@ -846,6 +846,87 @@
       .stc-anim-ripple{position:absolute;border-radius:50%;background:currentColor;pointer-events:none;will-change:transform,opacity}
       @media(prefers-reduced-motion:reduce){.stc-anim-login,.stc-anim-confetti,.stc-anim-ripple-wrap{display:none}}
 
+      /* ===== Advance animations (Faiz ki list ke saare 8) =====
+         1 3D Card Tilt, 2 Cursor Glow, 3 Scroll Reveal, 4 Magnetic
+         Buttons, 5 Category Open, 6 Progress Ring, 7 Level Up Blast,
+         8 Typing Welcome. Saara kaam neeche wale ek script mein hai;
+         yahan sirf un ke styles hain. Faiz ki shart phir wahi hai: lag,
+         hang ya slow loading bilkul na ho. Is liye mouse wale effects
+         (tilt, glow, magnetic) sirf mouse/trackpad wali screen par
+         chalte hain — phone par un ka code chalta hi nahi. Baaki
+         cheezein sirf transform/opacity par hain (GPU), aur koi cheez
+         kisi animation ka wait nahi karti. */
+
+      /* 2. Cursor Glow: mouse ke peeche halki si roshni. Ek fixed div
+         hai jo transform se hilta hai, is liye scroll ya layout par
+         is ka koi bojh nahi. */
+      #stc-adv-glow{position:fixed;left:0;top:0;width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;pointer-events:none;z-index:2;opacity:0;will-change:transform,opacity;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 15%,transparent) 0%,color-mix(in srgb,var(--accent-violet,var(--accent)) 8%,transparent) 42%,transparent 68%)}
+      html[data-theme="light"] #stc-adv-glow{background:radial-gradient(circle,color-mix(in srgb,var(--accent) 11%,transparent) 0%,color-mix(in srgb,var(--accent-violet,var(--accent)) 6%,transparent) 42%,transparent 68%)}
+
+      /* 1. 3D Card Tilt: jis card par mouse ho, sirf wahi jhukta hai
+         aur usi par spotlight wali chamak aati hai. Chamak ::after par
+         hai aur clicks ko kabhi nahi rokti. */
+      .stc-adv-tilting{position:relative;will-change:transform;transition:transform .16s ease-out,background-color .15s ease,border-color .15s ease}
+      .stc-adv-tilting::after{content:"";position:absolute;inset:0;z-index:40;border-radius:inherit;pointer-events:none;opacity:var(--stc-shine,0);transition:opacity .25s ease;background:radial-gradient(440px circle at var(--stc-sx,50%) var(--stc-sy,50%),color-mix(in srgb,var(--accent) 17%,transparent),transparent 65%)}
+      /* 4. Magnetic Buttons: button mouse ki taraf halka sa khinchta
+         hai, mouse hat-te hi narmi se wapas apni jagah. */
+      .stc-adv-mag{will-change:transform;transition:transform .18s ease-out,background-color .15s ease,border-color .15s ease,color .15s ease}
+      /* 3. Scroll Reveal: screen se neeche wala card pehle chhupa
+         rehta hai, saamne aate hi script use ubhaar kar laati hai. */
+      .stc-adv-pre{opacity:0}
+
+      /* 8. Typing Welcome: dashboard ke sab se upar salam type hota
+         hai, naam theme ke rang mein, saath mein code editor jaisa
+         jhapakta caret. */
+      #stc-adv-hello{margin:2px 2px 20px;color:var(--text)}
+      .stc-adv-hello-line{font-size:clamp(24px,4.6vw,34px);font-weight:900;line-height:1.18;letter-spacing:-.4px;min-height:1.18em}
+      .stc-adv-hello-line .nm{color:var(--accent)}
+      .stc-adv-caret{display:inline-block;width:3px;height:.92em;margin-left:4px;vertical-align:-.08em;border-radius:2px;background:var(--accent);animation:stc-adv-blink 1s steps(1) infinite}
+      .stc-adv-caret.off{display:none}
+      @keyframes stc-adv-blink{0%,55%{opacity:1}56%,100%{opacity:0}}
+      .stc-adv-hello-sub{margin-top:7px;font-size:14px;font-weight:600;color:var(--dim);opacity:0;transform:translateY(6px);transition:opacity .5s ease,transform .5s ease}
+      .stc-adv-hello-sub.in{opacity:1;transform:none}
+
+      /* 6. Progress Ring: Overall Progress ke saath gol ring jo
+         bharte hue aati hai, beech mein number count up hota hai.
+         Purana bada % chhup jata hai, kyun ke ring wahi number
+         dikha rahi hoti hai — baaki sab (tasks, buttons) waisa hi. */
+      .stc-adv-progress{justify-content:flex-start!important}
+      .stc-adv-progress>div:last-child{margin-left:auto}
+      .stc-adv-ring-orig{display:none!important}
+      .stc-adv-ring-wrap{position:relative;width:98px;height:98px;flex:0 0 auto}
+      .stc-adv-ring-wrap svg{width:100%;height:100%;transform:rotate(-90deg)}
+      .stc-adv-ring-track{fill:none;stroke:color-mix(in srgb,var(--border) 85%,transparent);stroke-width:9}
+      .stc-adv-ring-bar{fill:none;stroke:url(#stc-adv-grad);stroke-width:9;stroke-linecap:round;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--accent) 55%,transparent))}
+      .stc-adv-ring-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+      .stc-adv-ring-num{font-size:25px;font-weight:900;line-height:1;color:var(--text);font-variant-numeric:tabular-nums}
+      .stc-adv-ring-num small{font-size:14px;font-weight:800;color:var(--accent)}
+      .stc-adv-ring-cap{margin-top:3px;font-size:9.5px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;color:var(--dim)}
+      @media(max-width:640px){.stc-adv-ring-wrap{width:84px;height:84px}.stc-adv-ring-num{font-size:21px}}
+
+      /* 7. Level Up Blast: rank barhte hi screen par dhamaka — peeche
+         ghoomti kirnein, phailti rings aur beech mein naya rank badge.
+         Tap ya button se foran band, warna khud hat jata hai. */
+      #stc-adv-blast{position:fixed;inset:0;z-index:410;display:grid;place-items:center;overflow:hidden;padding:20px;background:radial-gradient(circle at 50% 46%,color-mix(in srgb,var(--accent) 22%,transparent),rgba(2,6,23,.72) 68%);-webkit-tap-highlight-color:transparent}
+      .stc-adv-rays{position:absolute;left:50%;top:46%;width:150vmin;height:150vmin;margin:-75vmin 0 0 -75vmin;border-radius:50%;pointer-events:none;opacity:.5;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--accent) 26%,transparent) 0deg 7deg,transparent 7deg 18deg);-webkit-mask-image:radial-gradient(circle,#000 0%,transparent 62%);mask-image:radial-gradient(circle,#000 0%,transparent 62%);animation:stc-adv-spin 22s linear infinite;will-change:transform}
+      @keyframes stc-adv-spin{to{transform:rotate(360deg)}}
+      .stc-adv-shock{position:absolute;left:50%;top:46%;width:180px;height:180px;margin:-90px 0 0 -90px;border-radius:50%;border:3px solid color-mix(in srgb,var(--accent) 85%,transparent);opacity:0;pointer-events:none;will-change:transform,opacity}
+      .stc-adv-spark{position:absolute;left:50%;top:46%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;opacity:0;pointer-events:none;will-change:transform,opacity}
+      .stc-adv-badge-card{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;max-width:min(400px,92vw);padding:34px 30px 28px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--border));border-radius:26px;background:color-mix(in srgb,var(--surface) 92%,transparent);color:var(--text);box-shadow:0 34px 90px -18px rgba(0,0,0,.65),0 0 70px -12px color-mix(in srgb,var(--accent) 70%,transparent)}
+      .stc-adv-badge{position:relative;display:grid;place-items:center;width:104px;height:104px;border-radius:50%;font-size:52px;line-height:1;background:linear-gradient(145deg,var(--accent),var(--accent-violet,var(--accent)));box-shadow:0 18px 44px -10px color-mix(in srgb,var(--accent) 80%,transparent),inset 0 2px 0 rgba(255,255,255,.45);overflow:hidden}
+      .stc-adv-badge i{position:absolute;inset:0;background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.55) 50%,transparent 68%);transform:translateX(-120%);pointer-events:none}
+      .stc-adv-levelup{margin-top:20px;font-size:13px;font-weight:900;letter-spacing:.38em;text-indent:.38em;color:var(--accent)}
+      .stc-adv-rank-name{margin-top:9px;font-size:clamp(26px,6vw,33px);font-weight:900;line-height:1.15;letter-spacing:-.4px}
+      .stc-adv-rank-msg{margin-top:11px;font-size:14.5px;font-weight:600;line-height:1.6;color:var(--dim)}
+      .stc-adv-rank-pct{margin-top:15px;padding:6px 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent) 50%,transparent);background:color-mix(in srgb,var(--accent) 13%,transparent);font-size:13px;font-weight:900;color:var(--accent)}
+      .stc-adv-blast-btn{margin-top:22px;min-height:46px;padding:11px 26px;border:0;border-radius:999px;background:linear-gradient(135deg,var(--accent),var(--accent-violet,var(--accent)));color:var(--on-accent,#fff);font:inherit;font-size:15px;font-weight:900;cursor:pointer;box-shadow:0 14px 34px -10px color-mix(in srgb,var(--accent) 85%,transparent)}
+      .stc-adv-blast-btn:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:3px}
+      @media(prefers-reduced-motion:reduce){
+        #stc-adv-glow,.stc-adv-rays,.stc-adv-shock,.stc-adv-spark{display:none}
+        .stc-adv-caret{animation:none}
+        .stc-adv-pre{opacity:1}
+      }
+
       /* Dashboard ke peeche sirf halka sa STC logo watermark hai,
          aur dashboard ki layer hamesha front par hai.
          Faiz ne kaha: "Logo watermark design achha lag raha hai par
@@ -48136,6 +48217,779 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     if (event.target && event.target.id === "task-search") queue();
   }, true);
 
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", queue);
+  } else {
+    queue();
+  }
+  new MutationObserver(queue)
+    .observe(document.documentElement, { childList: true, subtree: true });
+})();
+    </script>
+    <script>
+/* STC Developers — advance animations, saari 8 jo Faiz ne pick ki thin.
+
+   1. 3D Card Tilt        mouse ghumane par card halka sa 3D jhukta
+                          hai, mouse ke neeche spotlight jaisi chamak.
+   2. Cursor Glow         mouse ke peeche theme ke rang ki halki
+                          roshni chalti hai.
+   3. Scroll Reveal       scroll karne par har card neeche se ubhar
+                          kar saamne aata hai.
+   4. Magnetic Buttons    bare buttons mouse ki taraf halke se
+                          khinchte hain.
+   5. Category Open       category khulte hi assignments ek ek kar
+                          ke phailte hain.
+   6. Progress Ring       Overall Progress ab gol ring mein hai —
+                          ring bharti hai, number count up hota hai,
+                          aur har naya Done use wahin se aage badhata hai.
+   7. Level Up Blast      rank barhte hi screen par dhamaka: kirnein,
+                          shockwave rings, sparks, confetti aur beech
+                          mein naya rank badge.
+   8. Typing Welcome      dashboard ke sab se upar
+                          "Assalam-o-Alaikum, <naam>!" type hota hai.
+
+   Faiz ki shart pehle jaisi thi: lag, hang ya loading slow bilkul na
+   ho, mobile par halki. Is liye:
+   - Mouse wale teen effects (tilt, glow, magnetic) sirf tab chalte
+     hain jab device par asal mouse/trackpad ho. Phone par un ka ek
+     listener tak nahi lagta.
+   - Har animation sirf transform/opacity par hai, koi library nahi,
+     aur koi cheez kisi animation ke khatam hone ka wait nahi karti.
+   - Scroll Reveal aur Category Open sirf screen ke aas paas wale
+     cards ko hilate hain — CSS ki 94 assignments mein se sirf wohi
+     jo nazar aa rahe hon, baaki ko haath tak nahi lagta.
+   - Cursor glow ka rAF loop sirf tab chalta hai jab mouse hil raha
+     ho; mouse ruka to loop bhi ruk gaya.
+   - Reduced motion par motion band hai. Ring aur salam phir bhi
+     dikhte hain, bas bina hilay — wo maloomat hain, sajawat nahi.
+
+   App ke data ko ye script kabhi nahi chherti: ring wahi number
+   parhti hai jo app ne khud likha ho, aur rank header ke apne badge
+   se parha jata hai, is liye dono hamesha app se match karte hain. */
+(function () {
+  "use strict";
+  var mq = window.matchMedia
+    ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  var fineMq = window.matchMedia
+    ? window.matchMedia("(hover: hover) and (pointer: fine)") : null;
+  function reduced() { return !!(mq && mq.matches); }
+  function finePointer() { return !!(fineMq && fineMq.matches); }
+  function animate(el, frames, opts) {
+    if (!el || !el.animate || reduced()) return null;
+    try { return el.animate(frames, opts); } catch (e) { return null; }
+  }
+  var EASE = "cubic-bezier(.22,.61,.36,1)";
+  function store(key) {
+    try { return (window.localStorage.getItem(key) || "").trim(); }
+    catch (e) { return ""; }
+  }
+  function displayName() {
+    var n = store("stc-developers-username");
+    return n.toLowerCase() === "admin" ? "" : n;
+  }
+  function userId() {
+    return (store("stc-developers-login-username") ||
+      store("stc-developers-username")).toLowerCase();
+  }
+  /* Welcome animation chal rahi ho to salam aur ring us ke hat-te hi
+     shuru hon, warna un ki mehnat parde ke peeche zaya ho jayegi. */
+  function afterWelcome(fn) {
+    var tries = 0;
+    (function wait() {
+      if (!document.getElementById("stc-anim-login") || tries++ > 40) {
+        fn();
+        return;
+      }
+      window.setTimeout(wait, 150);
+    })();
+  }
+
+  /* =================================================================
+     1 + 2 + 4. 3D Card Tilt, Cursor Glow, Magnetic Buttons
+     Teenon ek hi pointermove listener se chalte hain, aur wo bhi
+     sirf mouse wali screen par lagta hai.
+     ================================================================= */
+  var glow = null, glowX = 0, glowY = 0, glowTX = 0, glowTY = 0;
+  var glowRaf = 0, glowOn = false;
+  function glowFrame() {
+    glowRaf = 0;
+    if (!glow) return;
+    glowX += (glowTX - glowX) * 0.16;
+    glowY += (glowTY - glowY) * 0.16;
+    glow.style.transform =
+      "translate3d(" + glowX.toFixed(1) + "px," + glowY.toFixed(1) + "px,0)";
+    /* Mouse ruk gaya aur roshni us tak pohanch gayi to loop band —
+       khaali bethi screen par koi kaam nahi chalta rehta. */
+    if (Math.abs(glowTX - glowX) > 0.4 || Math.abs(glowTY - glowY) > 0.4) {
+      glowRaf = requestAnimationFrame(glowFrame);
+    }
+  }
+  function moveGlow(x, y) {
+    if (!glow) {
+      glow = document.createElement("div");
+      glow.id = "stc-adv-glow";
+      glow.setAttribute("aria-hidden", "true");
+      document.body.appendChild(glow);
+      glowX = x; glowY = y;
+    }
+    glowTX = x; glowTY = y;
+    if (!glowOn) {
+      glowOn = true;
+      glow.style.transition = "opacity .45s ease";
+      glow.style.opacity = "1";
+    }
+    if (!glowRaf) glowRaf = requestAnimationFrame(glowFrame);
+  }
+
+  var tiltEl = null, magEl = null, magX = 0, magY = 0;
+  function release(el, cls) {
+    if (!el) return;
+    el.style.transform = "";
+    el.style.setProperty("--stc-shine", "0");
+    window.setTimeout(function () {
+      if (el !== tiltEl && el !== magEl) el.classList.remove(cls);
+    }, 260);
+  }
+  function tiltTarget(t) {
+    if (!t || !t.closest) return null;
+    var el = t.closest(
+      ".stc-fx-card, li[id^='task-'], .stc-game-tab, .stc-game-mission," +
+      " .rm-card, .rm-project-card, .stc-adv-progress, section[id^='cat-']");
+    if (!el) return null;
+    /* Khuli hui category ko nahi jhukate: wo hazaron pixel lambi ho
+       sakti hai aur us ka sticky header andar chipka hota hai. Us ke
+       andar ki assignment rows khud jhukti hain, wahi asal maza hai. */
+    if (el.tagName === "SECTION" && el.id.indexOf("cat-") === 0) {
+      var head = el.querySelector(".stc-cat-head");
+      if (!head || head.getAttribute("aria-expanded") === "true") return null;
+    }
+    return el;
+  }
+  function applyTilt(el, x, y) {
+    var r = el.getBoundingClientRect();
+    if (r.width < 40 || r.height < 24) return;
+    var px = (x - r.left) / r.width;
+    var py = (y - r.top) / r.height;
+    /* Chhota card zyada jhukta hai, poori width wala bohat halka —
+       warna bara card jhoolta hua lagega, premium nahi. */
+    var max = Math.max(4.5, Math.min(11, 3400 / r.width));
+    el.classList.add("stc-adv-tilting");
+    el.style.setProperty("--stc-shine", "1");
+    el.style.setProperty("--stc-sx", (px * 100).toFixed(1) + "%");
+    el.style.setProperty("--stc-sy", (py * 100).toFixed(1) + "%");
+    el.style.transform =
+      "perspective(950px) rotateX(" + ((0.5 - py) * max).toFixed(2) +
+      "deg) rotateY(" + ((px - 0.5) * max).toFixed(2) +
+      "deg) translateY(-2px)";
+  }
+  function magTarget(t) {
+    if (!t || !t.closest) return null;
+    /* Sirf main ke bare buttons. Header ko jaan boojh kar nahi
+       chhera — Faiz ne kaha tha header ke andar sab theek hai — aur
+       category header, checkbox aur row ke chhote buttons bhi apni
+       jagah thahre rehte hain taake nishana kabhi na chooke. */
+    var el = t.closest(
+      "main .smart-btn, main .stc-fx-btn, main .stc-game-btn," +
+      " main .filter-pill, .stc-adv-blast-btn");
+    return el && !el.disabled ? el : null;
+  }
+  function applyMag(el, x, y) {
+    var r = el.getBoundingClientRect();
+    /* Button pehle se hila hua ho to us ka asal markaz wohi hai jo
+       hilne se pehle tha, warna button mouse se bhaagta jayega. */
+    var cx = r.left + r.width / 2 - magX;
+    var cy = r.top + r.height / 2 - magY;
+    magX = Math.max(-6, Math.min(6, (x - cx) * 0.22));
+    magY = Math.max(-5, Math.min(5, (y - cy) * 0.3));
+    el.classList.add("stc-adv-mag");
+    el.style.transform =
+      "translate(" + magX.toFixed(1) + "px," + magY.toFixed(1) + "px)";
+  }
+  function clearPointerFx() {
+    if (tiltEl) { release(tiltEl, "stc-adv-tilting"); tiltEl = null; }
+    if (magEl) {
+      release(magEl, "stc-adv-mag"); magEl = null; magX = 0; magY = 0;
+    }
+  }
+  if (finePointer()) {
+    document.addEventListener("pointermove", function (event) {
+      if (reduced() || event.pointerType === "touch") return;
+      moveGlow(event.clientX, event.clientY);
+      var t = event.target;
+      var nextMag = magTarget(t);
+      if (nextMag !== magEl) {
+        if (magEl) release(magEl, "stc-adv-mag");
+        magEl = nextMag; magX = 0; magY = 0;
+      }
+      if (magEl) applyMag(magEl, event.clientX, event.clientY);
+      var nextTilt = tiltTarget(t);
+      if (nextTilt !== tiltEl) {
+        if (tiltEl) release(tiltEl, "stc-adv-tilting");
+        tiltEl = nextTilt;
+      }
+      if (tiltEl) applyTilt(tiltEl, event.clientX, event.clientY);
+    }, { passive: true });
+    /* Scroll par card mouse ke neeche se nikal jata hai; jhuka hua
+       card waisa hi chhor dena ajeeb lagta hai, to use seedha kar do.
+       Glow wahin rehta hai jahan mouse hai — wahi theek hai. */
+    document.addEventListener("scroll", function () {
+      if (tiltEl || magEl) clearPointerFx();
+    }, { passive: true, capture: true });
+    document.addEventListener("pointerleave", function () {
+      clearPointerFx();
+      if (glow) { glowOn = false; glow.style.opacity = "0"; }
+    });
+  }
+
+  /* =================================================================
+     3. Scroll Reveal
+     Sirf wo card chhupta hai jo pehle se screen se neeche ho. Jo card
+     pehle se saamne hai use dashboard ka apna cascade la chuka hota
+     hai, use dobara chhupana jhatka deta.
+     ================================================================= */
+  var revealSeen = typeof WeakSet === "function" ? new WeakSet() : null;
+  var revealIo = null;
+  function revealIn(el, i) {
+    el.classList.remove("stc-adv-pre");
+    animate(el, [
+      { transform: "translateY(30px) scale(.985)", opacity: 0 },
+      { transform: "translateY(0) scale(1)", opacity: 1 }
+    ], { duration: 580, delay: Math.min(i, 5) * 75, easing: EASE,
+         fill: "backwards" });
+  }
+  if (window.IntersectionObserver && revealSeen) {
+    /* threshold 0 jaan boojh kar hai: khuli CSS category hazaron
+       pixel lambi hai, us ka 8% bhi ek screen se bara ho jata hai
+       aur wo kabhi "nazar" hi na aati. */
+    revealIo = new window.IntersectionObserver(function (entries) {
+      var n = 0;
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        revealIo.unobserve(entry.target);
+        revealIn(entry.target, n++);
+      });
+    }, { threshold: 0, rootMargin: "0px 0px -5% 0px" });
+  }
+  function scanReveal() {
+    if (!revealIo || reduced()) return;
+    var els = document.querySelectorAll(
+      "#stc-fx-panel > .stc-fx-card, #stc-fx-due > .stc-fx-card," +
+      " section[id^='cat-'], .rm-card, .rm-project-card");
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (revealSeen.has(el)) continue;
+      revealSeen.add(el);
+      var r = el.getBoundingClientRect();
+      if (!r.height || r.top <= window.innerHeight * 0.94) continue;
+      el.classList.add("stc-adv-pre");
+      revealIo.observe(el);
+    }
+  }
+
+  /* =================================================================
+     5. Category Open Animation
+     Category khulte hi jo assignments nazar aa rahe hon wo ek ek kar
+     ke neeche se phailte hain. Screen se bohat neeche walon ko nahi
+     chhera jata — wahan tak scroll karne par animation khatam ho
+     chuki hogi, aur slow phone par 94 rows hilana bekaar ka bojh hai.
+     ================================================================= */
+  function cascadeRows(rows) {
+    if (reduced()) return;
+    var n = 0;
+    for (var i = 0; i < rows.length && n < 14; i++) {
+      var r = rows[i].getBoundingClientRect();
+      if (r.bottom < 0 || r.top > window.innerHeight + 320) continue;
+      animate(rows[i], [
+        { transform: "translateY(22px) scale(.975)", opacity: 0 },
+        { transform: "translateY(0) scale(1)", opacity: 1 }
+      ], { duration: 460, delay: 40 + n * 42, easing: EASE,
+           fill: "backwards" });
+      n++;
+    }
+  }
+  function openCascade(section, tries) {
+    if (!section || !document.contains(section)) return;
+    var game = section.querySelector(".stc-game-body");
+    var rows = game
+      ? section.querySelectorAll(".stc-game-tab, .stc-game-mission")
+      : section.querySelectorAll("li[id^='task-']");
+    if (!rows.length) {
+      /* App ne abhi render nahi kiya; kuch frames aur dekh lo. */
+      if (tries < 24) {
+        requestAnimationFrame(function () {
+          openCascade(section, tries + 1);
+        });
+      }
+      return;
+    }
+    /* Khulti hui category agar reveal ke intezaar mein chhupi thi to
+       ab wo saamne hai — use chhupa mat chhoro. */
+    section.classList.remove("stc-adv-pre");
+    cascadeRows(rows);
+  }
+  document.addEventListener("click", function (event) {
+    if (reduced()) return;
+    var t = event.target;
+    if (!t || !t.closest) return;
+    var head = t.closest(".stc-cat-head");
+    if (head) {
+      /* Capture phase: app ke handler se pehle pata chal jata hai ke
+         ye khulna hai ya band hona. Band hone par kuch nahi hota —
+         wahan sticky header wala scroll pehle jaisa hi rehta hai. */
+      if (head.getAttribute("aria-expanded") !== "false") return;
+      var section = head.closest("section");
+      requestAnimationFrame(function () { openCascade(section, 0); });
+      return;
+    }
+    var btn = t.closest("button");
+    if (btn && /Expand All/.test(btn.textContent || "")) {
+      window.setTimeout(function () {
+        cascadeRows(document.querySelectorAll("li[id^='task-']"));
+      }, 90);
+    }
+  }, true);
+
+  /* =================================================================
+     7. Level Up Blast
+     Rank header ke apne badge se parha jata hai, is liye thresholds
+     yahan dobara nahi likhe gaye aur dono kabhi alag nahi ho sakte.
+     ================================================================= */
+  var RANKS = [
+    { icon: "🌱", name: "Novice Explorer",
+      msg: "Every expert started exactly where you are now." },
+    { icon: "🌱", name: "Junior Developer",
+      msg: "The first assignments are done — you are officially building now." },
+    { icon: "⚡", name: "Code Apprentice",
+      msg: "A quarter of the journey is behind you. The habits are forming." },
+    { icon: "🔥", name: "Backend & Web Pro",
+      msg: "Halfway there, and the hard part is starting to feel familiar." },
+    { icon: "🚀", name: "Full-Stack Elite",
+      msg: "Three quarters complete. Very few students ever get this far." },
+    { icon: "👑", name: "Master Architect",
+      msg: "Everything is complete. You built the whole thing, start to finish." }
+  ];
+  function levelUpBlast(rank, pct) {
+    var old = document.getElementById("stc-adv-blast");
+    if (old) old.remove();
+    var el = document.createElement("div");
+    el.id = "stc-adv-blast";
+    el.setAttribute("role", "dialog");
+    el.setAttribute("aria-label", "Level up — you are now " + rank.name);
+
+    var rays = document.createElement("div");
+    rays.className = "stc-adv-rays";
+    rays.setAttribute("aria-hidden", "true");
+    el.appendChild(rays);
+
+    /* Dhamake ki lehrein: teen rings ek ke baad ek phailti hain. */
+    [0, 1, 2].forEach(function (i) {
+      var ring = document.createElement("div");
+      ring.className = "stc-adv-shock";
+      ring.setAttribute("aria-hidden", "true");
+      el.appendChild(ring);
+      animate(ring, [
+        { transform: "scale(.35)", opacity: 0 },
+        { transform: "scale(1.1)", opacity: .95, offset: 0.18 },
+        { transform: "scale(4.4)", opacity: 0 }
+      ], { duration: 1250, delay: i * 170, easing: EASE, fill: "both" });
+    });
+
+    /* Sparks: beech se har taraf urte hain. Phone par kam. */
+    var sparkColors = ["var(--accent)", "#facc15",
+      "var(--accent-violet, var(--accent))", "#34d399", "#f472b6"];
+    var sparks = window.innerWidth < 640 ? 18 : 30;
+    for (var s = 0; s < sparks; s++) {
+      var dot = document.createElement("span");
+      dot.className = "stc-adv-spark";
+      dot.setAttribute("aria-hidden", "true");
+      dot.style.background = sparkColors[s % sparkColors.length];
+      var size = 5 + Math.random() * 7;
+      dot.style.width = size + "px";
+      dot.style.height = size + "px";
+      el.appendChild(dot);
+      var angle = (s / sparks) * 6.2832 + Math.random() * 0.35;
+      var dist = Math.min(window.innerWidth, window.innerHeight) *
+        (0.3 + Math.random() * 0.24);
+      var dx = Math.cos(angle) * dist;
+      var dy = Math.sin(angle) * dist;
+      animate(dot, [
+        { transform: "translate(0,0) scale(1)", opacity: 1 },
+        { transform: "translate(" + (dx * 0.82).toFixed(0) + "px," +
+            (dy * 0.82 - 26).toFixed(0) + "px) scale(1)", opacity: 1,
+          offset: 0.55 },
+        { transform: "translate(" + dx.toFixed(0) + "px," +
+            (dy + 70).toFixed(0) + "px) scale(.3)", opacity: 0 }
+      ], { duration: 1150 + Math.random() * 450, delay: 60,
+           easing: "cubic-bezier(.16,.84,.44,1)", fill: "both" });
+    }
+
+    var card = document.createElement("div");
+    card.className = "stc-adv-badge-card";
+    var badge = document.createElement("div");
+    badge.className = "stc-adv-badge";
+    badge.setAttribute("aria-hidden", "true");
+    badge.textContent = rank.icon;
+    var shine = document.createElement("i");
+    badge.appendChild(shine);
+    card.appendChild(badge);
+
+    var parts = [
+      ["stc-adv-levelup", "LEVEL UP"],
+      ["stc-adv-rank-name", rank.name],
+      ["stc-adv-rank-msg", rank.msg]
+    ];
+    if (pct !== null && pct !== undefined) {
+      parts.push(["stc-adv-rank-pct", "🎯 " + pct + "% complete"]);
+    }
+    var nodes = parts.map(function (p) {
+      var d = document.createElement("div");
+      d.className = p[0];
+      d.textContent = p[1];
+      card.appendChild(d);
+      return d;
+    });
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "stc-adv-blast-btn";
+    btn.textContent = "Let's Go! 🚀";
+    card.appendChild(btn);
+    el.appendChild(card);
+    document.body.appendChild(el);
+
+    /* Badge uchhal kar aata hai, phir us par chamak guzarti hai. */
+    animate(card, [
+      { transform: "scale(.6) translateY(40px)", opacity: 0 },
+      { transform: "scale(1.045) translateY(-6px)", opacity: 1, offset: 0.62 },
+      { transform: "scale(1) translateY(0)", opacity: 1 }
+    ], { duration: 640, easing: EASE, fill: "both" });
+    animate(badge, [
+      { transform: "scale(0) rotate(-28deg)" },
+      { transform: "scale(1.18) rotate(7deg)", offset: 0.6 },
+      { transform: "scale(1) rotate(0deg)" }
+    ], { duration: 700, delay: 110,
+         easing: "cubic-bezier(.34,1.56,.64,1)", fill: "both" });
+    animate(shine, [
+      { transform: "translateX(-120%)" },
+      { transform: "translateX(120%)" }
+    ], { duration: 820, delay: 620, easing: "ease", fill: "both" });
+    nodes.forEach(function (node, i) {
+      animate(node, [
+        { transform: "translateY(16px)", opacity: 0 },
+        { transform: "translateY(0)", opacity: 1 }
+      ], { duration: 460, delay: 300 + i * 95, easing: EASE, fill: "both" });
+    });
+    animate(btn, [
+      { transform: "translateY(14px) scale(.94)", opacity: 0 },
+      { transform: "translateY(0) scale(1)", opacity: 1 }
+    ], { duration: 460, delay: 720, easing: EASE, fill: "both" });
+    if (window.__stcConfetti) {
+      window.setTimeout(function () { window.__stcConfetti(); }, 240);
+    }
+
+    var done = false, timer = 0;
+    function close() {
+      if (done) return;
+      done = true;
+      window.clearTimeout(timer);
+      document.removeEventListener("keydown", onKey, true);
+      var fade = animate(el, [{ opacity: 1 }, { opacity: 0 }],
+        { duration: 280, easing: "ease", fill: "both" });
+      animate(card, [
+        { transform: "scale(1)", opacity: 1 },
+        { transform: "scale(.94) translateY(12px)", opacity: 0 }
+      ], { duration: 280, easing: "ease", fill: "both" });
+      if (fade) fade.onfinish = function () { el.remove(); };
+      window.setTimeout(function () { el.remove(); }, 380);
+    }
+    function onKey(event) {
+      if (event.key === "Escape" || event.key === "Enter") close();
+    }
+    btn.addEventListener("click", close);
+    el.addEventListener("pointerdown", function (event) {
+      if (event.target === el) close();
+    });
+    document.addEventListener("keydown", onKey, true);
+    /* Student parh le, phir khud hat jaye — kaam kabhi ruka na rahe. */
+    timer = window.setTimeout(close, 5200);
+    try { btn.focus({ preventScroll: true }); } catch (e) {}
+  }
+  /* Faiz ya koi student blast dekhna chahe to console se bula sakta
+     hai; page par is ka koi button nahi hai. */
+  window.__stcLevelUp = function (name) {
+    var rank = RANKS.filter(function (r) { return r.name === name; })[0] ||
+      RANKS[4];
+    levelUpBlast(rank, currentPct);
+  };
+
+  /* Rank ka hisaab sirf is session ka hai. Login ke pehle chand
+     second mein progress local se aati hai aur phir sync se badal
+     bhi sakti hai — us dauran rank khaamoshi se tay ho jata hai,
+     warna har login par jhoota dhamaka hota. Us ke baad jo rank
+     sach mein kamaya jaye, usi par blast chalta hai. */
+  var rankUser = "", rankIdx = -1, rankSettledAt = 0;
+  function checkRank() {
+    var user = userId();
+    if (!user || user === "admin") return;
+    var badge = document.querySelector(".rank-badge");
+    if (!badge) return;
+    var text = badge.textContent || "";
+    var idx = -1;
+    for (var i = 0; i < RANKS.length; i++) {
+      if (text.indexOf(RANKS[i].name) !== -1) idx = i;
+    }
+    if (idx < 0) return;
+    var mode = window.__stcAdvanceUnlocked ? "a:" : "n:";
+    if (mode + user !== rankUser) {
+      rankUser = mode + user;
+      rankIdx = idx;
+      rankSettledAt = Date.now() + 3500;
+      return;
+    }
+    if (Date.now() < rankSettledAt) { rankIdx = idx; return; }
+    if (idx === rankIdx) return;
+    var up = idx > rankIdx;
+    rankIdx = idx;
+    if (up) {
+      /* Done ka chime aur checkbox pehle ho jayen, dhamaka us ke baad. */
+      window.setTimeout(function () {
+        levelUpBlast(RANKS[idx], currentPct);
+      }, 420);
+    }
+  }
+
+  /* =================================================================
+     6. Progress Ring  +  8. Typing Welcome
+     Dono dashboard ke upar wale hisse mein bethte hain, is liye ek hi
+     scan dono ko dekh leti hai.
+     ================================================================= */
+  var CIRC = 2 * Math.PI * 42;
+  var currentPct = null;
+  var ringEl = null, ringBar = null, ringNum = null;
+  var ringShown = 0, ringTarget = null, ringRaf = 0, ringStarted = false;
+  var anchorCache = null;
+
+  function progressSection() {
+    if (anchorCache && document.contains(anchorCache)) return anchorCache;
+    anchorCache = null;
+    var sections = document.querySelectorAll("main > section");
+    for (var i = 0; i < sections.length; i++) {
+      if ((sections[i].textContent || "").indexOf("Overall Progress") !== -1) {
+        anchorCache = sections[i];
+        break;
+      }
+    }
+    return anchorCache;
+  }
+  function readPct(section) {
+    /* App ka apna likha hua number — yahan koi hisaab dobara nahi
+       lagaya jata, is liye ring aur "262 / 304" kabhi alag nahi
+       bol sakte. */
+    var ps = section.querySelectorAll("p");
+    for (var i = 0; i < ps.length; i++) {
+      var m = /^\s*(\d{1,3})%\s*$/.exec(ps[i].textContent || "");
+      if (m) {
+        ps[i].classList.add("stc-adv-ring-orig");
+        return Math.max(0, Math.min(100, Number(m[1])));
+      }
+    }
+    return null;
+  }
+  function paintRing(value) {
+    if (!ringBar) return;
+    ringBar.style.strokeDashoffset =
+      (CIRC * (1 - value / 100)).toFixed(2);
+    if (ringNum) {
+      var n = String(Math.round(value));
+      if (ringNum.firstChild.nodeValue !== n) {
+        ringNum.firstChild.nodeValue = n;
+      }
+    }
+  }
+  function runRing(to, duration) {
+    if (ringRaf) cancelAnimationFrame(ringRaf);
+    if (reduced() || !duration) {
+      ringShown = to;
+      paintRing(to);
+      return;
+    }
+    var from = ringShown;
+    var start = 0;
+    function frame(now) {
+      if (!start) start = now;
+      var t = Math.min(1, (now - start) / duration);
+      var eased = 1 - Math.pow(1 - t, 3);
+      ringShown = from + (to - from) * eased;
+      paintRing(ringShown);
+      ringRaf = t < 1 ? requestAnimationFrame(frame) : 0;
+    }
+    ringRaf = requestAnimationFrame(frame);
+  }
+  function ensureRing(section) {
+    if (ringEl && document.contains(ringEl) &&
+        ringEl.parentNode === section) return false;
+    ringEl = document.createElement("div");
+    ringEl.className = "stc-adv-ring-wrap";
+    ringEl.setAttribute("role", "img");
+    ringEl.innerHTML =
+      '<svg viewBox="0 0 100 100" aria-hidden="true">' +
+      "<defs><linearGradient id=\"stc-adv-grad\" x1=\"0%\" y1=\"0%\" " +
+      "x2=\"100%\" y2=\"100%\">" +
+      '<stop offset="0%" style="stop-color:var(--accent)"/>' +
+      '<stop offset="100%" style="stop-color:var(--accent-violet, var(--accent))"/>' +
+      "</linearGradient></defs>" +
+      '<circle class="stc-adv-ring-track" cx="50" cy="50" r="42"/>' +
+      '<circle class="stc-adv-ring-bar" cx="50" cy="50" r="42" ' +
+      'stroke-dasharray="' + CIRC.toFixed(2) + '" stroke-dashoffset="' +
+      CIRC.toFixed(2) + '"/></svg>' +
+      '<div class="stc-adv-ring-mid"><div class="stc-adv-ring-num">0' +
+      "<small>%</small></div>" +
+      '<div class="stc-adv-ring-cap">Complete</div></div>';
+    section.insertBefore(ringEl, section.firstChild);
+    section.classList.add("stc-adv-progress");
+    ringBar = ringEl.querySelector(".stc-adv-ring-bar");
+    ringNum = ringEl.querySelector(".stc-adv-ring-num");
+    ringShown = 0;
+    ringTarget = null;
+    return true;
+  }
+  function updateRing(section, pct) {
+    var fresh = ensureRing(section);
+    if (!fresh && pct === ringTarget) return;
+    ringTarget = pct;
+    currentPct = pct;
+    ringEl.setAttribute("aria-label", "Overall progress " + pct + " percent");
+    if (fresh && !ringStarted) {
+      /* Pehli dafa: welcome hat-te hi ring 0 se bharti hai. Portal
+         ke andar Roadmap se wapas aane par wo dobara 0 se nahi
+         chalti — har click par count up dekhna thaka deta hai. */
+      ringStarted = true;
+      afterWelcome(function () { runRing(ringTarget, 1250); });
+    } else if (fresh) {
+      runRing(pct, 0);
+    } else {
+      /* Naya Done: ring wahin se aage sarakti hai jahan thi. */
+      runRing(pct, 750);
+    }
+  }
+
+  var typedFor = "";
+  function ensureHello(section, pct) {
+    var name = displayName();
+    var existing = document.getElementById("stc-adv-hello");
+    if (!name) {
+      if (existing) existing.remove();
+      return;
+    }
+    /* Announcement aur overdue banner bhi isi section se pehle
+       bethte hain aur wo apni jagah par israr karte hain, is liye
+       salam jahan bhi main ke shuru mein ho, wahin rehne do —
+       warna teenon har scan par ek doosre ko dhakelte rahenge. */
+    if (existing && existing.parentNode === section.parentNode &&
+        existing.getAttribute("data-name") === name) return;
+    if (existing) existing.remove();
+
+    var el = document.createElement("div");
+    el.id = "stc-adv-hello";
+    el.setAttribute("data-name", name);
+    var line = document.createElement("div");
+    line.className = "stc-adv-hello-line";
+    var pre = document.createElement("span");
+    var nm = document.createElement("span");
+    nm.className = "nm";
+    var post = document.createElement("span");
+    var caret = document.createElement("span");
+    caret.className = "stc-adv-caret";
+    caret.setAttribute("aria-hidden", "true");
+    line.appendChild(pre);
+    line.appendChild(nm);
+    line.appendChild(post);
+    line.appendChild(caret);
+    /* Screen reader ko poori line ek saath mile, harf ba harf nahi. */
+    line.setAttribute("aria-label", "Assalam-o-Alaikum, " + name + "!");
+    [pre, nm, post].forEach(function (n) {
+      n.setAttribute("aria-hidden", "true");
+    });
+    var sub = document.createElement("div");
+    sub.className = "stc-adv-hello-sub";
+    var today = "";
+    try {
+      today = new Date().toLocaleDateString("en-GB",
+        { weekday: "long", day: "numeric", month: "long" });
+    } catch (e) {}
+    var nudge = pct >= 100
+      ? "Everything is complete — amazing work, MashaAllah! 👑"
+      : pct > 0
+        ? "Let's keep the momentum going — one assignment at a time. 💪"
+        : "Your first assignment is waiting for you. 🌱";
+    sub.textContent = (today ? today + " · " : "") + nudge;
+    el.appendChild(line);
+    el.appendChild(sub);
+    section.parentNode.insertBefore(el, section.parentNode.firstChild);
+
+    var segments = [
+      [pre, "Assalam-o-Alaikum, "],
+      [nm, name],
+      [post, "! 👋"]
+    ];
+    function finish() {
+      sub.classList.add("in");
+      window.setTimeout(function () { caret.classList.add("off"); }, 2400);
+    }
+    if (reduced() || typedFor === name) {
+      /* Portal ke andar wapas dashboard par aana: salam poora likha
+         hua mile, dobara type na ho. */
+      segments.forEach(function (seg) { seg[0].textContent = seg[1]; });
+      caret.classList.add("off");
+      sub.classList.add("in");
+      return;
+    }
+    typedFor = name;
+    afterWelcome(function () {
+      if (!document.contains(el)) return;
+      var seg = 0, chars = Array.from(segments[0][1]), i = 0;
+      (function type() {
+        if (!document.contains(el)) return;
+        if (i >= chars.length) {
+          seg++;
+          if (seg >= segments.length) { finish(); return; }
+          chars = Array.from(segments[seg][1]);
+          i = 0;
+          /* Naam se pehle ek chhota sa waqfa, bilkul asal typing jaisa. */
+          window.setTimeout(type, 160);
+          return;
+        }
+        segments[seg][0].textContent += chars[i++];
+        window.setTimeout(type, 30 + Math.random() * 34);
+      })();
+    });
+  }
+
+  /* =================================================================
+     Nazar rakhna: dashboard React se banta hai aur fx cards baad mein
+     aate hain, is liye har tabdeeli par ek halki si scan chalti hai.
+     Scan rAF se bandhi hai (har frame mein zyada se zyada ek dafa) aur
+     us mein bhi sirf wohi kaam hota hai jo sach mein badla ho.
+     ================================================================= */
+  var queued = false;
+  function check() {
+    queued = false;
+    checkRank();
+    var section = progressSection();
+    if (section) {
+      var pct = readPct(section);
+      if (pct !== null) {
+        currentPct = pct;
+        updateRing(section, pct);
+        ensureHello(section, pct);
+      }
+    }
+    scanReveal();
+  }
+  function queue() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(check);
+  }
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", queue);
   } else {
