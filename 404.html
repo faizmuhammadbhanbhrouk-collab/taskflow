@@ -846,71 +846,20 @@
       .stc-anim-ripple{position:absolute;border-radius:50%;background:currentColor;pointer-events:none;will-change:transform,opacity}
       @media(prefers-reduced-motion:reduce){.stc-anim-login,.stc-anim-confetti,.stc-anim-ripple-wrap{display:none}}
 
-      /* Dashboard ka zinda background: welcome animation wala hi
-         asar — do glow orbs, tairte code ke nishaan, phailti rings
-         aur chamakte sparks — lekin bohat halka aur dheema, taake
-         cards aur text bilkul saaf parhe jayen. Layer fixed hai aur
-         sab se peeche (z-index:-1) rehti hai; main page ke cards
-         glass jaise transparent hain (neeche wala hissa), is liye
-         animation cards ke peeche se bhi nazar aati hai. Saari harkat
-         transform/opacity par hai (GPU), ginti kam hai, aur tab
-         chhupa ho, theme badal raha ho ya dashboard saamne na ho to
-         animations ruk jaati hain — lag ya battery ka masla nahi.
-         Rang theme ke variables se aate hain, is liye Dark/Light
-         aur 6 theme colors mein khud theek ho jata hai. */
+      /* Dashboard ka background ab bilkul saaf hai.
+         Faiz ne kaha: "card jasa han wo sahe ha bg animation hata
+         do" — to tairte code nishaan, glow orbs, rings, sparks aur
+         beech wala STC logo/naam, sab background se hata diye hain.
+         Cards ko bilkul nahi chhera: neeche wala transparent glass
+         style waisa hi hai, bas ab wo page ke apne theme rang par
+         betha hai, is liye parhai aur bhi saaf ho gayi hai aur
+         scroll par koi animation kaam hi nahi karti. Welcome
+         animation (login/reload par) is se alag hai, wo waisi hi
+         chalti hai. Ye do rules sirf is liye bache hain taake
+         dashboard ka bahar wala div apna thos rang na lagaye aur
+         <html> ka theme rang hi poora background rahe. */
       html.stc-bg-on body{background:transparent}
       .stc-bg-host{background:transparent!important;background-image:none!important}
-      .stc-bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .7s ease,visibility 0s linear .7s}
-      .stc-bg.on{opacity:1;visibility:visible;transition:opacity .7s ease}
-      .stc-bg:not(.on) *,.stc-bg.paused *,html.stc-theme-switching .stc-bg *{animation-play-state:paused!important}
-      .stc-bg-orb{position:absolute;width:72vmin;height:72vmin;border-radius:50%;will-change:transform,opacity}
-      .stc-bg-orb.a{left:-20vmin;top:-26vmin;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 30%,transparent) 0%,transparent 68%);animation:stc-bg-orb-a 19s ease-in-out infinite}
-      .stc-bg-orb.b{right:-22vmin;bottom:-28vmin;background:radial-gradient(circle,color-mix(in srgb,var(--accent-violet,var(--accent)) 28%,transparent) 0%,transparent 68%);animation:stc-bg-orb-b 23s ease-in-out infinite}
-      :root[data-theme="light"] .stc-bg-orb{opacity:.9}
-      @keyframes stc-bg-orb-a{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(7vmin,5vmin) scale(1.14)}}
-      @keyframes stc-bg-orb-b{0%,100%{transform:translate(0,0) scale(1.1)}50%{transform:translate(-6vmin,-6vmin) scale(.96)}}
-      .stc-bg-code{position:absolute;padding:5px 11px;border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);border-radius:999px;background:color-mix(in srgb,var(--surface) 45%,transparent);color:var(--accent);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;font-weight:800;white-space:nowrap;opacity:0;will-change:transform,opacity;animation:stc-bg-drift 12s ease-in-out infinite}
-      @keyframes stc-bg-drift{0%,100%{transform:translate(0,var(--dy,18px)) rotate(-3deg);opacity:calc(var(--o,.5) * .72)}50%{transform:translate(var(--dx,10px),calc(var(--dy,18px) * -1)) rotate(2.5deg);opacity:var(--o,.5)}}
-      .stc-bg-ring{position:absolute;width:260px;height:260px;border:2px solid color-mix(in srgb,var(--accent) 55%,transparent);border-radius:50%;opacity:0;will-change:transform,opacity;animation:stc-bg-ring 11s cubic-bezier(.22,.61,.36,1) infinite}
-      .stc-bg-ring.a{right:-70px;top:-80px}
-      .stc-bg-ring.b{left:-80px;bottom:-70px;border-color:color-mix(in srgb,var(--accent-violet,var(--accent)) 55%,transparent);animation-delay:-5.5s}
-      @keyframes stc-bg-ring{0%{transform:scale(.35);opacity:0}18%{opacity:.26}100%{transform:scale(1.2);opacity:0}}
-      .stc-bg-spark{position:absolute;width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 9px currentColor;opacity:0;will-change:transform,opacity;animation:stc-bg-spark 8s ease-in-out infinite}
-      @keyframes stc-bg-spark{0%{transform:translateY(28px) scale(.5);opacity:0}20%{opacity:var(--o,.8)}55%{opacity:calc(var(--o,.8) * .45)}80%{opacity:var(--o,.8)}100%{transform:translateY(-48px) scale(1);opacity:0}}
-      /* Beech mein STC ki pehchan — load/welcome par jo manzar
-         aata hai, wahi ab background mein bhi rehta hai: ghoomta
-         hua glow, logo se phailti rings, STC logo, "WELCOME TO /
-         STC Developers" aur gradient line. Faiz ne video bhej kar
-         kaha ke background mein sirf halke code nishaan hain, logo
-         aur naam nazar nahi aa raha — to ye itna saaf rakha hai ke
-         transparent glass cards ke peeche se bhi parha jaye, lekin
-         cards ki apni likhai hamesha is se zyada tez rehti hai.
-         Manzar bohat dheeme saans leta hai (8 second), rings har
-         6 second mein teen lehron mein phailti hain; saari harkat
-         transform/opacity par hai, is liye lag nahi aata. */
-      .stc-bg-brand{position:absolute;left:50%;top:50%;display:flex;flex-direction:column;align-items:center;text-align:center;will-change:transform;animation:stc-bg-brand 8s ease-in-out infinite}
-      @keyframes stc-bg-brand{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,calc(-50% - 8px)) scale(1.025)}}
-      .stc-bg-brand-glow{position:absolute;left:50%;top:36%;width:66vmin;height:66vmin;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 26%,transparent) 0%,color-mix(in srgb,var(--accent-violet,var(--accent)) 13%,transparent) 42%,transparent 70%)}
-      .stc-bg-brand-logo{position:relative;width:clamp(112px,19vmin,152px);height:clamp(112px,19vmin,152px);margin-bottom:24px}
-      .stc-bg-brand-halo{position:absolute;inset:-8px;border-radius:38px;background:conic-gradient(from 0deg,var(--accent),transparent 28%,var(--accent-violet,var(--accent)) 52%,transparent 76%,var(--accent));filter:blur(8px);opacity:.8;will-change:transform;animation:stc-bg-halo 14s linear infinite}
-      @keyframes stc-bg-halo{to{transform:rotate(360deg)}}
-      .stc-bg-brand-ring{position:absolute;inset:-6px;border:2px solid color-mix(in srgb,var(--accent) 70%,transparent);border-radius:50%;opacity:0;will-change:transform,opacity;animation:stc-bg-brand-ring 6s cubic-bezier(.22,.61,.36,1) infinite}
-      @keyframes stc-bg-brand-ring{0%{transform:scale(.78);opacity:0}22%{opacity:.55}100%{transform:scale(1.85);opacity:0}}
-      .stc-bg-brand-logo img{position:relative;width:100%;height:100%;border-radius:32px;background:#fff;object-fit:contain;padding:8px;box-shadow:0 26px 64px rgba(2,6,23,.45);opacity:.66}
-      .stc-bg-brand-eyebrow{position:relative;font-size:13px;font-weight:900;letter-spacing:.42em;text-indent:.42em;color:var(--accent);opacity:.8}
-      .stc-bg-brand-title{position:relative;margin-top:10px;font-size:clamp(32px,8.6vw,58px);font-weight:900;line-height:1.08;letter-spacing:-.5px;white-space:nowrap;color:var(--text);opacity:.58}
-      .stc-bg-brand-title .a{color:var(--accent)}
-      .stc-bg-brand-bar{position:relative;width:min(300px,62vw);height:4px;margin-top:18px;border-radius:999px;background:linear-gradient(90deg,transparent,var(--accent),var(--accent-violet,var(--accent)),transparent);opacity:.8}
-      /* Light theme mein background halka hota hai, is liye safed
-         logo tile ko zyada saaf rakhna parta hai warna wo ghul
-         jaata hai; naam ka rang wahan pehle hi gehra hai. */
-      :root[data-theme="light"] .stc-bg-brand-logo img{opacity:.92}
-      :root[data-theme="light"] .stc-bg-brand-title{opacity:.56}
-      :root[data-theme="light"] .stc-bg-brand-glow{opacity:.85}
-      /* Phone par bheed bhi na ho aur kaam bhi halka rahe. */
-      @media(max-width:640px){.stc-bg-extra{display:none}.stc-bg-code{font-size:12px;padding:4px 9px}.stc-bg-ring{width:190px;height:190px}.stc-bg-brand-eyebrow{font-size:11px}}
-      @media(prefers-reduced-motion:reduce){.stc-bg{display:none}}
-      @media print{.stc-bg{display:none}}
 
       /* Main page ke transparent glass cards.
          Faiz ne kaha: "man page pa jo cards wagra han un ko
@@ -45050,19 +44999,21 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
      have separate notes and separate seen state, and the normal
      notes must never mention Python or /advance. */
   var WHATS_NEW = {
-    id: "2026-12-18-device-choice",
-    date: "18 Dec 2026",
+    id: "2026-12-19-code-games",
+    date: "19 Dec 2026",
     normal: [
-      { icon: "📱", title: "Personal ya Not Personal?",
-        text: "Ab login se pehle do boxes aayenge. Apna mobile/PC hai to Personal Device chuno — browser band kar ke dobara kholo ge to seedha dashboard khulega, dobara login nahi karna parega." },
-      { icon: "🛡️", title: "Shared Device par Auto Logout",
-        text: "Academy ya dost ke device par Not Personal chuno — tab ya browser band karte hi auto logout ho jayega aur tumhara account mehfooz rahega. Logout kar ke dobara login karo to ye screen phir aayegi, option badal sakte ho." }
+      { icon: "🎮", title: "Code Practice Games aa gaye!",
+        text: "Progressive Full-Stack Projects Pathway ke bilkul neeche ek nayi category hai: HTML, CSS, JS & More. Pehle HTML highlight hoga, phir isi order mein CSS, JavaScript, PHP aur MySQL — kul 36 chhote coding missions, har ek par XP milega." },
+      { icon: "⌨️", title: "Code likho, foran result dekho",
+        text: "HTML aur CSS ka live preview tumhare code ke saath saath banta jayega, JavaScript sach mein run ho kar console output dikhayega, aur PHP/MySQL ka checker tumhari har requirement ko alag tick karega. Atak jao to Hint aur Example dono maujood hain." },
+      { icon: "⭐", title: "Tumhari practice save rahegi",
+        text: "Adhoora code, complete missions aur XP tumhare account ke saath isi device par save hote hain, offline bhi practice chalti rahegi. Koi lock nahi hai, aur ye practice tumhare 304 assignments ke progress se bilkul alag hai." },
+      { icon: "✨", title: "Background saaf kar diya",
+        text: "Main page ke cards waisay hi glass style mein hain, bas peeche chalti background animation hata di hai taake page saaf parha jaye aur smooth chale. Welcome animation waisi hi hai." }
     ],
     advance: [
-      { icon: "📱", title: "Personal ya Not Personal?",
-        text: "Ab login se pehle do boxes aayenge. Apna mobile/PC hai to Personal Device chuno — browser band kar ke dobara kholo ge to seedha dashboard khulega, dobara login nahi karna parega." },
-      { icon: "🛡️", title: "Shared Device par Auto Logout",
-        text: "Academy ya dost ke device par Not Personal chuno — tab ya browser band karte hi auto logout ho jayega aur tumhara account mehfooz rahega. Logout kar ke dobara login karo to ye screen phir aayegi, option badal sakte ho." }
+      { icon: "✨", title: "Background saaf kar diya",
+        text: "Main page ke cards waisay hi glass style mein hain, bas peeche chalti background animation hata di hai taake page saaf parha jaye aur smooth chale. Welcome animation waisi hi hai." }
     ]
   };
   var UPDATE_SEEN_KEY = "stc-developers-update-seen-v1";
@@ -46778,159 +46729,25 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
 })();
     </script>
     <script>
-/* STC Developers — main page (student dashboard) ke background mein
-   welcome animation wala asar.
+/* STC Developers — main page ke glass cards (background saaf hai).
 
-   Faiz ne kaha: "flal man page pa bg ma ya animation rakho" — matlab
-   login/reload par jo welcome scene chalta hai, wahi dashboard ke
-   background mein chalta rahe: beech mein ghoomte glow aur phailti
-   rings ke saath STC logo aur "STC Developers" naam, aur aas paas
-   theme ke rang ke do glow orbs, tairte hue code ke nishaan
-   </>, { }, => aur chamakte sparks. Pehle logo/naam background
-   mein nahi thay; Faiz ne video bhej kar kaha ke jo load hote hi
-   aata hai wo background mein nazar nahi aa raha, to ab pehchan
-   wala manzar bhi yahin hai — sirf greeting welcome tak rehti hai.
-
-   Ye sirf student dashboard par hai, jahan #task-search maujood hota
-   hai (/advance ka dashboard bhi wahi hai, wahan bhi chalega). Login,
-   Roadmap, notes, khuli assignment aur Admin bilkul pehle jaisay
-   rehte hain — wahan se layer narm fade ke saath hat jaati hai aur
-   us ki animations ruk jaati hain.
-
-   Parhai aur speed ka khaas khayal hai:
-   - Layer sab se peeche hai (z-index:-1). Faiz ke kehne par main
-     page ke cards ab glass jaise transparent hain (head ke style
-     mein html.stc-bg-on wala hissa), is liye animation cards ke
-     peeche se bhi dikhti hai; text ka rang aur cards ki border
-     waisi hi hai, to parhai saaf rehti hai.
-   - Harkat bohat dheemi hai (orbs 19-23 second, code nishaan
-     10-16 second) aur rang halke hain, taake nazar na kheenche.
-   - Saari animation CSS keyframes se transform/opacity par hai —
-     JavaScript ka koi loop nahi chalta, scroll par koi kaam nahi
-     hota, aur phone par nishaan/sparks kam ho jaate hain.
-   - Tab chhupa ho ya theme badal raha ho to animations ruk jaati
-     hain; reduced-motion walon ke liye layer banti hi nahi.
-   Rang --accent / --accent-violet se aate hain, is liye Dark/Light
-   aur chhe theme colors mein background khud theme ke saath badal
-   jaata hai. */
+   Pehle yahan dashboard ke background mein welcome wala manzar
+   chalta tha. Faiz ne kaha ke cards jaisay hain waisay hi theek
+   hain, sirf background animation hata do — to wo poori layer khatam
+   kar di hai. Ab ye chhota sa script sirf itna karta hai ke jab
+   student dashboard saamne ho (#task-search maujood ho, /advance
+   samet) to html par stc-bg-on laga deta hai, jis se head wala
+   transparent glass card style lag jata hai. Login, Roadmap, notes,
+   khuli assignment aur Admin par cards pehle jaise thos rehte hain.
+   Koi animation, loop ya scroll ka kaam nahi hai, is liye reduced
+   motion walon ko bhi wahi glass cards milte hain jo baaki sab ko. */
 (function () {
   "use strict";
-  if (window.matchMedia &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-  var layer = null;
-  var host = null;      /* dashboard ka sab se bahar wala div */
+  var host = null;
   var shown = false;
   var checkQueued = false;
-
-  function el(tag, cls, parent) {
-    var n = document.createElement(tag);
-    n.className = cls;
-    parent.appendChild(n);
-    return n;
-  }
-
-  function build() {
-    layer = document.createElement("div");
-    layer.className = "stc-bg";
-    layer.id = "stc-bg";
-    layer.setAttribute("aria-hidden", "true");
-
-    /* Glow orbs — welcome walay hi, bas halke aur bohat dheemay. */
-    el("div", "stc-bg-orb a", layer);
-    el("div", "stc-bg-orb b", layer);
-    /* Logo se phailti rings ki yaad: konon se halki rings nikalti
-       hain aur ghul jaati hain. */
-    el("div", "stc-bg-ring a", layer);
-    el("div", "stc-bg-ring b", layer);
-
-    /* Beech mein welcome wala manzar: peeche bara glow, ghoomta
-       halo, logo se teen lehron mein phailti rings, STC logo,
-       "WELCOME TO / STC Developers" aur gradient line. Code
-       nishaan aur sparks is ke baad bante hain, is liye wo is ke
-       kinaron ke upar se tairte guzarte hain, jaisay welcome mein
-       hota tha. Logo wahi file hai jo welcome aur header use
-       karte hain, to alag se load bhi nahi hota. */
-    var brand = el("div", "stc-bg-brand", layer);
-    el("div", "stc-bg-brand-glow", brand);
-    var logoWrap = el("div", "stc-bg-brand-logo", brand);
-    el("div", "stc-bg-brand-halo", logoWrap);
-    for (var ri = 0; ri < 3; ri++) {
-      var bring = el("div", "stc-bg-brand-ring", logoWrap);
-      bring.style.animationDelay = (-ri * 2) + "s";
-    }
-    var logo = document.createElement("img");
-    logo.src = (window.__stcBase || "") + "assets/logo.png";
-    logo.alt = "";
-    logo.decoding = "async";
-    logoWrap.appendChild(logo);
-    var eyebrow = el("div", "stc-bg-brand-eyebrow", brand);
-    eyebrow.textContent = "WELCOME TO";
-    var title = el("div", "stc-bg-brand-title", brand);
-    var stc = el("span", "a", title);
-    stc.textContent = "STC";
-    title.appendChild(document.createTextNode(" Developers"));
-    el("div", "stc-bg-brand-bar", brand);
-
-    /* Tairte code ke nishaan. Zyada tar kinaron ki taraf rakhe hain,
-       jahan badi screen par content ke dono taraf jagah khaali hoti
-       hai; beech walay sab se halke hain. Har ek ki raftaar, rukh
-       aur shuruaat alag hai (negative delay = pehle se harkat ke
-       beech mein), is liye kabhi sab ek saath nahi hilte.
-       [nishaan, left%, top%, opacity, second, dx, dy, phone par?] */
-    var codes = [
-      ["</>",    4, 14, .62, 13,  12, 20, 1],
-      ["{ }",   91, 10, .62, 15, -10, 18, 1],
-      ["=>",     7, 72, .58, 11,  14, 22, 1],
-      ["( )",   93, 68, .58, 14, -12, 16, 1],
-      ["++",    12, 42, .5,  12,   8, 18, 0],
-      ["[ ]",   88, 40, .5,  16,  -8, 20, 0],
-      ["/* */", 16, 88, .52, 14,  10, 14, 1],
-      [";",     84, 90, .55, 10,  -6, 24, 1],
-      ["$",     22,  6, .42, 15,   8, 14, 0],
-      ["#",     76,  5, .42, 12,  -9, 16, 0],
-      ["&&",    30, 94, .38, 13,  10, 12, 0],
-      ["01",    68, 95, .38, 16, -10, 13, 1]
-    ];
-    codes.forEach(function (c, i) {
-      var chip = el("span", "stc-bg-code" + (c[7] ? "" : " stc-bg-extra"),
-        layer);
-      chip.textContent = c[0];
-      chip.style.left = c[1] + "%";
-      chip.style.top = c[2] + "%";
-      chip.style.setProperty("--o", c[3]);
-      chip.style.setProperty("--dx", c[5] + "px");
-      chip.style.setProperty("--dy", c[6] + "px");
-      chip.style.animationDuration = c[4] + "s";
-      chip.style.animationDelay = (-(i * 1.7) % c[4]) + "s";
-    });
-
-    /* Sparks: welcome mein logo se phat-te thay, yahan halke se
-       upar uthte aur timtimatay hain. Rang wahi chaar. */
-    var colors = ["var(--accent)", "var(--accent-violet,var(--accent))",
-      "#facc15", "#34d399"];
-    var sparks = [
-      [9,26],[18,58],[5,84],[26,20],[36,8],[48,14],[60,7],[72,16],
-      [83,26],[95,52],[90,82],[78,88],[64,92],[42,90],[14,94],[52,96],
-      [97,20],[3,52]
-    ];
-    sparks.forEach(function (s, i) {
-      var sp = el("span",
-        "stc-bg-spark" + (i % 2 ? " stc-bg-extra" : ""), layer);
-      sp.style.left = s[0] + "%";
-      sp.style.top = s[1] + "%";
-      sp.style.color = colors[i % colors.length];
-      var size = 4 + (i % 3) * 2;
-      sp.style.width = size + "px";
-      sp.style.height = size + "px";
-      sp.style.setProperty("--o", .55 + (i % 4) * .11);
-      var dur = 6.5 + (i % 5) * 1.3;
-      sp.style.animationDuration = dur + "s";
-      sp.style.animationDelay = (-(i * 1.31) % dur) + "s";
-    });
-
-    document.body.appendChild(layer);
-  }
+  var stale = document.getElementById("stc-bg");
+  if (stale) stale.remove();
 
   function check() {
     checkQueued = false;
@@ -46938,10 +46755,6 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     var main = search && search.closest ? search.closest("main") : null;
     var next = main ? main.parentElement : null;
     if (next !== host) {
-      /* Dashboard ka bahar wala div apna thos background rakhta hai;
-         sirf usi ko shaffaf karo taake peeche wali layer dikhe.
-         Cards, header aur footer ke rang bilkul nahi badalte, aur
-         page ka bunyaadi rang <html> par waisa hi rehta hai. */
       if (host) host.classList.remove("stc-bg-host");
       host = next;
       if (host) host.classList.add("stc-bg-host");
@@ -46950,28 +46763,1287 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     if (on === shown) return;
     shown = on;
     document.documentElement.classList.toggle("stc-bg-on", on);
-    if (on && !layer) build();
-    if (layer) layer.classList.toggle("on", on);
   }
-
   function queueCheck() {
     if (checkQueued) return;
     checkQueued = true;
     requestAnimationFrame(check);
   }
-
-  /* Tab peeche chala jaye to harkat rok do — battery aur CPU dono
-     bachte hain, wapas aane par wahin se chal parti hai. */
-  document.addEventListener("visibilitychange", function () {
-    if (layer) layer.classList.toggle("paused", document.hidden);
-  });
-
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", queueCheck);
   } else {
     queueCheck();
   }
   new MutationObserver(queueCheck)
+    .observe(document.documentElement, { childList: true, subtree: true });
+})();
+    </script>
+    <script>
+/* STC Developers — Code Practice Games (HTML, CSS, JS & More).
+   Faiz ne kaha: Progressive Full-Stack Projects Pathway ke neeche
+   ek category banao jis mein pehle HTML highlight ho, us mein HTML
+   ke game tasks hon taake student wahan practice kar sake, phir CSS,
+   phir JS, isi tarah aage bhi.
+
+   Is liye dashboard ki aakhri category ke bilkul neeche ye practice
+   category aati hai. HTML hamesha pehle selected/highlight hota hai
+   aur us par "Start Here" bhi laga hai; us ke baad CSS, JavaScript,
+   PHP aur MySQL ke tabs hain. Koi lock nahi hai — student jis tab
+   aur jis mission par chahe ja sakta hai, bilkul baaki portal ki
+   tarah. Har mission ek chhota coding game hai: goal, code editor,
+   hint, zaroorat par example, aur Check button jo har requirement
+   ko alag alag tick karta hai. HTML/CSS ka live preview saath chalta
+   hai, JavaScript sach mein ek sandboxed preview ke andar run hota
+   hai aur us ka console output nazar aata hai, jabke PHP/MySQL ka
+   code checker target result ke saath code ki jaanch karta hai
+   (browser mein PHP server ya MySQL database nahi hota, is liye
+   wahan "run" ka jhoota daawa nahi kiya).
+
+   Practice ka progress assignments se alag hai: 304 ka total,
+   certificates, leaderboard aur streak bilkul nahi badalte. Har
+   student ki XP, complete missions aur adhoora code us ke apne
+   naam ke saath sirf isi device par save hote hain, is liye
+   offline bhi practice waisi hi chalti hai aur adhoora code kisi
+   shared table tak nahi jaata. Ye category sirf normal portal par hai, kyun ke
+   /advance par Progressive Pathway hota hi nahi. */
+(function () {
+  "use strict";
+  if (window.__stcAdvanceUnlocked) return;
+
+  var USER_KEY = "stc-developers-username";
+  var LOCAL_KEY = "stc-developers-code-games-v1";
+
+  /* ---------- mission check helpers ---------- */
+  function R(label, test) { return { label: label, test: test }; }
+  function els(c, sel) {
+    try { return Array.prototype.slice.call(c.doc.querySelectorAll(sel)); }
+    catch (e) { return []; }
+  }
+  function has(sel, min) {
+    return function (c) { return els(c, sel).length >= (min || 1); };
+  }
+  function textIn(sel, min) {
+    return function (c) {
+      return els(c, sel).some(function (n) {
+        return (n.textContent || "").trim().length >= (min || 1);
+      });
+    };
+  }
+  function attrLong(sel, name, min) {
+    return function (c) {
+      return els(c, sel).some(function (n) {
+        return (n.getAttribute(name) || "").trim().length >= (min || 1);
+      });
+    };
+  }
+  function rx(re) { return function (c) { return re.test(c.clean); }; }
+  function css(sel, re) {
+    return function (c) {
+      return c.blocks.some(function (b) {
+        return b.sel.split(",").map(function (s) { return s.trim(); })
+          .indexOf(sel) > -1 && re.test(b.body);
+      });
+    };
+  }
+  function logged(re) {
+    return function (c) { return re.test((c.logs || []).join(" ")); };
+  }
+
+  /* ---------- subjects and missions ----------
+     Starter code jaan boojh kar adhoora hai; comments check se pehle
+     hata diye jate hain, is liye sirf comment likhne se mission
+     complete nahi hota. Example har mission ke saath hai, lekin wo
+     student ke khud mangne par khulta hai. */
+  var SUBJECTS = [
+    {
+      id: "html", label: "HTML", file: "index.html", icon: "&lt;/&gt;",
+      color: "#e34c26", color2: "#f59e0b",
+      tagline: "Build the structure of every web page",
+      desc: "Start here. Write real HTML, see the page appear beside your code, and complete each mission's checklist.",
+      tasks: [
+        { id: "html-1", icon: "🚀", title: "Build Your Hero", level: "Beginner", xp: 20,
+          goal: "Create the first section of a website: a big heading, a short introduction and a button-style link.",
+          starter: "<!-- Mission 1: Build Your Hero -->\n<!-- 1. Add a big heading -->\n<!-- 2. Add a short paragraph about the website -->\n<!-- 3. Add a link that goes to #courses -->\n\n",
+          hint: "The biggest heading is <h1>. A paragraph uses <p>, and a link looks like <a href=\"#courses\">Start Learning</a>.",
+          example: "<h1>Welcome to STC Developers</h1>\n<p>Learn HTML, CSS and JavaScript by building real projects, one small step at a time.</p>\n<a href=\"#courses\">Start Learning</a>",
+          checks: [
+            R("Add an <h1> heading with text", textIn("h1", 3)),
+            R("Write an introduction paragraph", textIn("p", 15)),
+            R("Add a link with an href", has("a[href]")),
+            R("Give the link clear text", textIn("a", 3))
+          ] },
+        { id: "html-2", icon: "🖼️", title: "Link & Picture Portal", level: "Beginner", xp: 20,
+          goal: "Show the STC logo with useful alternative text, then link to a learning website in a new tab.",
+          starter: "<h2>Useful Links</h2>\n\n<!-- Add the logo: assets/logo.png -->\n<!-- Add an https link that opens in a new tab -->\n",
+          hint: "An image needs src and alt. For a new tab, add target=\"_blank\" to the link.",
+          example: "<h2>Useful Links</h2>\n<img src=\"assets/logo.png\" alt=\"STC Developers logo\" width=\"140\">\n<p>\n  <a href=\"https://developer.mozilla.org\" target=\"_blank\">Learn on MDN</a>\n</p>",
+          checks: [
+            R("Add an image with src", has("img[src]")),
+            R("Describe the image with alt text", attrLong("img", "alt", 3)),
+            R("Link to an https website", has("a[href^='https://']")),
+            R("Open the link in a new tab", has("a[target='_blank']"))
+          ] },
+        { id: "html-3", icon: "📋", title: "List Master", level: "Easy", xp: 25,
+          goal: "Make a skills list with bullets and a study plan with numbers. Each list needs at least three items.",
+          starter: "<h2>My Skills</h2>\n<!-- Bullet list here -->\n\n<h2>My Study Plan</h2>\n<!-- Numbered list here -->\n",
+          hint: "Bullets use <ul>, numbers use <ol>, and every item in both lists is an <li>.",
+          example: "<h2>My Skills</h2>\n<ul>\n  <li>HTML</li>\n  <li>CSS</li>\n  <li>JavaScript</li>\n</ul>\n\n<h2>My Study Plan</h2>\n<ol>\n  <li>Practice one mission</li>\n  <li>Build a small page</li>\n  <li>Revise what I learned</li>\n</ol>",
+          checks: [
+            R("Add two headings", has("h2", 2)),
+            R("Bullet list with 3+ items", has("ul li", 3)),
+            R("Numbered list with 3+ items", has("ol li", 3))
+          ] },
+        { id: "html-4", icon: "🗓️", title: "Timetable Builder", level: "Easy", xp: 25,
+          goal: "Build a class timetable with a caption, three column headings and at least two rows of classes.",
+          starter: "<h2>Class Timetable</h2>\n\n<!-- table > caption + thead + tbody -->\n",
+          hint: "Headings go in <th> inside <thead>. Class details go in <td> cells inside <tbody> rows.",
+          example: "<h2>Class Timetable</h2>\n<table border=\"1\">\n  <caption>Weekly Web Development Classes</caption>\n  <thead>\n    <tr><th>Day</th><th>Subject</th><th>Time</th></tr>\n  </thead>\n  <tbody>\n    <tr><td>Monday</td><td>HTML</td><td>4:00 PM</td></tr>\n    <tr><td>Wednesday</td><td>CSS</td><td>4:00 PM</td></tr>\n  </tbody>\n</table>",
+          checks: [
+            R("Add a table with a caption", has("table caption")),
+            R("Use 3+ column headings", has("thead th", 3)),
+            R("Add 2+ rows in the table body", has("tbody tr", 2)),
+            R("Fill in 6+ data cells", has("tbody td", 6))
+          ] },
+        { id: "html-5", icon: "📝", title: "Admission Form", level: "Medium", xp: 30,
+          goal: "Create a course admission form with labels, a required name, an email field, a course dropdown and a submit button.",
+          starter: "<h2>Course Admission</h2>\n\n<form>\n  <!-- Name, email, course and submit button -->\n</form>\n",
+          hint: "Connect each <label for=\"...\"> to an input with the same id. Email fields use type=\"email\".",
+          example: "<h2>Course Admission</h2>\n<form>\n  <label for=\"name\">Full name</label><br>\n  <input id=\"name\" name=\"name\" type=\"text\" required><br><br>\n\n  <label for=\"email\">Email</label><br>\n  <input id=\"email\" name=\"email\" type=\"email\" required><br><br>\n\n  <label for=\"course\">Course</label><br>\n  <select id=\"course\" name=\"course\">\n    <option>HTML</option>\n    <option>CSS</option>\n    <option>JavaScript</option>\n  </select><br><br>\n\n  <button type=\"submit\">Apply Now</button>\n</form>",
+          checks: [
+            R("Add 2+ labels", has("form label", 2)),
+            R("Make at least one field required", has("form [required]")),
+            R("Use an email input", has("input[type='email']")),
+            R("Dropdown with 3+ courses", has("select option", 3)),
+            R("Add a submit button", has("button[type='submit'], input[type='submit']"))
+          ] },
+        { id: "html-6", icon: "🏗️", title: "Semantic Website", level: "Medium", xp: 30,
+          goal: "Give a page a proper structure with header, navigation, main content, a section and a footer.",
+          starter: "<!-- Build the page skeleton -->\n<!-- header, nav, main, section, footer -->\n\n",
+          hint: "Put the site name and <nav> in the header. The main lesson belongs inside <main>, not the footer.",
+          example: "<header>\n  <h1>STC Developers</h1>\n  <nav>\n    <a href=\"#home\">Home</a>\n    <a href=\"#courses\">Courses</a>\n    <a href=\"#contact\">Contact</a>\n  </nav>\n</header>\n\n<main>\n  <section id=\"courses\">\n    <h2>Our Courses</h2>\n    <p>HTML, CSS, JavaScript, PHP and MySQL.</p>\n  </section>\n</main>\n\n<footer>\n  <p>Developed by Faiz Muhammad</p>\n</footer>",
+          checks: [
+            R("Add a header", has("header")),
+            R("Navigation with 2+ links", has("nav a", 2)),
+            R("Put a section inside main", has("main section")),
+            R("Finish with a footer", textIn("footer", 3))
+          ] },
+        { id: "html-7", icon: "✨", title: "Details & Progress", level: "Medium", xp: 35,
+          goal: "Use built-in HTML features: an expandable answer, a progress bar, highlighted text and a date.",
+          starter: "<h2>My Learning Progress</h2>\n\n<!-- details + summary -->\n<!-- progress, mark and time -->\n",
+          hint: "A progress bar looks like <progress value=\"70\" max=\"100\"></progress>. Dates use <time datetime=\"2026-12-19\">.",
+          example: "<h2>My Learning Progress</h2>\n<p>I am learning <mark>HTML</mark> this week.</p>\n<p>Updated on <time datetime=\"2026-12-19\">19 December 2026</time></p>\n<progress value=\"70\" max=\"100\">70%</progress>\n\n<details>\n  <summary>What will I learn next?</summary>\n  <p>CSS layouts, colours and responsive design.</p>\n</details>",
+          checks: [
+            R("Expandable details with a summary", has("details summary")),
+            R("Progress bar with value and max", has("progress[value][max]")),
+            R("Highlight something with <mark>", textIn("mark", 1)),
+            R("Add a date with <time>", has("time[datetime]"))
+          ] },
+        { id: "html-8", icon: "👑", title: "Boss: Student Profile", level: "Boss", xp: 50,
+          goal: "Combine everything into a student profile article: photo, name, introduction, skills and a portfolio link.",
+          starter: "<article>\n  <!-- Your complete student profile -->\n</article>\n",
+          hint: "Work from top to bottom: image, <h2>, paragraph, skills list, then the link.",
+          example: "<article>\n  <img src=\"assets/logo.png\" alt=\"Student profile picture\" width=\"120\">\n  <h2>Ali Ahmed</h2>\n  <p>I am a web development student at STC Developers. I enjoy building clean and useful websites.</p>\n  <h3>My Skills</h3>\n  <ul>\n    <li>HTML</li>\n    <li>CSS</li>\n    <li>JavaScript</li>\n  </ul>\n  <a href=\"https://developer.mozilla.org\" target=\"_blank\">View my learning profile</a>\n</article>",
+          checks: [
+            R("Profile inside an <article>", has("article")),
+            R("Photo with alt text", attrLong("article img", "alt", 3)),
+            R("Student name as a heading", textIn("article h2", 3)),
+            R("Short introduction", textIn("article p", 20)),
+            R("Skills list with 3+ items", has("article ul li", 3)),
+            R("Portfolio or profile link", has("article a[href]"))
+          ] }
+      ]
+    },
+    {
+      id: "css", label: "CSS", file: "style.css", icon: "{ }",
+      color: "#0284c7", color2: "#38bdf8",
+      tagline: "Colour, spacing and real layouts",
+      desc: "The HTML is ready for you. Your job is the CSS — watch the preview change as you style it.",
+      tasks: [
+        { id: "css-1", icon: "🎨", title: "Paint the Heading", level: "Beginner", xp: 20,
+          goal: "Make the heading large, coloured and centred, then give the paragraph comfortable line spacing.",
+          html: "<h1>STC Developers</h1><p>Learn web development by building real pages and practising one small mission at a time.</p>",
+          starter: "/* Style the heading and paragraph */\nh1 {\n\n}\n\np {\n\n}\n",
+          hint: "Try color, font-size and text-align on h1. Paragraphs become easier to read with line-height: 1.7.",
+          example: "h1 {\n  color: #0284c7;\n  font-size: 44px;\n  text-align: center;\n}\n\np {\n  color: #475569;\n  font-size: 18px;\n  line-height: 1.7;\n  text-align: center;\n}",
+          checks: [
+            R("Colour the heading", css("h1", /color\s*:/i)),
+            R("Make the heading larger", css("h1", /font-size\s*:/i)),
+            R("Centre the heading", css("h1", /text-align\s*:\s*center/i)),
+            R("Give the paragraph line spacing", css("p", /line-height\s*:/i))
+          ] },
+        { id: "css-2", icon: "📦", title: "Card Box Model", level: "Beginner", xp: 20,
+          goal: "Turn the plain box into a card with background, padding, a border and rounded corners.",
+          html: "<div class=\"card\"><h2>HTML Course</h2><p>Headings, links, forms, tables and semantic pages.</p><strong>8 missions</strong></div>",
+          starter: ".card {\n  /* background, padding, border, radius */\n}\n",
+          hint: "Padding is space inside the card. Border-radius rounds the corners; 16px is a good start.",
+          example: ".card {\n  background: #eff6ff;\n  padding: 24px;\n  border: 2px solid #38bdf8;\n  border-radius: 16px;\n  max-width: 360px;\n}",
+          checks: [
+            R("Give the card a background", css(".card", /background(?:-color)?\s*:/i)),
+            R("Add padding inside", css(".card", /padding\s*:/i)),
+            R("Add a border", css(".card", /border\s*:/i)),
+            R("Round the corners", css(".card", /border-radius\s*:/i))
+          ] },
+        { id: "css-3", icon: "🧭", title: "Flexbox Navbar", level: "Easy", xp: 25,
+          goal: "Use Flexbox to put the logo on the left and the links neatly across the navbar.",
+          html: "<nav class=\"nav\"><strong>STC</strong><a href=\"#\">Home</a><a href=\"#\">Courses</a><a href=\"#\">Projects</a><a href=\"#\">Contact</a></nav>",
+          starter: ".nav {\n  /* Turn this into a flex row */\n}\n\n.nav a {\n\n}\n",
+          hint: "The key trio is display: flex, justify-content: space-between and align-items: center.",
+          example: ".nav {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  gap: 16px;\n  padding: 16px 20px;\n  background: #0f172a;\n  color: white;\n  border-radius: 14px;\n}\n\n.nav a {\n  color: white;\n  text-decoration: none;\n  font-weight: 700;\n}",
+          checks: [
+            R("Make the navbar flex", css(".nav", /display\s*:\s*flex/i)),
+            R("Spread the items out", css(".nav", /justify-content\s*:\s*(space-between|space-around|space-evenly)/i)),
+            R("Align items in the centre", css(".nav", /align-items\s*:\s*center/i)),
+            R("Remove link underlines", css(".nav a", /text-decoration\s*:\s*none/i))
+          ] },
+        { id: "css-4", icon: "▦", title: "Grid Gallery", level: "Easy", xp: 25,
+          goal: "Arrange six course boxes into a three-column grid with even gaps.",
+          html: "<div class=\"grid\"><div class=\"item\">HTML</div><div class=\"item\">CSS</div><div class=\"item\">JavaScript</div><div class=\"item\">PHP</div><div class=\"item\">MySQL</div><div class=\"item\">Projects</div></div>",
+          starter: ".grid {\n  /* Three equal columns */\n}\n\n.item {\n\n}\n",
+          hint: "grid-template-columns: repeat(3, 1fr) creates three equal columns.",
+          example: ".grid {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  gap: 14px;\n}\n\n.item {\n  background: #e0f2fe;\n  padding: 24px 12px;\n  border-radius: 12px;\n  text-align: center;\n  font-weight: 800;\n}",
+          checks: [
+            R("Turn on CSS Grid", css(".grid", /display\s*:\s*grid/i)),
+            R("Create three columns", css(".grid", /grid-template-columns\s*:\s*(repeat\(\s*3|1fr\s+1fr\s+1fr)/i)),
+            R("Add a gap", css(".grid", /gap\s*:/i)),
+            R("Style each item", css(".item", /padding\s*:/i))
+          ] },
+        { id: "css-5", icon: "🖱️", title: "Hover Button", level: "Medium", xp: 30,
+          goal: "Design a friendly button that lifts smoothly when the mouse or finger hovers over it.",
+          html: "<div style=\"text-align:center;padding-top:50px\"><h2>Ready to practice?</h2><button class=\"btn\">Start Mission</button></div>",
+          starter: ".btn {\n\n}\n\n.btn:hover {\n\n}\n",
+          hint: "Put transition on .btn, then change transform or background inside .btn:hover.",
+          example: ".btn {\n  background: #0284c7;\n  color: white;\n  border: 0;\n  padding: 14px 24px;\n  border-radius: 999px;\n  font-size: 17px;\n  font-weight: 800;\n  cursor: pointer;\n  transition: transform .2s, background .2s;\n}\n\n.btn:hover {\n  background: #0369a1;\n  transform: translateY(-3px);\n}",
+          checks: [
+            R("Colour the button", css(".btn", /background(?:-color)?\s*:/i)),
+            R("Give it comfortable padding", css(".btn", /padding\s*:/i)),
+            R("Add a smooth transition", css(".btn", /transition\s*:/i)),
+            R("Move it on hover", css(".btn:hover", /transform\s*:/i))
+          ] },
+        { id: "css-6", icon: "🏷️", title: "Position the Badge", level: "Medium", xp: 30,
+          goal: "Pin a “New” badge to the top-right corner of a course card.",
+          html: "<div class=\"card\"><span class=\"badge\">NEW</span><h2>JavaScript</h2><p>Variables, functions, arrays and the DOM.</p></div>",
+          starter: ".card {\n  padding: 24px;\n  border: 2px solid #bae6fd;\n  border-radius: 16px;\n}\n\n.badge {\n\n}\n",
+          hint: "The card needs position: relative first. Then the badge can use position: absolute with top and right.",
+          example: ".card {\n  position: relative;\n  padding: 28px 24px;\n  border: 2px solid #bae6fd;\n  border-radius: 16px;\n  max-width: 380px;\n}\n\n.badge {\n  position: absolute;\n  top: 12px;\n  right: 12px;\n  background: #dc2626;\n  color: white;\n  padding: 5px 10px;\n  border-radius: 999px;\n  font-size: 12px;\n  font-weight: 900;\n}",
+          checks: [
+            R("Make the card the reference point", css(".card", /position\s*:\s*relative/i)),
+            R("Position the badge absolutely", css(".badge", /position\s*:\s*absolute/i)),
+            R("Pin it from the top", css(".badge", /top\s*:/i)),
+            R("Pin it from the right", css(".badge", /right\s*:/i))
+          ] },
+        { id: "css-7", icon: "📱", title: "Responsive Hero", level: "Medium", xp: 35,
+          goal: "Keep the hero in a row on desktop, then stack it into one column on small screens.",
+          html: "<section class=\"hero\"><div><h1>Learn by Building</h1><p>Small missions, real code and instant feedback.</p></div><div class=\"panel\">HTML<br>CSS<br>JavaScript</div></section>",
+          starter: ".hero {\n  display: flex;\n  gap: 20px;\n  align-items: center;\n}\n\n.panel {\n  background: #0f172a;\n  color: white;\n  padding: 24px;\n  border-radius: 16px;\n}\n\n/* Add a media query for screens up to 600px */\n",
+          hint: "Inside @media (max-width: 600px), change .hero to flex-direction: column.",
+          example: ".hero {\n  display: flex;\n  gap: 20px;\n  align-items: center;\n}\n\n.panel {\n  background: #0f172a;\n  color: white;\n  padding: 24px;\n  border-radius: 16px;\n  font-weight: 800;\n  line-height: 1.8;\n}\n\n@media (max-width: 600px) {\n  .hero {\n    flex-direction: column;\n    text-align: center;\n  }\n  h1 {\n    font-size: 30px;\n  }\n}",
+          checks: [
+            R("Desktop hero uses Flexbox", css(".hero", /display\s*:\s*flex/i)),
+            R("Add a max-width media query", rx(/@media[^{]*max-width\s*:/i)),
+            R("Stack the hero on mobile", css(".hero", /flex-direction\s*:\s*column/i))
+          ] },
+        { id: "css-8", icon: "👑", title: "Boss: Gradient Profile", level: "Boss", xp: 50,
+          goal: "Create a polished profile card with a gradient, shadow, rounded photo and clear white text.",
+          html: "<article class=\"profile\"><img src=\"assets/logo.png\" alt=\"Student\"><h2>Ali Ahmed</h2><p>Web Development Student</p><span>HTML · CSS · JavaScript</span></article>",
+          starter: ".profile {\n\n}\n\n.profile img {\n\n}\n",
+          hint: "A gradient is a background: linear-gradient(135deg, #0284c7, #7c3aed). Round the photo with border-radius: 50%.",
+          example: ".profile {\n  background: linear-gradient(135deg, #0284c7, #7c3aed);\n  color: white;\n  max-width: 340px;\n  padding: 30px;\n  border-radius: 22px;\n  box-shadow: 0 20px 45px rgba(15, 23, 42, .28);\n  text-align: center;\n}\n\n.profile img {\n  width: 96px;\n  height: 96px;\n  object-fit: contain;\n  background: white;\n  border-radius: 50%;\n  padding: 8px;\n}",
+          checks: [
+            R("Use a gradient background", css(".profile", /linear-gradient\s*\(/i)),
+            R("Add a soft shadow", css(".profile", /box-shadow\s*:/i)),
+            R("Round and pad the card", css(".profile", /border-radius\s*:/i)),
+            R("Make the photo circular", css(".profile img", /border-radius\s*:\s*50%/i)),
+            R("Use readable light text", css(".profile", /color\s*:\s*(white|#fff|#ffffff)/i))
+          ] }
+      ]
+    },
+    {
+      id: "js", label: "JavaScript", file: "script.js", icon: "JS",
+      color: "#ca8a04", color2: "#f7df1e",
+      tagline: "Make pages think and respond",
+      desc: "Your JavaScript really runs in the preview. Read the console output, fix the logic and check again.",
+      tasks: [
+        { id: "js-1", icon: "👋", title: "Variables Greeting", level: "Beginner", xp: 20,
+          goal: "Print “Hello, Ali! You are learning Web Development.” using the two variables.",
+          starter: "const name = \"Ali\";\nconst course = \"Web Development\";\n\n// Print the greeting with console.log()\n",
+          hint: "Join text and variables with + signs, and do not put variable names inside quotes.",
+          example: "const name = \"Ali\";\nconst course = \"Web Development\";\n\nconsole.log(\"Hello, \" + name + \"! You are learning \" + course + \".\");",
+          checks: [
+            R("Keep the two variables", rx(/\b(?:const|let)\s+name\b[\s\S]*\b(?:const|let)\s+course\b/)),
+            R("Print with console.log()", rx(/console\.log\s*\(/)),
+            R("Output says Hello to Ali", logged(/Hello,?\s+Ali/i)),
+            R("Output names the course", logged(/Web Development/i))
+          ] },
+        { id: "js-2", icon: "🧮", title: "Calculator Function", level: "Beginner", xp: 20,
+          goal: "Write an add(a, b) function that returns the answer, then print add(7, 5).",
+          starter: "// function add(a, b) { ... }\n\n// Print 7 + 5 by calling your function\n",
+          hint: "A function sends its answer back with return. Calling add(7, 5) should give 12.",
+          example: "function add(a, b) {\n  return a + b;\n}\n\nconsole.log(add(7, 5));",
+          checks: [
+            R("Define add(a, b)", rx(/function\s+add\s*\(\s*a\s*,\s*b\s*\)|(?:const|let)\s+add\s*=/)),
+            R("Return the sum", rx(/return\s+a\s*\+\s*b|=>\s*a\s*\+\s*b/)),
+            R("Call the function", rx(/add\s*\(\s*7\s*,\s*5\s*\)/)),
+            R("Console shows 12", logged(/\b12\b/))
+          ] },
+        { id: "js-3", icon: "🎓", title: "Grade Checker", level: "Easy", xp: 25,
+          goal: "Check a score of 82: A for 80+, B for 60+, otherwise “Keep practicing”. Print the grade.",
+          starter: "const score = 82;\n\n// if / else if / else\n",
+          hint: "Test the highest score first, or 82 will match the B condition before it reaches A.",
+          example: "const score = 82;\n\nif (score >= 80) {\n  console.log(\"Grade A\");\n} else if (score >= 60) {\n  console.log(\"Grade B\");\n} else {\n  console.log(\"Keep practicing\");\n}",
+          checks: [
+            R("Use an if condition", rx(/\bif\s*\(/)),
+            R("Add another branch", rx(/\belse\s+if\s*\(/)),
+            R("Finish with else", rx(/\belse\s*\{/)),
+            R("82 earns Grade A", logged(/Grade\s*A|\bA\b/i))
+          ] },
+        { id: "js-4", icon: "🔁", title: "Loop Sum", level: "Easy", xp: 25,
+          goal: "Use a loop to add the numbers 1 to 10, then print the total: 55.",
+          starter: "let sum = 0;\n\n// Loop from 1 to 10\n\nconsole.log(sum);\n",
+          hint: "Inside the loop, sum += i adds the current number to the running total.",
+          example: "let sum = 0;\n\nfor (let i = 1; i <= 10; i++) {\n  sum += i;\n}\n\nconsole.log(sum);",
+          checks: [
+            R("Use a for or while loop", rx(/\b(?:for|while)\s*\(/)),
+            R("Grow the sum inside the loop", rx(/sum\s*(?:\+=|=\s*sum\s*\+)/)),
+            R("Console shows 55", logged(/\b55\b/))
+          ] },
+        { id: "js-5", icon: "🧺", title: "Array Filter", level: "Medium", xp: 30,
+          goal: "From the numbers 1 to 10, keep only the even numbers and print the new array.",
+          starter: "const numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];\n\n// const evens = numbers.filter(...)\n",
+          hint: "A number is even when number % 2 === 0. The % sign gives the remainder.",
+          example: "const numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];\nconst evens = numbers.filter(function (number) {\n  return number % 2 === 0;\n});\n\nconsole.log(evens);",
+          checks: [
+            R("Use filter()", rx(/\.filter\s*\(/)),
+            R("Test the remainder", rx(/%\s*2/)),
+            R("Output starts with 2, 4, 6", logged(/2\D+4\D+6/)),
+            R("Output ends at 10", logged(/\b10\b/))
+          ] },
+        { id: "js-6", icon: "🧑‍🎓", title: "Student Object", level: "Medium", xp: 30,
+          goal: "Store Ali, his course and 92 marks in one student object, then print his name and marks.",
+          starter: "const student = {\n  // name, course, marks\n};\n\n// Print name and marks\n",
+          hint: "Read object values with a dot: student.name and student.marks.",
+          example: "const student = {\n  name: \"Ali\",\n  course: \"JavaScript\",\n  marks: 92\n};\n\nconsole.log(student.name + \" scored \" + student.marks + \" marks.\");",
+          checks: [
+            R("Object has a name", rx(/name\s*:\s*[\"']Ali[\"']/)),
+            R("Object has 92 marks", rx(/marks\s*:\s*92\b/)),
+            R("Read values with dot notation", rx(/student\.(?:name|marks)/)),
+            R("Output shows Ali and 92", logged(/Ali[\s\S]*92|92[\s\S]*Ali/))
+          ] },
+        { id: "js-7", icon: "🖱️", title: "DOM Counter", level: "Medium", xp: 35, domTest: "click3",
+          goal: "Make the button work: every click increases the number on screen by one. The checker will click it three times.",
+          html: "<div style=\"text-align:center;padding-top:34px\"><h2>Practice Counter</h2><div id=\"count\" style=\"font-size:64px;font-weight:900\">0</div><button id=\"btn\" style=\"padding:13px 22px;border:0;border-radius:999px;background:#ca8a04;color:white;font-size:17px;font-weight:800\">Add One</button></div>",
+          starter: "let count = 0;\nconst button = document.querySelector(\"#btn\");\nconst display = document.querySelector(\"#count\");\n\n// Listen for clicks and update the display\n",
+          hint: "button.addEventListener(\"click\", function () { ... }) runs your code on every click.",
+          example: "let count = 0;\nconst button = document.querySelector(\"#btn\");\nconst display = document.querySelector(\"#count\");\n\nbutton.addEventListener(\"click\", function () {\n  count++;\n  display.textContent = count;\n});",
+          checks: [
+            R("Listen for a click", rx(/addEventListener\s*\(\s*[\"']click[\"']/)),
+            R("Increase the count", rx(/count\s*(?:\+\+|\+=\s*1|=\s*count\s*\+\s*1)/)),
+            R("Update the page", rx(/\.textContent\s*=/)),
+            R("Three clicks show 3", function (c) { return /(^|\D)3(\D|$)/.test(c.bodyText || ""); })
+          ] },
+        { id: "js-8", icon: "👑", title: "Boss: Cart Total", level: "Boss", xp: 50,
+          goal: "Use reduce() to total the cart prices — 500, 300 and 450 — then print “Total: 1250”.",
+          starter: "const cart = [\n  { name: \"Keyboard\", price: 500 },\n  { name: \"Mouse\", price: 300 },\n  { name: \"Headphones\", price: 450 }\n];\n\n// Total the prices with reduce()\n",
+          hint: "reduce starts with 0 and adds item.price on every round: (sum, item) => sum + item.price.",
+          example: "const cart = [\n  { name: \"Keyboard\", price: 500 },\n  { name: \"Mouse\", price: 300 },\n  { name: \"Headphones\", price: 450 }\n];\n\nconst total = cart.reduce(function (sum, item) {\n  return sum + item.price;\n}, 0);\n\nconsole.log(\"Total: \" + total);",
+          checks: [
+            R("Use reduce()", rx(/\.reduce\s*\(/)),
+            R("Add each item price", rx(/\+\s*\w+\.price/)),
+            R("Start the total at 0", rx(/,\s*0\s*\)/)),
+            R("Console shows Total: 1250", logged(/Total:?\s*1250/i))
+          ] }
+      ]
+    },
+    {
+      id: "php", label: "PHP", file: "index.php", icon: "php",
+      color: "#6366f1", color2: "#a78bfa",
+      tagline: "Server-side logic and forms",
+      desc: "Write PHP the way it runs on a server. The checker reads your code and shows the result it should produce.",
+      tasks: [
+        { id: "php-1", icon: "👋", title: "Echo a Profile", level: "Beginner", xp: 20,
+          goal: "Store a student's name and course in variables, then echo one complete sentence.",
+          target: "Ali is learning PHP.",
+          starter: "<?php\n// $name and $course\n\n// echo the sentence\n",
+          hint: "PHP variables start with $. Join text and variables with dots, not plus signs.",
+          example: "<?php\n$name = \"Ali\";\n$course = \"PHP\";\n\necho $name . \" is learning \" . $course . \".\";",
+          checks: [
+            R("Open with <?php", rx(/<\?php/)),
+            R("Create $name and $course", rx(/\$name\s*=[\s\S]*\$course\s*=/)),
+            R("Echo using both variables", rx(/echo[^;]*\$name[^;]*\$course|echo[^;]*\$course[^;]*\$name/))
+          ] },
+        { id: "php-2", icon: "🧮", title: "Calculator Function", level: "Beginner", xp: 20,
+          goal: "Write add($a, $b), return the sum and echo add(7, 5).",
+          target: "12",
+          starter: "<?php\n// function add($a, $b) { ... }\n\n// echo the answer\n",
+          hint: "Parameters also need dollar signs: function add($a, $b).",
+          example: "<?php\nfunction add($a, $b) {\n    return $a + $b;\n}\n\necho add(7, 5);",
+          checks: [
+            R("Define add($a, $b)", rx(/function\s+add\s*\(\s*\$a\s*,\s*\$b\s*\)/)),
+            R("Return the sum", rx(/return\s+\$a\s*\+\s*\$b\s*;/)),
+            R("Echo add(7, 5)", rx(/echo\s+add\s*\(\s*7\s*,\s*5\s*\)/))
+          ] },
+        { id: "php-3", icon: "🎓", title: "Grade Checker", level: "Easy", xp: 25,
+          goal: "Check 82 marks with if, elseif and else, then echo the correct grade.",
+          target: "Grade A",
+          starter: "<?php\n$marks = 82;\n\n// if / elseif / else\n",
+          hint: "PHP writes it as one word: elseif. Test 80 or more before 60 or more.",
+          example: "<?php\n$marks = 82;\n\nif ($marks >= 80) {\n    echo \"Grade A\";\n} elseif ($marks >= 60) {\n    echo \"Grade B\";\n} else {\n    echo \"Keep practicing\";\n}",
+          checks: [
+            R("Use an if condition", rx(/\bif\s*\(\s*\$marks/)),
+            R("Add an elseif branch", rx(/\belseif\s*\(/)),
+            R("Finish with else", rx(/\belse\s*\{/)),
+            R("Echo a grade", rx(/echo\s+[\"']Grade A[\"']/))
+          ] },
+        { id: "php-4", icon: "🔁", title: "Subjects Loop", level: "Easy", xp: 25,
+          goal: "Put HTML, CSS and JavaScript in an array, then print each subject with foreach.",
+          target: "HTML\nCSS\nJavaScript",
+          starter: "<?php\n$subjects = [\"HTML\", \"CSS\", \"JavaScript\"];\n\n// foreach ... as $subject\n",
+          hint: "foreach ($subjects as $subject) gives you one subject on every round.",
+          example: "<?php\n$subjects = [\"HTML\", \"CSS\", \"JavaScript\"];\n\nforeach ($subjects as $subject) {\n    echo $subject . \"<br>\";\n}",
+          checks: [
+            R("Keep the subjects array", rx(/\$subjects\s*=\s*\[/)),
+            R("Loop with foreach", rx(/foreach\s*\(\s*\$subjects\s+as\s+\$\w+\s*\)/)),
+            R("Echo each subject", rx(/echo\s+\$\w+/))
+          ] },
+        { id: "php-5", icon: "🛡️", title: "Safe Form Data", level: "Medium", xp: 35,
+          goal: "Read the submitted name from $_POST, give it a safe default and escape it before echoing.",
+          target: "Welcome, Ali",
+          starter: "<?php\n// $name = $_POST['name'] ?? 'Student';\n\n// Echo it safely\n",
+          hint: "?? provides a default when the field is missing. htmlspecialchars() stops submitted HTML from running.",
+          example: "<?php\n$name = $_POST['name'] ?? 'Student';\n\necho \"Welcome, \" . htmlspecialchars($name);",
+          checks: [
+            R("Read $_POST['name']", rx(/\$_POST\s*\[\s*[\"']name[\"']\s*\]/)),
+            R("Provide a default value", rx(/\?\?|isset\s*\(/)),
+            R("Escape before echoing", rx(/htmlspecialchars\s*\(\s*\$name\s*\)/))
+          ] },
+        { id: "php-6", icon: "👑", title: "Boss: Student Record", level: "Boss", xp: 50,
+          goal: "Build an associative student array, loop through its keys and values, then echo how many fields it has.",
+          target: "name: Ali\ncourse: PHP\nmarks: 92\nFields: 3",
+          starter: "<?php\n$student = [\n    // \"name\" => ...\n];\n\n// foreach with $key => $value\n",
+          hint: "Associative arrays use => between key and value. count($student) tells you the number of fields.",
+          example: "<?php\n$student = [\n    \"name\" => \"Ali\",\n    \"course\" => \"PHP\",\n    \"marks\" => 92\n];\n\nforeach ($student as $key => $value) {\n    echo $key . \": \" . $value . \"<br>\";\n}\n\necho \"Fields: \" . count($student);",
+          checks: [
+            R("Associative array with =>", rx(/[\"']name[\"']\s*=>/)),
+            R("Loop keys and values", rx(/foreach\s*\(\s*\$student\s+as\s+\$\w+\s*=>\s*\$\w+\s*\)/)),
+            R("Echo each field", rx(/echo\s+\$\w+/)),
+            R("Count the fields", rx(/count\s*\(\s*\$student\s*\)/))
+          ] }
+      ]
+    },
+    {
+      id: "mysql", label: "MySQL", file: "query.sql", icon: "SQL",
+      color: "#0f766e", color2: "#34d399",
+      tagline: "Store and ask questions of data",
+      desc: "One real query at a time, from creating the students table to joining it with courses.",
+      tasks: [
+        { id: "sql-1", icon: "🗄️", title: "Create Students Table", level: "Beginner", xp: 20,
+          goal: "Create a students table with an auto-incrementing id, a name and marks.",
+          target: "Table students created: id, name, marks",
+          starter: "-- CREATE TABLE students (...)\n",
+          hint: "The id line needs INT, AUTO_INCREMENT and PRIMARY KEY. Names usually use VARCHAR(100).",
+          example: "CREATE TABLE students (\n  id INT AUTO_INCREMENT PRIMARY KEY,\n  name VARCHAR(100) NOT NULL,\n  marks INT DEFAULT 0\n);",
+          checks: [
+            R("Create the students table", rx(/CREATE\s+TABLE\s+students/i)),
+            R("Auto-incrementing id", rx(/\bid\s+INT[^,)]*AUTO_INCREMENT/i)),
+            R("Make id the primary key", rx(/PRIMARY\s+KEY/i)),
+            R("Name uses VARCHAR", rx(/\bname\s+VARCHAR\s*\(/i))
+          ] },
+        { id: "sql-2", icon: "➕", title: "Insert a Student", level: "Beginner", xp: 20,
+          goal: "Add Ali with 92 marks to the students table. Let MySQL create the id itself.",
+          target: "1 row inserted: Ali, 92",
+          starter: "-- INSERT INTO students (name, marks) VALUES (...);\n",
+          hint: "Text goes in single quotes; numbers do not. You do not need to supply the auto-increment id.",
+          example: "INSERT INTO students (name, marks)\nVALUES ('Ali', 92);",
+          checks: [
+            R("Insert into students", rx(/INSERT\s+INTO\s+students/i)),
+            R("Name the columns", rx(/\(\s*name\s*,\s*marks\s*\)/i)),
+            R("Provide Ali's values", rx(/VALUES\s*\(\s*'Ali'\s*,\s*92\s*\)/i))
+          ] },
+        { id: "sql-3", icon: "🔎", title: "Select the Class", level: "Easy", xp: 25,
+          goal: "Show every student's id, name and marks — only the columns you need.",
+          target: "id | name | marks\n1  | Ali  | 92",
+          starter: "-- SELECT ... FROM students;\n",
+          hint: "List columns after SELECT, separated by commas, then name the table after FROM.",
+          example: "SELECT id, name, marks\nFROM students;",
+          checks: [
+            R("Select id, name and marks", rx(/SELECT\s+id\s*,\s*name\s*,\s*marks/i)),
+            R("Read from students", rx(/FROM\s+students/i)),
+            R("End the query properly", rx(/;\s*$/))
+          ] },
+        { id: "sql-4", icon: "🏆", title: "Top Students", level: "Easy", xp: 25,
+          goal: "Find students with 80 or more marks, highest marks first.",
+          target: "Students with marks >= 80, best first",
+          starter: "SELECT name, marks\nFROM students\n-- Filter, then sort\n",
+          hint: "WHERE filters rows. ORDER BY marks DESC puts the biggest number first.",
+          example: "SELECT name, marks\nFROM students\nWHERE marks >= 80\nORDER BY marks DESC;",
+          checks: [
+            R("Filter marks of 80+", rx(/WHERE\s+marks\s*>=\s*80/i)),
+            R("Sort by marks", rx(/ORDER\s+BY\s+marks/i)),
+            R("Highest first", rx(/\bDESC\b/i))
+          ] },
+        { id: "sql-5", icon: "✏️", title: "Update One Record", level: "Medium", xp: 35,
+          goal: "Change the marks of student id 1 to 95 — without touching anyone else's record.",
+          target: "1 row updated: id 1 now has 95 marks",
+          starter: "-- UPDATE students SET ... WHERE ...;\n",
+          hint: "Never forget WHERE in an UPDATE, or every student in the table gets 95 marks.",
+          example: "UPDATE students\nSET marks = 95\nWHERE id = 1;",
+          checks: [
+            R("Update the students table", rx(/UPDATE\s+students/i)),
+            R("Set marks to 95", rx(/SET\s+marks\s*=\s*95/i)),
+            R("Limit it to id 1", rx(/WHERE\s+id\s*=\s*1/i))
+          ] },
+        { id: "sql-6", icon: "👑", title: "Boss: Join Courses", level: "Boss", xp: 50,
+          goal: "Join students to courses through course_id and show each student beside their course title.",
+          target: "Ali | Web Development\nSara | PHP",
+          starter: "-- students.course_id points to courses.id\n-- SELECT ... FROM students JOIN courses ON ...;\n",
+          hint: "ON explains how the tables match: students.course_id = courses.id.",
+          example: "SELECT students.name, courses.title\nFROM students\nJOIN courses\n  ON students.course_id = courses.id\nORDER BY students.name;",
+          checks: [
+            R("Join the courses table", rx(/\bJOIN\s+courses/i)),
+            R("Match course_id to id", rx(/ON\s+students\.course_id\s*=\s*courses\.id/i)),
+            R("Show student and course", rx(/SELECT[\s\S]*students\.name[\s\S]*courses\.title/i))
+          ] }
+      ]
+    }
+  ];
+
+  var TOTAL = SUBJECTS.reduce(function (n, s) { return n + s.tasks.length; }, 0);
+  var MAX_XP = SUBJECTS.reduce(function (n, s) {
+    return n + s.tasks.reduce(function (m, t) { return m + t.xp; }, 0);
+  }, 0);
+
+  /* ---------- state ---------- */
+  var section = null;
+  var currentUserName = "";
+  var state = { done: {}, drafts: {} };
+  var activeSubject = "html"; /* HTML har dafa pehle highlight */
+  var activeTask = {};
+  var results = {};
+  var consoleText = {};
+  var errors = {};
+  var hintsOpen = {};
+  var examplesOpen = {};
+  var expanded = true;
+  var previewTimer = null;
+  SUBJECTS.forEach(function (s) { activeTask[s.id] = s.tasks[0].id; });
+
+  function esc(v) {
+    return String(v == null ? "" : v).replace(/[&<>"']/g, function (ch) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;",
+        '"': "&quot;", "'": "&#39;" }[ch];
+    });
+  }
+  function user() {
+    try { return (window.localStorage.getItem(USER_KEY) || "").trim().toLowerCase(); }
+    catch (e) { return ""; }
+  }
+  function subject(id) {
+    return SUBJECTS.filter(function (s) { return s.id === id; })[0] || SUBJECTS[0];
+  }
+  function taskOf(s) {
+    return s.tasks.filter(function (t) { return t.id === activeTask[s.id]; })[0] ||
+      s.tasks[0];
+  }
+  function doneCount(s) {
+    return s.tasks.filter(function (t) { return state.done[t.id]; }).length;
+  }
+  function totalDone() {
+    return SUBJECTS.reduce(function (n, s) { return n + doneCount(s); }, 0);
+  }
+  function totalXp() {
+    return SUBJECTS.reduce(function (n, s) {
+      return n + s.tasks.reduce(function (m, t) {
+        return m + (state.done[t.id] ? t.xp : 0);
+      }, 0);
+    }, 0);
+  }
+  function rank(xp) {
+    if (xp >= MAX_XP) return "Full-Stack Champion";
+    if (xp >= 650) return "Code Master";
+    if (xp >= 420) return "Problem Solver";
+    if (xp >= 220) return "Rising Developer";
+    if (xp >= 80) return "Code Explorer";
+    return "First Mission";
+  }
+
+  function readLocal() {
+    try {
+      var all = JSON.parse(window.localStorage.getItem(LOCAL_KEY) || "{}");
+      return all && typeof all === "object" ? all : {};
+    } catch (e) { return {}; }
+  }
+  function loadState() {
+    var mine = readLocal()[currentUserName];
+    state = {
+      done: mine && mine.done && typeof mine.done === "object" ? mine.done : {},
+      drafts: mine && mine.drafts && typeof mine.drafts === "object" ? mine.drafts : {}
+    };
+  }
+  function saveLocal() {
+    if (!currentUserName) return;
+    try {
+      var all = readLocal();
+      all[currentUserName] = state;
+      window.localStorage.setItem(LOCAL_KEY, JSON.stringify(all));
+    } catch (e) {}
+  }
+
+  /* Practice ka code aur XP jaan boojh kar sirf isi device par
+     rehte hain, har student ke apne naam ke neeche. Device lock ki
+     wajah se student waisay bhi apne hi device se aata hai, aur
+     is tarah adhoora code kisi shared table tak jaata hi nahi. */
+  function persist() { saveLocal(); }
+
+  /* ---------- styles ---------- */
+  var cssText = [
+    ".stc-game-section{color:var(--text)}",
+    ".stc-game-head{cursor:pointer}",
+    ".stc-game-xp{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;border:1px solid color-mix(in srgb,#f59e0b 55%,transparent);background:rgba(245,158,11,.14);color:var(--warning);font-size:12px;font-weight:900;white-space:nowrap}",
+    ".stc-game-body{padding:4px 16px 22px}",
+    "@media(min-width:640px){.stc-game-body{padding:4px 24px 26px}}",
+    ".stc-game-intro{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:8px 0 16px}",
+    ".stc-game-intro p{flex:1 1 320px;margin:0;color:var(--dim);font-size:14.5px;line-height:1.6}",
+    ".stc-game-rank{display:flex;align-items:center;gap:11px;padding:10px 14px;border:1px solid var(--border);border-radius:14px;background:color-mix(in srgb,var(--surface) 55%,transparent)}",
+    ".stc-game-rank b{display:block;font-size:14px;line-height:1.25}",
+    ".stc-game-rank span{display:block;color:var(--dim);font-size:12px;font-weight:700;margin-top:2px}",
+    ".stc-game-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}",
+    ".stc-game-tab{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0;padding:14px;border:1.5px solid var(--border);border-radius:16px;background:color-mix(in srgb,var(--surface) 52%,transparent);color:var(--text);font:inherit;text-align:left;cursor:pointer;transition:transform .16s,border-color .16s,box-shadow .16s,background .16s}",
+    ".stc-game-tab:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--game) 65%,var(--border))}",
+    ".stc-game-tab:focus-visible,.stc-game-mission:focus-visible,.stc-game-btn:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px}",
+    ".stc-game-tab.on{border-color:var(--game);background:linear-gradient(150deg,color-mix(in srgb,var(--game) 24%,var(--surface)),color-mix(in srgb,var(--game2) 10%,var(--surface)) 72%);box-shadow:0 14px 30px -16px var(--game),inset 0 1px 0 rgba(255,255,255,.14)}",
+    ".stc-game-tab-top{display:flex;align-items:center;gap:8px;width:100%}",
+    ".stc-game-badge{display:grid;place-items:center;width:38px;height:38px;flex:0 0 auto;border-radius:11px;background:linear-gradient(135deg,var(--game),var(--game2));color:#fff;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;font-weight:900;text-shadow:0 1px 3px rgba(0,0,0,.35)}",
+    ".stc-game-step{color:var(--dim);font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}",
+    ".stc-game-start{margin-left:auto;padding:3px 8px;border-radius:999px;background:var(--game);color:#fff;font-size:10px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}",
+    ".stc-game-tab strong{font-size:16px;line-height:1.2}",
+    ".stc-game-tab small{color:var(--dim);font-size:12px;font-weight:700;line-height:1.4}",
+    ".stc-game-mini{width:100%;height:5px;border-radius:999px;background:color-mix(in srgb,var(--border) 80%,transparent);overflow:hidden}",
+    ".stc-game-mini i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--game),var(--game2));transition:width .4s}",
+    ".stc-game-subject{margin-top:18px}",
+    ".stc-game-subject-head{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 16px;margin-bottom:13px}",
+    ".stc-game-subject-head h3{margin:0;font-size:21px;line-height:1.2}",
+    ".stc-game-subject-head h3 em{font-style:normal;color:var(--game)}",
+    ".stc-game-subject-head p{flex:1 1 300px;margin:0;color:var(--dim);font-size:13.5px;line-height:1.55}",
+    ".stc-game-count{padding:5px 11px;border-radius:999px;border:1px solid color-mix(in srgb,var(--game) 50%,transparent);background:color-mix(in srgb,var(--game) 13%,transparent);font-size:12.5px;font-weight:900;white-space:nowrap}",
+    ".stc-game-missions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}",
+    ".stc-game-mission{display:flex;gap:10px;align-items:flex-start;min-width:0;padding:13px;border:1.5px solid var(--border);border-radius:15px;background:color-mix(in srgb,var(--surface) 50%,transparent);color:var(--text);font:inherit;text-align:left;cursor:pointer;transition:transform .16s,border-color .16s,background .16s}",
+    ".stc-game-mission:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--game) 60%,var(--border))}",
+    ".stc-game-mission.on{border-color:var(--game);background:linear-gradient(150deg,color-mix(in srgb,var(--game) 18%,var(--surface)),color-mix(in srgb,var(--surface) 62%,transparent) 75%)}",
+    ".stc-game-mission.done{border-color:color-mix(in srgb,#10b981 55%,var(--border))}",
+    ".stc-game-mission .ic{font-size:21px;line-height:1.2;flex:0 0 auto}",
+    ".stc-game-mission .tx{flex:1;min-width:0}",
+    ".stc-game-mission .no{display:block;color:var(--dim);font-size:10.5px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}",
+    ".stc-game-mission strong{display:block;margin-top:2px;font-size:13.5px;line-height:1.35}",
+    ".stc-game-mission small{display:block;margin-top:5px;color:var(--dim);font-size:11.5px;font-weight:800}",
+    ".stc-game-mission .tick{flex:0 0 auto;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;border:1.5px solid var(--border);color:transparent;font-size:12px;font-weight:900}",
+    ".stc-game-mission.done .tick{background:#059669;border-color:#059669;color:#fff}",
+    ".stc-game-play{margin-top:16px;border:1.5px solid color-mix(in srgb,var(--game) 42%,var(--border));border-radius:18px;background:color-mix(in srgb,var(--surface) 58%,transparent);overflow:hidden}",
+    ".stc-game-play-head{padding:17px 18px 13px;border-bottom:1px solid var(--border)}",
+    ".stc-game-play-head h4{margin:0;font-size:18px;line-height:1.3}",
+    ".stc-game-play-head p{margin:7px 0 0;color:var(--dim);font-size:14px;line-height:1.6;max-width:820px}",
+    ".stc-game-meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}",
+    ".stc-game-pill{padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--surface-alt) 75%,transparent);border:1px solid var(--border);font-size:11.5px;font-weight:900}",
+    ".stc-game-pill.xp{color:var(--warning);border-color:color-mix(in srgb,#f59e0b 50%,transparent);background:rgba(245,158,11,.12)}",
+    ".stc-game-pill.done{color:var(--success);border-color:color-mix(in srgb,#10b981 50%,transparent);background:rgba(16,185,129,.12)}",
+    ".stc-game-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:0}",
+    ".stc-game-editor-side{padding:16px 18px 18px;min-width:0}",
+    ".stc-game-preview-side{padding:16px 18px 18px;min-width:0;border-left:1px solid var(--border);background:color-mix(in srgb,var(--surface-alt) 34%,transparent)}",
+    ".stc-game-label{display:flex;align-items:center;gap:8px;margin:0 0 9px;font-size:12px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:var(--dim)}",
+    ".stc-game-label .file{margin-left:auto;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--game) 15%,transparent);color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;letter-spacing:0;text-transform:none}",
+    ".stc-game-editor{border:1px solid #263650;border-radius:14px;overflow:hidden;background:#0b1220}",
+    ".stc-game-editor-bar{display:flex;align-items:center;gap:6px;padding:9px 12px;background:#111c2e;border-bottom:1px solid #263650}",
+    ".stc-game-editor-bar i{width:10px;height:10px;border-radius:50%}",
+    ".stc-game-editor-bar span{margin-left:7px;color:#a9bcd3;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;font-weight:700}",
+    ".stc-game-code{display:block;width:100%;box-sizing:border-box;min-height:292px;padding:15px 16px;border:0;resize:vertical;background:#0b1220;color:#e2e8f0;caret-color:#38bdf8;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;line-height:1.65;tab-size:2;outline:none}",
+    ".stc-game-code:focus{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--game) 70%,transparent)}",
+    ".stc-game-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}",
+    ".stc-game-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:9px 15px;border:1px solid var(--border);border-radius:11px;background:color-mix(in srgb,var(--surface-alt) 72%,transparent);color:var(--text);font:inherit;font-size:13.5px;font-weight:850;cursor:pointer;transition:transform .15s,border-color .15s,background .15s}",
+    ".stc-game-btn:hover{transform:translateY(-1px);border-color:var(--game)}",
+    ".stc-game-btn.primary{border-color:transparent;background:linear-gradient(135deg,var(--game),var(--game2));color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.28);box-shadow:0 10px 22px -12px var(--game)}",
+    ".stc-game-btn:disabled{opacity:.6;cursor:wait;transform:none}",
+    ".stc-game-note{margin-top:12px;padding:13px 14px;border:1px solid color-mix(in srgb,#f59e0b 45%,transparent);border-radius:13px;background:rgba(245,158,11,.1);font-size:13.5px;line-height:1.6}",
+    ".stc-game-note code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.94em}",
+    ".stc-game-example{margin-top:12px;border:1px solid var(--border);border-radius:13px;overflow:hidden}",
+    ".stc-game-example pre{margin:0;padding:14px;background:#0b1220;color:#cbd5e1;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word}",
+    ".stc-game-example div{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;background:color-mix(in srgb,var(--surface-alt) 65%,transparent)}",
+    ".stc-game-example p{flex:1 1 180px;margin:0;color:var(--dim);font-size:12.5px;line-height:1.5}",
+    ".stc-game-frame{display:block;width:100%;height:292px;border:1px solid var(--border);border-radius:14px;background:#fff}",
+    ".stc-game-target{min-height:292px;box-sizing:border-box;padding:18px;border:1px solid #263650;border-radius:14px;background:#0b1220;color:#e2e8f0}",
+    ".stc-game-target small{display:block;color:#7dd3fc;font-size:11px;font-weight:900;letter-spacing:.09em;text-transform:uppercase}",
+    ".stc-game-target pre{margin:14px 0 0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;line-height:1.75;white-space:pre-wrap;word-break:break-word}",
+    ".stc-game-target p{margin:16px 0 0;color:#a9bcd3;font-size:12.5px;line-height:1.6}",
+    ".stc-game-console{margin-top:10px;padding:12px 14px;border-radius:12px;background:#070d18;border:1px solid #263650;color:#a7f3d0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.65;white-space:pre-wrap;word-break:break-word;max-height:150px;overflow:auto}",
+    ".stc-game-console b{display:block;color:#7dd3fc;font-family:inherit;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;margin-bottom:5px}",
+    ".stc-game-console .err{color:#fca5a5}",
+    ".stc-game-checks{margin-top:15px}",
+    ".stc-game-checks ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}",
+    ".stc-game-checks li{display:flex;gap:9px;align-items:flex-start;padding:9px 11px;border:1px solid var(--border);border-radius:11px;background:color-mix(in srgb,var(--surface) 48%,transparent);font-size:13px;line-height:1.45;font-weight:700}",
+    ".stc-game-checks li i{flex:0 0 auto;width:20px;height:20px;display:grid;place-items:center;border-radius:50%;border:1.5px solid var(--border);font-style:normal;font-size:11px;font-weight:900;color:var(--dim)}",
+    ".stc-game-checks li.ok{border-color:color-mix(in srgb,#10b981 55%,transparent);background:rgba(16,185,129,.1)}",
+    ".stc-game-checks li.ok i{background:#059669;border-color:#059669;color:#fff}",
+    ".stc-game-checks li.no{border-color:color-mix(in srgb,#ef4444 45%,transparent)}",
+    ".stc-game-checks li.no i{border-color:#ef4444;color:var(--danger)}",
+    ".stc-game-status{margin-top:13px;padding:14px;border-radius:14px;font-size:14px;line-height:1.6}",
+    ".stc-game-status.win{border:1px solid color-mix(in srgb,#10b981 60%,transparent);background:linear-gradient(135deg,rgba(16,185,129,.18),rgba(245,158,11,.12))}",
+    ".stc-game-status.try{border:1px solid color-mix(in srgb,#f59e0b 50%,transparent);background:rgba(245,158,11,.1)}",
+    ".stc-game-status b{display:block;font-size:15.5px}",
+    ".stc-game-status .stc-game-btn{margin-top:10px}",
+    ".stc-game-path{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:16px;color:var(--dim);font-size:12.5px;font-weight:850}",
+    ".stc-game-path span{padding:5px 10px;border-radius:999px;border:1px solid var(--border);background:color-mix(in srgb,var(--surface) 48%,transparent)}",
+    ".stc-game-path span.on{color:#fff;border-color:transparent;background:linear-gradient(135deg,var(--game),var(--game2))}",
+    "@media(max-width:1080px){.stc-game-missions{grid-template-columns:repeat(2,1fr)}}",
+    "@media(max-width:920px){.stc-game-tabs{grid-template-columns:repeat(3,1fr)}.stc-game-grid{grid-template-columns:1fr}.stc-game-preview-side{border-left:0;border-top:1px solid var(--border)}}",
+    "@media(max-width:640px){.stc-game-tabs{grid-template-columns:1fr 1fr}.stc-game-tab:first-child{grid-column:1/-1}.stc-game-missions{grid-template-columns:1fr}.stc-game-code{min-height:252px;font-size:13.5px}.stc-game-frame{height:262px}.stc-game-target{min-height:190px}.stc-game-actions .stc-game-btn{flex:1 1 auto}.stc-game-rank{width:100%;box-sizing:border-box}}",
+    "@media(prefers-reduced-motion:reduce){.stc-game-tab,.stc-game-mission,.stc-game-btn,.stc-game-mini i{transition:none}.stc-game-tab:hover,.stc-game-mission:hover,.stc-game-btn:hover{transform:none}}"
+  ].join("\n");
+
+  function ensureStyle() {
+    if (document.getElementById("stc-game-style")) return;
+    var st = document.createElement("style");
+    st.id = "stc-game-style";
+    st.textContent = cssText;
+    document.head.appendChild(st);
+  }
+
+  /* ---------- preview and checking ---------- */
+  function cleanCode(code) {
+    return String(code || "")
+      .replace(/<!--[\s\S]*?-->/g, "")
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .replace(/^\s*\/\/.*$/gm, "")
+      .replace(/^\s*--.*$/gm, "");
+  }
+  function cssBlocks(code) {
+    var blocks = [];
+    var re = /([^{}]+)\{([^{}]*)\}/g;
+    var m;
+    while ((m = re.exec(code)) !== null) {
+      blocks.push({ sel: m[1].trim(), body: m[2] });
+    }
+    return blocks;
+  }
+  function previewDoc(inner) {
+    return "<!doctype html><html><head><meta charset=\"utf-8\">" +
+      "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">" +
+      "<style>*{box-sizing:border-box}body{margin:0;padding:20px;background:#fff;" +
+      "color:#0f172a;font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;" +
+      "line-height:1.55}img{max-width:100%}table{border-collapse:collapse}th,td{padding:8px 12px}" +
+      "input,select,button{font:inherit;padding:8px 10px}a{color:#0284c7}</style>" +
+      "</head><body>" + inner + "</body></html>";
+  }
+
+  var runWaiters = {};
+  window.addEventListener("message", function (event) {
+    var data = event.data;
+    if (!data || data.stcGame !== true || !runWaiters[data.token]) return;
+    var done = runWaiters[data.token];
+    delete runWaiters[data.token];
+    done(data);
+  });
+
+  function runJavaScript(frame, task, code, withTest) {
+    return new Promise(function (resolve) {
+      var token = "g" + Date.now() + Math.random().toString(36).slice(2);
+      var settled = false;
+      function finish(data) {
+        if (settled) return;
+        settled = true;
+        resolve(data || { logs: [], error: "", bodyText: "" });
+      }
+      runWaiters[token] = finish;
+      window.setTimeout(function () {
+        delete runWaiters[token];
+        finish({ logs: [], error: "The code took too long to finish. Check for a loop that never ends.", bodyText: "" });
+      }, 1800);
+
+      var safe = String(code || "").replace(/<\/script/gi, "<\\/script");
+      var test = withTest && task.domTest === "click3"
+        ? "var b=document.querySelector('#btn');if(b){b.click();b.click();b.click();}"
+        : "";
+      var harness =
+        "<script>(function(){var logs=[];var err='';" +
+        "function show(v){if(typeof v==='string')return v;" +
+        "try{var j=JSON.stringify(v);return j===undefined?String(v):j;}catch(e){return String(v);}}" +
+        "console.log=function(){logs.push(Array.prototype.map.call(arguments,show).join(' '));};" +
+        "console.error=function(){err=Array.prototype.map.call(arguments,show).join(' ');};" +
+        "window.addEventListener('error',function(e){err=e.message||'JavaScript error';});" +
+        "window.__stcGameReport=function(){" + test +
+        "setTimeout(function(){parent.postMessage({stcGame:true,token:" +
+        JSON.stringify(token) + ",logs:logs,error:err," +
+        "bodyText:document.body?document.body.innerText:''},'*');},30);};" +
+        "})();<\/script>";
+      frame.srcdoc = previewDoc(
+        (task.html || "<div style=\"text-align:center;padding-top:42px\">" +
+          "<div style=\"font-size:44px\">⚡</div><h2>JavaScript is running</h2>" +
+          "<p>Your console output appears under this preview.</p></div>") +
+        harness + "<script>" + safe + "\n<\/script>" +
+        "<script>window.__stcGameReport();<\/script>");
+    });
+  }
+
+  function makeContext(s, task, code, runResult) {
+    var clean = cleanCode(code);
+    var doc = null;
+    try {
+      doc = new DOMParser().parseFromString(
+        s.id === "html" ? clean : (task.html || ""), "text/html");
+    } catch (e) {
+      doc = document.implementation.createHTMLDocument("");
+    }
+    return {
+      code: code, clean: clean, doc: doc, blocks: cssBlocks(clean),
+      logs: runResult ? runResult.logs || [] : [],
+      error: runResult ? runResult.error || "" : "",
+      bodyText: runResult ? runResult.bodyText || "" : ""
+    };
+  }
+
+  /* ---------- rendering ---------- */
+  function codeFor(task) {
+    return state.drafts[task.id] != null ? state.drafts[task.id] : task.starter;
+  }
+  function vars(s) {
+    return "--game:" + s.color + ";--game2:" + s.color2;
+  }
+
+  function render() {
+    if (!section || !document.body.contains(section)) return;
+    var s = subject(activeSubject);
+    var task = taskOf(s);
+    var done = totalDone();
+    var xp = totalXp();
+    var pct = Math.round(done / TOTAL * 100);
+    var taskIndex = s.tasks.indexOf(task);
+    var checked = results[task.id];
+    var allOk = checked && checked.every(Boolean);
+
+    var tabs = SUBJECTS.map(function (item, i) {
+      var d = doneCount(item);
+      var p = Math.round(d / item.tasks.length * 100);
+      return "<button type=\"button\" role=\"tab\" aria-selected=\"" +
+        (item.id === activeSubject) + "\" class=\"stc-game-tab" +
+        (item.id === activeSubject ? " on" : "") + "\" style=\"" + vars(item) +
+        "\" data-game-subject=\"" + item.id + "\">" +
+        "<span class=\"stc-game-tab-top\"><span class=\"stc-game-badge\">" +
+        item.icon + "</span><span class=\"stc-game-step\">Step " + (i + 1) +
+        "</span>" + (item.id === "html"
+          ? "<span class=\"stc-game-start\">Start Here</span>" : "") +
+        "</span><strong>" + esc(item.label) + "</strong><small>" +
+        esc(item.tagline) + "</small><span class=\"stc-game-mini\"><i style=\"width:" +
+        p + "%\"></i></span><small>" + d + " / " + item.tasks.length +
+        " missions" + (d === item.tasks.length ? " · Complete 🏆" : "") +
+        "</small></button>";
+    }).join("");
+
+    var missions = s.tasks.map(function (t, i) {
+      return "<button type=\"button\" class=\"stc-game-mission" +
+        (t.id === task.id ? " on" : "") + (state.done[t.id] ? " done" : "") +
+        "\" data-game-task=\"" + t.id + "\" aria-pressed=\"" +
+        (t.id === task.id) + "\"><span class=\"ic\" aria-hidden=\"true\">" +
+        t.icon + "</span><span class=\"tx\"><span class=\"no\">Mission " +
+        (i + 1) + "</span><strong>" + esc(t.title) + "</strong><small>" +
+        esc(t.level) + " · " + t.xp + " XP</small></span>" +
+        "<span class=\"tick\" aria-hidden=\"true\">✓</span></button>";
+    }).join("");
+
+    var checks = task.checks.map(function (c, i) {
+      var cls = checked ? (checked[i] ? " ok" : " no") : "";
+      var mark = checked ? (checked[i] ? "✓" : "✕") : String(i + 1);
+      return "<li class=\"" + cls.trim() + "\"><i>" + mark + "</i><span>" +
+        esc(c.label) + "</span></li>";
+    }).join("");
+
+    var preview;
+    if (s.id === "php" || s.id === "mysql") {
+      preview = "<p class=\"stc-game-label\">🎯 Target result</p>" +
+        "<div class=\"stc-game-target\"><small>Your code should produce</small>" +
+        "<pre>" + esc(task.target || "") + "</pre><p>" +
+        (s.id === "php"
+          ? "PHP runs on a server, so this checker reads your code carefully instead of pretending to execute it in the browser."
+          : "MySQL runs in a database, so this checker reads your query carefully instead of pretending to execute it in the browser.") +
+        "</p></div>";
+    } else {
+      preview = "<p class=\"stc-game-label\">" +
+        (s.id === "js" ? "▶️ Live preview" : "👁️ Live preview") +
+        "<span class=\"file\">" + (s.id === "css" ? "index.html + style.css" : s.file) +
+        "</span></p><iframe class=\"stc-game-frame\" id=\"stc-game-frame\" " +
+        "title=\"" + esc(s.label) + " mission preview\" sandbox=\"allow-scripts allow-popups\"></iframe>" +
+        (s.id === "js"
+          ? "<div class=\"stc-game-console\" id=\"stc-game-console\"><b>Console</b>" +
+            (errors[task.id]
+              ? "<span class=\"err\">" + esc(errors[task.id]) + "</span>"
+              : esc(consoleText[task.id] || "Press Run or Check My Code to see the output.")) +
+            "</div>"
+          : "");
+    }
+
+    var nextLabel = "";
+    if (taskIndex < s.tasks.length - 1) nextLabel = "Next mission →";
+    else if (SUBJECTS.indexOf(s) < SUBJECTS.length - 1) {
+      nextLabel = "Continue to " + SUBJECTS[SUBJECTS.indexOf(s) + 1].label + " →";
+    }
+
+    var status = "";
+    if (checked && allOk) {
+      status = "<div class=\"stc-game-status win\" role=\"status\"><b>🎉 Mission complete! +" +
+        task.xp + " XP</b>Every requirement passed. Your code and progress are saved" +
+        (nextLabel ? " — keep the streak going." : ". You have reached the end of the practice path!") +
+        (nextLabel
+          ? "<br><button type=\"button\" class=\"stc-game-btn primary\" data-game-next>" +
+            esc(nextLabel) + "</button>" : "") + "</div>";
+    } else if (checked) {
+      var passed = checked.filter(Boolean).length;
+      status = "<div class=\"stc-game-status try\" role=\"status\"><b>💪 " + passed +
+        " of " + checked.length + " requirements passed</b>" +
+        (errors[task.id]
+          ? "JavaScript stopped with an error: " + esc(errors[task.id])
+          : "Look at the red items above, change one thing at a time, then check again. The hint is there if you get stuck.") +
+        "</div>";
+    }
+
+    section.innerHTML =
+      "<button type=\"button\" class=\"stc-cat-head stc-game-head flex w-full justify-between text-left transition\" " +
+      "aria-expanded=\"" + expanded + "\" data-game-toggle>" +
+      "<span class=\"stc-cat-main\">" +
+      "<span class=\"stc-cat-title text-lg font-bold leading-snug text-[var(--text)] sm:text-xl\">" +
+      "🎮 HTML, CSS, JS &amp; More — Code Practice Games" +
+      "<span class=\"stc-game-xp\">⭐ " + xp + " / " + MAX_XP + " XP</span></span>" +
+      "<span class=\"stc-cat-bar block overflow-hidden rounded-full bg-[var(--border)]\">" +
+      "<span class=\"block h-full rounded-full transition-all duration-500\" style=\"width:" +
+      pct + "%;background:linear-gradient(90deg,#e34c26,#38bdf8,#f7df1e,#a78bfa,#34d399)\"></span></span>" +
+      "</span><span class=\"stc-cat-stats flex shrink-0 items-center\">" +
+      "<span class=\"text-[13px] text-[var(--dim)]\">" + done + "/" + TOTAL + "</span>" +
+      "<span class=\"rounded-full bg-[var(--surface)] px-3 py-1 text-sm\">" + pct + "%</span>" +
+      "<span aria-hidden=\"true\" style=\"font-size:18px;color:var(--dim)\">" +
+      (expanded ? "⌃" : "⌄") + "</span></span></button>" +
+      (!expanded ? "" :
+      "<div class=\"stc-game-body\">" +
+      "<div class=\"stc-game-intro\"><p><strong>HTML is highlighted first</strong> because every website starts there. " +
+      "Finish its missions, then follow the same path through CSS, JavaScript, PHP and MySQL. " +
+      "Nothing is locked, and your practice XP stays separate from your 304 assignments.</p>" +
+      "<div class=\"stc-game-rank\"><span style=\"font-size:27px\" aria-hidden=\"true\">🏅</span>" +
+      "<span><b>" + esc(rank(xp)) + "</b><span>" + done + " of " + TOTAL +
+      " missions · " + xp + " XP earned</span></span></div></div>" +
+      "<div class=\"stc-game-tabs\" role=\"tablist\" aria-label=\"Practice subjects\">" +
+      tabs + "</div>" +
+      "<div class=\"stc-game-subject\" style=\"" + vars(s) + "\">" +
+      "<div class=\"stc-game-subject-head\"><h3><em>" + esc(s.label) +
+      "</em> Missions</h3><p>" + esc(s.desc) + "</p>" +
+      "<span class=\"stc-game-count\">" + doneCount(s) + " / " + s.tasks.length +
+      " complete</span></div>" +
+      "<div class=\"stc-game-missions\">" + missions + "</div>" +
+
+      "<div class=\"stc-game-play\" id=\"stc-game-play\">" +
+      "<div class=\"stc-game-play-head\"><h4>" + task.icon + " Mission " +
+      (taskIndex + 1) + ": " + esc(task.title) + "</h4><p>" + esc(task.goal) +
+      "</p><div class=\"stc-game-meta\"><span class=\"stc-game-pill\">" +
+      esc(s.label) + "</span><span class=\"stc-game-pill\">" + esc(task.level) +
+      "</span><span class=\"stc-game-pill xp\">⭐ " + task.xp + " XP</span>" +
+      (state.done[task.id] ? "<span class=\"stc-game-pill done\">✓ Completed</span>" : "") +
+      "</div></div>" +
+      "<div class=\"stc-game-grid\">" +
+      "<div class=\"stc-game-editor-side\">" +
+      "<p class=\"stc-game-label\">⌨️ Your code<span class=\"file\">" + s.file + "</span></p>" +
+      "<div class=\"stc-game-editor\"><div class=\"stc-game-editor-bar\" aria-hidden=\"true\">" +
+      "<i style=\"background:#f87171\"></i><i style=\"background:#facc15\"></i>" +
+      "<i style=\"background:#34d399\"></i><span>" + s.file + "</span></div>" +
+      "<textarea class=\"stc-game-code\" id=\"stc-game-code\" spellcheck=\"false\" " +
+      "autocomplete=\"off\" autocapitalize=\"off\" aria-label=\"" + esc(s.label) +
+      " code editor\"></textarea></div>" +
+      "<div class=\"stc-game-actions\">" +
+      "<button type=\"button\" class=\"stc-game-btn primary\" data-game-check>✓ Check My Code</button>" +
+      (s.id === "js"
+        ? "<button type=\"button\" class=\"stc-game-btn\" data-game-run>▶️ Run</button>" : "") +
+      "<button type=\"button\" class=\"stc-game-btn\" data-game-hint>💡 Hint</button>" +
+      "<button type=\"button\" class=\"stc-game-btn\" data-game-example>👁️ Example</button>" +
+      "<button type=\"button\" class=\"stc-game-btn\" data-game-reset>↺ Reset</button>" +
+      "</div>" +
+      (hintsOpen[task.id]
+        ? "<div class=\"stc-game-note\"><strong>💡 Hint:</strong> " + esc(task.hint) + "</div>"
+        : "") +
+      (examplesOpen[task.id]
+        ? "<div class=\"stc-game-example\"><pre>" + esc(task.example) + "</pre>" +
+          "<div><p>Read it first and try typing your own version — that is where the learning happens.</p>" +
+          "<button type=\"button\" class=\"stc-game-btn\" data-game-use-example>Use this example</button></div></div>"
+        : "") +
+      "</div>" +
+      "<div class=\"stc-game-preview-side\">" + preview +
+      "<div class=\"stc-game-checks\"><p class=\"stc-game-label\">🎯 Mission checklist</p><ul>" +
+      checks + "</ul></div>" + status +
+      "</div></div></div>" +
+
+      "<div class=\"stc-game-path\" aria-label=\"Learning path\">" +
+      SUBJECTS.map(function (item, i) {
+        return (i ? "<span aria-hidden=\"true\" style=\"border:0;background:none;padding:0\">→</span>" : "") +
+          "<span class=\"" + (item.id === activeSubject ? "on" : "") + "\" style=\"" +
+          vars(item) + "\">" + esc(item.label) +
+          (doneCount(item) === item.tasks.length ? " 🏆" : "") + "</span>";
+      }).join("") +
+      "</div></div></div>");
+
+    bind(s, task);
+  }
+
+  function updatePreview(s, task, code) {
+    var frame = section && section.querySelector("#stc-game-frame");
+    if (!frame) return Promise.resolve(null);
+    if (s.id === "html") {
+      frame.srcdoc = previewDoc(code);
+      return Promise.resolve(null);
+    }
+    if (s.id === "css") {
+      frame.srcdoc = previewDoc("<style>" +
+        String(code || "").replace(/<\/style/gi, "<\\/style") + "</style>" +
+        (task.html || ""));
+      return Promise.resolve(null);
+    }
+    if (s.id === "js") {
+      return runJavaScript(frame, task, code, false).then(function (out) {
+        consoleText[task.id] = (out.logs || []).join("\n") ||
+          "The code ran, but it did not print anything yet.";
+        errors[task.id] = out.error || "";
+        var box = section && section.querySelector("#stc-game-console");
+        if (box) {
+          box.innerHTML = "<b>Console</b>" + (errors[task.id]
+            ? "<span class=\"err\">" + esc(errors[task.id]) + "</span>"
+            : esc(consoleText[task.id]));
+        }
+        return out;
+      });
+    }
+    return Promise.resolve(null);
+  }
+
+  function bind(s, task) {
+    var head = section.querySelector("[data-game-toggle]");
+    if (head) head.addEventListener("click", function () {
+      expanded = !expanded;
+      render();
+    });
+    if (!expanded) return;
+
+    section.querySelectorAll("[data-game-subject]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        saveDraft();
+        activeSubject = btn.getAttribute("data-game-subject");
+        render();
+      });
+    });
+    section.querySelectorAll("[data-game-task]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        saveDraft();
+        activeTask[s.id] = btn.getAttribute("data-game-task");
+        render();
+        var play = section.querySelector("#stc-game-play");
+        if (play && window.innerWidth < 920) {
+          play.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    });
+
+    var editor = section.querySelector("#stc-game-code");
+    if (!editor) return;
+    editor.value = codeFor(task);
+
+    function saveDraft() {
+      if (!editor) return;
+      state.drafts[task.id] = editor.value;
+      saveLocal();
+    }
+    /* Upar walay tab/mission handlers isay pehle bante hain, lekin
+       click ke waqt tak function maujood hota hai (hoisting). */
+
+    editor.addEventListener("input", function () {
+      state.drafts[task.id] = editor.value;
+      saveLocal();
+      if (previewTimer) window.clearTimeout(previewTimer);
+      if (s.id === "html" || s.id === "css") {
+        previewTimer = window.setTimeout(function () {
+          updatePreview(s, task, editor.value);
+        }, 350);
+      }
+    });
+    editor.addEventListener("blur", function () { saveDraft(); });
+    editor.addEventListener("keydown", function (event) {
+      if (event.key !== "Tab") return;
+      event.preventDefault();
+      var start = editor.selectionStart;
+      var end = editor.selectionEnd;
+      editor.value = editor.value.slice(0, start) + "  " + editor.value.slice(end);
+      editor.selectionStart = editor.selectionEnd = start + 2;
+      editor.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+
+    var hintBtn = section.querySelector("[data-game-hint]");
+    if (hintBtn) hintBtn.addEventListener("click", function () {
+      saveDraft();
+      hintsOpen[task.id] = !hintsOpen[task.id];
+      render();
+    });
+    var exBtn = section.querySelector("[data-game-example]");
+    if (exBtn) exBtn.addEventListener("click", function () {
+      saveDraft();
+      examplesOpen[task.id] = !examplesOpen[task.id];
+      render();
+    });
+    var useBtn = section.querySelector("[data-game-use-example]");
+    if (useBtn) useBtn.addEventListener("click", function () {
+      state.drafts[task.id] = task.example;
+      delete results[task.id];
+      persist();
+      render();
+    });
+    var resetBtn = section.querySelector("[data-game-reset]");
+    if (resetBtn) resetBtn.addEventListener("click", function () {
+      delete state.drafts[task.id];
+      delete results[task.id];
+      delete consoleText[task.id];
+      delete errors[task.id];
+      persist();
+      render();
+    });
+    var runBtn = section.querySelector("[data-game-run]");
+    if (runBtn) runBtn.addEventListener("click", function () {
+      saveDraft();
+      updatePreview(s, task, editor.value);
+    });
+
+    var nextBtn = section.querySelector("[data-game-next]");
+    if (nextBtn) nextBtn.addEventListener("click", function () {
+      saveDraft();
+      var i = s.tasks.indexOf(task);
+      if (i < s.tasks.length - 1) {
+        activeTask[s.id] = s.tasks[i + 1].id;
+      } else {
+        var next = SUBJECTS[SUBJECTS.indexOf(s) + 1];
+        if (next) {
+          activeSubject = next.id;
+          var firstOpen = next.tasks.filter(function (t) {
+            return !state.done[t.id];
+          })[0];
+          if (firstOpen) activeTask[next.id] = firstOpen.id;
+        }
+      }
+      render();
+      var play = section.querySelector("#stc-game-play");
+      if (play) play.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    var checkBtn = section.querySelector("[data-game-check]");
+    if (checkBtn) checkBtn.addEventListener("click", function () {
+      var code = editor.value;
+      state.drafts[task.id] = code;
+      checkBtn.disabled = true;
+      checkBtn.textContent = "Checking…";
+
+      var frame = section.querySelector("#stc-game-frame");
+      var runP = s.id === "js" && frame
+        ? runJavaScript(frame, task, code, true)
+        : updatePreview(s, task, code).then(function () { return null; });
+
+      runP.then(function (out) {
+        if (s.id === "js") {
+          consoleText[task.id] = ((out && out.logs) || []).join("\n") ||
+            "The code ran, but it did not print anything yet.";
+          errors[task.id] = (out && out.error) || "";
+        }
+        var ctx = makeContext(s, task, code, out);
+        var marks = task.checks.map(function (c) {
+          try { return !!c.test(ctx); } catch (e) { return false; }
+        });
+        /* JavaScript error ke saath mission complete nahi hona
+           chahiye, chahe code ke kuch nishaan mil bhi jayen. */
+        if (s.id === "js" && errors[task.id]) {
+          marks = marks.map(function (m, i) {
+            return i === marks.length - 1 ? false : m;
+          });
+        }
+        results[task.id] = marks;
+        var newlyDone = marks.every(Boolean) && !state.done[task.id];
+        if (marks.every(Boolean)) state.done[task.id] = Date.now();
+        persist();
+        render();
+        if (newlyDone) {
+          try {
+            if (window.__stcTaskSound) {
+              window.__stcTaskSound({ key: task.id },
+                { tasks: [{ key: task.id }, { key: "__practice__" }] },
+                true, new Set([task.id]));
+            }
+            if (doneCount(s) === s.tasks.length && window.__stcConfetti) {
+              window.setTimeout(function () { window.__stcConfetti(); }, 350);
+            }
+          } catch (e) {}
+        }
+      });
+    });
+
+    updatePreview(s, task, editor.value);
+  }
+
+  /* ---------- placement ----------
+     Category hamesha Progressive Pathway ke bilkul neeche rehti hai.
+     React jab dashboard dobara banata hai to observer isay wapas
+     usi jagah rakh deta hai; search ke dauran ye chhup jati hai
+     taake assignment results saaf nazar aayen. */
+  var queued = false;
+  function check() {
+    queued = false;
+    var progressive = document.getElementById("cat-progressive");
+    var me = user();
+    if (!progressive || !me) {
+      if (section && section.parentNode) section.remove();
+      section = null;
+      return;
+    }
+    if (me !== currentUserName) {
+      currentUserName = me;
+      loadState();
+      results = {}; consoleText = {}; errors = {};
+      hintsOpen = {}; examplesOpen = {};
+      activeSubject = "html";
+      if (section) { section.remove(); section = null; }
+    }
+    if (!section) {
+      ensureStyle();
+      section = document.createElement("section");
+      section.id = "cat-code-games";
+      section.className =
+        "mb-5 scroll-mt-28 overflow-hidden rounded-2xl border stc-game-section";
+      progressive.after(section);
+      render();
+    } else if (progressive.nextElementSibling !== section) {
+      progressive.after(section);
+    }
+    var search = document.getElementById("task-search");
+    var searching = !!(search && search.value && search.value.trim());
+    var display = searching ? "none" : "";
+    if (section.style.display !== display) section.style.display = display;
+  }
+  function queue() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(check);
+  }
+
+  /* Expand All / Collapse All is category ko bhi saath le kar chalein. */
+  document.addEventListener("click", function (event) {
+    var btn = event.target && event.target.closest
+      ? event.target.closest("button") : null;
+    if (!btn || !section || section.contains(btn)) return;
+    var text = (btn.textContent || "").trim();
+    if (/Expand All/.test(text) && !expanded) { expanded = true; render(); }
+    if (/Collapse All/.test(text) && expanded) { expanded = false; render(); }
+  }, true);
+  document.addEventListener("input", function (event) {
+    if (event.target && event.target.id === "task-search") queue();
+  }, true);
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", queue);
+  } else {
+    queue();
+  }
+  new MutationObserver(queue)
     .observe(document.documentElement, { childList: true, subtree: true });
 })();
     </script>
