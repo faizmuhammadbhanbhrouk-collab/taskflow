@@ -815,9 +815,31 @@
          transition WAAPI se hote hain (neeche wala script), un ki
          CSS yahan nahi chahiye. Streak flame aur attendance tick
          fx script ke style mein hain. */
-      .stc-anim-login{position:fixed;inset:0;z-index:300;display:grid;place-items:center;pointer-events:none;background:var(--login-bg,var(--bg))}
-      .stc-anim-login-box{display:flex;flex-direction:column;align-items:center;gap:14px;color:var(--text);font-size:24px;font-weight:900;letter-spacing:-.3px;text-align:center;padding:20px}
-      .stc-anim-login-box img{width:88px;height:88px;border-radius:22px;background:#fff;object-fit:contain;padding:6px;box-shadow:0 24px 60px rgba(2,6,23,.45)}
+      /* Welcome animation: login hote hi logo glow ke saath aata
+         hai, rings phailti hain, code ke nishaan (</>, { }) peeche
+         tairte hain, "STC Developers" harf ba harf uthta hai aur
+         student ke naam ke saath greeting aati hai. Rang saare
+         theme ke variables se aate hain, is liye Dark/Light aur
+         6 theme colors mein khud theek ho jata hai. Tap ya koi
+         key dabate hi ye foran hat jati hai. */
+      .stc-anim-login{position:fixed;inset:0;z-index:300;display:grid;place-items:center;overflow:hidden;background:var(--login-bg,var(--bg));cursor:pointer;-webkit-tap-highlight-color:transparent}
+      .stc-welcome-orb{position:absolute;width:62vmin;height:62vmin;border-radius:50%;pointer-events:none;will-change:transform,opacity}
+      .stc-welcome-orb.a{left:-18vmin;top:-22vmin;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 42%,transparent) 0%,transparent 68%)}
+      .stc-welcome-orb.b{right:-20vmin;bottom:-24vmin;background:radial-gradient(circle,color-mix(in srgb,var(--accent-violet,var(--accent)) 40%,transparent) 0%,transparent 68%)}
+      .stc-welcome-code{position:absolute;padding:5px 11px;border:1px solid color-mix(in srgb,var(--accent) 34%,transparent);border-radius:999px;background:color-mix(in srgb,var(--surface) 55%,transparent);color:var(--accent);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;font-weight:800;opacity:0;pointer-events:none;will-change:transform,opacity}
+      .stc-anim-login-box{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px 18px;color:var(--text)}
+      .stc-welcome-logo{position:relative;width:118px;height:118px;margin-bottom:26px}
+      .stc-welcome-halo{position:absolute;inset:-7px;border-radius:36px;background:conic-gradient(from 0deg,var(--accent),transparent 28%,var(--accent-violet,var(--accent)) 52%,transparent 76%,var(--accent));filter:blur(7px);opacity:.85;will-change:transform}
+      .stc-welcome-logo img{position:relative;width:118px;height:118px;border-radius:30px;background:#fff;object-fit:contain;padding:7px;box-shadow:0 26px 64px rgba(2,6,23,.5)}
+      .stc-welcome-ring{position:absolute;inset:0;border:2px solid color-mix(in srgb,var(--accent) 75%,transparent);border-radius:50%;opacity:0;pointer-events:none;will-change:transform,opacity}
+      .stc-welcome-spark{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3px 0 0 -3px;border-radius:50%;opacity:0;pointer-events:none;will-change:transform,opacity}
+      .stc-welcome-eyebrow{font-size:13px;font-weight:900;letter-spacing:.42em;text-indent:.42em;color:var(--accent)}
+      .stc-welcome-title{margin-top:10px;font-size:clamp(33px,8.6vw,58px);font-weight:900;line-height:1.08;letter-spacing:-.5px;white-space:nowrap}
+      .stc-welcome-title span{display:inline-block;will-change:transform,opacity}
+      .stc-welcome-title .stc-welcome-accent{color:var(--accent)}
+      .stc-welcome-bar{width:min(300px,62vw);height:4px;margin-top:18px;border-radius:999px;background:linear-gradient(90deg,transparent,var(--accent),var(--accent-violet,var(--accent)),transparent);transform:scaleX(0)}
+      .stc-welcome-greet{margin-top:20px;font-size:clamp(17px,4.4vw,21px);font-weight:800}
+      .stc-welcome-sub{margin-top:7px;font-size:14px;font-weight:600;color:var(--dim)}
       .stc-anim-confetti{position:fixed;inset:0;z-index:420;width:100%;height:100%;pointer-events:none}
       .stc-anim-ripple-wrap{position:fixed;z-index:430;overflow:hidden;pointer-events:none}
       .stc-anim-ripple{position:absolute;border-radius:50%;background:currentColor;pointer-events:none;will-change:transform,opacity}
@@ -45642,8 +45664,10 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     <script>
 /* STC Developers — animations (Faiz ki list se 1, 2, 3, 5, 6, 7, 8;
    4 Progress Bar Fill nahi banana tha).
-   1 Login Animation: login hote hi logo zoom ho kar dashboard
-     khulta hai. 2 Cards Stagger: dashboard cards ek ek kar ke
+   1 Welcome Animation: login hote hi logo glow ke saath aata
+     hai, "Welcome to STC Developers" harf ba harf uthta hai aur
+     student ke naam ke saath greeting ke baad dashboard khulta
+     hai (tap par foran hat jati hai). 2 Cards Stagger: dashboard cards ek ek kar ke
      neeche se upar aate hain. 3 Confetti: category 100% complete
      ya Topper banne par barsati hai. 5 Button Ripple: har button
      click par lehar phailti hai. 6 Page Transition: Dashboard,
@@ -45656,7 +45680,8 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
    chhoti fast animations, confetti ek chhota canvas hai jo khatam
    ho kar khud hat jata hai, aur koi cheez animation ke khatam
    hone ka wait nahi karti — dashboard pehle render hota hai,
-   animation us ke upar chalti hai, click bhi kahin rukta nahi.
+   animation us ke upar chalti hai, aur welcome tap par foran
+   hat jati hai taake koi click ruka na rahe.
    Reduced motion par saari animations band hain. */
 (function () {
   "use strict";
@@ -45829,34 +45854,230 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     ripple(btn, r.left + r.width / 2, r.top + r.height / 2);
   }, true);
 
-  /* ---------- 1. Login Animation ---------- */
-  function loginOverlay() {
-    if (reduced() || !document.body) return;
+  /* ---------- 1. Welcome Animation ---------- */
+  /* Login hote hi ek mukammal welcome scene chalta hai: logo glow
+     aur phailti rings ke saath pop hota hai, peeche code ke nishaan
+     (</>, { }, =>) tairte hain, "WELCOME TO / STC Developers" harf
+     ba harf uthta hai, neeche gradient line banti hai aur student
+     ke naam ke saath waqt ke hisaab se greeting aati hai
+     ("Good evening, Faiz 👋"). Poora scene takreeban 1.9 second
+     ka hai, tap ya koi key dabate hi foran hat jata hai, aur
+     dashboard peeche pehle se render hota hai — cards ka cascade
+     welcome hat-te hi shuru hota hai, taake wo parde ke peeche
+     zaya na ho. Personal device par site dobara kholne se bhi
+     (har tab mein ek dafa) welcome aata hai; refresh par nahi,
+     warna har refresh par 2 second rukna parega. */
+  var welcomeActive = false;
+  function welcomeSeen() {
+    try { return window.sessionStorage.getItem("stc-welcome-shown") === "1"; }
+    catch (e) { return false; }
+  }
+  function markWelcome() {
+    try { window.sessionStorage.setItem("stc-welcome-shown", "1"); }
+    catch (e) {}
+  }
+  function loginOverlay(kind, onReveal) {
+    if (reduced() || !document.body) {
+      if (onReveal) onReveal();
+      return;
+    }
     var old = document.getElementById("stc-anim-login");
     if (old) old.remove();
+    welcomeActive = true;
+    var ease = "cubic-bezier(.22,.61,.36,1)";
     var el = document.createElement("div");
     el.id = "stc-anim-login";
     el.className = "stc-anim-login";
     el.setAttribute("aria-hidden", "true");
-    el.innerHTML = "<div class=\"stc-anim-login-box\">" +
-      "<img src=\"" + (window.__stcBase || "") +
-      "assets/logo.png\" alt=\"\" />" +
-      "<div>STC Developers</div></div>";
-    document.body.appendChild(el);
-    animate(el.firstElementChild, [
-      { transform: "scale(.55)", opacity: 0 },
-      { transform: "scale(1.08)", opacity: 1, offset: 0.55 },
+
+    /* Peeche ke glow orbs — theme ke rang, halki si harkat. */
+    ["a", "b"].forEach(function (c, i) {
+      var orb = document.createElement("div");
+      orb.className = "stc-welcome-orb " + c;
+      el.appendChild(orb);
+      animate(orb, [
+        { transform: "scale(.75)", opacity: 0 },
+        { transform: "scale(1.12)", opacity: 1, offset: 0.45 },
+        { transform: "scale(1) translate(" + (i ? -18 : 18) + "px," +
+            (i ? -12 : 12) + "px)", opacity: 1 }
+      ], { duration: 1900, easing: ease, fill: "both" });
+    });
+
+    /* Tairte hue code ke nishaan. Phone par kam, taake bheed na ho. */
+    var codes = ["</>", "{ }", "=>", "( )", "++", "[ ]", "/* */", ";",
+      "$", "#", "&&", "01"];
+    var spots = [[7,16],[86,12],[14,78],[82,80],[24,8],[70,90],[4,48],
+      [92,46],[32,88],[64,6],[10,62],[88,64]];
+    var codeCount = window.innerWidth < 640 ? 7 : codes.length;
+    for (var ci = 0; ci < codeCount; ci++) {
+      var chip = document.createElement("span");
+      chip.className = "stc-welcome-code";
+      chip.textContent = codes[ci];
+      chip.style.left = spots[ci][0] + "%";
+      chip.style.top = spots[ci][1] + "%";
+      el.appendChild(chip);
+      animate(chip, [
+        { transform: "translateY(30px) scale(.8)", opacity: 0 },
+        { transform: "translateY(0) scale(1)", opacity: .85, offset: 0.3 },
+        { transform: "translateY(-16px) scale(1)", opacity: .85, offset: 0.8 },
+        { transform: "translateY(-26px) scale(.95)", opacity: 0 }
+      ], { duration: 1750, delay: 120 + ci * 70, easing: "ease",
+           fill: "both" });
+    }
+
+    var box = document.createElement("div");
+    box.className = "stc-anim-login-box";
+    el.appendChild(box);
+
+    /* Logo: ghoomta hua glow, do phailti rings, chamakte sparks. */
+    var logoWrap = document.createElement("div");
+    logoWrap.className = "stc-welcome-logo";
+    var halo = document.createElement("div");
+    halo.className = "stc-welcome-halo";
+    logoWrap.appendChild(halo);
+    [0, 1].forEach(function (i) {
+      var ring = document.createElement("div");
+      ring.className = "stc-welcome-ring";
+      logoWrap.appendChild(ring);
+      animate(ring, [
+        { transform: "scale(.72)", opacity: 0 },
+        { transform: "scale(.95)", opacity: .8, offset: 0.25 },
+        { transform: "scale(1.75)", opacity: 0 }
+      ], { duration: 1050, delay: 180 + i * 260, easing: ease,
+           fill: "both" });
+    });
+    var img = document.createElement("img");
+    img.src = (window.__stcBase || "") + "assets/logo.png";
+    img.alt = "";
+    logoWrap.appendChild(img);
+    var sparkColors = ["var(--accent)", "var(--accent-violet,var(--accent))",
+      "#facc15", "#34d399"];
+    for (var si = 0; si < 14; si++) {
+      var spark = document.createElement("span");
+      spark.className = "stc-welcome-spark";
+      spark.style.background = sparkColors[si % sparkColors.length];
+      logoWrap.appendChild(spark);
+      var ang = (si / 14) * 6.2832 + 0.22;
+      var dist = 92 + (si % 3) * 26;
+      animate(spark, [
+        { transform: "translate(0,0) scale(0)", opacity: 0 },
+        { transform: "translate(" + Math.round(Math.cos(ang) * dist * .7) +
+            "px," + Math.round(Math.sin(ang) * dist * .7) +
+            "px) scale(1.15)", opacity: 1, offset: 0.35 },
+        { transform: "translate(" + Math.round(Math.cos(ang) * dist) +
+            "px," + Math.round(Math.sin(ang) * dist + 14) +
+            "px) scale(0)", opacity: 0 }
+      ], { duration: 900, delay: 260 + (si % 5) * 35, easing: ease,
+           fill: "both" });
+    }
+    box.appendChild(logoWrap);
+    animate(logoWrap, [
+      { transform: "scale(.5) translateY(18px)", opacity: 0 },
+      { transform: "scale(1.09) translateY(0)", opacity: 1, offset: 0.6 },
       { transform: "scale(1)", opacity: 1 }
-    ], { duration: 520, easing: "cubic-bezier(.22,.61,.36,1)",
-         fill: "both" });
-    var fade = animate(el, [
-      { opacity: 1 },
-      { opacity: 1, offset: 0.55 },
-      { opacity: 0 }
-    ], { duration: 720, easing: "ease", fill: "both" });
-    if (fade) fade.onfinish = function () { el.remove(); };
-    window.setTimeout(function () { el.remove(); }, 900);
+    ], { duration: 620, easing: ease, fill: "both" });
+    animate(halo, [
+      { transform: "rotate(0deg)" },
+      { transform: "rotate(360deg)" }
+    ], { duration: 2600, easing: "linear", fill: "both" });
+
+    var eyebrow = document.createElement("div");
+    eyebrow.className = "stc-welcome-eyebrow";
+    eyebrow.textContent = "WELCOME TO";
+    box.appendChild(eyebrow);
+    animate(eyebrow, [
+      { transform: "translateY(14px)", opacity: 0 },
+      { transform: "translateY(0)", opacity: 1 }
+    ], { duration: 460, delay: 300, easing: ease, fill: "both" });
+
+    /* Naam harf ba harf uthta hai — "STC" theme ke rang mein. */
+    var title = document.createElement("div");
+    title.className = "stc-welcome-title";
+    var word = "STC Developers";
+    for (var li = 0; li < word.length; li++) {
+      var ch = document.createElement("span");
+      ch.textContent = word[li] === " " ? "\u00A0" : word[li];
+      if (li < 3) ch.className = "stc-welcome-accent";
+      title.appendChild(ch);
+      animate(ch, [
+        { transform: "translateY(34px) rotate(6deg) scale(.8)", opacity: 0 },
+        { transform: "translateY(-5px) rotate(0deg) scale(1.04)",
+          opacity: 1, offset: 0.7 },
+        { transform: "translateY(0) rotate(0deg) scale(1)", opacity: 1 }
+      ], { duration: 540, delay: 400 + li * 38, easing: ease,
+           fill: "both" });
+    }
+    box.appendChild(title);
+
+    var bar = document.createElement("div");
+    bar.className = "stc-welcome-bar";
+    box.appendChild(bar);
+    animate(bar, [
+      { transform: "scaleX(0)", opacity: 0 },
+      { transform: "scaleX(1)", opacity: 1 }
+    ], { duration: 560, delay: 820, easing: ease, fill: "both" });
+
+    /* Greeting: waqt + student ka apna naam (Admin par Admin Portal). */
+    var name = "";
+    try {
+      name = (window.localStorage.getItem("stc-developers-username") || "")
+        .trim();
+      if (name.toLowerCase() === "admin") name = "";
+    } catch (e) {}
+    var hour = new Date().getHours();
+    var greetWord = hour < 12 ? "Good morning"
+      : hour < 17 ? "Good afternoon" : "Good evening";
+    var greet = document.createElement("div");
+    greet.className = "stc-welcome-greet";
+    greet.textContent = kind === "admin"
+      ? greetWord + " — Admin Portal 🛠️"
+      : name ? greetWord + ", " + name + "! 👋"
+      : greetWord + "! 👋";
+    box.appendChild(greet);
+    var sub = document.createElement("div");
+    sub.className = "stc-welcome-sub";
+    sub.textContent = kind === "admin"
+      ? "Your students, progress and reports are ready."
+      : "Ready to build something great today? 💻";
+    box.appendChild(sub);
+    [greet, sub].forEach(function (node, i) {
+      animate(node, [
+        { transform: "translateY(16px)", opacity: 0 },
+        { transform: "translateY(0)", opacity: 1 }
+      ], { duration: 480, delay: 950 + i * 110, easing: ease,
+           fill: "both" });
+    });
+
+    document.body.appendChild(el);
+
+    /* Khatam: box halka sa upar ja kar ghulta hai, dashboard saamne
+       aata hai. Tap ya key dabane par yahi kaam foran ho jata hai,
+       taake jaldi wale student ko rukna na pare. */
+    var done = false, exitTimer = 0;
+    function reveal(fast) {
+      if (done) return;
+      done = true;
+      window.clearTimeout(exitTimer);
+      document.removeEventListener("keydown", onKey, true);
+      welcomeActive = false;
+      el.style.pointerEvents = "none";
+      if (onReveal) onReveal();
+      var dur = fast ? 190 : 440;
+      animate(box, [
+        { transform: "translateY(0) scale(1)", opacity: 1 },
+        { transform: "translateY(-18px) scale(.975)", opacity: 0 }
+      ], { duration: dur, easing: "ease", fill: "both" });
+      var fade = animate(el, [{ opacity: 1 }, { opacity: 0 }],
+        { duration: dur, easing: "ease", fill: "both" });
+      if (fade) fade.onfinish = function () { el.remove(); };
+      window.setTimeout(function () { el.remove(); }, dur + 120);
+    }
+    function onKey() { reveal(true); }
+    el.addEventListener("pointerdown", function () { reveal(true); });
+    document.addEventListener("keydown", onKey, true);
+    exitTimer = window.setTimeout(function () { reveal(false); }, 1500);
   }
+  window.__stcWelcome = function (kind) { loginOverlay(kind || "dashboard", null); };
 
   /* ---------- 2. Cards Stagger ---------- */
   function staggerEls(els, baseDelay) {
@@ -45971,16 +46192,22 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       var prev = view;
       view = next;
       if ((next === "dashboard" || next === "admin") &&
-          sawLogin && prev === "login") {
-        /* Login ho gaya: logo zoom, phir cards cascade. Dashboard
-           peeche pehle se render hai — overlay sirf dikhawa hai,
-           click bhi nahi rokta (pointer-events none). */
+          ((sawLogin && prev === "login") ||
+           (prev === "" && !welcomeSeen()))) {
+        /* Login ho gaya — ya Personal device par site is tab mein
+           pehli dafa khuli hai: welcome animation chalti hai, aur
+           cards ka cascade us ke hat-te hi shuru hota hai (tap par
+           foran). Dashboard peeche pehle se render hota hai, is
+           liye loading par koi asar nahi parta. */
         sawLogin = false;
-        loginOverlay();
-        if (next === "dashboard" && !dashboardStaggered) {
-          dashboardStaggered = true;
-          staggerDashboard();
-        }
+        markWelcome();
+        var welcomeKind = next;
+        loginOverlay(welcomeKind, function () {
+          if (welcomeKind === "dashboard" && !dashboardStaggered) {
+            dashboardStaggered = true;
+            staggerDashboard();
+          }
+        });
       } else {
         pageTransition(next, prev);
         if (next === "dashboard" && !dashboardStaggered) {
@@ -45992,7 +46219,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     /* fx cards dashboard ke baad aate hain (idle mein bante hain):
        pehli bar aate hi cascade, phir dobara nahi — progress
        update par panel dobara bane to cards phir se nahi hilte. */
-    if (view === "dashboard" && !panelStaggered) {
+    if (view === "dashboard" && !panelStaggered && !welcomeActive) {
       if (staggerPanel()) panelStaggered = true;
     }
   }
