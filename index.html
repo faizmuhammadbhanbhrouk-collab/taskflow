@@ -850,9 +850,9 @@
          asar — do glow orbs, tairte code ke nishaan, phailti rings
          aur chamakte sparks — lekin bohat halka aur dheema, taake
          cards aur text bilkul saaf parhe jayen. Layer fixed hai aur
-         sab se peeche (z-index:-1) rehti hai; cards apne thos rang
-         ke saath is ke upar rehte hain, animation sirf cards ke
-         aas paas ki khaali jagah mein nazar aati hai. Saari harkat
+         sab se peeche (z-index:-1) rehti hai; main page ke cards
+         glass jaise transparent hain (neeche wala hissa), is liye
+         animation cards ke peeche se bhi nazar aati hai. Saari harkat
          transform/opacity par hai (GPU), ginti kam hai, aur tab
          chhupa ho, theme badal raha ho ya dashboard saamne na ho to
          animations ruk jaati hain — lag ya battery ka masla nahi.
@@ -866,7 +866,7 @@
       .stc-bg-orb{position:absolute;width:72vmin;height:72vmin;border-radius:50%;will-change:transform,opacity}
       .stc-bg-orb.a{left:-20vmin;top:-26vmin;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 30%,transparent) 0%,transparent 68%);animation:stc-bg-orb-a 19s ease-in-out infinite}
       .stc-bg-orb.b{right:-22vmin;bottom:-28vmin;background:radial-gradient(circle,color-mix(in srgb,var(--accent-violet,var(--accent)) 28%,transparent) 0%,transparent 68%);animation:stc-bg-orb-b 23s ease-in-out infinite}
-      :root[data-theme="light"] .stc-bg-orb{opacity:.6}
+      :root[data-theme="light"] .stc-bg-orb{opacity:.9}
       @keyframes stc-bg-orb-a{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(7vmin,5vmin) scale(1.14)}}
       @keyframes stc-bg-orb-b{0%,100%{transform:translate(0,0) scale(1.1)}50%{transform:translate(-6vmin,-6vmin) scale(.96)}}
       .stc-bg-code{position:absolute;padding:5px 11px;border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);border-radius:999px;background:color-mix(in srgb,var(--surface) 45%,transparent);color:var(--accent);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;font-weight:800;white-space:nowrap;opacity:0;will-change:transform,opacity;animation:stc-bg-drift 12s ease-in-out infinite}
@@ -881,6 +881,105 @@
       @media(max-width:640px){.stc-bg-extra{display:none}.stc-bg-code{font-size:12px;padding:4px 9px}.stc-bg-ring{width:190px;height:190px}}
       @media(prefers-reduced-motion:reduce){.stc-bg{display:none}}
       @media print{.stc-bg{display:none}}
+
+      /* Main page ke transparent glass cards.
+         Faiz ne kaha: "man page pa jo cards wagra han un ko
+         transparent kar do ta k bg animation dikha" — to dashboard
+         ke saare cards (Overall Progress, Topper, Streak,
+         Attendance, Certificates, Bookmarks, Progress Graph,
+         Doubts, Due Dates, search, category cards, assignment
+         rows aur footer) ab sheeshe jaise hain: glow orbs, tairte
+         code nishaan, rings aur sparks un ke peeche se saaf
+         guzarte nazar aate hain.
+
+         Parhai ka khayal phir bhi pehle hai:
+         - Text ka rang bilkul nahi badla; wo page ke apne
+           background par pehle hi saaf parha jata tha, cards ka
+           halka rang us par sirf thoda sa sheesha charhata hai.
+           Har card ki border aur soft shadow barqarar hai, is
+           liye card ki had hamesha saaf dikhti hai.
+         - Category ka sticky header zyada thos rehta hai (82% +
+           blur), warna us ke neeche se guzarti assignments ki
+           likhai title ke saath ghul jaati. Search box focus par
+           khud thos ho jata hai taake typing saaf rahe.
+         - Popups, modals, toasts aur Install pill thos hi rehte
+           hain — wo page ke upar khulte hain, unhein parhna hota
+           hai. Header ko bhi nahi chhera, wo pehle se glass hai.
+         Lag bhi nahi barhta: cards par backdrop blur NAHI lagaya
+         (search aur category ka purana blur bhi hata diya hai,
+         warna har frame mein poora card dobara blur hota) —
+         sirf halka rang hai, jo GPU ke liye muft hai. Ye saara
+         style sirf html.stc-bg-on[data-theme] par hai, matlab sirf student
+         dashboard (/advance samet); login, Roadmap, notes, khuli
+         assignment, Admin aur reduced-motion par cards pehle
+         jaise thos rehte hain. Rang --surface / --surface-alt se
+         aate hain, is liye Dark/Light aur 6 theme colors mein
+         sheesha khud theme ka rang le leta hai. */
+      html.stc-bg-on[data-theme]{
+        --stc-glass:linear-gradient(155deg,color-mix(in srgb,var(--surface-alt) 48%,transparent),color-mix(in srgb,var(--surface) 33%,transparent) 62%);
+        --stc-glass-inner:color-mix(in srgb,var(--surface-alt) 36%,transparent);
+        --stc-glass-btn:color-mix(in srgb,var(--surface) 50%,transparent);
+        --stc-glass-shadow:rgba(2,6,23,.5);
+        --stc-glass-shine:rgba(255,255,255,.09);
+      }
+      html.stc-bg-on[data-theme="light"]{--stc-glass-shadow:rgba(15,23,42,.16);--stc-glass-shine:rgba(255,255,255,.8)}
+      /* Bundle ke thos surface rang main page par halke ho jayen —
+         andar ke chhote boxes, pills aur bars bhi, warna wo
+         animation ko card ke andar rok lete. Khaas cards ke rules
+         is ke baad aate hain aur in par bhaari rehte hain. */
+      html.stc-bg-on[data-theme] main [class*="bg-[var(--surface)]"],html.stc-bg-on[data-theme] footer [class*="bg-[var(--surface)]"]{background-color:color-mix(in srgb,var(--surface) 40%,transparent)}
+      html.stc-bg-on[data-theme] main [class*="bg-[var(--surface-alt)]"],html.stc-bg-on[data-theme] footer [class*="bg-[var(--surface-alt)]"]{background-color:color-mix(in srgb,var(--surface-alt) 42%,transparent)}
+      /* Bare cards: Overall Progress + search, saare fx cards
+         (Topper, Streak, Attendance, Certificates, Bookmarks,
+         Graph, Doubts, Due Dates) aur announcement/overdue banners. */
+      html.stc-bg-on[data-theme] main>section,html.stc-bg-on[data-theme] main .stc-fx-card,html.stc-bg-on[data-theme] main .stc-fx-banner{
+        background:var(--stc-glass);
+        -webkit-backdrop-filter:none;backdrop-filter:none;
+        box-shadow:0 18px 40px -24px var(--stc-glass-shadow),inset 0 1px 0 var(--stc-glass-shine);
+      }
+      html.stc-bg-on[data-theme] main>section{border:1px solid var(--border)}
+      /* Rangdaar cards apni pehchan nahi khote: sunehra / laal rang
+         sheeshe ke upar halki parat ki tarah rehta hai. */
+      html.stc-bg-on[data-theme] main .stc-fx-topper{background:linear-gradient(135deg,rgba(245,158,11,.22),color-mix(in srgb,var(--accent-violet,var(--accent)) 12%,transparent)),var(--stc-glass)}
+      html.stc-bg-on[data-theme] main .stc-fx-banner-ann{background:linear-gradient(135deg,rgba(245,158,11,.2),color-mix(in srgb,var(--accent) 12%,transparent)),var(--stc-glass)}
+      html.stc-bg-on[data-theme] main .stc-fx-banner-overdue{background:linear-gradient(135deg,rgba(239,68,68,.2),rgba(239,68,68,.08)),var(--stc-glass)}
+      /* Category cards sab se halke hain, kyun ke un ke andar
+         assignment rows ki apni parat bhi aati hai. Band category
+         ka rang bundle inline deta hai, is liye !important. */
+      html.stc-bg-on[data-theme] main section[id^="cat-"]{
+        background:linear-gradient(155deg,color-mix(in srgb,var(--surface-alt) 30%,transparent),color-mix(in srgb,var(--surface) 20%,transparent) 62%)!important;
+        -webkit-backdrop-filter:none;backdrop-filter:none;
+        box-shadow:0 18px 40px -26px var(--stc-glass-shadow),inset 0 1px 0 var(--stc-glass-shine);
+      }
+      /* Sticky category header: assignments is ke neeche se
+         guzarti hain, is liye ye baqi cards se zyada thos hai aur
+         is ka blur barqarar hai — glow phir bhi peeche se jhalakta
+         hai, lekin title kabhi nahi ghulta. */
+      html.stc-bg-on[data-theme] .stc-cat-head{background:color-mix(in srgb,var(--surface) 82%,transparent)}
+      html.stc-bg-on[data-theme] .stc-cat-head:hover{background:color-mix(in srgb,var(--surface-alt) 88%,transparent)}
+      /* Assignment rows. Done wali rows hara rang rakhti hain,
+         bas wo bhi ab sheesha hain. */
+      html.stc-bg-on[data-theme] main li[id^="task-"]{background:var(--stc-glass);box-shadow:inset 0 1px 0 var(--stc-glass-shine)}
+      html.stc-bg-on[data-theme] main li[id^="task-"][class*="emerald"]{background:linear-gradient(155deg,rgba(16,185,129,.16),rgba(16,185,129,.07) 62%)}
+      html.stc-bg-on[data-theme] main li[id^="task-"]:hover{background:color-mix(in srgb,var(--surface-alt) 62%,transparent)}
+      html.stc-bg-on[data-theme] main li[id^="task-"][class*="emerald"]:hover{background:rgba(16,185,129,.18)}
+      /* Cards ke andar ke boxes aur chhote controls. */
+      html.stc-bg-on[data-theme] main .stc-fx-cert,html.stc-bg-on[data-theme] main .stc-fx-bm-row,html.stc-bg-on[data-theme] main .stc-fx-doubt{background:var(--stc-glass-inner)}
+      html.stc-bg-on[data-theme] main .stc-fx-cert.unlocked{background:linear-gradient(135deg,rgba(245,158,11,.18),transparent),var(--stc-glass-inner)}
+      html.stc-bg-on[data-theme] main .stc-fx-btn:not(.stc-fx-btn-primary):not(.on),html.stc-bg-on[data-theme] main .stc-fx-chip,html.stc-bg-on[data-theme] main .stc-fx-banner-x,html.stc-bg-on[data-theme] main .stc-fx-bookmark-btn:not(.on),html.stc-bg-on[data-theme] main .stc-fx-doubt-btn,html.stc-bg-on[data-theme] main .smart-btn:not(.smart-btn-primary),html.stc-bg-on[data-theme] main .accordion-toggle-btn,html.stc-bg-on[data-theme] main .filter-pill:not(.active){background:var(--stc-glass-btn)}
+      html.stc-bg-on[data-theme] main .stc-fx-view{background:rgba(245,158,11,.16)}
+      html.stc-bg-on[data-theme] main .stc-fx-zip-btn{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+      html.stc-bg-on[data-theme] main .stc-fx-bar,html.stc-bg-on[data-theme] main .stc-fx-gbar.zero{background:color-mix(in srgb,var(--surface-alt) 65%,transparent)}
+      html.stc-bg-on[data-theme] main .stc-fx-input,html.stc-bg-on[data-theme] main .stc-fx-textarea{background:color-mix(in srgb,var(--surface-alt) 52%,transparent)}
+      /* Search: aam haal mein sheesha, likhte waqt thos. */
+      html.stc-bg-on[data-theme] #task-search{background:color-mix(in srgb,var(--surface-alt) 52%,transparent)}
+      html.stc-bg-on[data-theme] #task-search:focus,html.stc-bg-on[data-theme] main .stc-fx-input:focus,html.stc-bg-on[data-theme] main .stc-fx-textarea:focus{background:color-mix(in srgb,var(--surface) 86%,transparent)}
+      /* Footer bhi main page ka hissa hai — animation wahan tak
+         jaati hai. Bundle footer ka rang inline deta hai. */
+      html.stc-bg-on[data-theme] .stc-bg-host>footer{background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 30%,transparent),color-mix(in srgb,var(--surface) 44%,transparent))!important}
+      html.stc-bg-on[data-theme] .stc-fx-footer{background:color-mix(in srgb,var(--surface) 44%,transparent)}
+      /* Print par animation nahi hoti, to cards wapas thos. */
+      @media print{html.stc-bg-on[data-theme] main>section,html.stc-bg-on[data-theme] main .stc-fx-card,html.stc-bg-on[data-theme] main .stc-fx-banner,html.stc-bg-on[data-theme] main section[id^="cat-"],html.stc-bg-on[data-theme] main li[id^="task-"],html.stc-bg-on[data-theme] .stc-bg-host>footer,html.stc-bg-on[data-theme] .stc-fx-footer{background:var(--surface)!important;box-shadow:none}}
     </style>
   </head>
   <body>
@@ -46662,9 +46761,11 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
    us ki animations ruk jaati hain.
 
    Parhai aur speed ka khaas khayal hai:
-   - Layer sab se peeche hai (z-index:-1) aur cards ke thos rang
-     waisay hi hain, is liye text ke peeche kabhi kuch nahi hilta;
-     animation sirf cards ke aas paas ki khaali jagah mein dikhti hai.
+   - Layer sab se peeche hai (z-index:-1). Faiz ke kehne par main
+     page ke cards ab glass jaise transparent hain (head ke style
+     mein html.stc-bg-on wala hissa), is liye animation cards ke
+     peeche se bhi dikhti hai; text ka rang aur cards ki border
+     waisi hi hai, to parhai saaf rehti hai.
    - Harkat bohat dheemi hai (orbs 19-23 second, code nishaan
      10-16 second) aur rang halke hain, taake nazar na kheenche.
    - Saari animation CSS keyframes se transform/opacity par hai —
