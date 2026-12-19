@@ -498,6 +498,66 @@
         .stc-portal-header{background:var(--header-bg)!important}
       }
       @media print{.stc-sticky-header{position:static;transform:none!important}.stc-portal-header{box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}}
+      /* Mobile par header hamesha 3 saaf lines mein rehta hai.
+         Pehle chips jahan jagah milti wahan toot kar doosri line par
+         chale jate thay, is liye har phone par header alag aur
+         bikhra hua lagta tha — kabhi Logout akela neeche, kabhi mode
+         icons beech mein phans jate. Ab tartib tay hai:
+           Line 1: logo + STC Developers + credits | profile chip
+           Line 2: focus timer | badges | rank
+           Line 3: Device Bound | Online | Dark/Light | rang | Logout
+         Chips wale dabbe ko display:contents kiya hai, taake brand
+         aur saari chips ek hi flex mein aa kar order se lag saken —
+         React ke DOM ko idhar udhar nahi kiya gaya, is liye koi render
+         nahi tootta, aur baad mein aane wale Online pill aur rang wala
+         button bhi apni tay jagah par hi baithte hain. Har line ke
+         hisse feesad mein baante hain, to chhota phone ho ya bara,
+         lines teen hi rehti hain, koi chip akeli neeche nahi girti aur
+         koi cheez screen se bahar nahi jaati. Lamba username ya lamba
+         rank ho to wo chip ke andar ... se kat jata hai, line nahi
+         tootti. Desktop aur bari screen par kuch nahi badla. */
+      @media(max-width:700px){
+        .stc-portal-header{margin:10px 8px 0;border-radius:18px}
+        .stc-sticky-header{top:10px}
+        .stc-portal-header>div{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 5px;padding:9px 8px}
+        .stc-portal-header>div>div:last-child{display:contents}
+        .stc-portal-header>div>div:first-child{order:1;flex:0 0 calc((100% - 5px)*.56);min-width:0;gap:8px}
+        .stc-portal-header>div>div:first-child>img{width:33px;height:33px}
+        .stc-portal-header>div>div:first-child>span{min-width:0}
+        .stc-portal-header>div>div:first-child>span>span:first-child{font-size:16px;white-space:nowrap}
+        .stc-portal-header>div>div:first-child>span>span:nth-child(n+2){font-size:10px;line-height:1.3;white-space:nowrap}
+        .stc-portal-header .header-chip,.stc-portal-header .rank-badge,.stc-portal-header #stc-fx-net-pill{height:33px;min-height:33px;justify-content:center;padding:0 7px;font-size:12px;white-space:nowrap;overflow:hidden}
+        .stc-portal-header [aria-label="View profile"]{order:2;flex:0 0 calc((100% - 5px)*.44);min-width:0;padding-left:4px}
+        .stc-portal-header [aria-label="View profile"]>span:nth-child(2){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px}
+        .stc-portal-header [aria-label="Focus timer"]{order:3;flex:0 0 calc((100% - 10px)*.39);gap:3px}
+        .stc-portal-header [aria-label="Focus timer"] .timer-btn{width:19px;height:19px;min-height:19px;flex-shrink:0}
+        .stc-portal-header [aria-label^="View milestones"]{order:4;flex:0 0 calc((100% - 10px)*.17)}
+        .stc-portal-header .rank-badge{order:5;flex:0 0 calc((100% - 10px)*.44);min-width:0;text-overflow:ellipsis;font-size:12px}
+        .stc-portal-header span.header-chip[role="status"]{order:6;flex:0 0 calc((100% - 86px)*.43);min-width:0;font-size:11.5px}
+        .stc-portal-header span.header-chip[role="status"]>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .stc-portal-header #stc-fx-net-pill{order:7;flex:0 0 calc((100% - 86px)*.28);min-width:0;gap:5px;padding:0 6px;font-size:12px}
+        .stc-portal-header .theme-toggle-btn{order:8;flex:0 0 33px;width:33px;height:33px;min-height:33px}
+        .stc-portal-header .stc-color-btn{order:9;flex:0 0 33px;width:33px;height:33px;min-height:33px;margin-left:0}
+        .stc-portal-header>div>div:last-child>button:last-child{order:11;flex:0 0 calc((100% - 86px)*.29);min-width:0;height:33px;justify-content:center;padding:0 6px;gap:5px;font-size:12.5px;overflow:hidden}
+        /* Admin button sirf admin ke student portal mein hota hai.
+           Phone par wo gol dhaal icon ban kar pehli line mein profile
+           se pehle baith jata hai, taake admin ke liye bhi header
+           teen lines ka hi rahe — naam aria-label aur title mein
+           maujood hai, dabane par wahi Admin Panel khulta hai. */
+        .stc-portal-header [aria-label="Admin Panel"]{order:2;flex:0 0 33px;width:33px;height:33px;justify-content:center;padding:0;gap:0;font-size:0;border-radius:50%}
+        .stc-portal-header [aria-label="Admin Panel"]>span{font-size:15px;line-height:1}
+        .stc-portal-header>div:has([aria-label="Admin Panel"])>div:first-child{flex-basis:calc((100% - 43px)*.60)}
+        .stc-portal-header>div:has([aria-label="Admin Panel"]) [aria-label="View profile"]{flex-basis:calc((100% - 43px)*.40)}
+      }
+      /* Bohat chhota phone (320px waghera): wahi 3 lines, sirf
+         likhai zara chhoti taake Device Bound aur credits bhi
+         poore nazar aayen. */
+      @media(max-width:359px){
+        .stc-portal-header>div>div:first-child>span>span:first-child{font-size:15px}
+        .stc-portal-header>div>div:first-child>span>span:nth-child(n+2){font-size:9.5px}
+        .stc-portal-header .header-chip,.stc-portal-header .rank-badge,.stc-portal-header #stc-fx-net-pill{font-size:11.5px;padding:0 5px}
+        .stc-portal-header span.header-chip[role="status"]{font-size:11px}
+      }
       @media(min-width:640px){
         .stc-cat-head{padding:20px 24px 16px}
         .stc-cat-stats{gap:12px}
