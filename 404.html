@@ -863,6 +863,61 @@
       #stc-adv-glow{position:fixed;left:0;top:0;width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;pointer-events:none;z-index:2;opacity:0;will-change:transform,opacity;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 15%,transparent) 0%,color-mix(in srgb,var(--accent-violet,var(--accent)) 8%,transparent) 42%,transparent 68%)}
       html[data-theme="light"] #stc-adv-glow{background:radial-gradient(circle,color-mix(in srgb,var(--accent) 11%,transparent) 0%,color-mix(in srgb,var(--accent-violet,var(--accent)) 6%,transparent) 42%,transparent 68%)}
 
+      /* Glow Dot cursor + Click Blast (Faiz ki cursor list se 2 aur 8).
+         Chhota chamakta nuqta mouse ki asal jagah par rehta hai aur
+         us ke peeche ek halka glow ring narmi se aata hai; click
+         karne par wahin chhota dhamaka hota hai — do phailti rings,
+         beech mein chamak aur aas paas chingariyan. Rang theme ke
+         --accent se aata hai, is liye 🎨 ka jo rang chuna ho cursor
+         khud usi rang ka ho jata hai, Dark ho ya Light.
+
+         Asal cursor sirf tab chhupta hai jab script ne khud
+         .stc-glow-cursor lagayi ho, aur script ye class sirf asal
+         mouse/trackpad par, pehli harkat par lagati hai. Phone aur
+         touch par na class lagti hai na ye elements bante hain.
+         Likhne wali jagah (search, password, code editor) par asal
+         I-beam cursor wapas aa jata hai taake typing mein koi
+         pareshani na ho. Neeche media queries ek aur hifazat hain:
+         touch screen ya reduced motion par cursor kabhi ghayab
+         nahi ho sakta, chahe class kisi wajah se lagi reh jaye. */
+      html.stc-glow-cursor,html.stc-glow-cursor *{cursor:none!important}
+      html.stc-glow-cursor :is(textarea,[contenteditable="true"],input:not([type]),input[type="text"],input[type="search"],input[type="email"],input[type="password"],input[type="url"],input[type="tel"],input[type="number"]){cursor:text!important}
+      #stc-cursor-dot,#stc-cursor-ring{position:fixed;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .18s ease;will-change:transform}
+      /* Welcome, popups, toasts — cursor sab se upar rehta hai,
+         bilkul asal cursor ki tarah. Clicks ko ye kabhi nahi rokta,
+         pointer-events band hai. */
+      #stc-cursor-ring{z-index:2147483645;width:38px;height:38px;margin:-19px 0 0 -19px}
+      #stc-cursor-dot{z-index:2147483646;width:8px;height:8px;margin:-4px 0 0 -4px}
+      #stc-cursor-ring i,#stc-cursor-dot i{display:block;width:100%;height:100%;border-radius:50%;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+      #stc-cursor-ring i{border:1.5px solid color-mix(in srgb,var(--accent) 68%,transparent);background:radial-gradient(circle,color-mix(in srgb,var(--accent) 13%,transparent) 0%,transparent 68%);box-shadow:0 0 16px color-mix(in srgb,var(--accent) 34%,transparent),inset 0 0 10px color-mix(in srgb,var(--accent) 22%,transparent)}
+      #stc-cursor-dot i{background:radial-gradient(circle,#fff 0%,#fff 16%,var(--accent) 48%,var(--accent-violet,var(--accent)) 100%);box-shadow:0 0 8px color-mix(in srgb,var(--accent) 95%,transparent),0 0 20px color-mix(in srgb,var(--accent) 65%,transparent),0 0 36px color-mix(in srgb,var(--accent) 35%,transparent)}
+      /* Light theme mein safed markaz chhota aur ring thodi gehri,
+         warna chamakta nuqta roshan page mein ghul jata. */
+      html[data-theme="light"] #stc-cursor-ring i{border-color:color-mix(in srgb,var(--accent) 82%,transparent)}
+      html[data-theme="light"] #stc-cursor-dot i{background:radial-gradient(circle,#fff 0%,#fff 8%,var(--accent) 42%,var(--accent-violet,var(--accent)) 100%)}
+      /* Button ya link par ring halki si phail kar tez ho jati hai
+         aur nuqta chhota — pata chal jata hai ke yahan click hoga.
+         Dabane par ring sikurti hai, chhorne par wapas. */
+      #stc-cursor-ring.is-link i{transform:scale(1.45);border-color:color-mix(in srgb,var(--accent) 95%,transparent);box-shadow:0 0 24px color-mix(in srgb,var(--accent) 55%,transparent),inset 0 0 14px color-mix(in srgb,var(--accent) 35%,transparent)}
+      #stc-cursor-dot.is-link i{transform:scale(.72)}
+      #stc-cursor-ring.is-down i{transform:scale(.78)}
+      #stc-cursor-dot.is-down i{transform:scale(1.55)}
+      /* Click Blast: har click par ek chhota sa container banta hai
+         jo aadhe second mein khud hat jata hai. Rings aur chingariyan
+         sirf transform/opacity par hilti hain (GPU), is liye tez
+         clicks par bhi page ko bojh nahi parta. */
+      .stc-click-blast{position:fixed;left:0;top:0;z-index:2147483644;width:0;height:0;pointer-events:none}
+      .stc-click-blast .ring{position:absolute;left:0;top:0;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;border:2px solid color-mix(in srgb,var(--accent) 92%,transparent);box-shadow:0 0 18px color-mix(in srgb,var(--accent) 60%,transparent),inset 0 0 14px color-mix(in srgb,var(--accent) 40%,transparent);opacity:0;will-change:transform,opacity}
+      .stc-click-blast .ring.b{width:46px;height:46px;margin:-23px 0 0 -23px;border-color:color-mix(in srgb,var(--accent-violet,var(--accent)) 88%,transparent);box-shadow:0 0 14px color-mix(in srgb,var(--accent-violet,var(--accent)) 55%,transparent)}
+      .stc-click-blast .core{position:absolute;left:0;top:0;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:radial-gradient(circle,#fff 0%,color-mix(in srgb,var(--accent) 85%,transparent) 45%,transparent 72%);opacity:0;will-change:transform,opacity}
+      .stc-click-blast .spark{position:absolute;left:0;top:0;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--accent);box-shadow:0 0 9px color-mix(in srgb,var(--accent) 90%,transparent);opacity:0;will-change:transform,opacity}
+      .stc-click-blast .spark.v{background:var(--accent-violet,var(--accent));box-shadow:0 0 9px color-mix(in srgb,var(--accent-violet,var(--accent)) 90%,transparent)}
+      .stc-click-blast .spark.w{background:#fff;box-shadow:0 0 9px color-mix(in srgb,var(--accent) 80%,transparent)}
+      @media(hover:none),(pointer:coarse),(prefers-reduced-motion:reduce){
+        #stc-cursor-dot,#stc-cursor-ring,.stc-click-blast{display:none!important}
+        html.stc-glow-cursor,html.stc-glow-cursor *{cursor:auto!important}
+      }
+
       /* 1. 3D Card Tilt: jis card par mouse ho, sirf wahi jhukta hai
          aur usi par spotlight wali chamak aati hai. Chamak ::after par
          hai aur clicks ko kabhi nahi rokti. */
@@ -48997,6 +49052,271 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
   }
   new MutationObserver(queue)
     .observe(document.documentElement, { childList: true, subtree: true });
+})();
+    </script>
+    <script>
+/* STC Developers — Glow Dot cursor aur Click Blast.
+
+   Faiz ne mouse cursor ki list se 2 aur 8 pick kiye:
+   2. Glow Dot    chhota chamakta nuqta mouse ki asal jagah par,
+                  peeche halka glow ring jo narmi se peeche aata hai.
+   8. Click Blast click karne par chhota dhamaka — do phailti rings,
+                  beech mein chamak aur aas paas chingariyan.
+
+   Faiz ki shart wahi hai: lag na ho, phone/touch par na chale.
+   - Sirf asal mouse/trackpad par (hover + fine pointer). Phone par
+     na elements bante hain na koi listener kuch karta hai, aur
+     touchscreen laptop par bhi ungli lagte hi cursor chhup jata hai.
+   - Nuqta har pointermove par seedha transform se hilta hai, is liye
+     wo mouse se kabhi peeche nahi rehta. Ring ka rAF loop sirf tab
+     chalta hai jab ring abhi pohanchi na ho; mouse ruka to loop band.
+   - Button/link ki pehchan sirf tab hoti hai jab mouse ke neeche
+     wala element badle, har harkat par DOM nahi khangala jata.
+   - Dhamaka sirf transform/opacity par hai aur aadhe second mein
+     khud hat jata hai. Ek saath chhe se zyada nahi rehte, chahe koi
+     kitni hi tez click kare.
+
+   Likhne wali jagah (search, password, code editor) aur iframe
+   (notes, game preview, certificate) par Glow Dot chhup jata hai
+   aur asal cursor wapas aa jata hai — typing aur preview ke andar
+   click karne mein koi uljhan nahi honi chahiye. Reduced motion
+   par bhi dono band hain aur asal cursor hi rehta hai. */
+(function () {
+  "use strict";
+  if (!window.matchMedia) return;
+  var fineMq = window.matchMedia("(hover: hover) and (pointer: fine)");
+  var reducedMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  function enabled() { return fineMq.matches && !reducedMq.matches; }
+  if (!fineMq.matches) return;
+
+  var TEXT_SEL =
+    "textarea, [contenteditable='true'], input:not([type])," +
+    " input[type='text'], input[type='search'], input[type='email']," +
+    " input[type='password'], input[type='url'], input[type='tel']," +
+    " input[type='number']";
+  var LINK_SEL =
+    "a[href], button, [role='button'], [role='tab'], [role='switch']," +
+    " label, summary, select, input[type='checkbox']," +
+    " input[type='radio'], input[type='range'], input[type='file']," +
+    " input[type='submit'], input[type='button']";
+
+  var dot = null, ring = null, active = false;
+  var x = 0, y = 0, rx = 0, ry = 0, raf = 0;
+  var inWindow = false, suppressed = false, shown = false;
+  var lastTarget = null, blasts = [];
+
+  function ensure() {
+    if (dot) return;
+    ring = document.createElement("div");
+    ring.id = "stc-cursor-ring";
+    ring.setAttribute("aria-hidden", "true");
+    ring.innerHTML = "<i></i>";
+    dot = document.createElement("div");
+    dot.id = "stc-cursor-dot";
+    dot.setAttribute("aria-hidden", "true");
+    dot.innerHTML = "<i></i>";
+    document.body.appendChild(ring);
+    document.body.appendChild(dot);
+  }
+  function place(el, px, py) {
+    el.style.transform =
+      "translate3d(" + px.toFixed(1) + "px," + py.toFixed(1) + "px,0)";
+  }
+  function updateShown() {
+    var v = active && inWindow && !suppressed;
+    if (v === shown || !dot) return;
+    shown = v;
+    dot.style.opacity = v ? "1" : "0";
+    ring.style.opacity = v ? "1" : "0";
+  }
+  function ringFrame() {
+    raf = 0;
+    rx += (x - rx) * 0.22;
+    ry += (y - ry) * 0.22;
+    place(ring, rx, ry);
+    /* Ring mouse tak pohanch gayi to loop band — khaali bethi screen
+       par koi kaam nahi chalta rehta. */
+    if (Math.abs(x - rx) > 0.4 || Math.abs(y - ry) > 0.4) {
+      raf = requestAnimationFrame(ringFrame);
+    }
+  }
+  function classify(t) {
+    if (t === lastTarget) return;
+    lastTarget = t;
+    var el = t && t.nodeType === 1 ? t : null;
+    suppressed = !!(
+      el && (el.tagName === "IFRAME" || el.closest("iframe") ||
+             el.closest(TEXT_SEL)));
+    var link = null;
+    if (el && !suppressed) {
+      link = el.closest(LINK_SEL);
+      if (link && link.disabled) link = null;
+    }
+    ring.classList.toggle("is-link", !!link);
+    dot.classList.toggle("is-link", !!link);
+    updateShown();
+  }
+  function deactivate() {
+    active = false;
+    inWindow = false;
+    lastTarget = null;
+    document.documentElement.classList.remove("stc-glow-cursor");
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    if (dot) {
+      dot.classList.remove("is-down", "is-link");
+      ring.classList.remove("is-down", "is-link");
+    }
+    updateShown();
+    blasts.slice().forEach(removeBlast);
+  }
+  function track(event) {
+    if (!enabled()) return false;
+    if (event.pointerType === "touch") {
+      /* Touchscreen laptop par ungli lagi to nuqta wahin khara na
+         reh jaye jahan mouse aakhri dafa tha. */
+      inWindow = false;
+      updateShown();
+      return false;
+    }
+    ensure();
+    if (!active) {
+      /* Asal cursor tabhi chhupta hai jab nuqta apni jagah par ho,
+         is liye pehli harkat se pehle koi khaali pal nahi aata. */
+      active = true;
+      document.documentElement.classList.add("stc-glow-cursor");
+    }
+    x = event.clientX;
+    y = event.clientY;
+    if (!inWindow) {
+      /* Mouse window mein wapas aaya hai: ring ko seedha wahin rakho,
+         wo purani jagah se urti hui na aaye. */
+      rx = x; ry = y;
+      place(ring, rx, ry);
+      inWindow = true;
+    }
+    place(dot, x, y);
+    classify(event.target);
+    updateShown();
+    if (!raf) raf = requestAnimationFrame(ringFrame);
+    return true;
+  }
+
+  /* ---- 8. Click Blast ---- */
+  function removeBlast(b) {
+    var i = blasts.indexOf(b);
+    if (i >= 0) blasts.splice(i, 1);
+    if (b.timer) clearTimeout(b.timer);
+    if (b.el.parentNode) b.el.parentNode.removeChild(b.el);
+  }
+  function blast(px, py) {
+    var el = document.createElement("div");
+    if (!el.animate) return;
+    el.className = "stc-click-blast";
+    el.setAttribute("aria-hidden", "true");
+    place(el, px, py);
+    var html = "<span class='core'></span><span class='ring'></span>" +
+      "<span class='ring b'></span>";
+    for (var i = 0; i < 8; i++) {
+      html += "<span class='spark" +
+        (i % 3 === 1 ? " v" : i % 3 === 2 ? " w" : "") + "'></span>";
+    }
+    el.innerHTML = html;
+    document.body.appendChild(el);
+    var b = { el: el, timer: 0 };
+    blasts.push(b);
+    /* Tez clicks par bhi chhe se zyada dhamake ek saath nahi rehte. */
+    while (blasts.length > 6) removeBlast(blasts[0]);
+    b.timer = setTimeout(function () { removeBlast(b); }, 720);
+
+    var EASE = "cubic-bezier(.16,.84,.44,1)";
+    el.children[0].animate([
+      { transform: "scale(.4)", opacity: 1 },
+      { transform: "scale(1.7)", opacity: 0 }
+    ], { duration: 300, easing: EASE });
+    el.children[1].animate([
+      { transform: "scale(.14)", opacity: .95 },
+      { opacity: .55, offset: .55 },
+      { transform: "scale(1)", opacity: 0 }
+    ], { duration: 520, easing: EASE });
+    el.children[2].animate([
+      { transform: "scale(.1)", opacity: .9 },
+      { opacity: .5, offset: .55 },
+      { transform: "scale(1.18)", opacity: 0 }
+    ], { duration: 560, delay: 70, easing: EASE, fill: "backwards" });
+    for (var s = 0; s < 8; s++) {
+      /* Har chingari apni simt mein, thodi si be-tarteebi ke saath
+         taake dhamaka bana banaya na lage. */
+      var a = (s * 45 + Math.random() * 20 - 10) * Math.PI / 180;
+      var d = 30 + Math.random() * 16;
+      var dx = (Math.cos(a) * d).toFixed(1);
+      var dy = (Math.sin(a) * d).toFixed(1);
+      el.children[3 + s].animate([
+        { transform: "translate(0,0) scale(1)", opacity: 1 },
+        { opacity: 1, offset: .55 },
+        { transform: "translate(" + dx + "px," + dy + "px) scale(.2)",
+          opacity: 0 }
+      ], { duration: 460 + Math.random() * 120, easing: EASE });
+    }
+  }
+
+  document.addEventListener("pointermove", function (event) {
+    track(event);
+  }, { passive: true });
+  /* iframe ke andar ki harkat parent ko nahi milti, is liye us par
+     charhte hi pointerover se nuqta chhupa do — warna wo kinare par
+     khara reh jata jab ke asal cursor preview ke andar hota. */
+  document.addEventListener("pointerover", function (event) {
+    if (active && event.pointerType !== "touch") classify(event.target);
+  }, { passive: true });
+  /* Mouse khara ho aur wheel se scroll ho jaye to neeche wala element
+     badal jata hai. Sirf tab dobara dekho jab nuqta chhupa ho, warna
+     scroll ke dauran cursor ghayab lag sakta hai. */
+  var scrollCheck = 0;
+  document.addEventListener("scroll", function () {
+    if (!suppressed || !inWindow || scrollCheck) return;
+    scrollCheck = requestAnimationFrame(function () {
+      scrollCheck = 0;
+      if (!suppressed || !inWindow) return;
+      lastTarget = null;
+      classify(document.elementFromPoint(x, y));
+    });
+  }, { passive: true, capture: true });
+  document.addEventListener("pointerdown", function (event) {
+    if (!track(event)) return;
+    if (event.button !== 0) return;
+    dot.classList.add("is-down");
+    ring.classList.add("is-down");
+    blast(event.clientX, event.clientY);
+  }, { passive: true });
+  function released() {
+    if (!dot) return;
+    dot.classList.remove("is-down");
+    ring.classList.remove("is-down");
+  }
+  document.addEventListener("pointerup", released, { passive: true });
+  document.addEventListener("pointercancel", released, { passive: true });
+  document.addEventListener("pointerleave", function () {
+    inWindow = false;
+    lastTarget = null;
+    released();
+    updateShown();
+  });
+  window.addEventListener("blur", function () {
+    inWindow = false;
+    lastTarget = null;
+    released();
+    updateShown();
+  });
+  /* Mouse nikala gaya ya reduced motion on ho gaya to asal cursor
+     foran wapas — bina cursor ke screen kabhi nahi chhortay. */
+  function onMqChange() { if (!enabled()) deactivate(); }
+  if (fineMq.addEventListener) {
+    fineMq.addEventListener("change", onMqChange);
+    reducedMq.addEventListener("change", onMqChange);
+  } else if (fineMq.addListener) {
+    fineMq.addListener(onMqChange);
+    reducedMq.addListener(onMqChange);
+  }
 })();
     </script>
   </body>
