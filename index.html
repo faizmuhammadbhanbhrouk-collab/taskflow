@@ -877,8 +877,38 @@
       @keyframes stc-bg-ring{0%{transform:scale(.35);opacity:0}18%{opacity:.26}100%{transform:scale(1.2);opacity:0}}
       .stc-bg-spark{position:absolute;width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 9px currentColor;opacity:0;will-change:transform,opacity;animation:stc-bg-spark 8s ease-in-out infinite}
       @keyframes stc-bg-spark{0%{transform:translateY(28px) scale(.5);opacity:0}20%{opacity:var(--o,.8)}55%{opacity:calc(var(--o,.8) * .45)}80%{opacity:var(--o,.8)}100%{transform:translateY(-48px) scale(1);opacity:0}}
+      /* Beech mein STC ki pehchan — load/welcome par jo manzar
+         aata hai, wahi ab background mein bhi rehta hai: ghoomta
+         hua glow, logo se phailti rings, STC logo, "WELCOME TO /
+         STC Developers" aur gradient line. Faiz ne video bhej kar
+         kaha ke background mein sirf halke code nishaan hain, logo
+         aur naam nazar nahi aa raha — to ye itna saaf rakha hai ke
+         transparent glass cards ke peeche se bhi parha jaye, lekin
+         cards ki apni likhai hamesha is se zyada tez rehti hai.
+         Manzar bohat dheeme saans leta hai (8 second), rings har
+         6 second mein teen lehron mein phailti hain; saari harkat
+         transform/opacity par hai, is liye lag nahi aata. */
+      .stc-bg-brand{position:absolute;left:50%;top:50%;display:flex;flex-direction:column;align-items:center;text-align:center;will-change:transform;animation:stc-bg-brand 8s ease-in-out infinite}
+      @keyframes stc-bg-brand{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,calc(-50% - 8px)) scale(1.025)}}
+      .stc-bg-brand-glow{position:absolute;left:50%;top:36%;width:66vmin;height:66vmin;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 26%,transparent) 0%,color-mix(in srgb,var(--accent-violet,var(--accent)) 13%,transparent) 42%,transparent 70%)}
+      .stc-bg-brand-logo{position:relative;width:clamp(112px,19vmin,152px);height:clamp(112px,19vmin,152px);margin-bottom:24px}
+      .stc-bg-brand-halo{position:absolute;inset:-8px;border-radius:38px;background:conic-gradient(from 0deg,var(--accent),transparent 28%,var(--accent-violet,var(--accent)) 52%,transparent 76%,var(--accent));filter:blur(8px);opacity:.8;will-change:transform;animation:stc-bg-halo 14s linear infinite}
+      @keyframes stc-bg-halo{to{transform:rotate(360deg)}}
+      .stc-bg-brand-ring{position:absolute;inset:-6px;border:2px solid color-mix(in srgb,var(--accent) 70%,transparent);border-radius:50%;opacity:0;will-change:transform,opacity;animation:stc-bg-brand-ring 6s cubic-bezier(.22,.61,.36,1) infinite}
+      @keyframes stc-bg-brand-ring{0%{transform:scale(.78);opacity:0}22%{opacity:.55}100%{transform:scale(1.85);opacity:0}}
+      .stc-bg-brand-logo img{position:relative;width:100%;height:100%;border-radius:32px;background:#fff;object-fit:contain;padding:8px;box-shadow:0 26px 64px rgba(2,6,23,.45);opacity:.66}
+      .stc-bg-brand-eyebrow{position:relative;font-size:13px;font-weight:900;letter-spacing:.42em;text-indent:.42em;color:var(--accent);opacity:.8}
+      .stc-bg-brand-title{position:relative;margin-top:10px;font-size:clamp(32px,8.6vw,58px);font-weight:900;line-height:1.08;letter-spacing:-.5px;white-space:nowrap;color:var(--text);opacity:.58}
+      .stc-bg-brand-title .a{color:var(--accent)}
+      .stc-bg-brand-bar{position:relative;width:min(300px,62vw);height:4px;margin-top:18px;border-radius:999px;background:linear-gradient(90deg,transparent,var(--accent),var(--accent-violet,var(--accent)),transparent);opacity:.8}
+      /* Light theme mein background halka hota hai, is liye safed
+         logo tile ko zyada saaf rakhna parta hai warna wo ghul
+         jaata hai; naam ka rang wahan pehle hi gehra hai. */
+      :root[data-theme="light"] .stc-bg-brand-logo img{opacity:.92}
+      :root[data-theme="light"] .stc-bg-brand-title{opacity:.56}
+      :root[data-theme="light"] .stc-bg-brand-glow{opacity:.85}
       /* Phone par bheed bhi na ho aur kaam bhi halka rahe. */
-      @media(max-width:640px){.stc-bg-extra{display:none}.stc-bg-code{font-size:12px;padding:4px 9px}.stc-bg-ring{width:190px;height:190px}}
+      @media(max-width:640px){.stc-bg-extra{display:none}.stc-bg-code{font-size:12px;padding:4px 9px}.stc-bg-ring{width:190px;height:190px}.stc-bg-brand-eyebrow{font-size:11px}}
       @media(prefers-reduced-motion:reduce){.stc-bg{display:none}}
       @media print{.stc-bg{display:none}}
 
@@ -955,8 +985,13 @@
          guzarti hain, is liye ye baqi cards se zyada thos hai aur
          is ka blur barqarar hai — glow phir bhi peeche se jhalakta
          hai, lekin title kabhi nahi ghulta. */
-      html.stc-bg-on[data-theme] .stc-cat-head{background:color-mix(in srgb,var(--surface) 82%,transparent)}
-      html.stc-bg-on[data-theme] .stc-cat-head:hover{background:color-mix(in srgb,var(--surface-alt) 88%,transparent)}
+      /* 82% par Faiz ki video mein neeche se guzarti rows ki
+         likhai header ke andar halki jhalak rahi thi, jaisay cards
+         ek doosre par charh gaye hon — asal mein overlap koi nahi
+         tha, sirf yehi jhalak thi. Ab ye qareeb thos hai, blur aur
+         saaya is ki had saaf kar dete hain. */
+      html.stc-bg-on[data-theme] .stc-cat-head{background:color-mix(in srgb,var(--surface) 92%,transparent);box-shadow:0 1px 0 var(--border),0 16px 30px -16px rgba(0,0,0,.6)}
+      html.stc-bg-on[data-theme] .stc-cat-head:hover{background:color-mix(in srgb,var(--surface-alt) 95%,transparent)}
       /* Assignment rows. Done wali rows hara rang rakhti hain,
          bas wo bhi ab sheesha hain. */
       html.stc-bg-on[data-theme] main li[id^="task-"]{background:var(--stc-glass);box-shadow:inset 0 1px 0 var(--stc-glass-shine)}
@@ -46747,12 +46782,14 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
    welcome animation wala asar.
 
    Faiz ne kaha: "flal man page pa bg ma ya animation rakho" — matlab
-   login/reload par jo welcome scene chalta hai, usi ka peeche wala
-   hissa (theme ke rang ke do glow orbs, tairte hue code ke nishaan
-   </>, { }, =>, phailti hui rings aur chamakte sparks) dashboard ke
-   background mein halka sa chalta rahe. Logo, naam aur greeting
-   background mein nahi aate — wo welcome scene ki pehchan hain,
-   background mein sirf mahaul rehta hai.
+   login/reload par jo welcome scene chalta hai, wahi dashboard ke
+   background mein chalta rahe: beech mein ghoomte glow aur phailti
+   rings ke saath STC logo aur "STC Developers" naam, aur aas paas
+   theme ke rang ke do glow orbs, tairte hue code ke nishaan
+   </>, { }, => aur chamakte sparks. Pehle logo/naam background
+   mein nahi thay; Faiz ne video bhej kar kaha ke jo load hote hi
+   aata hai wo background mein nazar nahi aa raha, to ab pehchan
+   wala manzar bhi yahin hai — sirf greeting welcome tak rehti hai.
 
    Ye sirf student dashboard par hai, jahan #task-search maujood hota
    hai (/advance ka dashboard bhi wahi hai, wahan bhi chalega). Login,
@@ -46806,6 +46843,34 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
        hain aur ghul jaati hain. */
     el("div", "stc-bg-ring a", layer);
     el("div", "stc-bg-ring b", layer);
+
+    /* Beech mein welcome wala manzar: peeche bara glow, ghoomta
+       halo, logo se teen lehron mein phailti rings, STC logo,
+       "WELCOME TO / STC Developers" aur gradient line. Code
+       nishaan aur sparks is ke baad bante hain, is liye wo is ke
+       kinaron ke upar se tairte guzarte hain, jaisay welcome mein
+       hota tha. Logo wahi file hai jo welcome aur header use
+       karte hain, to alag se load bhi nahi hota. */
+    var brand = el("div", "stc-bg-brand", layer);
+    el("div", "stc-bg-brand-glow", brand);
+    var logoWrap = el("div", "stc-bg-brand-logo", brand);
+    el("div", "stc-bg-brand-halo", logoWrap);
+    for (var ri = 0; ri < 3; ri++) {
+      var bring = el("div", "stc-bg-brand-ring", logoWrap);
+      bring.style.animationDelay = (-ri * 2) + "s";
+    }
+    var logo = document.createElement("img");
+    logo.src = (window.__stcBase || "") + "assets/logo.png";
+    logo.alt = "";
+    logo.decoding = "async";
+    logoWrap.appendChild(logo);
+    var eyebrow = el("div", "stc-bg-brand-eyebrow", brand);
+    eyebrow.textContent = "WELCOME TO";
+    var title = el("div", "stc-bg-brand-title", brand);
+    var stc = el("span", "a", title);
+    stc.textContent = "STC";
+    title.appendChild(document.createTextNode(" Developers"));
+    el("div", "stc-bg-brand-bar", brand);
 
     /* Tairte code ke nishaan. Zyada tar kinaron ki taraf rakhe hain,
        jahan badi screen par content ke dono taraf jagah khaali hoti
