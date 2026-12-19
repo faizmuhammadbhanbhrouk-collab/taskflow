@@ -846,20 +846,50 @@
       .stc-anim-ripple{position:absolute;border-radius:50%;background:currentColor;pointer-events:none;will-change:transform,opacity}
       @media(prefers-reduced-motion:reduce){.stc-anim-login,.stc-anim-confetti,.stc-anim-ripple-wrap{display:none}}
 
-      /* Dashboard ka background ab bilkul saaf hai.
-         Faiz ne kaha: "card jasa han wo sahe ha bg animation hata
-         do" — to tairte code nishaan, glow orbs, rings, sparks aur
-         beech wala STC logo/naam, sab background se hata diye hain.
-         Cards ko bilkul nahi chhera: neeche wala transparent glass
-         style waisa hi hai, bas ab wo page ke apne theme rang par
-         betha hai, is liye parhai aur bhi saaf ho gayi hai aur
-         scroll par koi animation kaam hi nahi karti. Welcome
-         animation (login/reload par) is se alag hai, wo waisi hi
-         chalti hai. Ye do rules sirf is liye bache hain taake
-         dashboard ka bahar wala div apna thos rang na lagaye aur
-         <html> ka theme rang hi poora background rahe. */
+      /* Dashboard ke peeche sirf halka sa STC logo watermark hai,
+         aur dashboard ki layer hamesha front par hai.
+         Faiz ne kaha: "Logo watermark design achha lag raha hai par
+         dashboard screen ki z-index layer front par kar do" — to
+         ab stacking saaf taur par tay hai:
+         - #stc-watermark position:fixed ke saath z-index:0 par hai,
+           matlab wo page ke theme rang ke theek upar betha hai.
+           pointer-events:none hai, is liye wo kisi click ya tap ko
+           kabhi nahi rok sakta.
+         - .stc-bg-host (poora dashboard: header, main aur footer)
+           position:relative ke saath z-index:1 par hai, matlab
+           cards, text, buttons, inputs — sab kuch watermark se
+           hamesha upar paint hota hai. Header (40), category ka
+           sticky header (30), Install pill, popups aur toasts apni
+           purani buland layers par hi hain, unhein nahi chhera.
+         Watermark mein koi animation nahi hai: Faiz ne pehle kaha
+         tha "bg animation hata do", wo faisla barqarar hai — ye
+         sirf ek thahri hui, halki tasveer hai (logo, us ke gird do
+         halki rings, naram glow aur STC Developers naam), is liye
+         scroll par koi kaam nahi hota aur lag ka sawal hi nahi.
+         Opacity jaan boojh kar bohut kam rakhi hai, taake sheeshe
+         wale cards ke peeche se bhi ye sirf halka sa nazar aaye aur
+         koi text is ke saath na ghule. Rang theme ke variables se
+         aate hain, is liye Dark/Light aur 6 theme colors mein ye
+         khud theek ho jata hai. Ye sirf html.stc-bg-on par dikhta
+         hai, matlab sirf student dashboard (/advance samet) —
+         login, Roadmap, notes, khuli assignment aur Admin par
+         background pehle jaisa saaf rehta hai. */
       html.stc-bg-on body{background:transparent}
-      .stc-bg-host{background:transparent!important;background-image:none!important}
+      .stc-bg-host{position:relative;z-index:1;background:transparent!important;background-image:none!important}
+      #stc-watermark{position:fixed;inset:0;z-index:0;display:none;place-items:center;overflow:hidden;pointer-events:none;-webkit-user-select:none;user-select:none}
+      html.stc-bg-on #stc-watermark{display:grid}
+      #stc-watermark .stc-wm-glow{position:absolute;width:74vmin;height:74vmin;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 15%,transparent) 0%,color-mix(in srgb,var(--accent-violet,var(--accent)) 7%,transparent) 45%,transparent 70%)}
+      #stc-watermark .stc-wm-box{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px}
+      #stc-watermark .stc-wm-logo{position:relative}
+      #stc-watermark .stc-wm-ring{position:absolute;border-radius:50%;pointer-events:none}
+      #stc-watermark .stc-wm-ring.r1{inset:-20px;border:1.5px solid color-mix(in srgb,var(--accent) 18%,transparent)}
+      #stc-watermark .stc-wm-ring.r2{inset:-48px;border:1.5px solid color-mix(in srgb,var(--accent) 9%,transparent)}
+      #stc-watermark .stc-wm-logo img{display:block;width:clamp(148px,27vmin,216px);height:clamp(148px,27vmin,216px);border-radius:26%;background:#fff;object-fit:contain;padding:8px;box-sizing:border-box;opacity:.17;filter:saturate(.85)}
+      #stc-watermark .stc-wm-name{margin-top:34px;font-size:clamp(26px,5.2vmin,42px);font-weight:900;line-height:1.1;letter-spacing:-.5px;white-space:nowrap;color:var(--text);opacity:.12}
+      #stc-watermark .stc-wm-name .stc-wm-accent{color:var(--accent)}
+      html[data-theme="light"] #stc-watermark .stc-wm-logo img{opacity:.14}
+      html[data-theme="light"] #stc-watermark .stc-wm-name{opacity:.1}
+      @media print{#stc-watermark{display:none!important}}
 
       /* Main page ke transparent glass cards.
          Faiz ne kaha: "man page pa jo cards wagra han un ko
@@ -45009,11 +45039,11 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       { icon: "⭐", title: "Tumhari practice save rahegi",
         text: "Adhoora code, complete missions aur XP tumhare account ke saath isi device par save hote hain, offline bhi practice chalti rahegi. Koi lock nahi hai, aur ye practice tumhare 304 assignments ke progress se bilkul alag hai." },
       { icon: "✨", title: "Background saaf kar diya",
-        text: "Main page ke cards waisay hi glass style mein hain, bas peeche chalti background animation hata di hai taake page saaf parha jaye aur smooth chale. Welcome animation waisi hi hai." }
+        text: "Main page ke cards waisay hi glass style mein hain, bas peeche chalti background animation hata di hai. Peeche ab sirf halka sa STC logo watermark hai aur dashboard hamesha us ke upar rehta hai, taake page saaf parha jaye aur smooth chale. Welcome animation waisi hi hai." }
     ],
     advance: [
       { icon: "✨", title: "Background saaf kar diya",
-        text: "Main page ke cards waisay hi glass style mein hain, bas peeche chalti background animation hata di hai taake page saaf parha jaye aur smooth chale. Welcome animation waisi hi hai." }
+        text: "Main page ke cards waisay hi glass style mein hain, bas peeche chalti background animation hata di hai. Peeche ab sirf halka sa STC logo watermark hai aur dashboard hamesha us ke upar rehta hai, taake page saaf parha jaye aur smooth chale. Welcome animation waisi hi hai." }
     ]
   };
   var UPDATE_SEEN_KEY = "stc-developers-update-seen-v1";
@@ -46729,18 +46759,29 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
 })();
     </script>
     <script>
-/* STC Developers — main page ke glass cards (background saaf hai).
+/* STC Developers — main page ke glass cards aur peeche logo watermark.
 
    Pehle yahan dashboard ke background mein welcome wala manzar
-   chalta tha. Faiz ne kaha ke cards jaisay hain waisay hi theek
-   hain, sirf background animation hata do — to wo poori layer khatam
-   kar di hai. Ab ye chhota sa script sirf itna karta hai ke jab
-   student dashboard saamne ho (#task-search maujood ho, /advance
-   samet) to html par stc-bg-on laga deta hai, jis se head wala
-   transparent glass card style lag jata hai. Login, Roadmap, notes,
-   khuli assignment aur Admin par cards pehle jaise thos rehte hain.
-   Koi animation, loop ya scroll ka kaam nahi hai, is liye reduced
-   motion walon ko bhi wahi glass cards milte hain jo baaki sab ko. */
+   chalta tha. Faiz ne pehle kaha ke cards jaisay hain waisay hi
+   theek hain, sirf background animation hata do — to wo animation
+   khatam kar di thi. Phir us ne kaha ke logo watermark wala design
+   achha lag raha hai, bas dashboard screen ki z-index layer front
+   par kar do. To ab peeche sirf ek thahra hua, halka sa watermark
+   hai (koi animation wapas nahi aayi), aur head wali CSS mein
+   stacking tay hai: watermark z-index:0 par, poora dashboard
+   (.stc-bg-host) position:relative ke saath z-index:1 par — matlab
+   cards, text aur buttons hamesha front par, watermark sirf peeche
+   halka nazar aata hai aur pointer-events:none ki wajah se kisi
+   click ko kabhi nahi rokta.
+
+   Ye script watermark ek hi dafa bana kar body mein laga deta hai,
+   aur jab student dashboard saamne ho (#task-search maujood ho,
+   /advance samet) to html par stc-bg-on laga deta hai, jis se head
+   wala transparent glass card style aur watermark dono lag jate
+   hain. Login, Roadmap, notes, khuli assignment aur Admin par cards
+   pehle jaise thos rehte hain aur watermark chhupa rehta hai. Koi
+   animation, loop ya scroll ka kaam nahi hai, is liye reduced
+   motion walon ko bhi wahi manzar milta hai jo baaki sab ko. */
 (function () {
   "use strict";
   var host = null;
@@ -46748,6 +46789,45 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
   var checkQueued = false;
   var stale = document.getElementById("stc-bg");
   if (stale) stale.remove();
+
+  /* Watermark ek hi dafa banta hai. Ye #root ke bahar, seedha body
+     mein hai, taake React ke dobara render se is ka koi lena dena na
+     ho; dikhna ya chhupna sirf html.stc-bg-on wali CSS tay karti hai.
+     Tasveer sajawat hai, is liye alt khaali hai aur poora box
+     aria-hidden hai — screen reader ko dashboard hi sunai dega. */
+  if (!document.getElementById("stc-watermark")) {
+    var wm = document.createElement("div");
+    wm.id = "stc-watermark";
+    wm.setAttribute("aria-hidden", "true");
+    var glow = document.createElement("div");
+    glow.className = "stc-wm-glow";
+    wm.appendChild(glow);
+    var box = document.createElement("div");
+    box.className = "stc-wm-box";
+    var logoWrap = document.createElement("div");
+    logoWrap.className = "stc-wm-logo";
+    ["r1", "r2"].forEach(function (r) {
+      var ring = document.createElement("span");
+      ring.className = "stc-wm-ring " + r;
+      logoWrap.appendChild(ring);
+    });
+    var img = document.createElement("img");
+    img.src = (window.__stcBase || "") + "assets/logo.png";
+    img.alt = "";
+    img.draggable = false;
+    logoWrap.appendChild(img);
+    box.appendChild(logoWrap);
+    var name = document.createElement("div");
+    name.className = "stc-wm-name";
+    var accent = document.createElement("span");
+    accent.className = "stc-wm-accent";
+    accent.textContent = "STC";
+    name.appendChild(accent);
+    name.appendChild(document.createTextNode(" Developers"));
+    box.appendChild(name);
+    wm.appendChild(box);
+    document.body.appendChild(wm);
+  }
 
   function check() {
     checkQueued = false;
