@@ -1555,6 +1555,41 @@
          transition chalati thi. Scroll ke pal transition band hai,
          rukte hi hover waisa hi naram hai. */
       @media(hover:hover){html.stc-scrolling main li[id^="task-"],html.stc-scrolling .rm-card,html.stc-scrolling .rm-project-card,html.stc-scrolling main .stc-fx-card{transition:none!important}}
+
+      /* Assignment cards ki spacing. Grid card mein title aur icons
+         (🔖 ❓ download) ek hi line par lar rahe thay: icons apni
+         jagah le lete thay, title tang ho kar "(2)" doosri line par
+         gira deta tha, aur title ke gird button ki apni padding card
+         ki padding se mil kar bayein taraf zyada jagah chhor deti thi
+         jab ke dayein taraf icons kinare se chipke thay. Ab grid card
+         mein title upar poori chauraai par hai aur icons neeche ek
+         halki lakeer ke neeche apni saaf line par — card uncha ho to
+         icons hamesha neeche hi rehte hain, is liye ek row ke saaray
+         cards ke icons ek hi satah par nazar aate hain. Download wala
+         akela nanga icon bhi ab 🔖❓ jaisa gol button hai, teeno ek
+         size ke, beech mein barabar faasla. List view ki lambi rows
+         ek line par hi hain, bas title aur icons ke beech saans ki
+         jagah barh gayi hai. */
+      main section[id^="cat-"] ul.grid{gap:18px}
+      .stc-cat-body{padding-top:6px}
+      main li[id^="task-"]>span:last-child{gap:10px}
+      main li[id^="task-"] .stc-fx-bookmark-btn,main li[id^="task-"] .stc-fx-doubt-btn{margin-left:0}
+      main li[id^="task-"]>span:last-child>button[title="Download Source File"]{flex-shrink:0;width:36px;height:36px;justify-content:center;border:1px solid var(--border);border-radius:50%;background:var(--surface-alt);color:var(--dim);cursor:pointer;transition:color .18s,border-color .18s,transform .18s}
+      main li[id^="task-"]>span:last-child>button[title="Download Source File"]:hover{color:var(--accent);border-color:var(--accent);transform:translateY(-1px)}
+      html.stc-bg-on[data-theme] main li[id^="task-"]>span:last-child>button[title="Download Source File"]{background:var(--stc-glass-btn)}
+      main li[id^="task-"]>span:last-child>button[aria-label^="Show hint"]{min-height:36px;padding:0 13px;border-radius:999px;white-space:nowrap}
+      main li[id^="task-"]>.task-link>span+span{margin-top:9px}
+      main li[id^="task-"] label:has(>input[type=checkbox]:checked){color:var(--success);font-weight:700}
+      main ul.grid>li[id^="task-"]{flex-direction:column;flex-wrap:nowrap;align-items:stretch;align-content:normal;justify-content:flex-start;gap:16px;padding:18px 18px 16px}
+      main ul.grid>li[id^="task-"]>.task-link{flex:0 1 auto;padding:2px 0 0}
+      main ul.grid>li[id^="task-"]>span:last-child{margin:auto 0 0;padding-top:14px;border-top:1px solid color-mix(in srgb,var(--border) 65%,transparent);justify-content:flex-end}
+      /* "Done ✅" (ya Admin ka tick) bayein, icons dayein. */
+      main ul.grid>li[id^="task-"]>span:last-child>label{order:-1;margin-right:auto;font-weight:700}
+      main ul:not(.grid)>li[id^="task-"]{gap:10px 18px;padding:14px 18px}
+      main ul:not(.grid)>li[id^="task-"]>.task-link{padding:4px 0}
+      /* Nayi card unchai ke qareeb andaza, taake scroll par
+         screen se bahar ke cards jagah na uchhalen. */
+      li[id^="task-"]{contain-intrinsic-size:auto 132px}
     </style>
   </head>
   <body>
@@ -43043,6 +43078,20 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     ".stc-fx-update-title{font-weight:900;font-size:.95rem;margin:0 0 2px}",
     ".stc-fx-update-text{margin:0;color:var(--dim);font-size:.88rem;line-height:1.5}",
     ".stc-fx-update-btn{width:100%;min-height:50px;margin-top:16px;padding:13px 18px;font-size:.95rem}",
+    /* Highlight wala item: jis baat par student sab se zyada
+       ghabrayega (progress 0), wo amber rang mein sab se upar
+       aur sab se saaf dikhti hai — badge, moti sarhad aur chhoti
+       chhoti lines, taake lamba paragraph na parhna pare. */
+    ".stc-fx-update-item.hot{border:2px solid #f59e0b;background:linear-gradient(160deg,color-mix(in srgb,#f59e0b 18%,var(--surface)),color-mix(in srgb,#f59e0b 7%,var(--surface)));box-shadow:0 10px 28px color-mix(in srgb,#f59e0b 24%,transparent)}",
+    ".stc-fx-update-item.hot .stc-fx-update-icon{background:linear-gradient(135deg,#fbbf24,#f97316);font-size:1.35rem}",
+    ".stc-fx-update-item.hot .stc-fx-update-title{font-size:1.02rem;line-height:1.35}",
+    ".stc-fx-update-item.hot .stc-fx-update-text{color:var(--text);opacity:.92}",
+    ".stc-fx-update-badge{display:inline-block;margin:0 0 7px;padding:4px 11px;border-radius:999px;background:linear-gradient(135deg,#fbbf24,#f97316);color:#431407;font-size:.72rem;font-weight:900;letter-spacing:.02em}",
+    ".stc-fx-update-points{margin:9px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}",
+    ".stc-fx-update-points li{position:relative;padding-left:22px;color:var(--dim);font-size:.88rem;line-height:1.5}",
+    ".stc-fx-update-item.hot .stc-fx-update-points li{color:var(--text);opacity:.94}",
+    ".stc-fx-update-points li::before{content:'✓';position:absolute;left:0;top:0;font-weight:900;color:#f59e0b}",
+    ".stc-fx-update-points b{font-weight:900}",
     "@media(max-width:560px){.stc-fx-update-icon{width:36px;height:36px;font-size:1.1rem}.stc-fx-update-item{padding:11px 12px}}",
     "@media(prefers-reduced-motion:reduce){.stc-fx-flame,.stc-fx-trophy,.stc-fx-modal,.stc-fx-install,.stc-fx-offline-banner,.stc-fx-net.on .stc-fx-net-dot{animation:none;transition:none}.rm-tabs .rm-tab-btn,.stc-rm-tab-icon{transition:none}}"
   ].join("\n");
@@ -43067,10 +43116,26 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
   var panelSig = "";
   var adminSig = "";
   var anchorCache = null, adminAnchorCache = null;
+  /* YAHI wo bug tha jis se "Naya Update" wala box aana hi band ho
+     gaya tha (2026-12-20). Pehle ye sirf section ke SAB SE PEHLE
+     bachay mein "Overall Progress" dhoondta tha, lekin Progress
+     Ring usi section ke andar sab se pehle lagti hai aur us ka
+     text "0% Complete" hai. To ring lagte hi ye hamesha false
+     deta tha, aur update wala box har 1.2 second baad "dashboard
+     abhi taiyar nahi" samajh kar intezaar karta rehta tha — box
+     kabhi khulta hi nahi tha, kisi student ko bhi nahi. Panel
+     phir bhi dikhta raha kyun ke renderPanel cache na milne par
+     poora scan kar ke section dobara dhoond leta tha (aur yehi
+     dobara-dobara wala scan lag ki ek wajah bhi tha). Ab pehle
+     teen bachay dekhe jate hain, bilkul waisay jaisay ring aur
+     Developer Tools wale script pehle se karte hain. Poore
+     section ka text ab bhi nahi jora jata. */
   function anchorOk(el, text) {
     if (!el || !document.contains(el)) return false;
-    var first = el.firstElementChild;
-    return !!first && first.textContent.indexOf(text) !== -1;
+    for (var i = 0; i < el.children.length && i < 3; i++) {
+      if (el.children[i].textContent.indexOf(text) !== -1) return true;
+    }
+    return false;
   }
   function removeStudentExtras() {
     ["stc-fx-announce", "stc-fx-overdue", "stc-fx-due"].forEach(function (id) {
@@ -43137,6 +43202,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       fetchTopper(false);
       renderAdminAvatars(adminAnchor);
       renderAdminPanel(adminAnchor);
+      if (whatsNewIsAdmin()) maybeWhatsNew(WHATS_NEW_ADMIN);
       return;
     }
     var adminPanel = document.getElementById("stc-fx-admin-panel");
@@ -43160,6 +43226,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       renderAnnouncementBanner(anchor);
       renderCatZip();
       panelSig = "";
+      if (whatsNewIsAdmin()) maybeWhatsNew(WHATS_NEW_ADMIN);
       return;
     }
     recordToday(user);
@@ -45670,24 +45737,59 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
      again for everyone. The normal portal and the /advance portal
      have separate notes and separate seen state, and the normal
      notes must never mention Python or /advance. */
+  /* Id har update par nayi hoti hai. Ye wali jaan boojh kar nayi
+     rakhi hai, chahe pichla box bug ki wajah se kisi ko dikha hi
+     nahi tha — taake jis ne kahin se wo dekh bhi liya ho, usay
+     bhi ye saaf wala message ek dafa zaroor mile. */
   var WHATS_NEW = {
-    id: "2026-12-20-zero-feedback",
+    id: "2026-12-20-progress-zero-kyun",
     date: "20 Dec 2026",
     normal: [
-      { icon: "🔄", title: "Assignments sab ki 0 se shuru ho gayi hain",
-        text: "Ghabrana nahi — ye ghalti nahi hai. Pehle card par tick lagane se bina kaam kiye bhi Done ho jata tha, is liye wo progress asal nahi thi. Ab sab ki assignments filhaal 0 se shuru hain taake har number sach mein kiye hue kaam ka ho. Tumhara purana record mitaya nahi gaya, wo mehfooz hai — Sir kahein to wapas bhi aa sakta hai. Attendance, streak, bookmarks aur games waisay ke waisay hain." },
+      { icon: "🔄", hot: true, badge: "⚠️ SAB SE ZAROORI — PEHLE YE PARHO",
+        title: "Sab ki progress 0 kar di hai. Ghabrana nahi — ye ghalti nahi hai, tumhara account bilkul theek hai.",
+        text: "Dashboard par 0 dekh kar pareshan mat hona, aur ye mat samajhna ke tumhara kaam ud gaya. Ye jaan boojh kar kiya gaya hai, aur is ki wajah bilkul saaf hai:",
+        points: [
+          "**Pehle tick lagane se Done ho jata tha** — bina ek line code likhe bhi. Is liye purani progress asal kaam nahi thi, wo sirf ek number tha.",
+          "**Ye mehnat karne walon ke saath na-insafi thi.** Jo sach mein code likhta tha aur jo sirf tick lagata tha, dono ka number ek jaisa dikhta tha. Sir ko bhi pata nahi chalta tha ke asal mein seekha kis ne hai.",
+          "**Ab naya nizaam hai:** Done sirf tab hogi jab tum apna asal code paste karo ge aur wo assignment se milega. Isi liye sab students ko ek hi line se, **0 se shuru** kiya hai — ab koi aage nahi, koi peeche nahi, aur har number sach mein kiye hue kaam ka hoga.",
+          "**Tumhara purana record mitaya nahi gaya.** Wo mehfooz rakha hai. Sir kahein ke 0 se na karo to wo waisa ka waisa wapas aa sakta hai, aur is dauran jo naya kaam karo ge wo bhi nahi udega.",
+          "**Code tumhare paas pehle se hai?** To dobara likhne ki zaroorat nahi. Assignment kholo, 💻 Code mein apna purana code paste karo, aur Done foran wapas aa jayegi.",
+          "**Baaki sab waisa ka waisa hai** — attendance, streak, bookmarks, doubts aur Code Practice Games ko haath nahi lagaya gaya. Sirf assignments 0 se shuru hain."
+        ] },
       { icon: "💻", title: "Ab Done code se hogi — 80% par 💥 boom!",
-        text: "Assignment kholo, neeche 💻 Code wala button dabao, aur apna sara code paste karo. Ek taraf asal assignment hogi, dusri taraf tumhari page live banti nazar aayegi. Checker class ya id ke naam nahi dekhta, wo bani hui page milata hai — headings, table, images, buttons, text, rang aur design. 80% ya zyada aaye to assignment khud Done ho jayegi, aur kam aaye to saaf batayega ke kya reh gaya hai. Kaam sahi ho phir bhi number kam aaye to Admin ko dikhao, wo khud Done kar sakta hai." },
+        text: "Card par tick khatam ho gaya hai. Assignment kholo, neeche 💻 Code wala button dabao, aur apna sara code paste karo.",
+        points: [
+          "**Ek taraf asal assignment, dusri taraf tumhari page** — live preview ke saath, bilkul Code Practice Games ki tarah. Farq khud aankh se nazar aayega.",
+          "**Class, id aur spacing check nahi hoti.** Checker bani hui page milata hai — headings, table, images, buttons, text, rang aur design. Apne tareeqay se likha hua sahi code bhi pass hoga.",
+          "**80% ya zyada par Done + boom animation.** Kam aaye to sirf \u201cghalat\u201d nahi kahega, saaf batayega ke kya reh gaya hai. Kaam sahi ho phir bhi number kam aaye to Feedback se Admin ko batao — wo khud Done kar sakta hai."
+        ] },
       { icon: "💬", title: "Robot gaya, Feedback button aa gaya — aur ye chalta bhi hai!",
-        text: "Neeche baayen taraf ab robot ki jagah Feedback wala button hai. Kaam wahi hai: apna idea, feedback ya masla likho, wo tumhare naam ke saath seedha Admin tak pahunchega, aur Admin ka jawab bhi yahin dikhega. Aur sab se mazay ki baat — button ko pakar kar screen par kahin bhi le jao, mouse se ya ungli se. Jahan chhoro ge wahi rahega, agli bar bhi. Bas message thora lamba likhna, 15 harf se chhota message nahi jata." }
+        text: "Neeche baayen taraf ab robot ki jagah Feedback wala button hai. Apna idea, feedback ya masla likho, wo tumhare naam ke saath seedha Admin tak pahunchega aur Admin ka jawab bhi yahin dikhega. Button ko pakar kar screen par kahin bhi le ja sakte ho, mouse se ya ungli se — jahan chhoro ge wahi rahega, agli bar bhi. Bas message thora lamba likhna, 15 harf se chhota message nahi jata." },
+      { icon: "🎲", title: "Developer Tools — Project Ideas aur Error Samjhao",
+        text: "Dashboard par do naye tools hain. Project Ideas mein apna level aur technology chuno, tumhein ek asal project ka idea milega, bonus challenge ke saath. Error Samjhao mein apna error paste karo — Roman English mein us ka matlab, wajah aur hal milega, line number ke saath. Dono offline bhi chalte hain." },
+      { icon: "⚡", title: "Portal tez kar diya hai",
+        text: "Lag aur hang ki bari wajahain theek kar di hain, to scroll aur login pehle se halka lagega. Agar kahin purani screen dikhe ya kuch atka lage to ek dafa hard refresh kar lo — PC par Ctrl + Shift + R. Phir bhi masla ho to Feedback button se bata do, chup mat raho." }
     ],
     advance: [
-      { icon: "🔄", title: "Python assignments sab ki 0 se shuru ho gayi hain",
-        text: "Ghabrana nahi — ye ghalti nahi hai. Pehle tick lagane se bina code likhe bhi Done ho jata tha, is liye wo progress asal nahi thi. Ab sab ki 36 Python assignments filhaal 0 se shuru hain. Purana record mitaya nahi gaya, wo mehfooz hai — Sir kahein to wapas bhi aa sakta hai. Attendance, streak aur bookmarks waisay ke waisay hain." },
+      { icon: "🔄", hot: true, badge: "⚠️ SAB SE ZAROORI — PEHLE YE PARHO",
+        title: "Sab ki Python progress 0 kar di hai. Ghabrana nahi — ye ghalti nahi hai, tumhara account bilkul theek hai.",
+        text: "Dashboard par 0 dekh kar pareshan mat hona, aur ye mat samajhna ke tumhara kaam ud gaya. Ye jaan boojh kar kiya gaya hai, aur is ki wajah bilkul saaf hai:",
+        points: [
+          "**Pehle tick lagane se Done ho jata tha** — bina ek line Python likhe bhi. Is liye purani progress asal kaam nahi thi, wo sirf ek number tha.",
+          "**Ye mehnat karne walon ke saath na-insafi thi.** Jo sach mein code likhta tha aur jo sirf tick lagata tha, dono ka number ek jaisa dikhta tha.",
+          "**Ab naya nizaam hai:** Done sirf tab hogi jab tum apna asal Python code paste karo ge. Isi liye sab ko 36 assignments par ek hi line se, **0 se shuru** kiya hai — har number ab sach mein kiye hue kaam ka hoga.",
+          "**Tumhara purana record mitaya nahi gaya.** Wo mehfooz rakha hai. Sir kahein ke 0 se na karo to wo waisa ka waisa wapas aa sakta hai, aur is dauran kiya gaya naya kaam bhi nahi udega.",
+          "**Code pehle se likha hua hai?** To dobara likhne ki zaroorat nahi — assignment kholo, 💻 Code mein paste karo, Done foran wapas.",
+          "**Baaki sab waisa ka waisa hai** — attendance, streak aur bookmarks ko haath nahi lagaya gaya."
+        ] },
       { icon: "💻", title: "Ab Done code se hogi — 80% par 💥 boom!",
-        text: "Assignment kholo, neeche 💻 Code wala button dabao, aur apna Python code paste karo. Checker dekhega ke us topic ki cheezein — maslan input(), loop, dictionary ya function — tumhare code mein sach mein istemal hui hain ya nahi. Variable ke naam tumhare apne ho sakte hain. 80% ya zyada par Done, aur kam par saaf wajah ke kya reh gaya hai." },
+        text: "Assignment kholo, neeche 💻 Code wala button dabao, aur apna Python code paste karo. Checker dekhega ke us topic ki cheezein — maslan input(), loop, dictionary ya function — tumhare code mein sach mein istemal hui hain ya nahi. Variable ke naam tumhare apne ho sakte hain. 80% ya zyada par Done aur boom, aur kam par saaf wajah ke kya reh gaya hai. Kaam sahi ho phir bhi number kam aaye to Feedback se Admin ko batao." },
       { icon: "💬", title: "Robot gaya, Feedback button aa gaya — aur ye chalta bhi hai!",
-        text: "Neeche baayen taraf ab robot ki jagah Feedback wala button hai. Apna idea ya masla likho, wo naam ke saath Admin tak pahunchega aur jawab bhi yahin dikhega. Button ko pakar kar screen par kahin bhi le ja sakte ho — jahan chhoro ge wahi rahega, agli bar bhi. Message thora lamba likhna, 15 harf se chhota nahi jata." }
+        text: "Neeche baayen taraf ab robot ki jagah Feedback wala button hai. Apna idea ya masla likho, wo naam ke saath Admin tak pahunchega aur jawab bhi yahin dikhega. Button ko pakar kar screen par kahin bhi le ja sakte ho — jahan chhoro ge wahi rahega, agli bar bhi. Message thora lamba likhna, 15 harf se chhota nahi jata." },
+      { icon: "🎲", title: "Developer Tools — Python Project Ideas aur Error Samjhao",
+        text: "Dashboard par do naye tools hain. Apna level chun kar Python project ka idea lo, bonus challenge ke saath, ya apna error paste kar ke Roman English mein us ka matlab, wajah aur hal samjho, line number ke saath." },
+      { icon: "⚡", title: "Portal tez kar diya hai",
+        text: "Lag aur hang ki bari wajahain theek kar di hain. Agar purani screen dikhe to ek dafa hard refresh kar lo — PC par Ctrl + Shift + R." }
     ]
   };
   var UPDATE_SEEN_KEY = "stc-developers-update-seen-v1";
@@ -45703,8 +45805,25 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     map[user + "|" + whatsNewMode()] = WHATS_NEW.id;
     writeJsonKey(UPDATE_SEEN_KEY, map);
   }
+  /* Admin ko bhi ye box ek dafa dikhta hai. Pehle Admin ko kabhi
+     dikhta hi nahi tha — student portal preview mein currentUser()
+     khaali hota hai aur Admin panel par ye check chalta hi nahi
+     tha — to Faiz ke liye ye jaanna hi mushkil tha ke box aa raha
+     hai ya nahi. Admin ki "dekh liya" wali baat sirf is device par
+     rehti hai; kisi student ki row ko haath nahi lagta, is liye
+     har student ko apna box waisay hi milega. */
+  var WHATS_NEW_ADMIN = "__admin__";
+  function whatsNewIsAdmin() {
+    try {
+      var sess = JSON.parse(window.localStorage.getItem("stc-developers-admin-session") || "null");
+      if (sess && typeof sess === "object" && sess.username) return true;
+      if ((window.localStorage.getItem(LOGIN_USER_KEY) || "").trim().toLowerCase() === "admin") return true;
+    } catch (e) {}
+    return false;
+  }
   function markWhatsNewSeen(user, remote) {
     rememberWhatsNewSeen(user);
+    if (user === WHATS_NEW_ADMIN) return;
     var row = "__stc_update_seen_" + user + "__";
     var save = function (obj) {
       if (!obj || typeof obj !== "object") obj = {};
@@ -45727,7 +45846,9 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
        account's saved seen state (the student may already have seen
        this update on another device). A slow network must not hold
        the box back for long — after the wait, this device decides. */
-    var remoteP = fetchSetting("__stc_update_seen_" + user + "__");
+    var remoteP = user === WHATS_NEW_ADMIN
+      ? Promise.resolve(null)
+      : fetchSetting("__stc_update_seen_" + user + "__");
     var timeoutP = new Promise(function (resolve) {
       setTimeout(function () { resolve(undefined); }, 2200);
     });
@@ -45740,25 +45861,69 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
         return;
       }
       tryOpenWhatsNew(user, key, remote);
+    }).catch(function () {
+      /* Network ki koi bhi ghalti box ko na rokay — is device ki
+         maloomat par hi box khol do. */
+      tryOpenWhatsNew(user, key, undefined);
     });
+  }
+  /* Sirf wo box rokay jo sach mein screen par khula ho. Band ya
+     chhupa hua role="dialog" page mein reh jaye to pehle wala
+     querySelector usay bhi "khula box" samajh kar update ko
+     hamesha ke liye rok deta tha. */
+  function whatsNewBusy() {
+    if (document.getElementById("stc-fx-overlay")) return true;
+    if (document.querySelector(".stc-assign-download-btn")) return true;
+    /* Welcome animation ke peeche box mat kholo — us ki teh upar
+       hai, to box khul kar bhi nazar nahi aata. Us ke hat-te hi
+       agla check box khol deta hai. */
+    if (document.getElementById("stc-anim-login")) return true;
+    var boxes = document.querySelectorAll('[role="dialog"]');
+    for (var i = 0; i < boxes.length; i++) {
+      var el = boxes[i];
+      if (el.getAttribute("aria-hidden") === "true") continue;
+      var r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) return true;
+    }
+    return false;
+  }
+  function whatsNewScreenReady(user) {
+    if (anchorOk(anchorCache, "Overall Progress")) return true;
+    /* Cache purana reh gaya ho to ring wali nishani se dashboard
+       seedha dhoond lo — ye ek sasta sawaal hai, poora scan nahi. */
+    var ring = document.querySelector("main section.stc-adv-progress");
+    if (anchorOk(ring, "Overall Progress")) { anchorCache = ring; return true; }
+    /* Admin apne panel par ho ya student portal mein, dono jagah
+       box aa sakta hai. Students ke liye sirf dashboard hai. */
+    if (user === WHATS_NEW_ADMIN &&
+        anchorOk(adminAnchorCache, "Registered Students (")) return true;
+    return false;
   }
   function tryOpenWhatsNew(user, key, remote) {
     /* Logged out, or a different student logged in meanwhile: drop
        this check — the new student's own check runs on render. */
-    if (photoUser() !== user) { delete whatsNewState[key]; return; }
-    /* Only on the loaded student dashboard, and never over another
-       open box (Topper congratulations, profile, an assignment).
-       Wait and try again instead of replacing what is on screen. */
-    var busy = document.getElementById("stc-fx-overlay") ||
-      document.querySelector('[role="dialog"]') ||
-      document.querySelector(".stc-assign-download-btn");
-    if (busy || !anchorOk(anchorCache, "Overall Progress")) {
+    var stillHere = user === WHATS_NEW_ADMIN
+      ? whatsNewIsAdmin() : photoUser() === user;
+    if (!stillHere) { delete whatsNewState[key]; return; }
+    /* Only on the loaded dashboard (Admin panel too, for Admin),
+       and never over another open box (Topper congratulations,
+       profile, an assignment, the welcome animation). Wait and
+       try again instead of replacing what is on screen — a student
+       who goes to the Roadmap first still gets the box when they
+       come back to the dashboard. */
+    if (whatsNewBusy() || !whatsNewScreenReady(user)) {
       setTimeout(function () { tryOpenWhatsNew(user, key, remote); }, 1200);
       return;
     }
     if (whatsNewLocalSeen(user)) { whatsNewState[key] = "done"; return; }
     whatsNewState[key] = "done";
     openWhatsNew(user, remote);
+  }
+  /* Update ki lines mein **is tarah** likha hissa bold hota hai.
+     Text pehle escape hota hai, is liye is se koi tag andar nahi
+     aa sakta. */
+  function whatsNewRich(text) {
+    return esc(text).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
   }
   function openWhatsNew(user, remote) {
     var items = WHATS_NEW[whatsNewMode()] || WHATS_NEW.normal;
@@ -45774,16 +45939,26 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       "<button type=\"button\" class=\"stc-fx-close\" aria-label=\"Close\">✕</button></div>" +
       "<div class=\"stc-fx-body\"><div class=\"stc-fx-update-list\">" +
       items.map(function (item) {
-        return "<div class=\"stc-fx-update-item\">" +
+        return "<div class=\"stc-fx-update-item" + (item.hot ? " hot" : "") + "\">" +
           "<div class=\"stc-fx-update-icon\" aria-hidden=\"true\">" + item.icon + "</div>" +
           "<div style=\"flex:1;min-width:0\">" +
-          "<p class=\"stc-fx-update-title\">" + esc(item.title) + "</p>" +
-          "<p class=\"stc-fx-update-text\">" + esc(item.text) + "</p>" +
+          (item.badge
+            ? "<span class=\"stc-fx-update-badge\">" + esc(item.badge) + "</span>"
+            : "") +
+          "<p class=\"stc-fx-update-title\">" + whatsNewRich(item.title) + "</p>" +
+          "<p class=\"stc-fx-update-text\">" + whatsNewRich(item.text) + "</p>" +
+          (item.points && item.points.length
+            ? "<ul class=\"stc-fx-update-points\">" + item.points.map(function (pt) {
+                return "<li>" + whatsNewRich(pt) + "</li>";
+              }).join("") + "</ul>"
+            : "") +
           "</div></div>";
       }).join("") +
       "</div>" +
       "<p class=\"stc-fx-dim\" style=\"margin:14px 0 0;text-align:center\">" +
-      "Ye box tumhein sirf ek bar dikhega — agla update aane par dobara aayega.</p>" +
+      (user === WHATS_NEW_ADMIN
+        ? "Admin preview hai — har student ko bilkul yehi box apne dashboard par ek bar dikhega. Tumhare band karne se kisi student ka box band nahi hota."
+        : "Ye box tumhein sirf ek bar dikhega — agla update aane par dobara aayega.") + "</p>" +
       "<button type=\"button\" class=\"stc-fx-btn stc-fx-btn-primary stc-fx-update-btn\" " +
       "id=\"stc-fx-update-ok\">Samajh gaya 👍</button>" +
       "</div></div>";
