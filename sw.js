@@ -95,24 +95,41 @@ self.addEventListener("fetch", function (event) {
      "#assignment=...", so this navigation fallback is what an
      offline assignment click depends on. */
   if (request.mode === "navigate") {
+    /* Poora portal ek hi bari file hai. Pehle har load network ka
+       intezaar karta tha, is liye slow net par page khaali atka
+       rehta tha chahe saved copy device par maujood ho. Ab: tez net
+       par taza copy hi milti hai (1.8 second tak intezaar), us se
+       zyada der ho to saved copy foran khul jati hai aur taza copy
+       peeche se aa kar agli dafa ke liye save ho jati hai. Offline
+       pehle jaisa hi hai. */
+    var cachedPage = caches.match("./index.html", { ignoreSearch: true })
+      .then(function (cached) {
+        return cached || caches.match("./", { ignoreSearch: true });
+      })
+      .then(function (cached) {
+        return cached ? serveClean(cached) : null;
+      })
+      .catch(function () { return null; });
+    var networkPage = fetch(request).then(function (response) {
+      if (response && response.ok) {
+        var copy = response.clone();
+        caches.open(OFFLINE_CACHE).then(function (cache) {
+          putClean(cache, "./index.html", copy);
+          putClean(cache, "./", response.clone());
+        }).catch(function () {});
+      }
+      return response;
+    });
+    event.waitUntil(networkPage.catch(function () {}));
     event.respondWith(
-      fetch(request).then(function (response) {
-        if (response && response.ok) {
-          var copy = response.clone();
-          caches.open(OFFLINE_CACHE).then(function (cache) {
-            putClean(cache, "./index.html", copy);
-            putClean(cache, "./", response);
-          });
-        }
-        return response;
-      }).catch(function () {
-        return caches.match("./index.html", { ignoreSearch: true })
-          .then(function (cached) {
-            return cached || caches.match("./", { ignoreSearch: true });
+      cachedPage.then(function (cached) {
+        if (!cached) return networkPage;
+        return Promise.race([
+          networkPage.catch(function () { return cached; }),
+          new Promise(function (resolve) {
+            setTimeout(function () { resolve(cached); }, 1800);
           })
-          .then(function (cached) {
-            return cached ? serveClean(cached) : cached;
-          });
+        ]);
       })
     );
     return;
