@@ -45169,7 +45169,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     date: "20 Dec 2026",
     normal: [
       { icon: "🤖", title: "STC Robot aa gaya — apna idea Admin ko batao!",
-        text: "Screen ke neeche daayen kone mein ab ek chhota sa robot baitha hai. Us par click karo, chat khul jayegi: naya idea ho, koi cheez badalni ya hatani ho, kahin masla aa raha ho, ya bas feedback dena ho — likh kar bhej do. Tumhari baat tumhare naam ke saath seedha Admin ke inbox mein jati hai, portal par dusre students ko nahi dikhti. Admin jawab de ya tumhara idea ban jaye to robot par laal nishan lag jayega aur \u0022Meri baatein\u0022 mein sab nazar aayega. Internet na ho to bhi likh do, robot sambhal kar rakhega aur net aate hi khud bhej dega." },
+        text: "Screen ke neeche baayen kone mein ek chhota sa robot hai. Us par click karo aur apna idea ya feedback likh kar bhej do — bas saada si chat hai, aur kuch nahi. Message thoda lamba likhna, kam az kam 15 harf, warna robot usay bhejega nahi. Tumhari baat tumhare naam ke saath sirf Admin ko jati hai, aur jawab aaye to \u0022Meri baatein\u0022 mein nazar aata hai." },
       { icon: "💡", title: "Project Ideas Generator aa gaya!",
         text: "Samajh nahi aa raha kya banao? Dashboard par streak aur certificates ke neeche naye Developer Tools hain. Apna level aur technology chuno, 🎲 dabao, aur har dafa ek naya project milega — kul 46 ideas, har ek ke saath banane wali cheezein, takhmina waqt, practice hone wali skills aur ek bonus challenge. Pasand aaye to save kar lo, ya poora brief copy kar ke apne paas rakh lo." },
       { icon: "🩺", title: "Error Samjhao — laal line se darna band",
@@ -45179,7 +45179,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     ],
     advance: [
       { icon: "🤖", title: "STC Robot aa gaya — apna idea Admin ko batao!",
-        text: "Screen ke neeche daayen kone mein ab ek chhota sa robot baitha hai. Us par click karo, chat khul jayegi: naya idea ho, koi cheez badalni ya hatani ho, kahin masla aa raha ho, ya bas feedback dena ho — likh kar bhej do. Tumhari baat tumhare naam ke saath seedha Admin ke inbox mein jati hai, dusre students ko nahi dikhti. Admin jawab de ya tumhara idea ban jaye to robot par laal nishan lag jayega aur \u0022Meri baatein\u0022 mein sab nazar aayega. Internet na ho to bhi likh do, robot sambhal kar rakhega aur net aate hi khud bhej dega." },
+        text: "Screen ke neeche baayen kone mein ek chhota sa robot hai. Us par click karo aur apna idea ya feedback likh kar bhej do — bas saada si chat hai, aur kuch nahi. Message thoda lamba likhna, kam az kam 15 harf, warna robot usay bhejega nahi. Tumhari baat tumhare naam ke saath sirf Admin ko jati hai, aur jawab aaye to \u0022Meri baatein\u0022 mein nazar aata hai." },
       { icon: "💡", title: "Project Ideas Generator aa gaya!",
         text: "Dashboard par naye Developer Tools mein ab Python ke 18 project ideas hain, Beginner se Advanced tak — console apps, games, aur files aur data wale programs. Level chuno, 🎲 dabao, aur har dafa ek naya project milega, banane wali cheezon aur bonus challenge ke saath. Pasand aaye to save kar lo." },
       { icon: "🩺", title: "Error Samjhao — Python ke errors Roman English mein",
@@ -51148,8 +51148,8 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
 })();
     </script>
     <script>
-/* STC Developers — 🤖 STC Robot (bottom-right feedback chat).
-   Ek chhota sa robot har screen ke neeche daayen kone mein baitha
+/* STC Developers — 🤖 STC Robot (bottom-left feedback chat).
+   Ek chhota sa robot har screen ke neeche baayen kone mein baitha
    hai. Student us par click kar ke chat mein apna idea, feedback,
    "ye cheez rakho", "ye na karo" ya koi masla likh kar bhej sakta
    hai. Har baat student ke naam aur @username ke saath usi Supabase
@@ -51168,7 +51168,13 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
    device par save ho jati hai aur net aate hi khud chali jati hai —
    robot jhooti "bhej diya" kabhi nahi kehta. Login ke baghair robot
    chat to kholta hai lekin bhejta nahi, taake Admin ko hamesha pata
-   ho ke kis ne kaha. */
+   ho ke kis ne kaha.
+   Chat bilkul saada hai (Faiz, 2026-12-20): robot baayen taraf, ek
+   chhota sa salaam, likhne ki jagah aur bhejne ka button — category
+   ke chips, teaser popup aur lambay jawab sab hata diye. 15 harf se
+   chhota message na jata hai aur na hi us par koi jawab aata hai;
+   send button band rehta hai aur likha hua text wahi para rehta hai
+   taake student usay lamba kar sake. */
 (function () {
   "use strict";
 
@@ -51177,27 +51183,22 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
   var LOGIN_USER_KEY = "stc-developers-login-username";
   var PENDING_KEY = "stc-robot-pending-v1";
   var SEEN_KEY = "stc-robot-reply-seen-v1";
-  var TEASER_KEY = "stc-robot-teaser-v1";
   var SB_URL = "https://felghthlmieghdzmecjw.supabase.co";
   var SB_KEY = "sb_publishable_GN7NQrHFX24zgHl33YoV3w_yvlUmd8i";
   var PREFIX = "__stc-feedback-";
+  /* Is se chhota message bilkul nahi jata — aur robot jawab mein
+     koi message bhi nahi bhejta. Sirf lamba message hi jayega. */
+  var MIN_LEN = 15;
 
+  /* Chat ab category nahi poochti — har naya message seedha
+     "Feedback" ban kar jata hai. Ye list sirf un purane messages
+     ke tag ke liye hai jo chips ke zamanay mein aaye thay. */
   var CATS = [
-    { id: "idea", icon: "💡", label: "Naya idea",
-      ask: "Wah, naya idea! 💡 Batao, STC mein kya naya rakhen? Jitna saaf likho ge, Admin ko samajhna utna asaan hoga.",
-      example: "Misal: \"Roz ka ek coding challenge rakho, karne par extra XP mile.\"" },
-    { id: "change", icon: "🔧", label: "Ye badlo",
-      ask: "Theek hai, kuch badalna hai. 🔧 Batao kya cheez hai aur usay kaisa hona chahiye?",
-      example: "Misal: \"Assignments ke cards phone par bohot bare hain, chhote kar do.\"" },
-    { id: "remove", icon: "🚫", label: "Ye na karo",
-      ask: "Samajh gaya — kuch pasand nahi aaya. 🚫 Batao kya cheez hatani ya band karni chahiye, aur kyun?",
-      example: "Misal: \"Welcome animation har dafa aati hai, sirf login par rakho.\"" },
-    { id: "bug", icon: "🐞", label: "Masla / bug",
-      ask: "Oh, kuch kaam nahi kar raha? 🐞 Batao kahan masla aaya aur kya hua — phone hai ya computer, ye bhi likh dena.",
-      example: "Misal: \"Phone par CSS ki category khulti hai lekin Done button dabta nahi.\"" },
-    { id: "love", icon: "⭐", label: "Feedback",
-      ask: "Feedback ke liye shukriya! ⭐ Batao, STC Developers kaisa lag raha hai? Kya sab se achha hai, kya aur behtar ho sakta hai?",
-      example: "Misal: \"Code Practice Games bohot mazay ke hain, aur missions rakho!\"" }
+    { id: "idea", icon: "💡", label: "Naya idea" },
+    { id: "change", icon: "🔧", label: "Ye badlo" },
+    { id: "remove", icon: "🚫", label: "Ye na karo" },
+    { id: "bug", icon: "🐞", label: "Masla / bug" },
+    { id: "love", icon: "⭐", label: "Feedback" }
   ];
   var STATUSES = [
     { id: "new", icon: "🆕", label: "Naya" },
@@ -51271,17 +51272,16 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     if (isAdmin()) return "admin";
     return user() ? "student" : "guest";
   }
-  /* Kaun bhej raha hai: student apne naam se, Admin test mein
-     saaf "Admin (test)" ke naam se, taake test message kisi
-     student ke naam na lag jaye. */
+  /* Kaun bhej raha hai: student apne naam se. Admin chat mein jo
+     bhi likhe, wo saaf "Admin (test)" ke naam se jata hai, taake
+     test message kisi student ke naam na lag jaye. */
   function sender() {
-    if (mode() === "admin") return adminTest ? { username: "admin-test", name: "Admin (test)" } : null;
+    if (mode() === "admin") return { username: "admin-test", name: "Admin (test)" };
     var u = user();
     return u ? { username: u, name: myName(u) } : null;
   }
   function canCompose() {
-    var m = mode();
-    return m === "student" || (m === "admin" && adminTest);
+    return mode() !== "guest";
   }
   function fmtWhen(at) {
     var d = new Date(at);
@@ -51362,15 +51362,11 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
   var tab = "chat";          /* chat | mine */
   var transcript = [];       /* {from:"bot"|"me", text} */
   var chatFor = "";          /* kis user/mode ki chat bani hui hai */
-  var picked = null;         /* chuni hui category */
-  var heldText = "";         /* category se pehle likhi hui baat */
   var sending = false;
   var adminFilter = "all";
   var adminDrafts = {};      /* id -> likha hua jawab (render par na ude) */
   var adminStatusMsg = "";
   var confirmDelete = "";
-  var teaserShown = false;
-  var adminTest = false;     /* Admin khud test message bhej raha hai */
 
   function pending() {
     var p = readJson(PENDING_KEY, []);
@@ -51392,12 +51388,10 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       else { fetchFailed = false; items = list; }
       renderBadge();
       renderInbox();
-      if (panelOpen) {
-        /* Admin ki chat mein ginti hamesha taza ho — purani ginti
-           dekh kar lagta tha ke robot naya message laaya hi nahi. */
-        if (mode() === "admin" && tab === "chat" && !adminTest && !sending) freshChat();
-        renderPanelBody(true);
-      }
+      /* Tab par ginti taza ho jati hai, lekin chat ke messages
+         waisay ke waisay rehte hain — pehle refresh par chat
+         dobara banti thi aur likhi hui baatein ur jati theen. */
+      if (panelOpen) renderPanelBody(true);
     });
   }
 
@@ -51468,19 +51462,16 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     var s = document.createElement("style");
     s.id = "stc-robot-style";
     s.textContent = [
-      /* Install pill robot ke liye jagah chhod deti hai — robot hamesha
-         bilkul neeche daayen kone mein rehta hai, jaisa manga gaya tha. */
-      ".stc-fx-install{right:96px!important}",
+      /* Robot baayen (left) kone mein hai, Install pill daayen apni
+         purani jagah par wapas — dono ek dusre ko nahi dhakte. */
       /* Pehli device-choice screen sab se oopar ki layer hai; robot
-         wahan bhi neeche daayen kone mein nazar aana chahiye, warna
+         wahan bhi neeche baayen kone mein nazar aana chahiye, warna
          naye student ko wo hai hi nahi lagta. */
-      "body:has(.stc-dev-overlay) #stc-robot-btn,body:has(.stc-dev-overlay) #stc-robot-panel,body:has(.stc-dev-overlay) #stc-robot-teaser{z-index:2147483001}",
-      "#stc-robot-btn{position:fixed;right:18px;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:198;width:66px;height:66px;padding:7px;border:2px solid color-mix(in srgb,#fff 55%,transparent);border-radius:50%;cursor:pointer;color:#fff;background:linear-gradient(140deg,var(--accent,#38bdf8),var(--accent-violet,#a78bfa));box-shadow:0 16px 38px -8px color-mix(in srgb,var(--accent,#38bdf8) 65%,rgba(2,6,23,.7)),0 6px 16px rgba(2,6,23,.35);transition:transform .2s cubic-bezier(.2,1.3,.4,1),box-shadow .2s}",
+      "body:has(.stc-dev-overlay) #stc-robot-btn,body:has(.stc-dev-overlay) #stc-robot-panel{z-index:2147483001}",
+      "#stc-robot-btn{position:fixed;left:18px;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:198;width:66px;height:66px;padding:7px;border:2px solid color-mix(in srgb,#fff 55%,transparent);border-radius:50%;cursor:pointer;color:#fff;background:linear-gradient(140deg,var(--accent,#38bdf8),var(--accent-violet,#a78bfa));box-shadow:0 16px 38px -8px color-mix(in srgb,var(--accent,#38bdf8) 65%,rgba(2,6,23,.7)),0 6px 16px rgba(2,6,23,.35);transition:transform .2s cubic-bezier(.2,1.3,.4,1),box-shadow .2s}",
       "#stc-robot-btn:hover{transform:translateY(-3px) scale(1.05)}",
       "#stc-robot-btn:active{transform:scale(.96)}",
       "#stc-robot-btn:focus-visible{outline:3px solid color-mix(in srgb,var(--accent,#38bdf8) 60%,#fff);outline-offset:3px}",
-      "#stc-robot-btn::after{content:'';position:absolute;inset:-2px;border-radius:50%;border:2px solid color-mix(in srgb,var(--accent,#38bdf8) 70%,transparent);opacity:0;animation:stc-robot-ring 3.2s ease-out infinite;pointer-events:none}",
-      "@keyframes stc-robot-ring{0%{transform:scale(1);opacity:.8}55%,100%{transform:scale(1.35);opacity:0}}",
       "#stc-robot-btn svg{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 5px rgba(2,6,23,.35));animation:stc-robot-bob 2.6s ease-in-out infinite}",
       "@keyframes stc-robot-bob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-3.5px) rotate(1.5deg)}}",
       ".stc-robot-eyes circle{fill:#5eead4;transform-box:fill-box;transform-origin:center;animation:stc-robot-blink 4.4s infinite}",
@@ -51489,10 +51480,8 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       ".stc-robot-ball{fill:#fbbf24}",
       "#stc-robot-badge{position:absolute;top:-3px;right:-3px;min-width:23px;height:23px;padding:0 6px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:999px;background:linear-gradient(135deg,#f43f5e,#dc2626);color:#fff;font-size:.76rem;font-weight:900;border:2px solid var(--bg,#0b1220);box-shadow:0 6px 14px rgba(220,38,38,.5);animation:stc-robot-pop .35s cubic-bezier(.2,1.4,.4,1) both}",
       "@keyframes stc-robot-pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}",
-      "#stc-robot-teaser{position:fixed;right:92px;bottom:calc(34px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:197;max-width:min(240px,calc(100vw - 112px));padding:11px 14px;border:1px solid var(--border);border-radius:16px;border-bottom-right-radius:5px;background:var(--surface);color:var(--text);font-size:.86rem;font-weight:800;line-height:1.45;box-shadow:0 16px 38px rgba(2,6,23,.45);cursor:pointer;text-align:left;animation:stc-robot-pop .4s cubic-bezier(.2,1.3,.4,1) both}",
-      "#stc-robot-teaser small{display:block;color:var(--dim);font-weight:700;font-size:.76rem;margin-top:2px}",
 
-      "#stc-robot-panel{position:fixed;right:18px;bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:199;width:min(392px,calc(100vw - 24px));height:min(620px,calc(100dvh - 128px));min-height:380px;display:flex;flex-direction:column;overflow:hidden;border:1px solid color-mix(in srgb,var(--accent,#38bdf8) 38%,var(--border));border-radius:24px;background:var(--surface);color:var(--text);box-shadow:0 34px 80px -18px rgba(2,6,23,.7),0 0 0 1px rgba(255,255,255,.04) inset;transform-origin:calc(100% - 40px) 100%;animation:stc-robot-open .38s cubic-bezier(.2,1.25,.35,1) both}",
+      "#stc-robot-panel{position:fixed;left:18px;bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:199;width:min(364px,calc(100vw - 24px));height:min(500px,calc(100dvh - 128px));min-height:360px;display:flex;flex-direction:column;overflow:hidden;border:1px solid color-mix(in srgb,var(--accent,#38bdf8) 38%,var(--border));border-radius:24px;background:var(--surface);color:var(--text);box-shadow:0 34px 80px -18px rgba(2,6,23,.7),0 0 0 1px rgba(255,255,255,.04) inset;transform-origin:40px 100%;animation:stc-robot-open .38s cubic-bezier(.2,1.25,.35,1) both}",
       "@keyframes stc-robot-open{from{transform:translateY(26px) scale(.92);opacity:0}to{transform:none;opacity:1}}",
       ".stc-robot-head{display:flex;align-items:center;gap:12px;padding:15px 16px 13px;color:#fff;background:linear-gradient(130deg,color-mix(in srgb,var(--accent,#0284c7) 82%,#0b1729),color-mix(in srgb,var(--accent-violet,#7c3aed) 82%,#0b1729));position:relative;overflow:hidden}",
       ".stc-robot-head::after{content:'';position:absolute;width:190px;height:190px;border-radius:50%;right:-70px;top:-110px;background:radial-gradient(circle,rgba(255,255,255,.28),transparent 68%)}",
@@ -51515,10 +51504,6 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       ".stc-robot-bubble{max-width:82%;padding:10px 13px;border-radius:17px;border-bottom-left-radius:6px;background:var(--surface-alt);border:1px solid var(--border);font-size:.9rem;line-height:1.58;white-space:pre-wrap;word-break:break-word}",
       ".stc-robot-row.me .stc-robot-bubble{border-radius:17px;border-bottom-right-radius:6px;border:0;color:#fff;background:linear-gradient(135deg,color-mix(in srgb,var(--accent,#0284c7) 88%,#0b1729),color-mix(in srgb,var(--accent-violet,#7c3aed) 88%,#0b1729));box-shadow:0 8px 20px -8px color-mix(in srgb,var(--accent,#0284c7) 70%,transparent)}",
       ".stc-robot-bubble small{display:block;margin-top:6px;color:var(--dim);font-size:.79rem;line-height:1.5}",
-      ".stc-robot-typing{display:flex;gap:5px;padding:14px 15px}",
-      ".stc-robot-typing i{width:7px;height:7px;border-radius:50%;background:var(--accent,#38bdf8);animation:stc-robot-dot 1s ease-in-out infinite}",
-      ".stc-robot-typing i:nth-child(2){animation-delay:.15s}.stc-robot-typing i:nth-child(3){animation-delay:.3s}",
-      "@keyframes stc-robot-dot{0%,100%{transform:translateY(0);opacity:.45}40%{transform:translateY(-5px);opacity:1}}",
       ".stc-robot-chips{display:flex;flex-wrap:wrap;gap:7px;padding:2px 0 2px 38px;animation:stc-robot-msg .32s cubic-bezier(.2,1.2,.4,1) both}",
       ".stc-robot-chips button{min-height:40px;padding:8px 14px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--accent,#38bdf8) 55%,var(--border));background:color-mix(in srgb,var(--accent,#38bdf8) 10%,var(--surface));color:var(--text);font:inherit;font-size:.84rem;font-weight:850;cursor:pointer;transition:transform .15s,background .15s}",
       ".stc-robot-chips button:hover{transform:translateY(-2px);background:color-mix(in srgb,var(--accent,#38bdf8) 22%,var(--surface))}",
@@ -51527,7 +51512,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       ".stc-robot-composer textarea:focus{outline:2px solid var(--accent,#38bdf8);outline-offset:1px}",
       ".stc-robot-send{flex-shrink:0;width:48px;height:48px;border:0;border-radius:50%;cursor:pointer;color:#fff;font-size:1.15rem;line-height:1;background:linear-gradient(135deg,var(--accent,#0284c7),var(--accent-violet,#7c3aed));box-shadow:0 10px 22px -8px color-mix(in srgb,var(--accent,#0284c7) 80%,transparent);transition:transform .15s}",
       ".stc-robot-send:hover:not(:disabled){transform:translateY(-2px) rotate(-8deg)}",
-      ".stc-robot-send:disabled{opacity:.55;cursor:default}",
+      ".stc-robot-send:disabled{opacity:.32;cursor:default;box-shadow:none}",
       ".stc-robot-note{padding:0 16px 10px;margin:0;color:var(--dim);font-size:.76rem;font-weight:700;line-height:1.5;text-align:center;background:color-mix(in srgb,var(--surface-alt) 55%,var(--surface))}",
       ".stc-robot-empty{text-align:center;color:var(--dim);font-size:.9rem;line-height:1.65;padding:34px 18px}",
       ".stc-robot-empty .big{font-size:2.4rem;display:block;margin-bottom:10px}",
@@ -51574,13 +51559,13 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       ".stc-robot-btn2.primary{border:0;color:#fff;background:linear-gradient(135deg,var(--accent,#0284c7),var(--accent-violet,#7c3aed))}",
       ".stc-robot-btn2.danger{border-color:rgba(239,68,68,.55);color:#f87171;background:transparent}",
       ".stc-robot-btn2:disabled{opacity:.55;cursor:default}",
-      "@media(max-width:560px){#stc-robot-panel{right:12px;left:12px;width:auto;bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}#stc-robot-btn{right:14px;width:62px;height:62px}.stc-fx-install{right:88px!important}#stc-robot-teaser{right:84px}.stc-robot-inbox-card{padding:17px 15px}}",
-      "@media(prefers-reduced-motion:reduce){#stc-robot-btn svg,#stc-robot-btn::after,.stc-robot-eyes circle,.stc-robot-typing i{animation:none!important}#stc-robot-panel,.stc-robot-row,.stc-robot-chips{animation:none!important}.stc-robot-scroll{scroll-behavior:auto}}"
+      "@media(max-width:560px){#stc-robot-panel{left:12px;right:12px;width:auto;bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}#stc-robot-btn{left:14px;width:62px;height:62px}.stc-robot-inbox-card{padding:17px 15px}}",
+      "@media(prefers-reduced-motion:reduce){#stc-robot-btn svg,.stc-robot-eyes circle{animation:none!important}#stc-robot-panel,.stc-robot-row,.stc-robot-chips{animation:none!important}.stc-robot-scroll{scroll-behavior:auto}}"
     ].join("\n");
     document.head.appendChild(s);
   }
 
-  /* ---------- robot button + teaser + badge ---------- */
+  /* ---------- robot button + badge ---------- */
   function ensureButton() {
     if (!document.body) return null;
     var btn = document.getElementById("stc-robot-btn");
@@ -51613,96 +51598,32 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
           (n ? ", Admin ka jawab aaya hai" : ""));
     }
   }
-  function hideTeaser() {
-    var t = document.getElementById("stc-robot-teaser");
-    if (t) t.remove();
-  }
-  function maybeTeaser() {
-    if (teaserShown || panelOpen || mode() !== "student") return;
-    var replies = unseenReplies();
-    var today = new Date().toDateString();
-    if (!replies && readJson(TEASER_KEY, "") === today) { teaserShown = true; return; }
-    teaserShown = true;
-    window.setTimeout(function () {
-      if (panelOpen || mode() !== "student" || document.getElementById("stc-robot-teaser")) return;
-      writeJson(TEASER_KEY, today);
-      var t = document.createElement("button");
-      t.type = "button";
-      t.id = "stc-robot-teaser";
-      t.innerHTML = replies
-        ? "💬 Admin ka jawab aaya hai!<small>Dekhne ke liye yahan dabao</small>"
-        : "💡 Koi idea hai? Mujhe batao!<small>Main seedha Admin tak pahuncha dunga</small>";
-      t.addEventListener("click", function () {
-        hideTeaser();
-        openPanel(replies ? "mine" : "chat");
-      });
-      document.body.appendChild(t);
-      window.setTimeout(hideTeaser, 9000);
-    }, reduced() ? 600 : 2600);
-  }
-
   /* ---------- chat ---------- */
   function bot(text, small) { transcript.push({ from: "bot", text: text, small: small || "" }); }
   function me(text) { transcript.push({ from: "me", text: text }); }
 
   function freshChat() {
     transcript = [];
-    picked = null;
-    heldText = "";
     var m = mode();
     if (m === "guest") {
-      bot("Assalam-o-Alaikum! 🤖 Main STC Robot hoon — students ke ideas aur feedback Admin tak pahunchata hoon.");
-      bot("Pehle apne account se login kar lo, phir main tumhari baat tumhare naam ke saath bhej dunga. Login ke baad main yahin neeche milunga! 👋");
+      bot("Assalam-o-Alaikum! 🤖 Pehle login kar lo, phir apna idea Admin ko bhej sakoge.");
       return;
     }
     if (m === "admin") {
-      var n = newCount();
-      bot("Assalam-o-Alaikum Admin! 🤖 Students ne jo ideas aur feedback bheje, wo sab main ne sambhal kar rakhe hain.");
-      bot(items.length
-        ? "Kul " + items.length + (items.length === 1 ? " baat hai" : " baatein hain") +
-          (n ? ", un mein se " + n + " nayi " + (n === 1 ? "hai" : "hain") + " jo abhi dekhi nahi. 🆕" : ", aur sab dekhi hui hain. ✅")
-        : fetchFailed
-          ? "Abhi internet se baatein nahi aa sakin — net check kar ke dobara kholo."
-          : "Abhi kisi student ne kuch nahi bheja. Jaisay hi koi idea aayega, mere upar laal nishan lag jayega.");
-      bot("Inbox yahin chat mein khul jata hai — Student Portal mein ho tab bhi. Aur khud check karna hai ke sab chal raha hai, to \"🧪 Test message bhejo\" dabao: main student ki tarah message bhejunga, phir tum usay inbox mein dekh kar status aur jawab bhi de sakoge. 👇");
+      bot("Assalam-o-Alaikum Admin! 🤖 Yahan test message likho — students ke messages 📥 Inbox mein hain.");
       return;
     }
     var first = String(myName(user())).split(" ")[0];
-    bot("Assalam-o-Alaikum " + first + "! 🤖 Main STC Robot hoon.");
-    bot("STC Developers ko behtar banana tumhare haath mein hai — koi naya idea ho, koi cheez pasand na ho, ya kahin masla aa raha ho, mujhe bata do. Main tumhari baat tumhare naam ke saath seedha Admin tak pahuncha dunga. 📨");
-    if (unseenReplies()) {
-      bot("Aur haan — Admin ne tumhari baat ka jawab bhi diya hai! 💬 Upar \"Meri baatein\" mein dekho.");
-    }
-    bot("Batao, aaj kya kehna hai? Neeche se chuno, ya seedha likh do. 👇");
+    bot("Assalam-o-Alaikum " + first + "! 🤖 Apna idea ya feedback likho, main Admin ko bhej dunga." +
+      (unseenReplies() ? " Admin ka jawab \"Meri baatein\" mein hai. 💬" : ""));
   }
 
   function chipsHtml() {
-    var m = mode();
-    if (m === "guest") {
-      return '<div class="stc-robot-chips">' +
-        '<button type="button" data-robot="login">🔐 Login par jao</button></div>';
-    }
-    if (m === "admin" && !adminTest) {
-      var n = newCount();
-      return '<div class="stc-robot-chips">' +
-        '<button type="button" data-robot="inbox">📥 Inbox yahin kholo' +
-          (items.length ? " (" + items.length + (n ? ", " + n + " naye" : "") + ")" : "") + "</button>" +
-        '<button type="button" data-robot="test">🧪 Test message bhejo</button>' +
-        '<button type="button" data-robot="refresh">🔄 Dobara check karo</button></div>';
-    }
-    if (sending) return "";
-    if (!picked && !heldText) {
-      return '<div class="stc-robot-chips">' + CATS.map(function (c) {
-        return '<button type="button" data-robot-cat="' + c.id + '">' + c.icon + " " + esc(c.label) + "</button>";
-      }).join("") + "</div>";
-    }
-    if (heldText && !picked) {
-      return '<div class="stc-robot-chips">' + CATS.map(function (c) {
-        return '<button type="button" data-robot-cat="' + c.id + '">' + c.icon + " " + esc(c.label) + "</button>";
-      }).join("") + "</div>";
-    }
+    /* Chat mein aur kuch nahi — sirf login ke baghair aane walay ko
+       ek button milta hai, taake wo atka na rahe. */
+    if (mode() !== "guest") return "";
     return '<div class="stc-robot-chips">' +
-      '<button type="button" data-robot="back">↩️ Kuch aur kehna hai</button></div>';
+      '<button type="button" data-robot="login">🔐 Login par jao</button></div>';
   }
 
   function itemHtml(i, opts) {
@@ -51769,9 +51690,33 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
           (fetchFailed
             ? "Internet se feedback nahi aa saka.<br>Net check kar ke Refresh dabao."
             : items.length ? "Is filter mein kuch nahi hai."
-              : "Abhi kisi student ne robot ko kuch nahi kaha.<br>Chat mein ja kar 🧪 Test message bhej kar khud dekh lo ke sab chal raha hai.") +
+              : "Abhi kisi student ne robot ko kuch nahi kaha.<br>Chat mein test message likh kar khud dekh lo ke sab chal raha hai.") +
           "</div>") +
       (adminStatusMsg ? '<p class="stc-robot-note" style="background:none">' + esc(adminStatusMsg) + "</p>" : "");
+  }
+
+  /* Chhota message: send button band, aur bas input ke neeche ek
+     chhoti si line ke kitna aur likhna hai. Chat mein koi jawab
+     wala message bilkul nahi aata. */
+  function updateComposer() {
+    var panel = document.getElementById("stc-robot-panel");
+    if (!panel) return;
+    var composer = panel.querySelector(".stc-robot-composer");
+    var ta = panel.querySelector(".stc-robot-composer textarea");
+    var send = panel.querySelector(".stc-robot-send");
+    var note = panel.querySelector(":scope > .stc-robot-note");
+    if (!ta || !send) return;
+    var len = ta.value.trim().length;
+    send.disabled = sending || len < MIN_LEN;
+    send.setAttribute("aria-label", len < MIN_LEN
+      ? "Bhejne ke liye kam az kam " + MIN_LEN + " harf likho"
+      : "Admin ko bhejo");
+    if (note) {
+      note.textContent = len > 0 && len < MIN_LEN
+        ? "Thoda aur likho — kam az kam " + MIN_LEN + " harf (" + len + "/" + MIN_LEN + ")"
+        : "";
+      note.hidden = !note.textContent || !composer || composer.hidden;
+    }
   }
 
   function renderPanelBody(keepScroll) {
@@ -51791,7 +51736,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     }
     var scroll = panel.querySelector(".stc-robot-scroll");
     var composer = panel.querySelector(".stc-robot-composer");
-    var note = panel.querySelector(".stc-robot-note");
+    var note = panel.querySelector(":scope > .stc-robot-note");
     var wasAtBottom = !keepScroll ||
       scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 90;
     if (m === "admin" && tab === "mine") {
@@ -51825,30 +51770,25 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
         : '<div class="stc-robot-row"><span class="stc-robot-mini">' + robotSvg() + "</span>" +
           '<div class="stc-robot-bubble">' + esc(msg.text) +
           (msg.small ? "<small>" + esc(msg.small) + "</small>" : "") + "</div></div>";
-    }).join("") +
-      (sending
-        ? '<div class="stc-robot-row"><span class="stc-robot-mini">' + robotSvg() + "</span>" +
-          '<div class="stc-robot-bubble stc-robot-typing" aria-label="Robot likh raha hai"><i></i><i></i><i></i></div></div>'
-        : chipsHtml());
+    }).join("") + chipsHtml();
     composer.hidden = !canCompose();
-    note.hidden = !canCompose();
-    if (m === "admin") {
-      note.textContent = "🧪 Test mode — ye message \"Admin (test)\" ke naam se jayega, kisi student ke naam nahi lagega. Baad mein inbox se delete kar sakte ho.";
-    }
+    updateComposer();
     if (wasAtBottom) scroll.scrollTop = scroll.scrollHeight;
   }
 
-  function sendFeedback(category, text) {
+  function sendFeedback(text) {
     var who = sender();
     if (!who || sending) return;
+    /* Chhota message yahan tak aaye bhi to chup chaap ruk jaye —
+       na jaye, na jawab aaye. */
+    if (String(text || "").trim().length < MIN_LEN) return;
     var u = who.username;
     /* Bohot zyada baatein ek saath — Admin ka inbox bhar jayega. */
     var recent = items.concat(pending()).filter(function (i) {
       return i.username === u && Date.now() - new Date(i.at).getTime() < 10 * 60000;
     }).length;
     if (recent >= 6) {
-      bot("Ruko ruko! 😅 Tum ne abhi abhi kaafi baatein bhej di hain. Thodi dair baad aur bhejna — Admin pehle inhein parh le.");
-      picked = null; heldText = "";
+      bot("Thodi dair baad bhejna — abhi kaafi messages bhej diye hain. 😅");
       renderPanelBody();
       return;
     }
@@ -51856,7 +51796,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       id: Date.now() + "-" + Math.random().toString(36).slice(2, 8),
       username: u,
       name: who.name,
-      category: category,
+      category: "love",
       message: text,
       portal: window.__stcAdvanceUnlocked ? "advance" : "normal",
       where: whereNow(),
@@ -51867,90 +51807,42 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     };
     sending = true;
     renderPanelBody();
-    var started = Date.now();
     saveItem(item).then(function (ok) {
-      var wait = reduced() ? 0 : Math.max(0, 750 - (Date.now() - started));
-      window.setTimeout(function () {
-        sending = false;
-        picked = null;
-        heldText = "";
-        var c = catOf(category);
-        var wasTest = adminTest;
-        if (wasTest && ok) adminTest = false;
-        if (ok) {
-          if (!items.some(function (x) { return x.id === item.id; })) items.unshift(item);
-          renderBadge();
-          renderInbox();
-          if (wasTest) {
-            bot("Test message chala gaya! ✅ Ab upar \"📥 Inbox\" kholo — tumhara message wahan \"Admin (test)\" ke naam se para hoga. Us par status lagao, jawab bhejo, ya delete kar do. Yahi poora flow student ke saath bhi chalta hai.");
-            renderPanelBody();
-            return;
-          }
-          bot("Mil gaya! ✅ Tumhara " + c.label.toLowerCase() + " Admin ko bhej diya hai — " +
-            item.name + " (@" + u + ") ke naam ke saath, taake pata ho kis ne kaha.");
-          bot(category === "bug"
-            ? "Admin masla dekh kar yahin jawab dega. Tab tak tum apna kaam jaari rakho! 💪"
-            : category === "idea"
-              ? "Agar idea ban gaya to sab se pehle tumhein pata chalega — \"Meri baatein\" mein status badalta rahega. 🚀"
-              : "Jawab aaya to mere upar laal nishan lag jayega, aur \"Meri baatein\" mein sab dikhega.");
-        } else {
-          setPending(pending().concat([item]));
-          bot("Internet abhi nahi mil raha 📴 — lekin fikar na karo, main ne tumhari baat is device par sambhal li hai. Net aate hi khud Admin ko bhej dunga, tumhein kuch nahi karna.");
-        }
-        bot("Aur kuch kehna hai? 👇");
-        renderPanelBody();
-      }, wait);
+      sending = false;
+      if (ok) {
+        if (!items.some(function (x) { return x.id === item.id; })) items.unshift(item);
+        renderBadge();
+        renderInbox();
+        bot(mode() === "admin"
+          ? "✅ Test message chala gaya — 📥 Inbox mein dekho."
+          : "✅ Bhej diya, Admin ko mil gaya.");
+      } else {
+        setPending(pending().concat([item]));
+        bot("📴 Net nahi hai — net aate hi khud bhej dunga.");
+      }
+      renderPanelBody();
     });
-  }
-
-  function pickCategory(id) {
-    var c = catOf(id);
-    if (heldText) {
-      var text = heldText;
-      heldText = "";
-      me(c.icon + " " + c.label);
-      sendFeedback(c.id, text);
-      return;
-    }
-    picked = c.id;
-    me(c.icon + " " + c.label);
-    bot(c.ask, c.example);
-    renderPanelBody();
-    var ta = document.querySelector("#stc-robot-panel .stc-robot-composer textarea");
-    if (ta) ta.focus();
   }
 
   function submitComposer() {
     var ta = document.querySelector("#stc-robot-panel .stc-robot-composer textarea");
     if (!ta || sending) return;
     var text = ta.value.trim();
-    if (!text) { ta.focus(); return; }
-    if (text.length < 4) {
-      bot("Itna chhota? 😊 Zara tafseel se likho, taake Admin ko samajh aaye ke tum chahte kya ho.");
-      renderPanelBody();
-      return;
-    }
+    /* Chhota message: kuch bhi nahi hota. Na message jata hai, na
+       robot jawab mein kuch kehta hai, aur likha hua text wahi
+       para rehta hai taake usay lamba kiya ja sake. */
+    if (text.length < MIN_LEN) { updateComposer(); return; }
     ta.value = "";
     ta.style.height = "";
     me(text);
-    if (picked) {
-      var cat = picked;
-      picked = null;
-      sendFeedback(cat, text);
-    } else {
-      heldText = text;
-      bot("Samajh gaya! 👍 Bas ye bata do ke ye kis mein aata hai, phir main abhi bhej deta hoon:");
-      renderPanelBody();
-    }
+    sendFeedback(text);
   }
 
   function openPanel(which) {
     ensureStyle();
-    hideTeaser();
     var m = mode();
     var key = m + ":" + user();
-    if (chatFor !== key) { chatFor = key; adminTest = false; freshChat(); tab = "chat"; }
-    else if (m === "admin" && !adminTest) freshChat();
+    if (chatFor !== key) { chatFor = key; freshChat(); tab = "chat"; }
     if (which) tab = which;
     if (m === "guest") tab = "chat";
     /* Chat khulte hi taza data lao — 60 second wali purani copy par
@@ -51966,9 +51858,9 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     panel.innerHTML =
       '<div class="stc-robot-head"><span class="stc-robot-ava">' + robotSvg() + "<i></i></span>" +
       "<div><h2>STC Robot</h2><p>" +
-      (m === "admin" ? "Students ke ideas aur feedback"
+      (m === "admin" ? "Test message aur student inbox"
         : m === "guest" ? "Ideas Admin tak pahunchata hoon"
-        : "Online — idea batao, Admin tak pahuncha dunga") +
+        : "Idea batao, Admin tak pahuncha dunga") +
       '</p></div><button type="button" class="stc-robot-x" aria-label="Chat band karo">✕</button></div>' +
       '<div class="stc-robot-tabs" role="tablist">' +
       '<button type="button" data-robot-tab="chat">💬 Chat</button>' +
@@ -51976,9 +51868,9 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       '<div class="stc-robot-scroll" aria-live="polite"></div>' +
       '<div class="stc-robot-composer">' +
       '<textarea rows="1" maxlength="600" aria-label="Apna idea ya feedback likho" ' +
-      'placeholder="Apna idea yahan likho…"></textarea>' +
-      '<button type="button" class="stc-robot-send" aria-label="Admin ko bhejo">➤</button></div>' +
-      '<p class="stc-robot-note">Tumhari baat tumhare naam ke saath sirf Admin ko jati hai — dusre students ko nahi dikhti.</p>';
+      'placeholder="' + (m === "admin" ? "Test message likho…" : "Apna idea ya feedback likho…") + '"></textarea>' +
+      '<button type="button" class="stc-robot-send" aria-label="Admin ko bhejo" disabled>➤</button></div>' +
+      '<p class="stc-robot-note" hidden></p>';
     document.body.appendChild(panel);
     panelOpen = true;
     var btn = document.getElementById("stc-robot-btn");
@@ -52000,47 +51892,19 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     });
     panel.querySelector(".stc-robot-scroll").addEventListener("click", function (e) {
       if (e.target.closest("[data-fb],[data-fb-filter],[data-fb-refresh]")) { inboxClick(e); return; }
-      var cat = e.target.closest("[data-robot-cat]");
-      if (cat) { pickCategory(cat.getAttribute("data-robot-cat")); return; }
       var del = e.target.closest("[data-robot-del]");
       if (del) { deleteOwn(del.getAttribute("data-robot-del"), del); return; }
-      var act = e.target.closest("[data-robot]");
-      if (!act) return;
-      var what = act.getAttribute("data-robot");
-      if (what === "back") {
-        picked = null; heldText = "";
-        bot(mode() === "admin"
-          ? "Koi baat nahi! Test ke liye kuch aur chuno, ya upar se 📥 Inbox khol lo. 👇"
-          : "Koi baat nahi! Batao phir, kya kehna hai? 👇");
-        renderPanelBody();
-      } else if (what === "inbox") {
-        tab = "mine";
-        confirmDelete = "";
-        refresh(true);
-        renderPanelBody();
-      } else if (what === "test") {
-        adminTest = true;
-        picked = null; heldText = "";
-        me("🧪 Test message bhejo");
-        bot("Theek hai, main student ban kar message bhejta hoon. 🧪 Pehle chuno ke ye kis mein aata hai, ya seedha neeche likh do — bilkul waisay jaisay student ko dikhta hai. 👇");
-        renderPanelBody();
-        var tta = document.querySelector("#stc-robot-panel textarea:not([data-fb-reply])");
-        if (tta && window.innerWidth > 700) tta.focus();
-      } else if (what === "login") {
+      if (e.target.closest('[data-robot="login"]')) {
         closePanel();
         var li = document.getElementById("login-username");
         if (li) { li.scrollIntoView({ block: "center" }); li.focus(); }
-      } else if (what === "refresh") {
-        itemsAt = 0;
-        bot("Dobara check kar raha hoon… 🔄");
-        renderPanelBody();
-        refresh(true);
       }
     });
     var ta = panel.querySelector("textarea");
     ta.addEventListener("input", function () {
       ta.style.height = "auto";
       ta.style.height = Math.min(110, ta.scrollHeight) + "px";
+      updateComposer();
     });
     ta.addEventListener("keydown", function (e) {
       if (e.key === "Enter" && !e.shiftKey && window.innerWidth > 700) {
@@ -52095,7 +51959,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     });
   }
   function initials(name) {
-    var parts = String(name || "?").trim().split(/\s+/);
+    var parts = String(name || "?").replace(/[^A-Za-z\s]/g, " ").trim().split(/\s+/).filter(Boolean);
     return ((parts[0] || "?")[0] + (parts[1] ? parts[1][0] : "")).toUpperCase();
   }
   function inboxItemHtml(i) {
@@ -52303,8 +52167,6 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     if (key !== lastKey) {
       lastKey = key;
       if (panelOpen) closePanel();
-      hideTeaser();
-      teaserShown = false;
       itemsScope = "";
       refresh(true);
       flushPending();
@@ -52313,7 +52175,6 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     }
     renderBadge();
     renderInbox();
-    maybeTeaser();
   }
   function queue() {
     if (queued) return;
