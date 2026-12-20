@@ -107,6 +107,301 @@
     </script>
     <script>(function(){var t="dark";try{if(window.localStorage.getItem("stc-developers-theme-v2")==="light")t="light";}catch(e){}document.documentElement.dataset.theme=t;var c="blue";try{var sc=window.localStorage.getItem("stc-developers-color-v1");if(["purple","green","orange","pink","red"].indexOf(sc)>-1)c=sc;}catch(e){}document.documentElement.dataset.color=c;document.documentElement.style.colorScheme=t;var m=document.querySelector('meta[name="color-scheme"]');if(m)m.setAttribute("content",t);})();window.__stcBase=/\/(?:admin|advance-off|advance)\/$/.test(window.location.pathname)?"../":"";</script>
     <script>
+      /* Assignments 0 se shuru — lekin purana kaam mitaya NAHI gaya.
+         Faiz (2026-12-20): "assignment sub ke 0 sa start karo flal
+         k leya, agar sir na bola 0 sa na karo to ma tuma bol don ga,
+         pher wapas karo to wapas kar dana." Is liye ye ek "epoch"
+         hai, delete nahi:
+
+         - Is device par: purani userProgress, sharedProgress,
+           taskHistory aur har student ki imported ginti pehle
+           db.__stcProgressArchive mein rakh kar phir 0 hoti hai.
+           Har student record par us ki purani assignment keys aur
+           purani ginti bhi chipak jati hai (__stcArchiveKeys /
+           __stcArchiveCount).
+         - Server par: har student ki row ke device_info mein ab
+           epoch ka nishan aur archive keys bhi safar karti hain
+           (label|stc-keys-v1|<ab wali keys>|stc-epoch-v1|<id>
+           |stc-archive-v1|<purani keys>|stc-archive-count-v1|<n>).
+           Jis row par ye nishan nahi hai, wo reset se pehle ki hai:
+           us ki keys aur ginti archive samjhi jati hain aur screen
+           par 0 aata hai. Student ke agle login/sync par row khud
+           nishan ke saath dobara likh jati hai — 0 ke saath, lekin
+           purani keys samait. Isi wajah se koi purana device ya
+           cache wala page progress wapas nahi la sakta, aur jo
+           student login hi nahi karta us ka kaam bhi server par
+           waisa hi mehfooz rehta hai.
+         - Weekly activity (Topper, Weekly Report, graph) ek nayi
+           row se chalti hai; purani row ko haath nahi lagaya gaya.
+         - Attendance, streak, bookmarks, doubts, feedback, Code
+           Practice Games aur likha hua code — sab waisay ke waisay
+           hain. Sirf assignments 0 se hain, normal aur advance
+           dono.
+
+         WAPAS KARNA HO TO: neeche MODE ko "reset" se "restore" kar
+         do, bas. Har device apna archive khud mila lega, server
+         rows ki archive keys ab wali keys ke saath jur jayengi
+         (reset ke dauran kiya gaya naya kaam bhi nahi udega —
+         dono ka union banta hai), aur activity purani row par
+         wapas chali jayegi. */
+      (function () {
+        var ID = "2026-12-20-code-check";
+        var MODE = "reset"; /* "reset" | "restore" — upar wala note parho */
+        var DB_KEY = "stc-developers-static-db-v1";
+        var KEYS_MARK = "|stc-keys-v1|";
+        var EPOCH_MARK = "|stc-epoch-v1|";
+        var ARCH_MARK = "|stc-archive-v1|";
+        var COUNT_MARK = "|stc-archive-count-v1|";
+        var MARKS = [EPOCH_MARK, ARCH_MARK, COUNT_MARK];
+
+        function uniq(list) {
+          var seen = {}, out = [];
+          (list || []).forEach(function (k) {
+            k = String(k == null ? "" : k).trim();
+            if (k && !seen[k]) { seen[k] = 1; out.push(k); }
+          });
+          return out;
+        }
+        function splitKeys(s) {
+          return s ? uniq(String(s).split(",")) : [];
+        }
+        function normalCount(keys) {
+          return (keys || []).filter(function (k) {
+            return k.indexOf("python_") !== 0;
+          }).length;
+        }
+
+        /* device_info parhna. "keys" hamesha wo hain jo AB dikhni
+           chahiyein; purani hamesha archiveKeys mein milti hain. */
+        function parse(v) {
+          var empty = { label: null, keys: [], rawKeys: [], archiveKeys: [],
+            archiveCount: 0, epoch: "", current: false };
+          if (typeof v !== "string" || !v) return empty;
+          var i = v.indexOf(KEYS_MARK);
+          if (i < 0) { empty.label = v; return empty; }
+          var rest = v.slice(i + KEYS_MARK.length);
+          function cut(s) {
+            var end = s.length;
+            MARKS.forEach(function (m) {
+              var j = s.indexOf(m);
+              if (j >= 0 && j < end) end = j;
+            });
+            return s.slice(0, end);
+          }
+          function seg(mark) {
+            var j = rest.indexOf(mark);
+            return j < 0 ? "" : cut(rest.slice(j + mark.length));
+          }
+          var epoch = seg(EPOCH_MARK).trim();
+          var rawKeys = splitKeys(cut(rest));
+          var archiveKeys = splitKeys(seg(ARCH_MARK));
+          var current = epoch === ID;
+          var keys;
+          if (MODE === "restore") {
+            /* Wapasi: purani aur ab wali dono. Jo row kabhi reset
+               hui hi nahi thi (student login hi nahi hua), us ki
+               keys pehle se asal hain. */
+            keys = current ? uniq(rawKeys.concat(archiveKeys)) : rawKeys;
+          } else if (current) {
+            keys = rawKeys;
+          } else {
+            keys = [];
+            archiveKeys = uniq(archiveKeys.concat(rawKeys));
+          }
+          return { label: v.slice(0, i) || null, keys: keys, rawKeys: rawKeys,
+            archiveKeys: archiveKeys,
+            archiveCount: parseInt(seg(COUNT_MARK), 10) || 0,
+            epoch: epoch, current: current };
+        }
+
+        function join(label, keys, student) {
+          var archive = uniq(student && student.__stcArchiveKeys);
+          var count = (student && student.__stcArchiveCount) || 0;
+          return (label || "") + KEYS_MARK + uniq(keys).join(",") +
+            EPOCH_MARK + ID + ARCH_MARK + archive.join(",") +
+            COUNT_MARK + count;
+        }
+
+        /* Purani ginti: archive mein likhi hui, ya reset se pehle
+           ki row ki apni completed_count — jo bari ho. */
+        function archiveCountFor(parsed, row) {
+          var n = (parsed && parsed.archiveCount) || 0;
+          if (MODE === "reset" && parsed && !parsed.current && row &&
+              typeof row.completed_count === "number") {
+            n = Math.max(n, row.completed_count);
+          }
+          return n;
+        }
+
+        /* Ek server row ki asal (ab dikhne wali) ginti. Leaderboard
+           aur Weekly Report isi se parhte hain, is liye jo student
+           reset ke baad login nahi hua wo bhi wahan 0 hi dikhta
+           hai, halanke us ki row par purani ginti abhi pari hai. */
+        function rowCount(row) {
+          if (!row) return 0;
+          var p = parse(row.device_info);
+          if (MODE === "reset") return p.current ? (row.completed_count || 0) : 0;
+          if (!p.current) return row.completed_count || 0;
+          return Math.max(row.completed_count || 0, normalCount(p.keys),
+            restoredCount(p.keys, p.archiveKeys, p.archiveCount));
+        }
+        /* Purani ginti keys se bari ho sakti hai (bohot purana
+           imported count). Wapasi par wo ginti bhi wapas aaye, aur
+           reset ke dauran kiya gaya naya kaam us par jur jaye. */
+        function restoredCount(keys, archiveKeys, archiveCount) {
+          var arch = {};
+          (archiveKeys || []).forEach(function (k) { arch[k] = 1; });
+          var extra = (keys || []).filter(function (k) {
+            return !arch[k] && k.indexOf("python_") !== 0;
+          }).length;
+          return Math.max(normalCount(keys), (archiveCount || 0) + extra);
+        }
+
+        /* Server row ko local student record par lagao: archive
+           hamesha joro (kabhi ghatao mat), aur imported ginti ab
+           wali sachai par rakho. True matlab kuch badla. */
+        function applyRow(student, parsed, row) {
+          if (!student || !parsed || !row) return false;
+          var changed = false;
+          var archive = uniq((student.__stcArchiveKeys || [])
+            .concat(parsed.archiveKeys || []));
+          if (JSON.stringify(archive) !==
+              JSON.stringify(student.__stcArchiveKeys || [])) {
+            student.__stcArchiveKeys = archive;
+            changed = true;
+          }
+          var ac = Math.max(student.__stcArchiveCount || 0,
+            archiveCountFor(parsed, row));
+          if (ac !== (student.__stcArchiveCount || 0)) {
+            student.__stcArchiveCount = ac;
+            changed = true;
+          }
+          if (typeof row.completed_count === "number") {
+            var count = rowCount(row);
+            var pct = MODE === "reset" && !parsed.current ? 0
+              : typeof row.percentage === "number" && count === row.completed_count
+                ? row.percentage
+                : Math.min(100, Math.round(count / 304 * 100));
+            if ((student.importedCompleted == null ? null : student.importedCompleted) !== count ||
+                student.importedPercentage !== pct) {
+              student.importedCompleted = count;
+              student.importedPercentage = pct;
+              changed = true;
+            }
+          }
+          return changed;
+        }
+
+        /* ---------- is device ka purana kaam archive mein ---------- */
+        function migrateLocal() {
+          var raw;
+          try { raw = window.localStorage.getItem(DB_KEY); } catch (e) { return; }
+          if (!raw) return; /* naya device: server se sab epoch ke hisaab se aayega */
+          var db;
+          try { db = JSON.parse(raw); } catch (e) { return; }
+          if (!db || typeof db !== "object") return;
+          var state = ID + ":" + MODE;
+          if (db.__stcProgressState === state) return;
+          var now = new Date().toISOString();
+          db.userProgress = Array.isArray(db.userProgress) ? db.userProgress : [];
+          db.sharedProgress = Array.isArray(db.sharedProgress) ? db.sharedProgress : [];
+          db.taskHistory = Array.isArray(db.taskHistory) ? db.taskHistory : [];
+          db.students = Array.isArray(db.students) ? db.students : [];
+
+          if (MODE === "reset") {
+            if (!db.__stcProgressArchive || db.__stcProgressArchive.id !== ID) {
+              db.__stcProgressArchive = { id: ID, at: now,
+                userProgress: db.userProgress, sharedProgress: db.sharedProgress,
+                taskHistory: db.taskHistory, students: {} };
+            }
+            var arch = db.__stcProgressArchive;
+            arch.students = arch.students || {};
+            var byUser = {};
+            db.userProgress.forEach(function (p) {
+              var u = String(p && p.username || "").trim().toLowerCase();
+              if (!u || !p.taskKey) return;
+              (byUser[u] = byUser[u] || []).push(p.taskKey);
+            });
+            db.students.forEach(function (st) {
+              var u = String(st.username || "").trim().toLowerCase();
+              var keys = uniq(byUser[u] || []);
+              st.__stcArchiveKeys = uniq((st.__stcArchiveKeys || []).concat(keys));
+              st.__stcArchiveCount = Math.max(st.__stcArchiveCount || 0,
+                st.importedCompleted || 0, normalCount(st.__stcArchiveKeys));
+              if (!arch.students[u]) {
+                arch.students[u] = { importedCompleted: st.importedCompleted == null ? null : st.importedCompleted,
+                  importedPercentage: st.importedPercentage == null ? null : st.importedPercentage };
+              }
+              st.importedCompleted = 0;
+              st.importedPercentage = 0;
+            });
+            db.userProgress = [];
+            db.sharedProgress = [];
+            db.taskHistory = [];
+          } else {
+            var a = db.__stcProgressArchive && db.__stcProgressArchive.id === ID
+              ? db.__stcProgressArchive : { userProgress: [], sharedProgress: [], taskHistory: [], students: {} };
+            var at = a.at || now;
+            var merged = {}, order = [];
+            function put(p) {
+              if (!p || !p.taskKey) return;
+              var u = String(p.username || "").trim().toLowerCase();
+              if (!u) return;
+              var id = u + "|" + p.taskKey;
+              if (merged[id]) return; /* purani tareekh jeet-ti hai */
+              merged[id] = { username: u, taskKey: p.taskKey,
+                completedAt: p.completedAt || at };
+              order.push(id);
+            }
+            (a.userProgress || []).forEach(put);
+            /* Server se aayi hui archive keys bhi — is device par
+               student ka purana kaam hona zaroori nahi tha. */
+            db.students.forEach(function (st) {
+              var u = String(st.username || "").trim().toLowerCase();
+              (st.__stcArchiveKeys || []).forEach(function (k) {
+                put({ username: u, taskKey: k, completedAt: at });
+              });
+            });
+            db.userProgress.forEach(put); /* reset ke dauran ka naya kaam */
+            db.userProgress = order.map(function (id) { return merged[id]; });
+            db.sharedProgress = uniq((a.sharedProgress || [])
+              .concat(db.sharedProgress)
+              .concat(db.userProgress.map(function (p) { return p.taskKey; })));
+            var hist = {};
+            (a.taskHistory || []).concat(db.taskHistory).forEach(function (h) {
+              if (h && h.id != null && !hist[h.id]) hist[h.id] = h;
+            });
+            db.taskHistory = Object.keys(hist).map(function (k) { return hist[k]; })
+              .sort(function (x, y) { return (x.id || 0) - (y.id || 0); });
+            db.students.forEach(function (st) {
+              var u = String(st.username || "").trim().toLowerCase();
+              var keys = db.userProgress.filter(function (p) {
+                return p.username === u;
+              }).map(function (p) { return p.taskKey; });
+              var old = (a.students || {})[u] || {};
+              var count = Math.max(st.importedCompleted || 0,
+                restoredCount(keys, st.__stcArchiveKeys || [],
+                  Math.max(st.__stcArchiveCount || 0, old.importedCompleted || 0)));
+              st.importedCompleted = count;
+              st.importedPercentage = Math.min(100, Math.round(count / 304 * 100));
+            });
+          }
+          db.__stcProgressState = state;
+          try { window.localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {}
+        }
+
+        window.__stcPE = {
+          id: ID, mode: MODE, parse: parse, join: join,
+          applyRow: applyRow, rowCount: rowCount,
+          archiveCountFor: archiveCountFor,
+          /* Weekly activity ki nayi row. Purani row waisi ki waisi
+             pari hai; restore par wahi wapas istemal hoti hai. */
+          activitySuffix: MODE === "reset" ? "-r20261220" : ""
+        };
+        try { migrateLocal(); } catch (e) {}
+      })();
+    </script>
+    <script>
       /* Personal / Not Personal device choice.
          Jab user logged out ho aur STC khole, login se pehle do boxes
          aate hain: "Personal Device" ya "Not Personal".
@@ -39887,23 +40182,31 @@ create policy "stc_students anon update" on public.stc_students
    student's synced assignments. */
 var STC_KEYS_MARK="|stc-keys-v1|";
 function stcSplitDeviceInfo(v){
-  if(typeof v!=="string"||!v)return{label:null,keys:[]};
-  var i=v.indexOf(STC_KEYS_MARK);
-  if(i<0)return{label:v,keys:[]};
-  var seen={},keys=[];
-  v.slice(i+STC_KEYS_MARK.length).split(",").forEach(function(k){
-    k=k.trim();
-    if(k&&stcAllKeys.has(k)&&!seen[k]){seen[k]=1;keys.push(k);}
-  });
-  return{label:v.slice(0,i)||null,keys:keys};
+  /* Epoch-aware (window.__stcPE, page ke shuru mein): reset se
+     pehle ki row ki keys archive mein jati hain aur "keys" khaali
+     milti hain, is liye purana progress kisi device par wapas
+     nahi aa sakta. Label waisa hi saaf milta hai jaisa pehle. */
+  var p=window.__stcPE.parse(v);
+  function clean(list){
+    var seen={},out=[];
+    (list||[]).forEach(function(k){
+      if(k&&stcAllKeys.has(k)&&!seen[k]){seen[k]=1;out.push(k);}
+    });
+    return out;
+  }
+  p.keys=clean(p.keys);
+  p.archiveKeys=clean(p.archiveKeys);
+  return p;
 }
-function stcJoinDeviceInfo(label,keys){
+function stcJoinDeviceInfo(label,keys,student){
   var seen={},clean=[];
   (keys||[]).forEach(function(k){
     if(k&&stcAllKeys.has(k)&&!seen[k]){seen[k]=1;clean.push(k);}
   });
-  if(!clean.length)return label||null;
-  return (label||"")+STC_KEYS_MARK+clean.join(",");
+  /* Hamesha epoch ka nishan + archive ke saath, 0 keys par bhi —
+     yahi nishan batata hai ke ye row reset ke baad ki hai, aur
+     archive hi purana kaam mehfooz rakhta hai. */
+  return window.__stcPE.join(label,clean,student);
 }
 function stcMergeRemoteKeys(db,username,keys,at){
   if(!db||!username||!keys||!keys.length)return 0;
@@ -39940,13 +40243,12 @@ async function stcPullProgress(db,username){
     if(!res.ok)return false;
     var rows=await res.json();
     if(!Array.isArray(rows)||!rows.length)return true;
-    var row=rows[0],fresh=tA(),changed=stcMergeRemoteKeys(fresh,u,stcSplitDeviceInfo(row.device_info).keys,row.synced_at||null);
+    var row=rows[0],fresh=tA(),parsed=stcSplitDeviceInfo(row.device_info),changed=stcMergeRemoteKeys(fresh,u,parsed.keys,row.synced_at||null);
     var stu=(fresh.students||[]).find(function(s){return TA(s.username)===u;});
-    if(stu&&typeof row.completed_count==="number"&&(stu.importedCompleted??null)!==row.completed_count){
-      stu.importedCompleted=row.completed_count;
-      stu.importedPercentage=typeof row.percentage==="number"?row.percentage:stu.importedPercentage??null;
-      changed++;
-    }
+    /* Archive joro, ginti ab wali sachai par rakho. Is ke foran
+       baad XM() row ko epoch ke nishan ke saath dobara likh deta
+       hai, to server par bhi 0 + mehfooz archive ho jata hai. */
+    if(stu&&window.__stcPE.applyRow(stu,parsed,row))changed++;
     if(changed>0)jA(fresh);
     return true;
   }catch(e){
@@ -39956,7 +40258,7 @@ async function stcPullProgress(db,username){
     return false;
   }
 }
-function pt(A){return{apikey:A.anonKey,Authorization:`Bearer ${A.anonKey}`}}function iU(A,g){let K=[...new Set(A.userProgress.filter((n)=>n.username===TA(g.username)&&stcAllKeys.has(n.taskKey)).map((n)=>n.taskKey))],M=K.length,N=K.filter((k)=>!k.startsWith("python_")).length,I=M>0?N:g.importedCompleted??0,D=Math.min(100,Math.round(I/stcNormalKeys.length*100)),R={username:g.username,name:g.name,role:g.role??"student",created_at:g.createdAt,last_login_at:g.lastLoginAt,completed_count:I,percentage:D,device_id:g.boundDeviceId??null,device_info:stcJoinDeviceInfo(g.boundDeviceLabel??null,K),device_locked_at:g.boundAt??null,is_locked:Boolean(g.boundDeviceId),is_exempt:g.isExempt===1,synced_at:new Date().toISOString()};if(!M&&(g.importedCompleted??0)>0)delete R.device_info;return R}async function oU(A,g){let M=A.projectUrl.replace(/\/+$/,"");try{let I=await fetch(`${M}/rest/v1/${Bt}?on_conflict=username`,{method:"POST",headers:{...pt(A),"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(g),signal:typeof AbortSignal<"u"&&AbortSignal.timeout?AbortSignal.timeout(6000):void 0}),D=I.ok?"":(await I.text()).slice(0,300);return{status:I.status,detail:D}}catch(I){return{status:0,detail:(I instanceof Error?I.message:String(I)).replaceAll(A.anonKey,"[key]").slice(0,300)}}}function XM(A){try{let g=tA(),M=g.supabase;if(!M||!M.projectUrl||!M.anonKey)return Promise.resolve();let I=g.students.find((D)=>TA(D.username)===TA(A));if(!I)return Promise.resolve();return oU(M,[iU(g,I)]).catch(()=>{return})}catch{return Promise.resolve()}}var sbLocksP=null,sbLocksScope="",sbLocksAtAll=0,sbLocksAtUser={};
+function pt(A){return{apikey:A.anonKey,Authorization:`Bearer ${A.anonKey}`}}function iU(A,g){let K=[...new Set(A.userProgress.filter((n)=>n.username===TA(g.username)&&stcAllKeys.has(n.taskKey)).map((n)=>n.taskKey))],M=K.length,N=K.filter((k)=>!k.startsWith("python_")).length,I=M>0?N:g.importedCompleted??0,D=Math.min(100,Math.round(I/stcNormalKeys.length*100)),R={username:g.username,name:g.name,role:g.role??"student",created_at:g.createdAt,last_login_at:g.lastLoginAt,completed_count:I,percentage:D,device_id:g.boundDeviceId??null,device_info:stcJoinDeviceInfo(g.boundDeviceLabel??null,K,g),device_locked_at:g.boundAt??null,is_locked:Boolean(g.boundDeviceId),is_exempt:g.isExempt===1,synced_at:new Date().toISOString()};if(!M&&(g.importedCompleted??0)>0)delete R.device_info;return R}async function oU(A,g){let M=A.projectUrl.replace(/\/+$/,"");try{let I=await fetch(`${M}/rest/v1/${Bt}?on_conflict=username`,{method:"POST",headers:{...pt(A),"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(g),signal:typeof AbortSignal<"u"&&AbortSignal.timeout?AbortSignal.timeout(6000):void 0}),D=I.ok?"":(await I.text()).slice(0,300);return{status:I.status,detail:D}}catch(I){return{status:0,detail:(I instanceof Error?I.message:String(I)).replaceAll(A.anonKey,"[key]").slice(0,300)}}}function XM(A){try{let g=tA(),M=g.supabase;if(!M||!M.projectUrl||!M.anonKey)return Promise.resolve();let I=g.students.find((D)=>TA(D.username)===TA(A));if(!I)return Promise.resolve();return oU(M,[iU(g,I)]).catch(()=>{return})}catch{return Promise.resolve()}}var sbLocksP=null,sbLocksScope="",sbLocksAtAll=0,sbLocksAtUser={};
 function sbRefreshLocks(A,onlyUser){
   /* Fast load: login and the three Admin queries all asked for the
      same all-students refresh and each waited on its own copy.
@@ -39975,7 +40277,7 @@ function sbRefreshLocks(A,onlyUser){
   },function(e){sbLocksP=null;sbLocksScope="";throw e});
   return sbLocksP;
 }
-async function sbRefreshLocksRaw(A,onlyUser){try{let g=A.supabase;if(!g||!g.projectUrl||!g.anonKey||A.supabaseCleared)return A;let M=g.projectUrl.replace(/\/+$/,""),I=await fetch(`${M}/rest/v1/${Bt}?select=username,device_id,device_info,device_locked_at,is_locked,is_exempt,last_login_at,completed_count,percentage,synced_at&limit=${onlyUser?1:1000}${onlyUser?"&username=ilike."+encodeURIComponent(String(onlyUser).trim().toLowerCase().replace(/[%_\\]/g,"\\$&")):""}`,{headers:pt(g),signal:typeof AbortSignal<"u"&&AbortSignal.timeout?AbortSignal.timeout(2500):void 0});if(!I.ok)return A;let D=await I.json();if(!Array.isArray(D))return A;let n=new Map(D.filter((x)=>x&&x.username).map((x)=>[TA(x.username),x])),i=!1;for(let w of A.students){let C=n.get(TA(w.username));if(!C)continue;let P=stcSplitDeviceInfo(C.device_info),t=C.is_locked&&!C.is_exempt&&C.device_id?C.device_id:null,d=t?P.label:C.is_exempt?P.label??w.boundDeviceLabel??null:null,N=t?C.device_locked_at??null:null,l=C.is_exempt?1:0;if((w.boundDeviceId??null)!==t||(w.boundDeviceLabel??null)!==d||(w.boundAt??null)!==N||(w.isExempt??0)!==l)w.boundDeviceId=t,w.boundDeviceLabel=d,w.boundAt=N,w.isExempt=l,i=!0;if(C.last_login_at&&(!w.lastLoginAt||new Date(C.last_login_at)>new Date(w.lastLoginAt)))w.lastLoginAt=C.last_login_at,i=!0;if(typeof C.completed_count==="number"&&(w.importedCompleted??null)!==C.completed_count)w.importedCompleted=C.completed_count,w.importedPercentage=typeof C.percentage==="number"?C.percentage:w.importedPercentage??null,i=!0;if(P.keys.length&&stcMergeRemoteKeys(A,w.username,P.keys,C.synced_at||null)>0)i=!0}if(i)jA(A);return A}catch{return A}}async function Kt(A,g){let M=g.projectUrl.replace(/\/+$/,""),I;try{let i=await fetch(`${M}/rest/v1/${Bt}?select=username,name,role,created_at,last_login_at,completed_count,percentage,device_id,device_info,device_locked_at,is_locked,is_exempt,synced_at&limit=1000`,{headers:pt(g),signal:typeof AbortSignal<"u"&&AbortSignal.timeout?AbortSignal.timeout(6000):void 0});if(!i.ok)return-1;I=await i.json()}catch{return-1}let D=new Set(A.students.map((i)=>TA(i.username))),n=0;for(let i of I){if(!i.username||TA(i.username)==="faiz"||TA(i.username).indexOf("__stc_")===0||D.has(TA(i.username)))continue;D.add(TA(i.username));let w=Boolean(i.is_locked&&!i.is_exempt&&i.device_id);A.students.push({id:xD(A),name:i.name||i.username,username:i.username,password:TA(i.username)+"123",role:i.role==="mentor"||i.role==="admin"?i.role:"student",phone:null,course:null,createdAt:i.created_at??new Date().toISOString(),lastLoginAt:i.last_login_at??null,boundDeviceId:w?i.device_id:null,boundDeviceLabel:w?stcSplitDeviceInfo(i.device_info).label:i.is_exempt?stcSplitDeviceInfo(i.device_info).label:null,boundAt:w?i.device_locked_at:null,importedCompleted:typeof i.completed_count==="number"?i.completed_count:null,importedPercentage:typeof i.percentage==="number"?i.percentage:null,isExempt:i.is_exempt?1:0}),stcMergeRemoteKeys(A,i.username,stcSplitDeviceInfo(i.device_info).keys,i.synced_at||null),n+=1}A.supabaseSeeded=!0,jA(A);return n}var sbSeedP=null;function sbEnsure(){if(sbSeedP)return sbSeedP;let A=tA();if(A.supabaseSeeded||A.supabaseCleared||!A.supabase||!A.supabase.projectUrl||!A.supabase.anonKey)return sbSeedP=Promise.resolve(),sbSeedP;return sbSeedP=Kt(A,A.supabase).catch(()=>-1),sbSeedP}sbEnsure();async function iv(A){let g=A.supabase,M=(l,U)=>{if(!g)return;g.lastSyncAt=new Date().toISOString(),g.lastSyncCount=U,g.lastSyncStatus=l,jA(A)},I=(l)=>(M(l.status,l.synced),{ok:!0,sql:null,...l});if(!g||!g.projectUrl||!g.anonKey)return I({configured:!1,reachable:!1,status:"not-configured",synced:0,totalStudents:A.students.length,message:"No Supabase details are saved yet — save the Project URL and anon key in the Supabase Setup panel first.",sql:Ai});let D=g.projectUrl.replace(/\/+$/,""),n=!1;try{n=(await fetch(`${D}/auth/v1/health`,{headers:{apikey:g.anonKey}})).ok}catch{n=!1}if(!n)return I({configured:!0,reachable:!1,status:"unreachable",synced:0,totalStudents:A.students.length,message:"The Supabase project could not be reached with the saved details — check the Project URL and anon key in the Supabase Setup panel."});let i=!1,w=!1;try{let l=await fetch(`${D}/rest/v1/${Bt}?select=username&limit=1`,{headers:pt(g)});if(l.status===404)i=!0;else if(!l.ok)w=!0}catch{w=!0}if(i)return I({configured:!0,reachable:!0,status:"table-missing",synced:0,totalStudents:A.students.length,message:"Connected to Supabase, but the stc_students table does not exist yet. Paste the setup SQL into your Supabase project's SQL Editor and run it once, then press Sync again.",sql:Ai});if(w)return I({configured:!0,reachable:!0,status:"error",synced:0,totalStudents:A.students.length,message:"Supabase answered the table check with an error — the saved key may have been rejected. Re-save the Project URL and anon key, then try again."});let C=await Kt(A,g);await sbRefreshLocks(A);let t=A.students.map((l)=>iU(A,l)),{status:d,detail:N}=await oU(g,t);if(d>=200&&d<300)return I({configured:!0,reachable:!0,status:"synced",synced:t.length,totalStudents:A.students.length,message:`Synced ${t.length} student profiles to Supabase (table: stc_students).`+(C>0?` ${C} profile${C===1?"":"s"} seeded from Supabase into this browser — their password is their username + 123.`:"")});if(d===401||d===403)return I({configured:!0,reachable:!0,status:"rls-denied",synced:0,totalStudents:A.students.length,message:"Supabase refused the write — the stc_students table's policies do not allow the publishable key to write yet. Run the setup SQL (it adds the policies), then press Sync again.",sql:Ai});return I({configured:!0,reachable:!0,status:"error",synced:0,totalStudents:A.students.length,message:`The Supabase sync failed (HTTP ${d||"network error"}). ${N}`.trim()})}function MU(A){let g=A.supabase;if(!g||!g.projectUrl)return{configured:!1,projectUrl:null,hasAnonKey:!1,anonKeyPreview:null,updatedAt:null,lastSyncAt:null,lastSyncCount:null,lastSyncStatus:null,createTableSql:Ai};let M=g.anonKey??"";return{configured:Boolean(g.projectUrl&&M),projectUrl:g.projectUrl,hasAnonKey:Boolean(M),anonKeyPreview:M?`${M.slice(0,8)}…${M.slice(-4)}`:null,updatedAt:g.updatedAt,lastSyncAt:g.lastSyncAt,lastSyncCount:g.lastSyncCount??null,lastSyncStatus:g.lastSyncStatus??null,createTableSql:Ai}}var ov={html:{title:"HTML5 Complete Master Notes & Projects",fileName:"html-notes.pdf",pages:35},css:{title:"CSS3 & Responsive Design Complete Master Notes & Projects",fileName:"css-notes.pdf",pages:42},js:{title:"JavaScript ES6+ & DOM Complete Master Notes & Projects",fileName:"js-notes.pdf",pages:33},php:{title:"PHP Notes - 29 Topics (Roman English)",fileName:"php-notes.pdf",pages:109}};if(window.__stcPython)ov.python={title:"Python Notes - 36 Topics (Roman English)",fileName:"python-notes.pdf",pages:46};var IU=new Map;function iw(A){let g=ov[A];return{available:!0,url:(window.__stcBase||"")+"assets/notes/"+g.fileName,title:g.title,fileName:g.fileName,pages:g.pages}}var Q={async adminLogin(A){let g=A.username.trim().toLowerCase();if(g===gv&&A.password===Mv)return{ok:!0,username:g};return{ok:!1,username:null}},async listStudents(A){await sbEnsure();let g=tA();await sbRefreshLocks(g);let M=gU(g.loginLogs);return{students:[...g.students].sort((D,n)=>D.id-n.id).map((D)=>Tt(D,M.get(D.username.toLowerCase())??0))}},async getAdminStats(A){await sbEnsure();let g=tA();await sbRefreshLocks(g);let{students:M,loginLogs:I}=g,D=new Date,n=new Date(D.getFullYear(),D.getMonth(),D.getDate()),i=new Date(n.getTime()-518400000),w=M.filter((t)=>t.lastLoginAt!==null).length,C=(t)=>new Set(t.map((d)=>d.username.toLowerCase())).size;return{totalStudents:M.length,totalLogins:C(I),loginsToday:C(I.filter((t)=>new Date(t.at)>=n)),loginsThisWeek:C(I.filter((t)=>new Date(t.at)>=i)),activeStudents:w,neverLoggedIn:M.length-w,newThisMonth:M.filter((t)=>{let d=new Date(t.createdAt);return d.getFullYear()===D.getFullYear()&&d.getMonth()===D.getMonth()}).length,assignmentsDoneByUsers:g.userProgress.filter((t)=>$n.has(t.taskKey)).length,activeTodaySeconds:A.today?g.daily.filter((t)=>t.day===A.today).reduce((t,d)=>t+d.activeSeconds,0):0,devicesBound:M.filter((t)=>t.role!=="admin"&&t.isExempt!==1&&Boolean(t.boundDeviceId)).length,devicesReady:M.filter((t)=>t.role!=="admin"&&t.isExempt!==1&&!t.boundDeviceId).length}},async addStudent(A){let g=tA(),M=A.username.trim().toLowerCase();if(g.students.some((D)=>D.username.toLowerCase()===M))throw Error("This username is already taken by another student — please choose a different username.");let I={id:xD(g),name:A.name.trim(),username:A.username.trim(),password:A.password,role:A.role??"student",phone:A.phone?A.phone:null,course:A.course?A.course:null,createdAt:new Date().toISOString(),lastLoginAt:null,boundDeviceId:null,boundDeviceLabel:null,boundAt:null,importedCompleted:null,importedPercentage:null,isExempt:0};return g.students.push(I),jA(g),XM(I.username),{ok:!0,student:Tt(I)}},async updateStudent(A){let g=tA(),M=g.students.find((n)=>n.id===A.id);if(!M)throw Error("This student record was not found.");let I=A.username.trim().toLowerCase();if(g.students.some((n)=>n.id!==A.id&&n.username.toLowerCase()===I))throw Error("This username is already taken by another student — please choose a different username.");if(M.name=A.name.trim(),M.username=A.username.trim(),A.password)M.password=A.password;M.role=A.role??M.role??"student",M.phone=A.phone?A.phone:null,M.course=A.course===void 0?M.course:A.course?A.course:null,jA(g),XM(M.username);let D=gU(g.loginLogs);return{ok:!0,student:Tt(M,D.get(M.username.toLowerCase())??0)}},async changeStudentPassword(A){let g=tA(),M=TA(A.username),I=g.students.find((D)=>TA(D.username)===M);if(!I)throw Error("This student account was not found.");if(I.password!==A.currentPassword)throw Error("The current password is incorrect.");if(A.newPassword.length<4)throw Error("The new password must be at least 4 characters long.");if(A.newPassword===A.currentPassword)throw Error("The new password must be different from the current password.");return I.password=A.newPassword,jA(g),{ok:!0}},async deleteStudent(A){let g=tA();return g.students=g.students.filter((M)=>M.id!==A.id),jA(g),{ok:!0}},async resetStudentDeviceLock(A){let g=tA(),M=g.students.find((I)=>I.id===A.id);if(M)M.boundDeviceId=null,M.boundDeviceLabel=null,M.boundAt=null,jA(g),await XM(M.username);return{ok:!0}},async bindStudentDevice(A){let g=tA(),M=g.students.find((I)=>I.id===A.id);if(M&&M.role!=="admin"&&M.isExempt!==1)M.boundDeviceId=A.deviceId,M.boundDeviceLabel=A.deviceLabel?A.deviceLabel:null,M.boundAt=new Date().toISOString(),jA(g),await XM(M.username);return{ok:!0}},async resetAllDeviceLocks(A){let g=tA();await sbRefreshLocks(g);for(let M of g.students)M.boundDeviceId=null,M.boundDeviceLabel=null,M.boundAt=null;jA(g);try{let M=g.supabase;if(M&&M.projectUrl&&M.anonKey&&g.students.length)await oU(M,g.students.map((I)=>iU(g,I)))}catch{}return{ok:!0}},async studentLogin(A){await sbEnsure();let g=tA(),M=g.supabase;if(M&&M.projectUrl&&M.anonKey&&!g.students.some((d)=>TA(d.username)===TA(A.username)))await Kt(g,M);await sbRefreshLocks(g,A.username);let I=120000,D=(d,N,l)=>{let U=d.toLowerCase(),j=[...g.loginLogs].reverse().find((m)=>m.username.toLowerCase()===U);if(j&&l.getTime()-new Date(j.at).getTime()<I)return;g.loginLogs.push({id:xD(g),username:d,name:N,at:l.toISOString()})},n=(d,N,l)=>{let U={id:xD(g),username:TA(d),name:N,startedAt:l.toISOString(),lastSeenAt:l.toISOString(),endedAt:null};return g.sessions.push(U),U.id};if(g.students.length===0){let d=new Date;D(A.username,A.username,d);let N=n(A.username,A.username,d);return jA(g),{ok:!0,mode:"open",name:A.username,username:A.username,sessionId:N}}let i=A.username.trim().toLowerCase(),w=g.students.find((d)=>d.username.toLowerCase()===i&&d.password!==""&&d.password===A.password);if(!w)return{ok:!1,mode:"invalid",name:null,username:null,sessionId:null};let C=new Date;if(w.role!=="admin"&&w.isExempt!==1){if(w.boundDeviceId&&A.deviceId&&A.deviceId!==w.boundDeviceId)return{ok:!1,mode:"locked",name:null,username:null,sessionId:null};if(!w.boundDeviceId&&A.deviceId)w.boundDeviceId=A.deviceId,w.boundDeviceLabel=A.deviceLabel?A.deviceLabel:null,w.boundAt=C.toISOString()}w.lastLoginAt=C.toISOString(),D(w.username,w.name,C);let t=n(w.username,w.name,C);jA(g);XM(w.username);return{ok:!0,mode:"student",name:w.name,username:w.username,sessionId:t}},async heartbeatSession(A){let g=tA(),M=TA(A.username),I=g.sessions.find((i)=>i.id===A.sessionId),D=new Date;if(I&&I.username===M&&!I.endedAt){let i=Math.max(0,Math.min(120,Math.floor((D.getTime()-new Date(I.lastSeenAt).getTime())/1000)));if(i>0){let w=g.daily.find((C)=>C.username===M&&C.day===A.day);if(w)w.activeSeconds+=i;else g.daily.push({username:M,day:A.day,activeSeconds:i})}I.lastSeenAt=D.toISOString(),jA(g)}let n=g.daily.filter((i)=>i.username===M);return{ok:!0,todayActiveSeconds:n.find((i)=>i.day===A.day)?.activeSeconds??0,totalActiveSeconds:n.reduce((i,w)=>i+w.activeSeconds,0)}},async endSession(A){let g=tA(),M=g.sessions.find((I)=>I.id===A.sessionId);if(M)M.endedAt=new Date().toISOString(),jA(g);return{ok:!0}},async getUserHistory(A){await sbEnsure();let g=tA();await sbRefreshLocks(g);let M=[...g.students].sort((u,c)=>u.id-c.id),I=[...g.loginLogs].sort((u,c)=>c.id-u.id),D=g.userProgress,n=[...g.taskHistory].sort((u,c)=>c.id-u.id).slice(0,1000),i=g.daily,[w=1970,C=1,t=1]=A.today.split("-").map(Number),d=new Date(w,C-1,t-6),N=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`,l=new Map,U=new Set;for(let u of M){let c=TA(u.username);l.set(c,u.name),U.add(c)}for(let u of I){let c=TA(u.username);if(!l.has(c))l.set(c,u.name)}let j=new Set(l.keys());for(let u of D)j.add(u.username);for(let u of i)j.add(u.username);for(let u of n)j.add(u.username);let m=[...j].map((u)=>{let c=D.filter((y)=>y.username===u).map((y)=>y.taskKey).filter((y)=>$n.has(y)),a=new Set(c),s=pD.map((y)=>({categoryId:y.id,title:y.title,done:y.tasks.filter((K)=>a.has(K.key)).length,total:y.tasks.length})).filter((y)=>y.done>0),b=I.filter((y)=>TA(y.username)===u),L=i.filter((y)=>y.username===u).sort((y,K)=>y.day<K.day?1:-1),z=M.find((y)=>TA(y.username)===u),eff=a.size>0?a.size:(window.__stcAdvanceUnlocked?0:(z?.importedCompleted??0));return{username:u,name:l.get(u)??u,registered:U.has(u),assignmentsDone:eff,assignmentsTotal:qM,assignmentsPct:qM>0?Math.min(100,Math.round(eff/qM*100)):0,byCategory:s,recentTasks:n.filter((y)=>y.username===u&&$n.has(y.taskKey)).slice(0,10).map((y)=>({taskKey:y.taskKey,taskName:y.taskName,categoryTitle:y.categoryTitle,action:y.action,at:y.at})),loginCount:b.length,lastLoginAt:z?.lastLoginAt?z.lastLoginAt:b[0]?b[0].at:null,activeTodaySeconds:L.find((y)=>y.day===A.today)?.activeSeconds??0,activeLast7DaysSeconds:L.filter((y)=>y.day>=N&&y.day<=A.today).reduce((y,K)=>y+K.activeSeconds,0),activeTotalSeconds:L.reduce((y,K)=>y+K.activeSeconds,0),daily:L.slice(0,7).map((y)=>({day:y.day,activeSeconds:y.activeSeconds})),recentLogins:b.slice(0,10).map((y)=>({at:y.at}))}});return m.sort((u,c)=>c.assignmentsDone-u.assignmentsDone||c.activeTotalSeconds-u.activeTotalSeconds||u.name.localeCompare(c.name)),{users:m,sharedCompleted:g.sharedProgress.filter((D)=>$n.has(D)).length,totalTasks:qM}},async listLoginLogs(A){let g=tA();return{logs:[...g.loginLogs].sort((I,D)=>D.id-I.id).slice(0,A.limit??100).map((I)=>({id:I.id,username:I.username,name:I.name,at:I.at})),total:new Set(g.loginLogs.map((I)=>I.username.toLowerCase())).size}},async getCatalog(A){let g=tA();if(A.username){/* Fast load: assignments render from this device at once; the Supabase progress pull runs behind them and refreshes the catalog when it lands, instead of holding the dashboard on "Loading your assignments" for up to 4s on a slow connection. */stcPullProgress(g,A.username).then((ok)=>{if(ok){XM(A.username);if(window.__stcRefreshCatalog)window.__stcRefreshCatalog()}}).catch(()=>{})}let M=g.sharedProgress.filter((D)=>$n.has(D)),I=M;if(A.username){let D=TA(A.username);I=g.userProgress.filter((n)=>n.username===D).map((n)=>n.taskKey).filter((n)=>$n.has(n))}return{categories:pD,total:qM,completedKeys:M,myCompletedKeys:I,filePaths:Av}},async getTaskFile(A){let g=ww[A.path];if(g===void 0)throw Error(`Assignment file not found: ${A.path}`);let M=A.path.split("/").pop()??A.path;let stcCache=window.__stcTaskHtmlCache||(window.__stcTaskHtmlCache=new Map());let I=stcCache.get(A.path);if(I===void 0){I=A.path.toLowerCase().endsWith(".txt")?nv(M,g):Dv(A.path,g);if(stcCache.size>40)stcCache.clear();stcCache.set(A.path,I)}return{path:A.path,name:M,html:I}},async getTaskFileSource(A){let g=ww[A.path];if(g===void 0)throw Error(`Assignment file not found: ${A.path}`);return{name:A.path.split("/").pop()??A.path,content:stcCssSpacing(A.path,Lt(g)),mime:A.path.toLowerCase().endsWith(".txt")?"text/plain;charset=utf-8":"text/html;charset=utf-8"}},async seedHtmlNotes(A){return{ok:!0,seeded:!1}},async getHtmlNotes(A){return iw("html")},async seedCssNotes(A){return{ok:!0,seeded:!1}},async getCssNotes(A){return iw("css")},async seedJsNotes(A){return{ok:!0,seeded:!1}},async getJsNotes(A){return iw("js")},async seedPhpNotes(A){return{ok:!0,seeded:!1}},async getPhpNotes(A){return iw("php")},async seedPythonNotes(A){return{ok:!0,seeded:!1}},async getPythonNotes(A){return iw("python")},async setTaskProgress(A){if(!$n.has(A.taskKey))throw Error(`Unknown task key: ${A.taskKey}`);let g=tA();if(A.completed){if(!g.sharedProgress.includes(A.taskKey))g.sharedProgress.push(A.taskKey)}else g.sharedProgress=g.sharedProgress.filter((I)=>I!==A.taskKey);let M=A.username?TA(A.username):"";if(M){let I=DU.get(A.taskKey),D=g.userProgress.some((n)=>n.username===M&&n.taskKey===A.taskKey);if(A.completed&&!D)g.userProgress.push({username:M,taskKey:A.taskKey,completedAt:new Date().toISOString()}),g.taskHistory.push({id:xD(g),username:M,taskKey:A.taskKey,taskName:I?.name??A.taskKey,categoryTitle:I?.categoryTitle??null,action:"completed",at:new Date().toISOString()});else if(!A.completed&&D)g.userProgress=g.userProgress.filter((n)=>!(n.username===M&&n.taskKey===A.taskKey)),g.taskHistory.push({id:xD(g),username:M,taskKey:A.taskKey,taskName:I?.name??A.taskKey,categoryTitle:I?.categoryTitle??null,action:"pending",at:new Date().toISOString()})}if(jA(g),M)XM(M);return{ok:!0}},async resetProgress(A){let g=tA();if(A.username){let M=TA(A.username),I=g.userProgress.filter((i)=>i.username===M&&$n.has(i.taskKey));g.userProgress=g.userProgress.filter((i)=>!(i.username===M&&$n.has(i.taskKey)));let D=new Set(g.userProgress.map((i)=>i.taskKey)),n=new Set(I.map((i)=>i.taskKey).filter((i)=>!D.has(i)));g.sharedProgress=g.sharedProgress.filter((i)=>!n.has(i));let st=g.students.find((i)=>TA(i.username)===M);if(st&&!window.__stcAdvanceUnlocked)st.importedCompleted=0,st.importedPercentage=0;jA(g),XM(M)}else g.sharedProgress=g.sharedProgress.filter((i)=>!$n.has(i)),g.userProgress=g.userProgress.filter((i)=>!$n.has(i.taskKey)),jA(g);return{ok:!0}},async importProgress(A){let g=[...new Set(A.completedKeys)].filter((D)=>$n.has(D)),M=tA(),I=new Date().toISOString();if(A.username){let D=TA(A.username);M.userProgress=M.userProgress.filter((n)=>!(n.username===D&&$n.has(n.taskKey)));for(let n of g)if(M.userProgress.push({username:D,taskKey:n,completedAt:I}),!M.sharedProgress.includes(n))M.sharedProgress.push(n);let st=M.students.find((i)=>TA(i.username)===D);if(st&&!window.__stcAdvanceUnlocked)st.importedCompleted=g.length,st.importedPercentage=qM>0?Math.round(g.length/qM*100):0;jA(M),XM(D)}else M.sharedProgress=[...M.sharedProgress.filter((n)=>!$n.has(n)),...g],M.userProgress=M.userProgress.filter((n)=>!$n.has(n.taskKey)),jA(M);return{ok:!0,imported:g.length}},async getSupabaseConfig(A){return MU(tA())},async saveSupabaseConfig(A){let g=A.projectUrl.trim(),M=A.anonKey.trim(),I;try{I=new URL(g)}catch{throw Error("That Project URL is not a valid URL — copy it exactly from Supabase: Project Settings → API → Project URL.")}if(I.protocol!=="https:")throw Error("The Supabase Project URL must start with https://");if(g.length<12)throw Error("Please paste the full Supabase Project URL.");if(M.length<10)throw Error("Please paste the full anon / publishable key.");await sbEnsure();let D=tA(),n=D.supabase;return D.supabase={projectUrl:g,anonKey:M,updatedAt:new Date().toISOString(),lastSyncAt:n?.lastSyncAt??null,lastSyncCount:n?.lastSyncCount??null,lastSyncStatus:n?.lastSyncStatus??null},D.supabaseCleared=!1,D.supabaseSeeded=n&&n.projectUrl===g&&n.anonKey===M?D.supabaseSeeded:!1,jA(D),await Kt(D,D.supabase),MU(D)},async clearSupabaseConfig(A){await sbEnsure();let g=tA();return g.supabase=null,g.supabaseCleared=!0,jA(g),{ok:!0}},async syncProfilesToSupabase(A){await sbEnsure();return iv(tA())}};var gi={roadmap_assignments:{title:"JavaScript Core Roadmap Masterclass",badge:"Full Syllabus (Task 1 to 21)",objective:"Comprehensive roadmap tasks covering JS output methods, variables, arithmetic operators, if-else conditions, and logical comparisons.",steps:["Open this master guide to view all 21 tasks organized sequentially.","Each task card features detailed requirements, expected outputs, and expandable hint boxes.","Complete each assignment file in VS Code or your browser to master JavaScript fundamentals."],code:`// All 21 JavaScript Core Roadmap Tasks
+async function sbRefreshLocksRaw(A,onlyUser){try{let g=A.supabase;if(!g||!g.projectUrl||!g.anonKey||A.supabaseCleared)return A;let M=g.projectUrl.replace(/\/+$/,""),I=await fetch(`${M}/rest/v1/${Bt}?select=username,device_id,device_info,device_locked_at,is_locked,is_exempt,last_login_at,completed_count,percentage,synced_at&limit=${onlyUser?1:1000}${onlyUser?"&username=ilike."+encodeURIComponent(String(onlyUser).trim().toLowerCase().replace(/[%_\\]/g,"\\$&")):""}`,{headers:pt(g),signal:typeof AbortSignal<"u"&&AbortSignal.timeout?AbortSignal.timeout(2500):void 0});if(!I.ok)return A;let D=await I.json();if(!Array.isArray(D))return A;let n=new Map(D.filter((x)=>x&&x.username).map((x)=>[TA(x.username),x])),i=!1;for(let w of A.students){let C=n.get(TA(w.username));if(!C)continue;let P=stcSplitDeviceInfo(C.device_info),t=C.is_locked&&!C.is_exempt&&C.device_id?C.device_id:null,d=t?P.label:C.is_exempt?P.label??w.boundDeviceLabel??null:null,N=t?C.device_locked_at??null:null,l=C.is_exempt?1:0;if((w.boundDeviceId??null)!==t||(w.boundDeviceLabel??null)!==d||(w.boundAt??null)!==N||(w.isExempt??0)!==l)w.boundDeviceId=t,w.boundDeviceLabel=d,w.boundAt=N,w.isExempt=l,i=!0;if(C.last_login_at&&(!w.lastLoginAt||new Date(C.last_login_at)>new Date(w.lastLoginAt)))w.lastLoginAt=C.last_login_at,i=!0;if(window.__stcPE.applyRow(w,P,C))i=!0;if(P.keys.length&&stcMergeRemoteKeys(A,w.username,P.keys,C.synced_at||null)>0)i=!0}if(i)jA(A);return A}catch{return A}}async function Kt(A,g){let M=g.projectUrl.replace(/\/+$/,""),I;try{let i=await fetch(`${M}/rest/v1/${Bt}?select=username,name,role,created_at,last_login_at,completed_count,percentage,device_id,device_info,device_locked_at,is_locked,is_exempt,synced_at&limit=1000`,{headers:pt(g),signal:typeof AbortSignal<"u"&&AbortSignal.timeout?AbortSignal.timeout(6000):void 0});if(!i.ok)return-1;I=await i.json()}catch{return-1}let D=new Set(A.students.map((i)=>TA(i.username))),n=0;for(let i of I){if(!i.username||TA(i.username)==="faiz"||TA(i.username).indexOf("__stc_")===0||D.has(TA(i.username)))continue;D.add(TA(i.username));let w=Boolean(i.is_locked&&!i.is_exempt&&i.device_id);A.students.push({id:xD(A),name:i.name||i.username,username:i.username,password:TA(i.username)+"123",role:i.role==="mentor"||i.role==="admin"?i.role:"student",phone:null,course:null,createdAt:i.created_at??new Date().toISOString(),lastLoginAt:i.last_login_at??null,boundDeviceId:w?i.device_id:null,boundDeviceLabel:w?stcSplitDeviceInfo(i.device_info).label:i.is_exempt?stcSplitDeviceInfo(i.device_info).label:null,boundAt:w?i.device_locked_at:null,importedCompleted:typeof i.completed_count==="number"?window.__stcPE.rowCount(i):null,importedPercentage:typeof i.completed_count==="number"?Math.min(100,Math.round(window.__stcPE.rowCount(i)/304*100)):(typeof i.percentage==="number"?i.percentage:null),__stcArchiveKeys:stcSplitDeviceInfo(i.device_info).archiveKeys,__stcArchiveCount:window.__stcPE.archiveCountFor(stcSplitDeviceInfo(i.device_info),i),isExempt:i.is_exempt?1:0}),stcMergeRemoteKeys(A,i.username,stcSplitDeviceInfo(i.device_info).keys,i.synced_at||null),n+=1}A.supabaseSeeded=!0,jA(A);return n}var sbSeedP=null;function sbEnsure(){if(sbSeedP)return sbSeedP;let A=tA();if(A.supabaseSeeded||A.supabaseCleared||!A.supabase||!A.supabase.projectUrl||!A.supabase.anonKey)return sbSeedP=Promise.resolve(),sbSeedP;return sbSeedP=Kt(A,A.supabase).catch(()=>-1),sbSeedP}sbEnsure();async function iv(A){let g=A.supabase,M=(l,U)=>{if(!g)return;g.lastSyncAt=new Date().toISOString(),g.lastSyncCount=U,g.lastSyncStatus=l,jA(A)},I=(l)=>(M(l.status,l.synced),{ok:!0,sql:null,...l});if(!g||!g.projectUrl||!g.anonKey)return I({configured:!1,reachable:!1,status:"not-configured",synced:0,totalStudents:A.students.length,message:"No Supabase details are saved yet — save the Project URL and anon key in the Supabase Setup panel first.",sql:Ai});let D=g.projectUrl.replace(/\/+$/,""),n=!1;try{n=(await fetch(`${D}/auth/v1/health`,{headers:{apikey:g.anonKey}})).ok}catch{n=!1}if(!n)return I({configured:!0,reachable:!1,status:"unreachable",synced:0,totalStudents:A.students.length,message:"The Supabase project could not be reached with the saved details — check the Project URL and anon key in the Supabase Setup panel."});let i=!1,w=!1;try{let l=await fetch(`${D}/rest/v1/${Bt}?select=username&limit=1`,{headers:pt(g)});if(l.status===404)i=!0;else if(!l.ok)w=!0}catch{w=!0}if(i)return I({configured:!0,reachable:!0,status:"table-missing",synced:0,totalStudents:A.students.length,message:"Connected to Supabase, but the stc_students table does not exist yet. Paste the setup SQL into your Supabase project's SQL Editor and run it once, then press Sync again.",sql:Ai});if(w)return I({configured:!0,reachable:!0,status:"error",synced:0,totalStudents:A.students.length,message:"Supabase answered the table check with an error — the saved key may have been rejected. Re-save the Project URL and anon key, then try again."});let C=await Kt(A,g);await sbRefreshLocks(A);let t=A.students.map((l)=>iU(A,l)),{status:d,detail:N}=await oU(g,t);if(d>=200&&d<300)return I({configured:!0,reachable:!0,status:"synced",synced:t.length,totalStudents:A.students.length,message:`Synced ${t.length} student profiles to Supabase (table: stc_students).`+(C>0?` ${C} profile${C===1?"":"s"} seeded from Supabase into this browser — their password is their username + 123.`:"")});if(d===401||d===403)return I({configured:!0,reachable:!0,status:"rls-denied",synced:0,totalStudents:A.students.length,message:"Supabase refused the write — the stc_students table's policies do not allow the publishable key to write yet. Run the setup SQL (it adds the policies), then press Sync again.",sql:Ai});return I({configured:!0,reachable:!0,status:"error",synced:0,totalStudents:A.students.length,message:`The Supabase sync failed (HTTP ${d||"network error"}). ${N}`.trim()})}function MU(A){let g=A.supabase;if(!g||!g.projectUrl)return{configured:!1,projectUrl:null,hasAnonKey:!1,anonKeyPreview:null,updatedAt:null,lastSyncAt:null,lastSyncCount:null,lastSyncStatus:null,createTableSql:Ai};let M=g.anonKey??"";return{configured:Boolean(g.projectUrl&&M),projectUrl:g.projectUrl,hasAnonKey:Boolean(M),anonKeyPreview:M?`${M.slice(0,8)}…${M.slice(-4)}`:null,updatedAt:g.updatedAt,lastSyncAt:g.lastSyncAt,lastSyncCount:g.lastSyncCount??null,lastSyncStatus:g.lastSyncStatus??null,createTableSql:Ai}}var ov={html:{title:"HTML5 Complete Master Notes & Projects",fileName:"html-notes.pdf",pages:35},css:{title:"CSS3 & Responsive Design Complete Master Notes & Projects",fileName:"css-notes.pdf",pages:42},js:{title:"JavaScript ES6+ & DOM Complete Master Notes & Projects",fileName:"js-notes.pdf",pages:33},php:{title:"PHP Notes - 29 Topics (Roman English)",fileName:"php-notes.pdf",pages:109}};if(window.__stcPython)ov.python={title:"Python Notes - 36 Topics (Roman English)",fileName:"python-notes.pdf",pages:46};var IU=new Map;function iw(A){let g=ov[A];return{available:!0,url:(window.__stcBase||"")+"assets/notes/"+g.fileName,title:g.title,fileName:g.fileName,pages:g.pages}}var Q={async adminLogin(A){let g=A.username.trim().toLowerCase();if(g===gv&&A.password===Mv)return{ok:!0,username:g};return{ok:!1,username:null}},async listStudents(A){await sbEnsure();let g=tA();await sbRefreshLocks(g);let M=gU(g.loginLogs);return{students:[...g.students].sort((D,n)=>D.id-n.id).map((D)=>Tt(D,M.get(D.username.toLowerCase())??0))}},async getAdminStats(A){await sbEnsure();let g=tA();await sbRefreshLocks(g);let{students:M,loginLogs:I}=g,D=new Date,n=new Date(D.getFullYear(),D.getMonth(),D.getDate()),i=new Date(n.getTime()-518400000),w=M.filter((t)=>t.lastLoginAt!==null).length,C=(t)=>new Set(t.map((d)=>d.username.toLowerCase())).size;return{totalStudents:M.length,totalLogins:C(I),loginsToday:C(I.filter((t)=>new Date(t.at)>=n)),loginsThisWeek:C(I.filter((t)=>new Date(t.at)>=i)),activeStudents:w,neverLoggedIn:M.length-w,newThisMonth:M.filter((t)=>{let d=new Date(t.createdAt);return d.getFullYear()===D.getFullYear()&&d.getMonth()===D.getMonth()}).length,assignmentsDoneByUsers:g.userProgress.filter((t)=>$n.has(t.taskKey)).length,activeTodaySeconds:A.today?g.daily.filter((t)=>t.day===A.today).reduce((t,d)=>t+d.activeSeconds,0):0,devicesBound:M.filter((t)=>t.role!=="admin"&&t.isExempt!==1&&Boolean(t.boundDeviceId)).length,devicesReady:M.filter((t)=>t.role!=="admin"&&t.isExempt!==1&&!t.boundDeviceId).length}},async addStudent(A){let g=tA(),M=A.username.trim().toLowerCase();if(g.students.some((D)=>D.username.toLowerCase()===M))throw Error("This username is already taken by another student — please choose a different username.");let I={id:xD(g),name:A.name.trim(),username:A.username.trim(),password:A.password,role:A.role??"student",phone:A.phone?A.phone:null,course:A.course?A.course:null,createdAt:new Date().toISOString(),lastLoginAt:null,boundDeviceId:null,boundDeviceLabel:null,boundAt:null,importedCompleted:null,importedPercentage:null,isExempt:0};return g.students.push(I),jA(g),XM(I.username),{ok:!0,student:Tt(I)}},async updateStudent(A){let g=tA(),M=g.students.find((n)=>n.id===A.id);if(!M)throw Error("This student record was not found.");let I=A.username.trim().toLowerCase();if(g.students.some((n)=>n.id!==A.id&&n.username.toLowerCase()===I))throw Error("This username is already taken by another student — please choose a different username.");if(M.name=A.name.trim(),M.username=A.username.trim(),A.password)M.password=A.password;M.role=A.role??M.role??"student",M.phone=A.phone?A.phone:null,M.course=A.course===void 0?M.course:A.course?A.course:null,jA(g),XM(M.username);let D=gU(g.loginLogs);return{ok:!0,student:Tt(M,D.get(M.username.toLowerCase())??0)}},async changeStudentPassword(A){let g=tA(),M=TA(A.username),I=g.students.find((D)=>TA(D.username)===M);if(!I)throw Error("This student account was not found.");if(I.password!==A.currentPassword)throw Error("The current password is incorrect.");if(A.newPassword.length<4)throw Error("The new password must be at least 4 characters long.");if(A.newPassword===A.currentPassword)throw Error("The new password must be different from the current password.");return I.password=A.newPassword,jA(g),{ok:!0}},async deleteStudent(A){let g=tA();return g.students=g.students.filter((M)=>M.id!==A.id),jA(g),{ok:!0}},async resetStudentDeviceLock(A){let g=tA(),M=g.students.find((I)=>I.id===A.id);if(M)M.boundDeviceId=null,M.boundDeviceLabel=null,M.boundAt=null,jA(g),await XM(M.username);return{ok:!0}},async bindStudentDevice(A){let g=tA(),M=g.students.find((I)=>I.id===A.id);if(M&&M.role!=="admin"&&M.isExempt!==1)M.boundDeviceId=A.deviceId,M.boundDeviceLabel=A.deviceLabel?A.deviceLabel:null,M.boundAt=new Date().toISOString(),jA(g),await XM(M.username);return{ok:!0}},async resetAllDeviceLocks(A){let g=tA();await sbRefreshLocks(g);for(let M of g.students)M.boundDeviceId=null,M.boundDeviceLabel=null,M.boundAt=null;jA(g);try{let M=g.supabase;if(M&&M.projectUrl&&M.anonKey&&g.students.length)await oU(M,g.students.map((I)=>iU(g,I)))}catch{}return{ok:!0}},async studentLogin(A){await sbEnsure();let g=tA(),M=g.supabase;if(M&&M.projectUrl&&M.anonKey&&!g.students.some((d)=>TA(d.username)===TA(A.username)))await Kt(g,M);await sbRefreshLocks(g,A.username);let I=120000,D=(d,N,l)=>{let U=d.toLowerCase(),j=[...g.loginLogs].reverse().find((m)=>m.username.toLowerCase()===U);if(j&&l.getTime()-new Date(j.at).getTime()<I)return;g.loginLogs.push({id:xD(g),username:d,name:N,at:l.toISOString()})},n=(d,N,l)=>{let U={id:xD(g),username:TA(d),name:N,startedAt:l.toISOString(),lastSeenAt:l.toISOString(),endedAt:null};return g.sessions.push(U),U.id};if(g.students.length===0){let d=new Date;D(A.username,A.username,d);let N=n(A.username,A.username,d);return jA(g),{ok:!0,mode:"open",name:A.username,username:A.username,sessionId:N}}let i=A.username.trim().toLowerCase(),w=g.students.find((d)=>d.username.toLowerCase()===i&&d.password!==""&&d.password===A.password);if(!w)return{ok:!1,mode:"invalid",name:null,username:null,sessionId:null};let C=new Date;if(w.role!=="admin"&&w.isExempt!==1){if(w.boundDeviceId&&A.deviceId&&A.deviceId!==w.boundDeviceId)return{ok:!1,mode:"locked",name:null,username:null,sessionId:null};if(!w.boundDeviceId&&A.deviceId)w.boundDeviceId=A.deviceId,w.boundDeviceLabel=A.deviceLabel?A.deviceLabel:null,w.boundAt=C.toISOString()}w.lastLoginAt=C.toISOString(),D(w.username,w.name,C);let t=n(w.username,w.name,C);jA(g);XM(w.username);return{ok:!0,mode:"student",name:w.name,username:w.username,sessionId:t}},async heartbeatSession(A){let g=tA(),M=TA(A.username),I=g.sessions.find((i)=>i.id===A.sessionId),D=new Date;if(I&&I.username===M&&!I.endedAt){let i=Math.max(0,Math.min(120,Math.floor((D.getTime()-new Date(I.lastSeenAt).getTime())/1000)));if(i>0){let w=g.daily.find((C)=>C.username===M&&C.day===A.day);if(w)w.activeSeconds+=i;else g.daily.push({username:M,day:A.day,activeSeconds:i})}I.lastSeenAt=D.toISOString(),jA(g)}let n=g.daily.filter((i)=>i.username===M);return{ok:!0,todayActiveSeconds:n.find((i)=>i.day===A.day)?.activeSeconds??0,totalActiveSeconds:n.reduce((i,w)=>i+w.activeSeconds,0)}},async endSession(A){let g=tA(),M=g.sessions.find((I)=>I.id===A.sessionId);if(M)M.endedAt=new Date().toISOString(),jA(g);return{ok:!0}},async getUserHistory(A){await sbEnsure();let g=tA();await sbRefreshLocks(g);let M=[...g.students].sort((u,c)=>u.id-c.id),I=[...g.loginLogs].sort((u,c)=>c.id-u.id),D=g.userProgress,n=[...g.taskHistory].sort((u,c)=>c.id-u.id).slice(0,1000),i=g.daily,[w=1970,C=1,t=1]=A.today.split("-").map(Number),d=new Date(w,C-1,t-6),N=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`,l=new Map,U=new Set;for(let u of M){let c=TA(u.username);l.set(c,u.name),U.add(c)}for(let u of I){let c=TA(u.username);if(!l.has(c))l.set(c,u.name)}let j=new Set(l.keys());for(let u of D)j.add(u.username);for(let u of i)j.add(u.username);for(let u of n)j.add(u.username);let m=[...j].map((u)=>{let c=D.filter((y)=>y.username===u).map((y)=>y.taskKey).filter((y)=>$n.has(y)),a=new Set(c),s=pD.map((y)=>({categoryId:y.id,title:y.title,done:y.tasks.filter((K)=>a.has(K.key)).length,total:y.tasks.length})).filter((y)=>y.done>0),b=I.filter((y)=>TA(y.username)===u),L=i.filter((y)=>y.username===u).sort((y,K)=>y.day<K.day?1:-1),z=M.find((y)=>TA(y.username)===u),eff=a.size>0?a.size:(window.__stcAdvanceUnlocked?0:(z?.importedCompleted??0));return{username:u,name:l.get(u)??u,registered:U.has(u),assignmentsDone:eff,assignmentsTotal:qM,assignmentsPct:qM>0?Math.min(100,Math.round(eff/qM*100)):0,byCategory:s,recentTasks:n.filter((y)=>y.username===u&&$n.has(y.taskKey)).slice(0,10).map((y)=>({taskKey:y.taskKey,taskName:y.taskName,categoryTitle:y.categoryTitle,action:y.action,at:y.at})),loginCount:b.length,lastLoginAt:z?.lastLoginAt?z.lastLoginAt:b[0]?b[0].at:null,activeTodaySeconds:L.find((y)=>y.day===A.today)?.activeSeconds??0,activeLast7DaysSeconds:L.filter((y)=>y.day>=N&&y.day<=A.today).reduce((y,K)=>y+K.activeSeconds,0),activeTotalSeconds:L.reduce((y,K)=>y+K.activeSeconds,0),daily:L.slice(0,7).map((y)=>({day:y.day,activeSeconds:y.activeSeconds})),recentLogins:b.slice(0,10).map((y)=>({at:y.at}))}});return m.sort((u,c)=>c.assignmentsDone-u.assignmentsDone||c.activeTotalSeconds-u.activeTotalSeconds||u.name.localeCompare(c.name)),{users:m,sharedCompleted:g.sharedProgress.filter((D)=>$n.has(D)).length,totalTasks:qM}},async listLoginLogs(A){let g=tA();return{logs:[...g.loginLogs].sort((I,D)=>D.id-I.id).slice(0,A.limit??100).map((I)=>({id:I.id,username:I.username,name:I.name,at:I.at})),total:new Set(g.loginLogs.map((I)=>I.username.toLowerCase())).size}},async getCatalog(A){let g=tA();if(A.username){/* Fast load: assignments render from this device at once; the Supabase progress pull runs behind them and refreshes the catalog when it lands, instead of holding the dashboard on "Loading your assignments" for up to 4s on a slow connection. */stcPullProgress(g,A.username).then((ok)=>{if(ok){XM(A.username);if(window.__stcRefreshCatalog)window.__stcRefreshCatalog()}}).catch(()=>{})}let M=g.sharedProgress.filter((D)=>$n.has(D)),I=M;if(A.username){let D=TA(A.username);I=g.userProgress.filter((n)=>n.username===D).map((n)=>n.taskKey).filter((n)=>$n.has(n))}return{categories:pD,total:qM,completedKeys:M,myCompletedKeys:I,filePaths:Av}},async getTaskFile(A){let g=ww[A.path];if(g===void 0)throw Error(`Assignment file not found: ${A.path}`);let M=A.path.split("/").pop()??A.path;let stcCache=window.__stcTaskHtmlCache||(window.__stcTaskHtmlCache=new Map());let I=stcCache.get(A.path);if(I===void 0){I=A.path.toLowerCase().endsWith(".txt")?nv(M,g):Dv(A.path,g);if(stcCache.size>40)stcCache.clear();stcCache.set(A.path,I)}return{path:A.path,name:M,html:I}},async getTaskFileSource(A){let g=ww[A.path];if(g===void 0)throw Error(`Assignment file not found: ${A.path}`);return{name:A.path.split("/").pop()??A.path,content:stcCssSpacing(A.path,Lt(g)),mime:A.path.toLowerCase().endsWith(".txt")?"text/plain;charset=utf-8":"text/html;charset=utf-8"}},async seedHtmlNotes(A){return{ok:!0,seeded:!1}},async getHtmlNotes(A){return iw("html")},async seedCssNotes(A){return{ok:!0,seeded:!1}},async getCssNotes(A){return iw("css")},async seedJsNotes(A){return{ok:!0,seeded:!1}},async getJsNotes(A){return iw("js")},async seedPhpNotes(A){return{ok:!0,seeded:!1}},async getPhpNotes(A){return iw("php")},async seedPythonNotes(A){return{ok:!0,seeded:!1}},async getPythonNotes(A){return iw("python")},async setTaskProgress(A){if(!$n.has(A.taskKey))throw Error(`Unknown task key: ${A.taskKey}`);let g=tA();if(A.completed){if(!g.sharedProgress.includes(A.taskKey))g.sharedProgress.push(A.taskKey)}else g.sharedProgress=g.sharedProgress.filter((I)=>I!==A.taskKey);let M=A.username?TA(A.username):"";if(M){let I=DU.get(A.taskKey),D=g.userProgress.some((n)=>n.username===M&&n.taskKey===A.taskKey);if(A.completed&&!D)g.userProgress.push({username:M,taskKey:A.taskKey,completedAt:new Date().toISOString()}),g.taskHistory.push({id:xD(g),username:M,taskKey:A.taskKey,taskName:I?.name??A.taskKey,categoryTitle:I?.categoryTitle??null,action:"completed",at:new Date().toISOString()});else if(!A.completed&&D)g.userProgress=g.userProgress.filter((n)=>!(n.username===M&&n.taskKey===A.taskKey)),g.taskHistory.push({id:xD(g),username:M,taskKey:A.taskKey,taskName:I?.name??A.taskKey,categoryTitle:I?.categoryTitle??null,action:"pending",at:new Date().toISOString()})}if(jA(g),M)XM(M);return{ok:!0}},async resetProgress(A){let g=tA();if(A.username){let M=TA(A.username),I=g.userProgress.filter((i)=>i.username===M&&$n.has(i.taskKey));g.userProgress=g.userProgress.filter((i)=>!(i.username===M&&$n.has(i.taskKey)));let D=new Set(g.userProgress.map((i)=>i.taskKey)),n=new Set(I.map((i)=>i.taskKey).filter((i)=>!D.has(i)));g.sharedProgress=g.sharedProgress.filter((i)=>!n.has(i));let st=g.students.find((i)=>TA(i.username)===M);if(st&&!window.__stcAdvanceUnlocked)st.importedCompleted=0,st.importedPercentage=0;jA(g),XM(M)}else g.sharedProgress=g.sharedProgress.filter((i)=>!$n.has(i)),g.userProgress=g.userProgress.filter((i)=>!$n.has(i.taskKey)),jA(g);return{ok:!0}},async importProgress(A){let g=[...new Set(A.completedKeys)].filter((D)=>$n.has(D)),M=tA(),I=new Date().toISOString();if(A.username){let D=TA(A.username);M.userProgress=M.userProgress.filter((n)=>!(n.username===D&&$n.has(n.taskKey)));for(let n of g)if(M.userProgress.push({username:D,taskKey:n,completedAt:I}),!M.sharedProgress.includes(n))M.sharedProgress.push(n);let st=M.students.find((i)=>TA(i.username)===D);if(st&&!window.__stcAdvanceUnlocked)st.importedCompleted=g.length,st.importedPercentage=qM>0?Math.round(g.length/qM*100):0;jA(M),XM(D)}else M.sharedProgress=[...M.sharedProgress.filter((n)=>!$n.has(n)),...g],M.userProgress=M.userProgress.filter((n)=>!$n.has(n.taskKey)),jA(M);return{ok:!0,imported:g.length}},async getSupabaseConfig(A){return MU(tA())},async saveSupabaseConfig(A){let g=A.projectUrl.trim(),M=A.anonKey.trim(),I;try{I=new URL(g)}catch{throw Error("That Project URL is not a valid URL — copy it exactly from Supabase: Project Settings → API → Project URL.")}if(I.protocol!=="https:")throw Error("The Supabase Project URL must start with https://");if(g.length<12)throw Error("Please paste the full Supabase Project URL.");if(M.length<10)throw Error("Please paste the full anon / publishable key.");await sbEnsure();let D=tA(),n=D.supabase;return D.supabase={projectUrl:g,anonKey:M,updatedAt:new Date().toISOString(),lastSyncAt:n?.lastSyncAt??null,lastSyncCount:n?.lastSyncCount??null,lastSyncStatus:n?.lastSyncStatus??null},D.supabaseCleared=!1,D.supabaseSeeded=n&&n.projectUrl===g&&n.anonKey===M?D.supabaseSeeded:!1,jA(D),await Kt(D,D.supabase),MU(D)},async clearSupabaseConfig(A){await sbEnsure();let g=tA();return g.supabase=null,g.supabaseCleared=!0,jA(g),{ok:!0}},async syncProfilesToSupabase(A){await sbEnsure();return iv(tA())}};var gi={roadmap_assignments:{title:"JavaScript Core Roadmap Masterclass",badge:"Full Syllabus (Task 1 to 21)",objective:"Comprehensive roadmap tasks covering JS output methods, variables, arithmetic operators, if-else conditions, and logical comparisons.",steps:["Open this master guide to view all 21 tasks organized sequentially.","Each task card features detailed requirements, expected outputs, and expandable hint boxes.","Complete each assignment file in VS Code or your browser to master JavaScript fundamentals."],code:`// All 21 JavaScript Core Roadmap Tasks
 // Open roadmap_assignments.html for the complete interactive guide!`,tip:"Use the hints whenever you want a thinking clue on how to write the logic for any task.",path:"Javascript assignments/roadmap_assignments.html"},"task0-0":{title:"Task 0-0: 100 JS Beginner Fundamentals Explorer",badge:"100 Fundamentals & Output Methods",objective:"Master 100 beginner challenges: HTML outputs, document.write, variable manipulation, arithmetic operations, string concatenation, and DOM styling.",steps:["Pattern 1 (Output Methods): `document.write('Text')`, `alert('Hello')`.","Pattern 2 (Variables & Strings): `let name = 'Ali'; document.write('Hello ' + name);`.","Pattern 3 (Basic Math): `let sum = a + b; let diff = a - b;`.","Pattern 4 (DOM Modification): `document.getElementById('id').innerHTML = 'Updated';`.","Click '\uD83D\uDE80 Open Assignment File' to explore all 100 questions with live search, filters, and individual logic clues!"],code:`// Core Patterns across all 100 Beginner Questions:
 document.write("Hello <br>");
 let name = "Ali"; document.write("My name is " + name);
@@ -41402,7 +41704,8 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
   }
 
   /* ---------- announcement / due dates / weekly activity / install ---------- */
-  var ANN_ROW = "__stc_announcement__", DUE_ROW = "__stc_duedates__", ACT_ROW = window.__stcAdvanceUnlocked ? "__stc_activity_advance__" : "__stc_activity__";
+  var ANN_ROW = "__stc_announcement__", DUE_ROW = "__stc_duedates__", ACT_ROW = (window.__stcAdvanceUnlocked ? "__stc_activity_advance" : "__stc_activity") +
+    ((window.__stcPE && window.__stcPE.activitySuffix) || "") + "__";
   var DOUBT_PREFIX = window.__stcAdvanceUnlocked ? "__stc-doubt-a-" : "__stc-doubt-n-";
   var doubtsScope = "";
   var DOUBT_CACHE_KEY = "stc-developers-doubts-cache-v1" + (window.__stcAdvanceUnlocked ? "-advance" : "");
@@ -41427,7 +41730,8 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
   var graphSel = "";
   var SEEN_KEY = "stc-developers-announcement-seen-v1";
   var SETTINGS_CACHE_KEY = "stc-developers-settings-cache-v1";
-  var ACT_SNAP_KEY = "stc-developers-activity-snapshot-v1";
+  var ACT_SNAP_KEY = "stc-developers-activity-snapshot-v1" +
+    ((window.__stcPE && window.__stcPE.activitySuffix) || "");
   var settings = { announcement: null, dueDates: {} };
   var settingsLoadedAt = 0, settingsFetching = false, settingsSig = "";
   var weekly = null, weeklyAt = 0, weeklyFetching = false;
@@ -41667,8 +41971,11 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       if (st.last_login_at && (!r.lastLogin || new Date(st.last_login_at) > new Date(r.lastLogin))) {
         r.lastLogin = st.last_login_at;
       }
-      if (!r.done && st.completed_count && !window.__stcAdvanceUnlocked) {
-        r.done = st.completed_count;
+      /* rowCount epoch dekhta hai: reset se pehle ki row par purani
+         ginti pari ho tab bhi yahan 0 aata hai. */
+      var rowDone = window.__stcPE ? window.__stcPE.rowCount(st) : (st.completed_count || 0);
+      if (!r.done && rowDone && !window.__stcAdvanceUnlocked) {
+        r.done = rowDone;
       }
     });
     var days = [];
@@ -41699,7 +42006,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
   }
   function fetchWeeklyData() {
     var c = sbCfg(readDb());
-    var studentsP = sbFetch(c.base + "/rest/v1/stc_students?select=username,name,role,last_login_at,completed_count&limit=1000",
+    var studentsP = sbFetch(c.base + "/rest/v1/stc_students?select=username,name,role,last_login_at,completed_count,device_info&limit=1000",
       { headers: sbHeaders(c.key), signal: sbTimeout(6000) })
       .then(function (r) { return r.ok ? r.json() : []; })
       .catch(function () { return []; });
@@ -42156,13 +42463,14 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     var cfg = db.supabase || {};
     var base = (cfg.projectUrl || SB_URL).replace(/\/+$/, "");
     var key = cfg.anonKey || SB_KEY;
-    return sbFetch(base + "/rest/v1/stc_students?select=username,name,role,completed_count,percentage&limit=500", {
+    return sbFetch(base + "/rest/v1/stc_students?select=username,name,role,completed_count,percentage,device_info&limit=500", {
       headers: { apikey: key, Authorization: "Bearer " + key }, signal: sbTimeout(6000)
     }).then(function (r) { return r.ok ? r.json() : []; }).then(function (data) {
       (Array.isArray(data) ? data : []).forEach(function (s) {
         var u = String(s.username || "").toLowerCase();
         if (!u || u === "admin" || u === "faiz" || u.indexOf("__stc_") === 0 || s.role === "admin" || s.role === "settings") return;
-        var done = window.__stcAdvanceUnlocked ? 0 : (s.completed_count || 0);
+        var done = window.__stcAdvanceUnlocked ? 0
+          : (window.__stcPE ? window.__stcPE.rowCount(s) : (s.completed_count || 0));
         if (!rows[u]) {
           rows[u] = { username: u, name: s.name || s.username, done: done,
                       actual: 0, pct: pctOf(done) };
@@ -45363,21 +45671,23 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
      have separate notes and separate seen state, and the normal
      notes must never mention Python or /advance. */
   var WHATS_NEW = {
-    id: "2026-12-20-code-check",
+    id: "2026-12-20-zero-feedback",
     date: "20 Dec 2026",
     normal: [
-      { icon: "💻", title: "Assignment ab code se Done hogi — tick khatam!",
-        text: "Card par Complete wala tick hata diya hai, kyun ke us se bina kaam kiye bhi Done ho jata tha. Ab assignment kholo, neeche 💻 Code wala button dabao, aur apna sara code paste karo — Code Practice Games jaisa editor khulega, ek taraf asal assignment hogi aur dusri taraf tumhari page live banti nazar aayegi." },
-      { icon: "🎯", title: "Checker bani hui page dekhta hai, class ke naam nahi",
-        text: "Tum class ya id ka jo naam rakho, spacing jaisi bhi ho, code jis tartib mein bhi likho — checker ko is se koi gharz nahi. Wo dono pages chala kar headings, table aur us ki rows, images, buttons, links, form ke fields, text, rang aur design, aur JavaScript ya PHP ka kaam milata hai. 80% ya zyada aaye to assignment khud Done ho jayegi, 💥 boom ke saath!" },
-      { icon: "💡", title: "Number kam aaye to wajah bhi milegi",
-        text: "Sirf ghalat nahi kahega — saaf batayega ke kya reh gaya hai, maslan table ki rows kam hain ya CSS nahi likhi. Tumhara code khud save hota rehta hai, is liye page band ho jaye to bhi kaam nahi udega. CSS alag file mein hai to wo bhi code ke neeche paste kar do. Aur agar kaam sahi ho phir bhi number kam aaye, Sir ya Admin ko dikhao — Admin khud Done kar sakta hai." }
+      { icon: "🔄", title: "Assignments sab ki 0 se shuru ho gayi hain",
+        text: "Ghabrana nahi — ye ghalti nahi hai. Pehle card par tick lagane se bina kaam kiye bhi Done ho jata tha, is liye wo progress asal nahi thi. Ab sab ki assignments filhaal 0 se shuru hain taake har number sach mein kiye hue kaam ka ho. Tumhara purana record mitaya nahi gaya, wo mehfooz hai — Sir kahein to wapas bhi aa sakta hai. Attendance, streak, bookmarks aur games waisay ke waisay hain." },
+      { icon: "💻", title: "Ab Done code se hogi — 80% par 💥 boom!",
+        text: "Assignment kholo, neeche 💻 Code wala button dabao, aur apna sara code paste karo. Ek taraf asal assignment hogi, dusri taraf tumhari page live banti nazar aayegi. Checker class ya id ke naam nahi dekhta, wo bani hui page milata hai — headings, table, images, buttons, text, rang aur design. 80% ya zyada aaye to assignment khud Done ho jayegi, aur kam aaye to saaf batayega ke kya reh gaya hai. Kaam sahi ho phir bhi number kam aaye to Admin ko dikhao, wo khud Done kar sakta hai." },
+      { icon: "💬", title: "Robot gaya, Feedback button aa gaya — aur ye chalta bhi hai!",
+        text: "Neeche baayen taraf ab robot ki jagah Feedback wala button hai. Kaam wahi hai: apna idea, feedback ya masla likho, wo tumhare naam ke saath seedha Admin tak pahunchega, aur Admin ka jawab bhi yahin dikhega. Aur sab se mazay ki baat — button ko pakar kar screen par kahin bhi le jao, mouse se ya ungli se. Jahan chhoro ge wahi rahega, agli bar bhi. Bas message thora lamba likhna, 15 harf se chhota message nahi jata." }
     ],
     advance: [
-      { icon: "💻", title: "Python assignment ab code se Done hogi — tick khatam!",
-        text: "Card par Complete wala tick hata diya hai. Assignment kholo, neeche 💻 Code wala button dabao, aur apna Python code paste karo. Checker dekhega ke us topic ki cheezein — maslan input(), loop, dictionary ya function — tumhare code mein sach mein istemal hui hain ya nahi. Variable ke naam tumhare apne ho sakte hain, un se koi gharz nahi." },
-      { icon: "💥", title: "80% par Done, aur kam par saaf wajah",
-        text: "80% ya zyada aaye to assignment khud Done ho jayegi, boom animation ke saath. Kam aaye to checker batayega ke kya reh gaya hai. Code khud save hota rehta hai, aur agar kaam sahi ho phir bhi number kam aaye to Admin khud Done kar sakta hai." }
+      { icon: "🔄", title: "Python assignments sab ki 0 se shuru ho gayi hain",
+        text: "Ghabrana nahi — ye ghalti nahi hai. Pehle tick lagane se bina code likhe bhi Done ho jata tha, is liye wo progress asal nahi thi. Ab sab ki 36 Python assignments filhaal 0 se shuru hain. Purana record mitaya nahi gaya, wo mehfooz hai — Sir kahein to wapas bhi aa sakta hai. Attendance, streak aur bookmarks waisay ke waisay hain." },
+      { icon: "💻", title: "Ab Done code se hogi — 80% par 💥 boom!",
+        text: "Assignment kholo, neeche 💻 Code wala button dabao, aur apna Python code paste karo. Checker dekhega ke us topic ki cheezein — maslan input(), loop, dictionary ya function — tumhare code mein sach mein istemal hui hain ya nahi. Variable ke naam tumhare apne ho sakte hain. 80% ya zyada par Done, aur kam par saaf wajah ke kya reh gaya hai." },
+      { icon: "💬", title: "Robot gaya, Feedback button aa gaya — aur ye chalta bhi hai!",
+        text: "Neeche baayen taraf ab robot ki jagah Feedback wala button hai. Apna idea ya masla likho, wo naam ke saath Admin tak pahunchega aur jawab bhi yahin dikhega. Button ko pakar kar screen par kahin bhi le ja sakte ho — jahan chhoro ge wahi rahega, agli bar bhi. Message thora lamba likhna, 15 harf se chhota nahi jata." }
     ]
   };
   var UPDATE_SEEN_KEY = "stc-developers-update-seen-v1";
@@ -51379,9 +51689,15 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
 })();
     </script>
     <script>
-/* STC Developers — 🤖 STC Robot (bottom-left feedback chat).
-   Ek chhota sa robot har screen ke neeche baayen kone mein baitha
-   hai. Student us par click kar ke chat mein apna idea, feedback,
+/* STC Developers — 💬 Feedback button (drag kar ke kahin bhi).
+   Faiz (2026-12-20) ko robot achha nahi laga, is liye us ki jagah
+   ek saaf "Feedback" wala button hai — kaam bilkul wahi hai, aur
+   user usay pakar kar screen par kahin bhi le ja sakta hai (mouse,
+   ungli, ya keyboard ke arrow keys; jagah device par yaad rehti
+   hai, aur chat hamesha button ke saath khulti hai). Andar ke id
+   aur class ke naam ab bhi stc-robot-* hain, taake baaki portal
+   (Code Check ka chhupana, lag fix, offline queue) bina change ke
+   chalta rahe. Student button par click kar ke chat mein apna idea, feedback,
    "ye cheez rakho", "ye na karo" ya koi masla likh kar bhej sakta
    hai. Har baat student ke naam aur @username ke saath usi Supabase
    stc_students table mein sync hoti hai jo portal pehle se istemal
@@ -51392,15 +51708,15 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
    Admin portal mein yehi baatein "Student Feedback Inbox" card mein
    dikhti hain — kis ne kya bola, kab bola, kis portal se — aur Admin
    wahan se status laga sakta hai (Dekha / Plan mein / Ho gaya) aur
-   jawab bhi bhej sakta hai; jawab student ko robot ki chat mein
-   nazar aata hai aur robot par nishan bhi lag jata hai.
+   jawab bhi bhej sakta hai; jawab student ko Feedback chat mein
+   nazar aata hai aur button par nishan bhi lag jata hai.
    Student sirf apni rows mangwata hai (name=feedback:<apna username>),
    saari rows sirf Admin portal mangwata hai. Internet na ho to baat
    device par save ho jati hai aur net aate hi khud chali jati hai —
-   robot jhooti "bhej diya" kabhi nahi kehta. Login ke baghair robot
+   jhooti "bhej diya" kabhi nahi kehta. Login ke baghair Feedback
    chat to kholta hai lekin bhejta nahi, taake Admin ko hamesha pata
    ho ke kis ne kaha.
-   Chat bilkul saada hai (Faiz, 2026-12-20): robot baayen taraf, ek
+   Chat bilkul saada hai (Faiz, 2026-12-20): ek
    chhota sa salaam, likhne ki jagah aur bhejne ka button — category
    ke chips, teaser popup aur lambay jawab sab hata diye. 15 harf se
    chhota message na jata hai aur na hi us par koi jawab aata hai;
@@ -51656,34 +51972,17 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     return items.filter(function (i) { return (i.status || "new") === "new"; }).length;
   }
 
-  /* ---------- robot ki shakal (SVG, theme ke rang mein) ---------- */
-  var svgSeq = 0;
+  /* ---------- Feedback ka nishan (chat bubble, theme ke rang mein) ---------- */
   function robotSvg() {
-    var g = "stc-robot-g" + (++svgSeq);
-    return '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">' +
-      '<defs><linearGradient id="' + g + '" x1="0" y1="0" x2="1" y2="1">' +
-      '<stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cbd5e1"/>' +
-      "</linearGradient></defs>" +
-      /* antenna */
-      '<line x1="32" y1="14" x2="32" y2="7" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round"/>' +
-      '<circle class="stc-robot-ball" cx="32" cy="6" r="3.6"/>' +
-      /* kaan */
-      '<rect x="5" y="27" width="6" height="13" rx="3" fill="#94a3b8"/>' +
-      '<rect x="53" y="27" width="6" height="13" rx="3" fill="#94a3b8"/>' +
-      /* sar */
-      '<rect x="10" y="14" width="44" height="36" rx="13" fill="url(#' + g + ')"/>' +
-      /* chehra (screen) */
-      '<rect x="15.5" y="19.5" width="33" height="25" rx="9.5" fill="#0b1729"/>' +
-      '<g class="stc-robot-eyes">' +
-      '<circle cx="25" cy="30" r="3.4"/><circle cx="39" cy="30" r="3.4"/>' +
-      "</g>" +
-      '<path class="stc-robot-mouth" d="M26.5 37.5 Q32 41.5 37.5 37.5" fill="none" stroke-width="2.4" stroke-linecap="round"/>' +
-      '<circle cx="20" cy="36.5" r="2.2" fill="#f472b6" opacity=".65"/>' +
-      '<circle cx="44" cy="36.5" r="2.2" fill="#f472b6" opacity=".65"/>' +
-      /* gardan + jism ka ishara */
-      '<rect x="28" y="50" width="8" height="3.5" rx="1.75" fill="#94a3b8"/>' +
-      '<rect x="21" y="53.5" width="22" height="7" rx="3.5" fill="url(#' + g + ')"/>' +
-      '<circle class="stc-robot-ball" cx="32" cy="57" r="2.2"/>' +
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+      'stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" ' +
+      'aria-hidden="true" focusable="false">' +
+      '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 ' +
+      '8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 ' +
+      '8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>' +
+      '<circle cx="8.2" cy="11.5" r="1.15" fill="currentColor" stroke="none"/>' +
+      '<circle cx="12" cy="11.5" r="1.15" fill="currentColor" stroke="none"/>' +
+      '<circle cx="15.8" cy="11.5" r="1.15" fill="currentColor" stroke="none"/>' +
       "</svg>";
   }
 
@@ -51699,16 +51998,21 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
          wahan bhi neeche baayen kone mein nazar aana chahiye, warna
          naye student ko wo hai hi nahi lagta. */
       "body:has(.stc-dev-overlay) #stc-robot-btn,body:has(.stc-dev-overlay) #stc-robot-panel{z-index:2147483001}",
-      "#stc-robot-btn{position:fixed;left:18px;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:198;width:66px;height:66px;padding:7px;border:2px solid color-mix(in srgb,#fff 55%,transparent);border-radius:50%;cursor:pointer;color:#fff;background:linear-gradient(140deg,var(--accent,#38bdf8),var(--accent-violet,#a78bfa));box-shadow:0 16px 38px -8px color-mix(in srgb,var(--accent,#38bdf8) 65%,rgba(2,6,23,.7)),0 6px 16px rgba(2,6,23,.35);transition:transform .2s cubic-bezier(.2,1.3,.4,1),box-shadow .2s}",
-      "#stc-robot-btn:hover{transform:translateY(-3px) scale(1.05)}",
-      "#stc-robot-btn:active{transform:scale(.96)}",
+      /* Feedback pill. Pehli jagah neeche baayen hai, lekin user
+         usay drag kar ke kahin bhi le ja sakta hai — touch-action
+         none is liye ke ungli se khinchte waqt page scroll na ho,
+         aur grip ke nuqte batate hain ke ye pakra ja sakta hai. */
+      "#stc-robot-btn{position:fixed;left:18px;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:198;display:flex;align-items:center;gap:9px;min-height:52px;padding:6px 13px 6px 6px;box-sizing:border-box;border:1.5px solid color-mix(in srgb,#fff 55%,transparent);border-radius:999px;cursor:grab;color:#fff;font:inherit;background:linear-gradient(135deg,color-mix(in srgb,var(--accent,#0284c7) 92%,#0b1729),color-mix(in srgb,var(--accent-violet,#7c3aed) 92%,#0b1729));box-shadow:0 16px 38px -10px color-mix(in srgb,var(--accent,#38bdf8) 70%,rgba(2,6,23,.7)),0 6px 16px rgba(2,6,23,.35);transition:transform .2s cubic-bezier(.2,1.3,.4,1),box-shadow .2s;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}",
+      "#stc-robot-btn:hover{transform:translateY(-2px)}",
+      "#stc-robot-btn:active{transform:scale(.97)}",
+      "#stc-robot-btn.stc-fb-dragging{cursor:grabbing;transform:scale(1.06);transition:none;box-shadow:0 26px 54px -12px color-mix(in srgb,var(--accent,#38bdf8) 85%,rgba(2,6,23,.8)),0 10px 22px rgba(2,6,23,.4)}",
       "#stc-robot-btn:focus-visible{outline:3px solid color-mix(in srgb,var(--accent,#38bdf8) 60%,#fff);outline-offset:3px}",
-      "#stc-robot-btn svg{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 5px rgba(2,6,23,.35));animation:stc-robot-bob 2.6s ease-in-out infinite}",
-      "@keyframes stc-robot-bob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-3.5px) rotate(1.5deg)}}",
-      ".stc-robot-eyes circle{fill:#5eead4;transform-box:fill-box;transform-origin:center;animation:stc-robot-blink 4.4s infinite}",
-      "@keyframes stc-robot-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}",
-      ".stc-robot-mouth{stroke:#5eead4}",
-      ".stc-robot-ball{fill:#fbbf24}",
+      ".stc-fb-ico{flex-shrink:0;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.5)}",
+      ".stc-fb-ico svg{width:21px;height:21px;display:block}",
+      ".stc-fb-label{font-size:.95rem;font-weight:900;letter-spacing:.1px;line-height:1;pointer-events:none}",
+      ".stc-fb-grip{display:grid;grid-template-columns:repeat(2,4px);gap:3.5px;padding-left:2px;opacity:.75;pointer-events:none}",
+      ".stc-fb-grip i{width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.9)}",
+      "#stc-robot-btn:hover .stc-fb-grip,#stc-robot-btn.stc-fb-dragging .stc-fb-grip{opacity:1}",
       "#stc-robot-badge{position:absolute;top:-3px;right:-3px;min-width:23px;height:23px;padding:0 6px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:999px;background:linear-gradient(135deg,#f43f5e,#dc2626);color:#fff;font-size:.76rem;font-weight:900;border:2px solid var(--bg,#0b1220);box-shadow:0 6px 14px rgba(220,38,38,.5);animation:stc-robot-pop .35s cubic-bezier(.2,1.4,.4,1) both}",
       "@keyframes stc-robot-pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}",
 
@@ -51716,8 +52020,8 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       "@keyframes stc-robot-open{from{transform:translateY(26px) scale(.92);opacity:0}to{transform:none;opacity:1}}",
       ".stc-robot-head{display:flex;align-items:center;gap:12px;padding:15px 16px 13px;color:#fff;background:linear-gradient(130deg,color-mix(in srgb,var(--accent,#0284c7) 82%,#0b1729),color-mix(in srgb,var(--accent-violet,#7c3aed) 82%,#0b1729));position:relative;overflow:hidden}",
       ".stc-robot-head::after{content:'';position:absolute;width:190px;height:190px;border-radius:50%;right:-70px;top:-110px;background:radial-gradient(circle,rgba(255,255,255,.28),transparent 68%)}",
-      ".stc-robot-ava{flex-shrink:0;width:50px;height:50px;padding:5px;box-sizing:border-box;border-radius:50%;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.55);position:relative;z-index:1}",
-      ".stc-robot-ava svg{width:100%;height:100%;display:block}",
+      ".stc-robot-ava{flex-shrink:0;width:50px;height:50px;box-sizing:border-box;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.55);position:relative;z-index:1}",
+      ".stc-robot-ava svg{width:27px;height:27px;display:block}",
       ".stc-robot-ava i{position:absolute;right:0;bottom:1px;width:12px;height:12px;border-radius:50%;background:#34d399;border:2px solid #123;box-shadow:0 0 8px rgba(52,211,153,.9)}",
       ".stc-robot-head h2{margin:0;font-size:1.06rem;font-weight:900;letter-spacing:.1px}",
       ".stc-robot-head p{margin:2px 0 0;font-size:.79rem;font-weight:700;color:rgba(255,255,255,.86);line-height:1.4}",
@@ -51730,8 +52034,8 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       ".stc-robot-row{display:flex;gap:8px;align-items:flex-end;animation:stc-robot-msg .32s cubic-bezier(.2,1.2,.4,1) both}",
       "@keyframes stc-robot-msg{from{transform:translateY(10px) scale(.97);opacity:0}to{transform:none;opacity:1}}",
       ".stc-robot-row.me{justify-content:flex-end}",
-      ".stc-robot-mini{flex-shrink:0;width:30px;height:30px;padding:3px;box-sizing:border-box;border-radius:50%;background:linear-gradient(140deg,var(--accent,#38bdf8),var(--accent-violet,#a78bfa))}",
-      ".stc-robot-mini svg{width:100%;height:100%;display:block}",
+      ".stc-robot-mini{flex-shrink:0;width:30px;height:30px;box-sizing:border-box;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(140deg,color-mix(in srgb,var(--accent,#0284c7) 92%,#0b1729),color-mix(in srgb,var(--accent-violet,#7c3aed) 92%,#0b1729))}",
+      ".stc-robot-mini svg{width:17px;height:17px;display:block}",
       ".stc-robot-bubble{max-width:82%;padding:10px 13px;border-radius:17px;border-bottom-left-radius:6px;background:var(--surface-alt);border:1px solid var(--border);font-size:.9rem;line-height:1.58;white-space:pre-wrap;word-break:break-word}",
       ".stc-robot-row.me .stc-robot-bubble{border-radius:17px;border-bottom-right-radius:6px;border:0;color:#fff;background:linear-gradient(135deg,color-mix(in srgb,var(--accent,#0284c7) 88%,#0b1729),color-mix(in srgb,var(--accent-violet,#7c3aed) 88%,#0b1729));box-shadow:0 8px 20px -8px color-mix(in srgb,var(--accent,#0284c7) 70%,transparent)}",
       ".stc-robot-bubble small{display:block;margin-top:6px;color:var(--dim);font-size:.79rem;line-height:1.5}",
@@ -51766,8 +52070,8 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       "#stc-robot-inbox{margin:0 0 18px}",
       ".stc-robot-inbox-card{border:1px solid color-mix(in srgb,var(--accent,#38bdf8) 42%,var(--border));border-radius:18px;background:var(--surface);padding:20px 22px;color:var(--text);box-shadow:0 18px 44px -26px color-mix(in srgb,var(--accent,#38bdf8) 75%,rgba(2,6,23,.8))}",
       ".stc-robot-inbox-head{display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin-bottom:6px}",
-      ".stc-robot-inbox-ava{flex-shrink:0;width:52px;height:52px;padding:6px;box-sizing:border-box;border-radius:16px;background:linear-gradient(140deg,var(--accent,#38bdf8),var(--accent-violet,#a78bfa))}",
-      ".stc-robot-inbox-ava svg{width:100%;height:100%;display:block}",
+      ".stc-robot-inbox-ava{flex-shrink:0;width:52px;height:52px;box-sizing:border-box;border-radius:16px;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(140deg,color-mix(in srgb,var(--accent,#0284c7) 92%,#0b1729),color-mix(in srgb,var(--accent-violet,#7c3aed) 92%,#0b1729))}",
+      ".stc-robot-inbox-ava svg{width:29px;height:29px;display:block}",
       ".stc-robot-filters{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0 14px}",
       ".stc-robot-filters button{min-height:38px;padding:7px 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface-alt);color:var(--text);font:inherit;font-size:.82rem;font-weight:850;cursor:pointer}",
       ".stc-robot-filters button.on{background:linear-gradient(135deg,var(--accent,#0284c7),var(--accent-violet,#7c3aed));color:#fff;border-color:transparent}",
@@ -51790,13 +52094,156 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       ".stc-robot-btn2.primary{border:0;color:#fff;background:linear-gradient(135deg,var(--accent,#0284c7),var(--accent-violet,#7c3aed))}",
       ".stc-robot-btn2.danger{border-color:rgba(239,68,68,.55);color:#f87171;background:transparent}",
       ".stc-robot-btn2:disabled{opacity:.55;cursor:default}",
-      "@media(max-width:560px){#stc-robot-panel{left:12px;right:12px;width:auto;bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}#stc-robot-btn{left:14px;width:62px;height:62px}.stc-robot-inbox-card{padding:17px 15px}}",
-      "@media(prefers-reduced-motion:reduce){#stc-robot-btn svg,.stc-robot-eyes circle{animation:none!important}#stc-robot-panel,.stc-robot-row,.stc-robot-chips{animation:none!important}.stc-robot-scroll{scroll-behavior:auto}}"
+      "@media(max-width:560px){#stc-robot-panel{width:calc(100vw - 24px)}#stc-robot-btn{left:14px;min-height:50px}.stc-robot-inbox-card{padding:17px 15px}}",
+      "@media(prefers-reduced-motion:reduce){#stc-robot-btn{transition:none}#stc-robot-panel,.stc-robot-row,.stc-robot-chips{animation:none!important}.stc-robot-scroll{scroll-behavior:auto}}",
     ].join("\n");
     document.head.appendChild(s);
   }
 
-  /* ---------- robot button + badge ---------- */
+  /* ---------- Feedback button: drag kar ke kahin bhi + badge ----------
+     Button pehli bar neeche baayen aata hai. User usay mouse ya
+     ungli se pakar kar screen par kahin bhi le ja sakta hai, aur
+     keyboard se arrow keys bhi chalti hain (Home = purani jagah).
+     Jagah hisaab (ratio) mein yaad rehti hai, px mein nahi — is
+     liye phone ghumao ya window chhoti karo, button usi taraf
+     rehta hai aur screen se bahar kabhi nahi jaata. Chhoti si
+     harkat (7px se kam) click hi hai, taake aam click drag na ban
+     jaye; aur drag ke baad aane wala click chat nahi kholta. */
+  var POS_KEY = "stc-feedback-pos-v1";
+  var fbPos = null; /* {x,y} 0..1, ya null = pehli (neeche baayen) jagah */
+  try {
+    var savedPos = JSON.parse(window.localStorage.getItem(POS_KEY) || "null");
+    if (savedPos && typeof savedPos.x === "number" && typeof savedPos.y === "number") {
+      fbPos = { x: Math.min(1, Math.max(0, savedPos.x)),
+                y: Math.min(1, Math.max(0, savedPos.y)) };
+    }
+  } catch (e) {}
+  function clampNum(v, lo, hi) { return Math.min(Math.max(v, lo), Math.max(lo, hi)); }
+  function viewSize() {
+    return { w: window.innerWidth || 360,
+             h: window.innerHeight || 640 };
+  }
+  function moveButtonTo(btn, left, top) {
+    var v = viewSize(), m = 8;
+    var maxL = v.w - btn.offsetWidth - m, maxT = v.h - btn.offsetHeight - m;
+    left = clampNum(left, m, maxL);
+    top = clampNum(top, m, maxT);
+    btn.style.left = left + "px";
+    btn.style.top = top + "px";
+    btn.style.bottom = "auto";
+    btn.style.right = "auto";
+    fbPos = { x: maxL > m ? (left - m) / (maxL - m) : 0,
+              y: maxT > m ? (top - m) / (maxT - m) : 0 };
+    return { left: left, top: top };
+  }
+  function saveButtonPos() {
+    try {
+      if (fbPos) window.localStorage.setItem(POS_KEY, JSON.stringify(fbPos));
+      else window.localStorage.removeItem(POS_KEY);
+    } catch (e) {}
+  }
+  function applyButtonPos(btn) {
+    if (!btn || !fbPos) return;
+    var v = viewSize(), m = 8;
+    moveButtonTo(btn,
+      m + fbPos.x * Math.max(0, v.w - btn.offsetWidth - 2 * m),
+      m + fbPos.y * Math.max(0, v.h - btn.offsetHeight - 2 * m));
+  }
+  function resetButtonPos(btn) {
+    fbPos = null;
+    btn.style.left = ""; btn.style.top = "";
+    btn.style.bottom = ""; btn.style.right = "";
+    saveButtonPos();
+    if (panelOpen) placePanel();
+  }
+
+  /* Chat hamesha button ke saath: jis taraf jagah zyada ho wahan
+     khulti hai (oopar ya neeche), aur kinaron se kabhi bahar nahi
+     jaati. Drag ke dauran chat khuli ho to saath saath chalti hai. */
+  function placePanel() {
+    var panel = document.getElementById("stc-robot-panel");
+    var btn = document.getElementById("stc-robot-btn");
+    if (!panel || !btn) return;
+    var v = viewSize(), m = 12, gap = 12;
+    if (panel.offsetHeight > v.h - 2 * m) {
+      panel.style.height = (v.h - 2 * m) + "px";
+      panel.style.minHeight = "0";
+    }
+    var b = btn.getBoundingClientRect();
+    var pw = panel.offsetWidth, ph = panel.offsetHeight;
+    var wanted = b.left + b.width / 2 < v.w / 2 ? b.left : b.right - pw;
+    var left = clampNum(wanted, m, v.w - pw - m);
+    var above = b.top - ph - gap, below = b.bottom + gap;
+    var top, originY;
+    if (above >= m) { top = above; originY = "100%"; }
+    else if (below + ph <= v.h - m) { top = below; originY = "0"; }
+    else if (b.top > v.h - b.bottom) { top = clampNum(above, m, v.h - ph - m); originY = "100%"; }
+    else { top = clampNum(below, m, v.h - ph - m); originY = "0"; }
+    panel.style.left = left + "px";
+    panel.style.top = top + "px";
+    panel.style.bottom = "auto";
+    panel.style.right = "auto";
+    panel.style.transformOrigin =
+      clampNum(b.left + b.width / 2 - left, 24, pw - 24) + "px " + originY;
+  }
+
+  function makeDraggable(btn) {
+    var start = null, moved = false, suppressClick = false;
+    btn.addEventListener("pointerdown", function (e) {
+      if (e.button != null && e.button > 0) return;
+      var r = btn.getBoundingClientRect();
+      start = { id: e.pointerId, x: e.clientX, y: e.clientY,
+                left: r.left, top: r.top };
+      moved = false;
+      try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    btn.addEventListener("pointermove", function (e) {
+      if (!start || e.pointerId !== start.id) return;
+      var dx = e.clientX - start.x, dy = e.clientY - start.y;
+      if (!moved && Math.hypot(dx, dy) < 7) return;
+      if (!moved) { moved = true; btn.classList.add("stc-fb-dragging"); }
+      e.preventDefault();
+      moveButtonTo(btn, start.left + dx, start.top + dy);
+      if (panelOpen) placePanel();
+    });
+    function endDrag(e) {
+      if (!start || (e.pointerId != null && e.pointerId !== start.id)) return;
+      start = null;
+      btn.classList.remove("stc-fb-dragging");
+      if (!moved) return;
+      moved = false;
+      saveButtonPos();
+      if (panelOpen) placePanel();
+      /* Drag chhorne par browser click bhi bhejta hai — us click se
+         chat na khule na band ho. */
+      suppressClick = true;
+      window.setTimeout(function () { suppressClick = false; }, 400);
+    }
+    btn.addEventListener("pointerup", endDrag);
+    btn.addEventListener("pointercancel", endDrag);
+    btn.addEventListener("click", function (e) {
+      if (suppressClick) { suppressClick = false; e.preventDefault(); return; }
+      panelOpen ? closePanel() : openPanel();
+    });
+    btn.addEventListener("keydown", function (e) {
+      var step = e.shiftKey ? 56 : 18;
+      var d = { ArrowLeft: [-step, 0], ArrowRight: [step, 0],
+                ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+      if (e.key === "Home") { e.preventDefault(); resetButtonPos(btn); return; }
+      if (!d) return;
+      e.preventDefault();
+      var r = btn.getBoundingClientRect();
+      moveButtonTo(btn, r.left + d[0], r.top + d[1]);
+      saveButtonPos();
+      if (panelOpen) placePanel();
+    });
+  }
+  window.addEventListener("resize", function () {
+    var btn = document.getElementById("stc-robot-btn");
+    if (btn) applyButtonPos(btn);
+    if (panelOpen) placePanel();
+  });
+
   function ensureButton() {
     if (!document.body) return null;
     var btn = document.getElementById("stc-robot-btn");
@@ -51804,12 +52251,17 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     btn = document.createElement("button");
     btn.type = "button";
     btn.id = "stc-robot-btn";
-    btn.setAttribute("aria-label", "STC Robot — apna idea ya feedback Admin ko bhejo");
+    btn.setAttribute("aria-label", "Feedback — apna idea ya feedback Admin ko bhejo. Drag kar ke kahin bhi le ja sakte ho.");
     btn.setAttribute("aria-haspopup", "dialog");
     btn.setAttribute("aria-expanded", "false");
-    btn.innerHTML = robotSvg() + '<span id="stc-robot-badge" hidden></span>';
-    btn.addEventListener("click", function () { panelOpen ? closePanel() : openPanel(); });
+    btn.title = "Feedback — drag kar ke kahin bhi le jao";
+    btn.innerHTML = '<span class="stc-fb-ico">' + robotSvg() + "</span>" +
+      '<span class="stc-fb-label">Feedback</span>' +
+      '<span class="stc-fb-grip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>' +
+      '<span id="stc-robot-badge" hidden></span>';
+    makeDraggable(btn);
     document.body.appendChild(btn);
+    applyButtonPos(btn);
     return btn;
   }
   function renderBadge() {
@@ -51824,8 +52276,8 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     var btn = document.getElementById("stc-robot-btn");
     if (btn) {
       btn.setAttribute("aria-label", m === "admin"
-        ? "STC Robot — student feedback" + (n ? ", " + n + " nayi baatein" : "")
-        : "STC Robot — apna idea ya feedback Admin ko bhejo" +
+        ? "Feedback — student feedback" + (n ? ", " + n + " nayi baatein" : "")
+        : "Feedback — apna idea ya feedback Admin ko bhejo" +
           (n ? ", Admin ka jawab aaya hai" : ""));
     }
   }
@@ -51837,15 +52289,15 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     transcript = [];
     var m = mode();
     if (m === "guest") {
-      bot("Assalam-o-Alaikum! 🤖 Pehle login kar lo, phir apna idea Admin ko bhej sakoge.");
+      bot("Assalam-o-Alaikum! 💬 Pehle login kar lo, phir apna idea Admin ko bhej sakoge.");
       return;
     }
     if (m === "admin") {
-      bot("Assalam-o-Alaikum Admin! 🤖 Yahan test message likho — students ke messages 📥 Inbox mein hain.");
+      bot("Assalam-o-Alaikum Admin! 💬 Yahan test message likho — students ke messages 📥 Inbox mein hain.");
       return;
     }
     var first = String(myName(user())).split(" ")[0];
-    bot("Assalam-o-Alaikum " + first + "! 🤖 Apna idea ya feedback likho, main Admin ko bhej dunga." +
+    bot("Assalam-o-Alaikum " + first + "! 💬 Apna idea ya feedback likho, ye seedha Admin ko chala jayega." +
       (unseenReplies() ? " Admin ka jawab \"Meri baatein\" mein hai. 💬" : ""));
   }
 
@@ -51917,11 +52369,11 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       '<button type="button" data-fb-refresh="1">🔄 Refresh</button></div>' +
       (list.length
         ? list.slice(0, 60).map(inboxItemHtml).join("")
-        : '<div class="stc-robot-empty"><span class="big">🤖</span>' +
+        : '<div class="stc-robot-empty"><span class="big">💬</span>' +
           (fetchFailed
             ? "Internet se feedback nahi aa saka.<br>Net check kar ke Refresh dabao."
             : items.length ? "Is filter mein kuch nahi hai."
-              : "Abhi kisi student ne robot ko kuch nahi kaha.<br>Chat mein test message likh kar khud dekh lo ke sab chal raha hai.") +
+              : "Abhi kisi student ne feedback nahi bheja.<br>Chat mein test message likh kar khud dekh lo ke sab chal raha hai.") +
           "</div>") +
       (adminStatusMsg ? '<p class="stc-robot-note" style="background:none">' + esc(adminStatusMsg) + "</p>" : "");
   }
@@ -51987,7 +52439,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       scroll.innerHTML = mineHtml();
       composer.hidden = true;
       note.hidden = true;
-      /* Jawab dekh liye — robot ka nishan utar do. */
+      /* Jawab dekh liye — button ka nishan utar do. */
       var seen = readJson(SEEN_KEY, {});
       seen[user()] = new Date().toISOString();
       writeJson(SEEN_KEY, seen);
@@ -52049,7 +52501,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
           : "✅ Bhej diya, Admin ko mil gaya.");
       } else {
         setPending(pending().concat([item]));
-        bot("📴 Net nahi hai — net aate hi khud bhej dunga.");
+        bot("📴 Net nahi hai — net aate hi ye khud chala jayega.");
       }
       renderPanelBody();
     });
@@ -52085,13 +52537,13 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     var panel = document.createElement("section");
     panel.id = "stc-robot-panel";
     panel.setAttribute("role", "dialog");
-    panel.setAttribute("aria-label", "STC Robot chat");
+    panel.setAttribute("aria-label", "Feedback chat");
     panel.innerHTML =
       '<div class="stc-robot-head"><span class="stc-robot-ava">' + robotSvg() + "<i></i></span>" +
-      "<div><h2>STC Robot</h2><p>" +
+      "<div><h2>Feedback</h2><p>" +
       (m === "admin" ? "Test message aur student inbox"
-        : m === "guest" ? "Ideas Admin tak pahunchata hoon"
-        : "Idea batao, Admin tak pahuncha dunga") +
+        : m === "guest" ? "Idea Admin tak pahunchega"
+        : "Idea batao, Admin tak pahunchega") +
       '</p></div><button type="button" class="stc-robot-x" aria-label="Chat band karo">✕</button></div>' +
       '<div class="stc-robot-tabs" role="tablist">' +
       '<button type="button" data-robot-tab="chat">💬 Chat</button>' +
@@ -52104,6 +52556,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       '<p class="stc-robot-note" hidden></p>';
     document.body.appendChild(panel);
     panelOpen = true;
+    placePanel(); /* chat wahan khule jahan button hai */
     var btn = document.getElementById("stc-robot-btn");
     if (btn) btn.setAttribute("aria-expanded", "true");
 
@@ -52214,7 +52667,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
           ">" + s.icon + " " + esc(s.label) + "</button>";
       }).join("") + "</div>" +
       '<textarea maxlength="600" data-fb-reply="1" aria-label="' + esc(i.name || i.username) + ' ko jawab" ' +
-      'placeholder="' + (i.reply ? "Jawab badalna hai to naya likho…" : "Student ko jawab likho — usay robot ki chat mein dikhega…") + '">' +
+      'placeholder="' + (i.reply ? "Jawab badalna hai to naya likho…" : "Student ko jawab likho — usay Feedback chat mein dikhega…") + '">' +
       esc(adminDrafts[i.id] || "") + "</textarea>" +
       '<div class="stc-robot-actions">' +
       '<button type="button" class="stc-robot-btn2 primary" data-fb-send="1">💬 Jawab bhejo</button>' +
@@ -52263,8 +52716,8 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       '<div class="stc-robot-inbox-card">' +
       '<div class="stc-robot-inbox-head"><span class="stc-robot-inbox-ava">' + robotSvg() + "</span>" +
       "<div style=\"flex:1;min-width:200px\"><div class=\"stc-fx-title\" style=\"font-size:1.12rem\">Student Feedback Inbox</div>" +
-      '<p class="stc-fx-dim" style="margin:3px 0 0">Robot se aaye hue ideas, feedback aur maslay — har baat par likha hai ke kis student ne kaha. ' +
-      "Status lagao ya jawab bhejo, student ko robot ki chat mein foran dikhega.</p></div>" +
+      '<p class="stc-fx-dim" style="margin:3px 0 0">Feedback button se aaye hue ideas, feedback aur maslay — har baat par likha hai ke kis student ne kaha. ' +
+      "Status lagao ya jawab bhejo, student ko Feedback chat mein foran dikhega.</p></div>" +
       (n ? '<span class="stc-fx-chip warn">🆕 ' + n + (n === 1 ? " nayi baat" : " nayi baatein") + "</span>"
          : items.length ? '<span class="stc-fx-chip good">Sab dekha hua ✅</span>' : "") +
       '<button type="button" class="stc-robot-btn2" data-fb-refresh="1">🔄 Refresh</button></div>' +
@@ -52281,7 +52734,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
             ? "📴 Internet se feedback nahi aa saka. Net check kar ke Refresh dabao."
             : items.length
               ? "Is filter mein kuch nahi hai."
-              : "🤖 Abhi kisi student ne robot ko kuch nahi kaha. Jaisay hi koi idea ya feedback aayega, yahan naam ke saath nazar aayega — aur robot par laal nishan bhi lag jayega.") +
+              : "💬 Abhi kisi student ne feedback nahi bheja. Jaisay hi koi idea ya feedback aayega, yahan naam ke saath nazar aayega — aur Feedback button par laal nishan bhi lag jayega.") +
           "</p>") +
       (adminStatusMsg ? '<p class="stc-fx-status">' + esc(adminStatusMsg) + "</p>" : "") +
       "</div>";
@@ -52336,7 +52789,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       statusBtn.disabled = true;
       updateItem(id, { status: st },
         statusOf(st).icon + " " + (target.name || target.username) + " ki baat par \"" +
-        statusOf(st).label + "\" lag gaya — student ko robot mein dikhega.");
+        statusOf(st).label + "\" lag gaya — student ko Feedback chat mein dikhega.");
       return;
     }
     if (e.target.closest("[data-fb-send]") && target) {
@@ -52357,7 +52810,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
         reply: reply,
         repliedAt: new Date().toISOString(),
         status: (target.status || "new") === "new" ? "seen" : target.status
-      }, "✅ Jawab " + (target.name || target.username) + " ko chala gaya — robot ki chat mein dikhega.");
+      }, "✅ Jawab " + (target.name || target.username) + " ko chala gaya — Feedback chat mein dikhega.");
       return;
     }
     if (e.target.closest("[data-fb-del]")) {
@@ -52386,7 +52839,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     }
   }
 
-  /* ---------- hamesha saath: view badle, robot wahin rehta hai ---------- */
+  /* ---------- hamesha saath: view badle, button wahin rehta hai ---------- */
   var lastKey = "";
   var queued = false;
   function check() {
@@ -53871,6 +54324,11 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       "milne par assignment khud Done hoti hai. Checker kabhi sahi kaam ko kam number de sakta hai, " +
       "is liye ye rasta tumhare liye hai: student aur assignment chuno, main us ka synced progress " +
       "parh kar sirf ye assignment jor dunga. Purana kaam kabhi nahi mitega.</p>" +
+      '<p class="stc-fx-dim" style="margin:0 0 12px">🔄 <b>20 Dec se assignments sab ke 0 se shuru hain</b> ' +
+      "(normal aur advance dono, har device aur Leaderboard/Topper/Weekly Report sameet). " +
+      "Purana progress mitaya nahi gaya — har student ki purani keys aur ginti us ke apne record aur server row mein " +
+      "archive ban kar mehfooz hain. Sir kahein ke 0 se na karo to Muse ko bolo, sab ka purana kaam wapas aa jayega, " +
+      "aur is dauran kiya gaya naya kaam bhi nahi udega.</p>" +
       '<div class="stc-cc-admin-grid">' +
       '<label>Student<select id="stc-cc-admin-user">' +
       '<option value="">Student chuno…</option>' +
@@ -53935,15 +54393,12 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
             "baghair parhe likhne se student ka purana kaam mit sakta tha. Internet aa jaye to phir karo.";
         }
         var row = rows[0] || null;
-        var mark = "|stc-keys-v1|", label = "", remoteKeys = [];
-        if (row && typeof row.device_info === "string") {
-          var i = row.device_info.indexOf(mark);
-          if (i >= 0) {
-            label = row.device_info.slice(0, i);
-            remoteKeys = row.device_info.slice(i + mark.length).split(",")
-              .map(function (k) { return k.trim(); }).filter(Boolean);
-          } else label = row.device_info;
-        }
+        /* Epoch-aware parhna (__stcPE): reset se pehle ki row ki keys
+           archive mein rehti hain, is liye Admin Done purana saara
+           progress ghalti se wapas nahi laata — aur likhte waqt
+           archive saath jata hai, mit-ta nahi. */
+        var parsed = window.__stcPE.parse(row ? row.device_info : null);
+        var label = parsed.label || "", remoteKeys = parsed.keys;
         var fresh = readDb();
         fresh.userProgress = fresh.userProgress || [];
         fresh.taskHistory = fresh.taskHistory || [];
@@ -53960,6 +54415,10 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
         if ((fresh.sharedProgress || []).indexOf(key) < 0) {
           fresh.sharedProgress = (fresh.sharedProgress || []).concat([key]);
         }
+        var stu = (fresh.students || []).filter(function (x) {
+          return String(x.username || "").toLowerCase() === user;
+        })[0];
+        if (stu && row) window.__stcPE.applyRow(stu, parsed, row);
         var maxId = fresh.taskHistory.reduce(function (a, h) { return Math.max(a, h.id || 0); }, 0);
         fresh.taskHistory.push({ id: maxId + 1, username: user, taskKey: key, taskName: name,
           categoryTitle: found ? found.cat.title : null, action: "completed", at: now });
@@ -53970,8 +54429,12 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
           return "✅ " + name + " is device par Done kar di, lekin " + user +
             " ki server row nahi mili — student ke device par ye tab aayega jab us ka account sync hoga.";
         }
-        var patch = { device_info: label + mark + keys.join(","),
-          completed_count: Math.max(normal, row.completed_count || 0),
+        /* Ginti sirf ab wali keys ki hai. Pehle yahan Math.max tha,
+           jo reset ke baad purani ginti wapas la deta. */
+        var patch = { device_info: window.__stcPE.join(label, keys, stu || {
+              __stcArchiveKeys: parsed.archiveKeys,
+              __stcArchiveCount: window.__stcPE.archiveCountFor(parsed, row) }),
+          completed_count: normal,
           synced_at: now };
         patch.percentage = Math.min(100, Math.round(patch.completed_count / 304 * 100));
         var h2 = { apikey: c.key, Authorization: "Bearer " + c.key,
