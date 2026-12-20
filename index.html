@@ -51251,10 +51251,37 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     } catch (e) {}
     return u;
   }
-  function mode() {
+  /* Admin ko us ke SESSION se pehchano, sirf screen se nahi.
+     Pehle ye sirf admin panel / "Logout Admin" button dhoondta tha,
+     to jaisay hi Admin "Student Portal" mein jata, robot usay
+     guest samajh kar "pehle login kar lo" keh deta aur likhne ki
+     jagah hi nahi deta tha — halanke wo logged in tha. Yahi wo
+     masla tha jo Faiz ko nazar aaya. */
+  function isAdmin() {
     if (document.getElementById("stc-fx-admin-panel") ||
-        document.querySelector('button[title="Logout Admin"]')) return "admin";
+        document.querySelector('button[title="Logout Admin"]')) return true;
+    try {
+      var sess = JSON.parse(window.localStorage.getItem("stc-developers-admin-session") || "null");
+      if (sess && typeof sess === "object" && sess.username) return true;
+      if ((window.localStorage.getItem(LOGIN_USER_KEY) || "").trim().toLowerCase() === "admin") return true;
+    } catch (e) {}
+    return false;
+  }
+  function mode() {
+    if (isAdmin()) return "admin";
     return user() ? "student" : "guest";
+  }
+  /* Kaun bhej raha hai: student apne naam se, Admin test mein
+     saaf "Admin (test)" ke naam se, taake test message kisi
+     student ke naam na lag jaye. */
+  function sender() {
+    if (mode() === "admin") return adminTest ? { username: "admin-test", name: "Admin (test)" } : null;
+    var u = user();
+    return u ? { username: u, name: myName(u) } : null;
+  }
+  function canCompose() {
+    var m = mode();
+    return m === "student" || (m === "admin" && adminTest);
   }
   function fmtWhen(at) {
     var d = new Date(at);
@@ -51285,7 +51312,13 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
   }
   function saveItem(item) {
     var c = sbCfg();
-    return fetch(c.base + "/rest/v1/stc_students?on_conflict=username", {
+    var opts = {
+      /* Net atak jaye to robot "likh raha hai" par hamesha na atka
+         rahe — 12 second baad saaf jawab mil jata hai. */
+      signal: (typeof AbortSignal !== "undefined" && AbortSignal.timeout)
+        ? AbortSignal.timeout(12000) : undefined
+    };
+    return fetch(c.base + "/rest/v1/stc_students?on_conflict=username", Object.assign(opts, {
       method: "POST",
       headers: {
         apikey: c.key, Authorization: "Bearer " + c.key,
@@ -51295,7 +51328,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       body: JSON.stringify([{ username: PREFIX + item.id,
         name: "feedback:" + item.username, role: "settings",
         device_info: JSON.stringify(item), synced_at: new Date().toISOString() }])
-    }).then(function (r) { return r.ok; }).catch(function () { return false; });
+    })).then(function (r) { return r.ok; }).catch(function () { return false; });
   }
   function fetchItems(scope, u) {
     var c = sbCfg();
@@ -51337,6 +51370,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
   var adminStatusMsg = "";
   var confirmDelete = "";
   var teaserShown = false;
+  var adminTest = false;     /* Admin khud test message bhej raha hai */
 
   function pending() {
     var p = readJson(PENDING_KEY, []);
@@ -51358,7 +51392,12 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       else { fetchFailed = false; items = list; }
       renderBadge();
       renderInbox();
-      if (panelOpen) renderPanelBody(true);
+      if (panelOpen) {
+        /* Admin ki chat mein ginti hamesha taza ho — purani ginti
+           dekh kar lagta tha ke robot naya message laaya hi nahi. */
+        if (mode() === "admin" && tab === "chat" && !adminTest && !sending) freshChat();
+        renderPanelBody(true);
+      }
     });
   }
 
@@ -51526,8 +51565,10 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       ".stc-robot-statusrow button{min-height:34px;padding:5px 11px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--dim);font:inherit;font-size:.78rem;font-weight:850;cursor:pointer}",
       ".stc-robot-statusrow button:hover{color:var(--text);border-color:var(--accent,#38bdf8)}",
       ".stc-robot-statusrow button.on{color:#fff;border-color:transparent;background:linear-gradient(135deg,var(--accent,#0284c7),var(--accent-violet,#7c3aed))}",
-      ".stc-robot-inbox-card textarea{width:100%;box-sizing:border-box;min-height:64px;resize:vertical;border:1px solid var(--border);border-radius:12px;background:var(--surface-alt);color:var(--text);padding:10px 12px;font:inherit;font-size:.9rem;line-height:1.5;margin-top:12px}",
-      ".stc-robot-inbox-card textarea:focus{outline:2px solid var(--accent,#38bdf8);outline-offset:1px}",
+      "#stc-robot-panel .stc-robot-item{margin:0}",
+      "#stc-robot-panel .stc-robot-filters{margin:0 0 4px}",
+      ".stc-robot-inbox-card textarea,#stc-robot-panel textarea[data-fb-reply]{width:100%;box-sizing:border-box;min-height:64px;resize:vertical;border:1px solid var(--border);border-radius:12px;background:var(--surface-alt);color:var(--text);padding:10px 12px;font:inherit;font-size:.9rem;line-height:1.5;margin-top:12px}",
+      ".stc-robot-inbox-card textarea:focus,#stc-robot-panel textarea[data-fb-reply]:focus{outline:2px solid var(--accent,#38bdf8);outline-offset:1px}",
       ".stc-robot-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:9px}",
       ".stc-robot-btn2{min-height:38px;padding:7px 15px;border-radius:999px;border:1px solid var(--border);background:var(--surface-alt);color:var(--text);font:inherit;font-size:.82rem;font-weight:850;cursor:pointer}",
       ".stc-robot-btn2.primary{border:0;color:#fff;background:linear-gradient(135deg,var(--accent,#0284c7),var(--accent-violet,#7c3aed))}",
@@ -51623,6 +51664,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
         : fetchFailed
           ? "Abhi internet se baatein nahi aa sakin — net check kar ke dobara kholo."
           : "Abhi kisi student ne kuch nahi bheja. Jaisay hi koi idea aayega, mere upar laal nishan lag jayega.");
+      bot("Inbox yahin chat mein khul jata hai — Student Portal mein ho tab bhi. Aur khud check karna hai ke sab chal raha hai, to \"🧪 Test message bhejo\" dabao: main student ki tarah message bhejunga, phir tum usay inbox mein dekh kar status aur jawab bhi de sakoge. 👇");
       return;
     }
     var first = String(myName(user())).split(" ")[0];
@@ -51636,12 +51678,16 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
 
   function chipsHtml() {
     var m = mode();
-    if (m === "guest") return "";
-    if (m === "admin") {
+    if (m === "guest") {
       return '<div class="stc-robot-chips">' +
-        (document.getElementById("stc-robot-inbox")
-          ? '<button type="button" data-robot="inbox">📥 Feedback Inbox kholo</button>'
-          : "") +
+        '<button type="button" data-robot="login">🔐 Login par jao</button></div>';
+    }
+    if (m === "admin" && !adminTest) {
+      var n = newCount();
+      return '<div class="stc-robot-chips">' +
+        '<button type="button" data-robot="inbox">📥 Inbox yahin kholo' +
+          (items.length ? " (" + items.length + (n ? ", " + n + " naye" : "") + ")" : "") + "</button>" +
+        '<button type="button" data-robot="test">🧪 Test message bhejo</button>' +
         '<button type="button" data-robot="refresh">🔄 Dobara check karo</button></div>';
     }
     if (sending) return "";
@@ -51703,15 +51749,42 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     return all.map(function (i) { return itemHtml(i, { deletable: !i.queued }); }).join("");
   }
 
+  /* Admin ka inbox chat ke ANDAR bhi — Student Portal preview mein
+     page par inbox card hota hi nahi, to pehle Admin ke paas wahan
+     messages dekhne ka koi tareeqa nahi tha. */
+  function panelSig() {
+    return adminFilter + "|" + confirmDelete + "|" + adminStatusMsg + "|" +
+      items.map(function (i) { return i.id + ":" + (i.status || "new") + ":" + (i.repliedAt || ""); }).join(",");
+  }
+  function panelInboxHtml() {
+    var list = filteredItems();
+    return '<div class="stc-robot-filters">' + FILTERS.map(function (f) {
+        return '<button type="button" data-fb-filter="' + f.id + '"' +
+          (adminFilter === f.id ? ' class="on"' : "") + ">" + esc(f.label) + "</button>";
+      }).join("") +
+      '<button type="button" data-fb-refresh="1">🔄 Refresh</button></div>' +
+      (list.length
+        ? list.slice(0, 60).map(inboxItemHtml).join("")
+        : '<div class="stc-robot-empty"><span class="big">🤖</span>' +
+          (fetchFailed
+            ? "Internet se feedback nahi aa saka.<br>Net check kar ke Refresh dabao."
+            : items.length ? "Is filter mein kuch nahi hai."
+              : "Abhi kisi student ne robot ko kuch nahi kaha.<br>Chat mein ja kar 🧪 Test message bhej kar khud dekh lo ke sab chal raha hai.") +
+          "</div>") +
+      (adminStatusMsg ? '<p class="stc-robot-note" style="background:none">' + esc(adminStatusMsg) + "</p>" : "");
+  }
+
   function renderPanelBody(keepScroll) {
     var panel = document.getElementById("stc-robot-panel");
     if (!panel) return;
     var m = mode();
     var tabs = panel.querySelector(".stc-robot-tabs");
     if (tabs) {
-      tabs.hidden = m !== "student";
+      tabs.hidden = m === "guest";
       var mineBtn = tabs.querySelector('[data-robot-tab="mine"]');
-      if (mineBtn) mineBtn.textContent = "📨 Meri baatein" + (items.length ? " (" + items.length + ")" : "");
+      if (mineBtn) mineBtn.textContent = m === "admin"
+        ? "📥 Inbox" + (items.length ? " (" + items.length + ")" : "")
+        : "📨 Meri baatein" + (items.length ? " (" + items.length + ")" : "");
       tabs.querySelectorAll("[data-robot-tab]").forEach(function (b) {
         b.classList.toggle("on", b.getAttribute("data-robot-tab") === tab);
       });
@@ -51721,6 +51794,19 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     var note = panel.querySelector(".stc-robot-note");
     var wasAtBottom = !keepScroll ||
       scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 90;
+    if (m === "admin" && tab === "mine") {
+      /* Admin jawab likh raha ho to neeche se zameen na kheencho. */
+      if (keepScroll && scroll.dataset.fbSig === panelSig() &&
+          scroll.contains(document.activeElement) &&
+          document.activeElement.tagName === "TEXTAREA") return;
+      scroll.innerHTML = panelInboxHtml();
+      scroll.dataset.fbSig = panelSig();
+      composer.hidden = true;
+      note.hidden = true;
+      if (!keepScroll) scroll.scrollTop = 0;
+      return;
+    }
+    delete scroll.dataset.fbSig;
     if (m === "student" && tab === "mine") {
       scroll.innerHTML = mineHtml();
       composer.hidden = true;
@@ -51744,14 +51830,18 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
         ? '<div class="stc-robot-row"><span class="stc-robot-mini">' + robotSvg() + "</span>" +
           '<div class="stc-robot-bubble stc-robot-typing" aria-label="Robot likh raha hai"><i></i><i></i><i></i></div></div>'
         : chipsHtml());
-    composer.hidden = m !== "student";
-    note.hidden = m !== "student";
+    composer.hidden = !canCompose();
+    note.hidden = !canCompose();
+    if (m === "admin") {
+      note.textContent = "🧪 Test mode — ye message \"Admin (test)\" ke naam se jayega, kisi student ke naam nahi lagega. Baad mein inbox se delete kar sakte ho.";
+    }
     if (wasAtBottom) scroll.scrollTop = scroll.scrollHeight;
   }
 
   function sendFeedback(category, text) {
-    var u = user();
-    if (!u || sending) return;
+    var who = sender();
+    if (!who || sending) return;
+    var u = who.username;
     /* Bohot zyada baatein ek saath — Admin ka inbox bhar jayega. */
     var recent = items.concat(pending()).filter(function (i) {
       return i.username === u && Date.now() - new Date(i.at).getTime() < 10 * 60000;
@@ -51765,7 +51855,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     var item = {
       id: Date.now() + "-" + Math.random().toString(36).slice(2, 8),
       username: u,
-      name: myName(u),
+      name: who.name,
       category: category,
       message: text,
       portal: window.__stcAdvanceUnlocked ? "advance" : "normal",
@@ -51785,8 +51875,17 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
         picked = null;
         heldText = "";
         var c = catOf(category);
+        var wasTest = adminTest;
+        if (wasTest && ok) adminTest = false;
         if (ok) {
-          items.unshift(item);
+          if (!items.some(function (x) { return x.id === item.id; })) items.unshift(item);
+          renderBadge();
+          renderInbox();
+          if (wasTest) {
+            bot("Test message chala gaya! ✅ Ab upar \"📥 Inbox\" kholo — tumhara message wahan \"Admin (test)\" ke naam se para hoga. Us par status lagao, jawab bhejo, ya delete kar do. Yahi poora flow student ke saath bhi chalta hai.");
+            renderPanelBody();
+            return;
+          }
           bot("Mil gaya! ✅ Tumhara " + c.label.toLowerCase() + " Admin ko bhej diya hai — " +
             item.name + " (@" + u + ") ke naam ke saath, taake pata ho kis ne kaha.");
           bot(category === "bug"
@@ -51817,12 +51916,12 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     me(c.icon + " " + c.label);
     bot(c.ask, c.example);
     renderPanelBody();
-    var ta = document.querySelector("#stc-robot-panel textarea");
+    var ta = document.querySelector("#stc-robot-panel .stc-robot-composer textarea");
     if (ta) ta.focus();
   }
 
   function submitComposer() {
-    var ta = document.querySelector("#stc-robot-panel textarea");
+    var ta = document.querySelector("#stc-robot-panel .stc-robot-composer textarea");
     if (!ta || sending) return;
     var text = ta.value.trim();
     if (!text) { ta.focus(); return; }
@@ -51850,10 +51949,13 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     hideTeaser();
     var m = mode();
     var key = m + ":" + user();
-    if (chatFor !== key) { chatFor = key; freshChat(); tab = "chat"; }
+    if (chatFor !== key) { chatFor = key; adminTest = false; freshChat(); tab = "chat"; }
+    else if (m === "admin" && !adminTest) freshChat();
     if (which) tab = which;
-    if (m !== "student") tab = "chat";
-    refresh(false);
+    if (m === "guest") tab = "chat";
+    /* Chat khulte hi taza data lao — 60 second wali purani copy par
+       bharosa karne se naya message/jawab chhupa reh jata tha. */
+    refresh(true);
     flushPending();
     var old = document.getElementById("stc-robot-panel");
     if (old) old.remove();
@@ -51890,7 +51992,14 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       confirmDelete = "";
       renderPanelBody();
     });
+    panel.querySelector(".stc-robot-scroll").addEventListener("input", function (e) {
+      var card = e.target.closest("[data-fb]");
+      if (card && e.target.hasAttribute("data-fb-reply")) {
+        adminDrafts[card.getAttribute("data-fb")] = e.target.value;
+      }
+    });
     panel.querySelector(".stc-robot-scroll").addEventListener("click", function (e) {
+      if (e.target.closest("[data-fb],[data-fb-filter],[data-fb-refresh]")) { inboxClick(e); return; }
       var cat = e.target.closest("[data-robot-cat]");
       if (cat) { pickCategory(cat.getAttribute("data-robot-cat")); return; }
       var del = e.target.closest("[data-robot-del]");
@@ -51900,17 +52009,32 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       var what = act.getAttribute("data-robot");
       if (what === "back") {
         picked = null; heldText = "";
-        bot("Koi baat nahi! Batao phir, kya kehna hai? 👇");
+        bot(mode() === "admin"
+          ? "Koi baat nahi! Test ke liye kuch aur chuno, ya upar se 📥 Inbox khol lo. 👇"
+          : "Koi baat nahi! Batao phir, kya kehna hai? 👇");
         renderPanelBody();
       } else if (what === "inbox") {
+        tab = "mine";
+        confirmDelete = "";
+        refresh(true);
+        renderPanelBody();
+      } else if (what === "test") {
+        adminTest = true;
+        picked = null; heldText = "";
+        me("🧪 Test message bhejo");
+        bot("Theek hai, main student ban kar message bhejta hoon. 🧪 Pehle chuno ke ye kis mein aata hai, ya seedha neeche likh do — bilkul waisay jaisay student ko dikhta hai. 👇");
+        renderPanelBody();
+        var tta = document.querySelector("#stc-robot-panel textarea:not([data-fb-reply])");
+        if (tta && window.innerWidth > 700) tta.focus();
+      } else if (what === "login") {
         closePanel();
-        var inbox = document.getElementById("stc-robot-inbox");
-        if (inbox) inbox.scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "start" });
+        var li = document.getElementById("login-username");
+        if (li) { li.scrollIntoView({ block: "center" }); li.focus(); }
       } else if (what === "refresh") {
         itemsAt = 0;
-        refresh(true);
         bot("Dobara check kar raha hoon… 🔄");
         renderPanelBody();
+        refresh(true);
       }
     });
     var ta = panel.querySelector("textarea");
@@ -51926,7 +52050,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     });
     panel.querySelector(".stc-robot-send").addEventListener("click", submitComposer);
     renderPanelBody();
-    if (m === "student" && tab === "chat" && window.innerWidth > 700) ta.focus();
+    if (canCompose() && tab === "chat" && window.innerWidth > 700) ta.focus();
   }
   function closePanel() {
     var panel = document.getElementById("stc-robot-panel");
@@ -52085,6 +52209,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       inboxSig = "";
       renderInbox();
       renderBadge();
+      if (panelOpen) renderPanelBody(true);
     });
   }
   function inboxClick(e) {
@@ -52096,6 +52221,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       var h = document.getElementById("stc-robot-inbox");
       if (h) h.dataset.force = "1";
       renderInbox();
+      if (panelOpen) renderPanelBody();
       return;
     }
     if (e.target.closest("[data-fb-refresh]")) {
@@ -52127,6 +52253,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
         var host = document.getElementById("stc-robot-inbox");
         if (host) host.dataset.force = "1";
         renderInbox();
+        if (panelOpen) renderPanelBody(true);
         return;
       }
       e.target.closest("[data-fb-send]").disabled = true;
@@ -52145,6 +52272,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
         var host2 = document.getElementById("stc-robot-inbox");
         if (host2) host2.dataset.force = "1";
         renderInbox();
+        if (panelOpen) renderPanelBody(true);
         return;
       }
       confirmDelete = "";
@@ -52158,6 +52286,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
           if (host3) host3.dataset.force = "1";
           renderInbox();
           renderBadge();
+          if (panelOpen) renderPanelBody(true);
         });
     }
   }
