@@ -45165,21 +45165,21 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
      have separate notes and separate seen state, and the normal
      notes must never mention Python or /advance. */
   var WHATS_NEW = {
-    id: "2026-12-19-code-games",
-    date: "19 Dec 2026",
+    id: "2026-12-20-developer-tools",
+    date: "20 Dec 2026",
     normal: [
-      { icon: "🎮", title: "Code Practice Games aa gaye!",
-        text: "Sab categories se pehle, assignments ki list ke bilkul upar ek nayi category hai: HTML, CSS, JS & More. Pehle HTML highlight hoga, phir isi order mein CSS, JavaScript, PHP aur MySQL — kul 36 chhote coding missions, har ek par XP milega." },
-      { icon: "⌨️", title: "Code likho, foran result dekho",
-        text: "HTML aur CSS ka live preview tumhare code ke saath saath banta jayega, JavaScript sach mein run ho kar console output dikhayega, aur PHP/MySQL ka checker tumhari har requirement ko alag tick karega. Atak jao to Hint aur Example dono maujood hain." },
-      { icon: "⭐", title: "Tumhari practice save rahegi",
-        text: "Adhoora code, complete missions aur XP tumhare account ke saath isi device par save hote hain, offline bhi practice chalti rahegi. Koi lock nahi hai, aur ye practice tumhare 304 assignments ke progress se bilkul alag hai." },
-      { icon: "✨", title: "Background saaf kar diya",
-        text: "Main page ke cards waisay hi glass style mein hain, bas peeche chalti background animation hata di hai. Peeche ab sirf halka sa STC logo watermark hai aur dashboard hamesha us ke upar rehta hai, taake page saaf parha jaye aur smooth chale. Welcome animation waisi hi hai." }
+      { icon: "💡", title: "Project Ideas Generator aa gaya!",
+        text: "Samajh nahi aa raha kya banao? Dashboard par streak aur certificates ke neeche naye Developer Tools hain. Apna level aur technology chuno, 🎲 dabao, aur har dafa ek naya project milega — kul 46 ideas, har ek ke saath banane wali cheezein, takhmina waqt, practice hone wali skills aur ek bonus challenge. Pasand aaye to save kar lo, ya poora brief copy kar ke apne paas rakh lo." },
+      { icon: "🩺", title: "Error Samjhao — laal line se darna band",
+        text: "Console ya page par jo error nazar aaye, usay copy kar ke yahan paste karo. Ye 32 aam errors pehchanta hai — JavaScript, PHP, MySQL, aur wo maslay bhi jo error dete hi nahi, jaise CSS kaam na karna ya image nazar na aana. Jawab Roman English mein milega: matlab kya hai, wajah kya ho sakti hai, aur hal step by step, aksar ghalat aur sahi code ke saath. Line number bhi nikaal kar bata deta hai ke dekho kahan." },
+      { icon: "🎮", title: "Code Practice Games bhi maujood hain",
+        text: "Assignments ki list ke bilkul upar HTML, CSS, JS & More ki practice category hai — 36 chhote coding missions, live preview, Hint, Example aur XP ke saath. Ye practice tumhare 304 assignments ke progress se bilkul alag hai, aur dono naye tools ki tarah offline bhi chalti hai." }
     ],
     advance: [
-      { icon: "✨", title: "Background saaf kar diya",
-        text: "Main page ke cards waisay hi glass style mein hain, bas peeche chalti background animation hata di hai. Peeche ab sirf halka sa STC logo watermark hai aur dashboard hamesha us ke upar rehta hai, taake page saaf parha jaye aur smooth chale. Welcome animation waisi hi hai." }
+      { icon: "💡", title: "Project Ideas Generator aa gaya!",
+        text: "Dashboard par naye Developer Tools mein ab Python ke 18 project ideas hain, Beginner se Advanced tak — console apps, games, aur files aur data wale programs. Level chuno, 🎲 dabao, aur har dafa ek naya project milega, banane wali cheezon aur bonus challenge ke saath. Pasand aaye to save kar lo." },
+      { icon: "🩺", title: "Error Samjhao — Python ke errors Roman English mein",
+        text: "Traceback copy kar ke yahan paste karo. Ye Python ke 14 aam errors pehchanta hai — NameError, IndentationError, TypeError, KeyError aur baaki sab — aur Roman English mein batata hai ke matlab kya hai, wajah kya hai aur hal kya hai, ghalat aur sahi code ke saath. Line number bhi nikaal deta hai." }
     ]
   };
   var UPDATE_SEEN_KEY = "stc-developers-update-seen-v1";
@@ -49317,6 +49317,1830 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     fineMq.addListener(onMqChange);
     reducedMq.addListener(onMqChange);
   }
+})();
+    </script>
+    <script>
+/* STC Developers — Developer Tools: Project Ideas Generator aur
+   Error Samjhao. Faiz ne apni list se 7 aur 8 pick kiye the:
+   "ek click par naya project idea, level ke hisaab se" aur
+   "error paste karo, Roman English mein wajah aur hal".
+
+   Dono tools dashboard par streak/certificates wale panel ke
+   neeche apne glass cards mein rehte hain, assignments ki list
+   se pehle lekin us ke andar nahi — is liye Code Practice Games
+   ab bhi assignments mein sab se pehle hai, aur 304 ka progress,
+   certificates, streak aur leaderboard bilkul nahi badalte.
+   Sab kuch isi page ke andar hai: koi server call nahi, is liye
+   dono tools offline bhi waisay hi chalte hain.
+
+   Normal portal aur advance portal ki lists bilkul alag hain.
+   Normal par HTML, CSS, JavaScript, PHP aur MySQL ke ideas aur
+   errors hain; advance par sirf Python. Normal screen par
+   Python ka naam kabhi nahi aata. */
+(function () {
+  "use strict";
+
+  var ADVANCE = !!window.__stcAdvanceUnlocked;
+  var USER_KEY = "stc-developers-username";
+  var SAVED_KEY = "stc-developers-saved-ideas-v1";
+
+  function esc(v) {
+    return String(v == null ? "" : v).replace(/[&<>"]/g, function (ch) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch];
+    });
+  }
+  function user() {
+    try { return (window.localStorage.getItem(USER_KEY) || "").trim().toLowerCase(); }
+    catch (e) { return ""; }
+  }
+  function reduced() {
+    try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
+    catch (e) { return false; }
+  }
+
+  /* ================================================================
+     7. PROJECT IDEAS GENERATOR
+     Har idea ke saath level, technology, takhmina waqt, banane
+     wali cheezein, practice hone wali skills aur ek bonus
+     challenge hai — sirf naam de kar student ko akela nahi
+     chhora jata. "Naya idea" ek shuffle bag se nikaalta hai, is
+     liye ek hi idea baar baar wapas nahi aata jab tak chuni hui
+     level/technology ki poori list khatam na ho jaye.
+     ================================================================ */
+  function idea(id, icon, title, level, tech, time, desc, build, skills, bonus) {
+    return { id: id, icon: icon, title: title, level: level, tech: tech,
+      time: time, desc: desc, build: build, skills: skills, bonus: bonus };
+  }
+
+  var LEVELS = [
+    { id: "all", label: "All Levels" },
+    { id: "beginner", label: "🌱 Beginner" },
+    { id: "intermediate", label: "🔥 Intermediate" },
+    { id: "advanced", label: "🏆 Advanced" }
+  ];
+  var LEVEL_LABEL = { beginner: "🌱 Beginner", intermediate: "🔥 Intermediate",
+    advanced: "🏆 Advanced" };
+  var TECHS = ADVANCE
+    ? [ { id: "all", label: "All Types" }, { id: "console", label: "Console Apps" },
+        { id: "games", label: "Games & Logic" }, { id: "files", label: "Files & Data" } ]
+    : [ { id: "all", label: "All Technologies" }, { id: "html", label: "HTML & CSS" },
+        { id: "js", label: "JavaScript" }, { id: "php", label: "PHP & MySQL" } ];
+  var TECH_LABEL = ADVANCE
+    ? { console: "🐍 Console App", games: "🎮 Game & Logic", files: "🗂️ Files & Data" }
+    : { html: "🎨 HTML & CSS", js: "⚡ JavaScript", php: "🐘 PHP & MySQL" };
+
+  var WEB_IDEAS = [
+    /* ---------- Beginner: HTML & CSS ---------- */
+    idea("b-portfolio", "👤", "Your Own Portfolio Page", "beginner", "html", "2–3 hours",
+      "One beautiful page about you: your photo, your skills, and the projects you are learning to build. This is the page you will keep improving all course long.",
+      ["A hero section with your name, photo and one-line introduction",
+       "Skills section with HTML, CSS and whatever you are learning now",
+       "Projects section with cards, even if the projects are still small",
+       "Contact section with your email and city"],
+      "Semantic tags, images, links, spacing, cards",
+      "Make it look good on your phone too, not only on the computer."),
+    idea("b-menu", "🍽️", "Restaurant Menu Website", "beginner", "html", "2 hours",
+      "A menu page for an imaginary (or real!) hotel in your city, with dishes, prices and pictures arranged like a proper printed menu.",
+      ["Header with the restaurant name and opening hours",
+       "Sections for Karahi, BBQ, Fast Food and Drinks",
+       "Each dish with a photo, short description and price in Rs",
+       "A footer with address and phone number"],
+      "Lists, grid layout, images, typography",
+      "Add a 'Chef's Special' dish that stands out from all the others."),
+    idea("b-timetable", "📅", "Class Timetable Page", "beginner", "html", "1–2 hours",
+      "Your real class timetable as a clean, colourful table — the best way to finally understand how tables, rows and columns actually work.",
+      ["A table with days across the top and periods down the side",
+       "Break time merged across the whole row",
+       "Different colours for different subjects",
+       "A heading with your class and institute name"],
+      "Tables, colspan/rowspan, borders, colours",
+      "Highlight today's column so it jumps out at first glance."),
+    idea("b-gallery", "🖼️", "Photo Gallery", "beginner", "html", "2 hours",
+      "A gallery of your city, your friends, cars, cricket — anything you love. Pictures in a neat grid that grow a little when the mouse touches them.",
+      ["At least 12 photos in a tidy grid",
+       "A caption under every photo",
+       "Hover effect: the photo lifts or zooms slightly",
+       "Category headings if you have more than one topic"],
+      "CSS grid, object-fit, hover, transitions",
+      "Make some photos wide and some tall, like a real gallery wall."),
+    idea("b-landing", "📱", "Product Landing Page", "beginner", "html", "3 hours",
+      "Sell one thing really well: a phone, a bike, a perfume. One big picture, a strong headline, features and a price — exactly how real shops do it.",
+      ["Big hero with the product photo, name and price",
+       "Three or four features with icons",
+       "A specifications table",
+       "A bright 'Order Now' button (it does not need to work yet)"],
+      "Layout, buttons, visual hierarchy, sections",
+      "Add customer reviews with star ratings made from ★ characters."),
+    idea("b-recipe", "🍳", "Recipe Page", "beginner", "html", "1–2 hours",
+      "Write down a family recipe — biryani, chai, anything — with ingredients and steps so clear that even a beginner cook could follow them.",
+      ["Photo of the dish with cooking time and servings",
+       "Ingredients as a bulleted list",
+       "Steps as a numbered list",
+       "Tips box at the end with your own advice"],
+      "Ordered/unordered lists, headings, boxes",
+      "Make a small recipe collection: three dishes linked from one home page."),
+    idea("b-thar", "🐪", "Visit Thar — Travel Guide", "beginner", "html", "3–4 hours",
+      "A travel guide for your own area: Umerkot Fort, Nagarparkar, Karoonjhar, Mithi. Nobody else on the internet will make this page as well as someone who lives there.",
+      ["Hero photo with a welcome heading",
+       "Cards for four or five places worth visiting",
+       "Best time to visit and how to reach each place",
+       "A small section about local food and culture"],
+      "Cards, images, sections, real content writing",
+      "Add a two-day trip plan: Day 1 and Day 2, hour by hour."),
+    idea("b-cv", "📄", "CV / Resume Page", "beginner", "html", "2 hours",
+      "Your CV as a web page instead of a boring document. Clean, professional, and ready to send as a link when you apply for an internship.",
+      ["Name, photo and contact details at the top",
+       "Education and skills sections",
+       "Projects you have built in this course",
+       "A print-friendly layout with plenty of white space"],
+      "Typography, alignment, professional design",
+      "Use CSS print styles so Ctrl+P gives a perfect one-page CV."),
+
+    /* ---------- Beginner: JavaScript ---------- */
+    idea("b-counter", "🔢", "Counter App", "beginner", "js", "1 hour",
+      "A number in the middle of the screen with Plus, Minus and Reset buttons. Small, but it teaches the most important idea in JavaScript: the page can change.",
+      ["A big number that starts at 0",
+       "Plus and Minus buttons that change it",
+       "Reset button that brings it back to 0",
+       "The number turns red below zero and green above it"],
+      "Variables, click events, textContent, if/else",
+      "Add +5 and −5 buttons, and stop the counter at 100."),
+    idea("b-color", "🎨", "Random Colour Flipper", "beginner", "js", "1–2 hours",
+      "Press a button and the whole background becomes a new random colour, with its code written on the screen. Surprisingly addictive to click.",
+      ["A button that picks a random colour every time",
+       "The hex code of the colour shown on screen",
+       "A copy button for the code",
+       "A history strip of the last colours you found"],
+      "Math.random, arrays, DOM styles, strings",
+      "Generate a palette of five colours that look good together."),
+    idea("b-clock", "🕐", "Live Digital Clock", "beginner", "js", "1–2 hours",
+      "A clock that actually ticks, showing the time, the date and whether it is morning or evening — with a greeting that changes through the day.",
+      ["Hours, minutes and seconds updating every second",
+       "Today's date and day name",
+       "'Good morning / Good evening' based on the hour",
+       "12-hour format with AM and PM"],
+      "Date object, setInterval, string formatting",
+      "Change the background from sunrise to night as the day passes."),
+    idea("b-guess", "🎯", "Guess the Number Game", "beginner", "js", "2 hours",
+      "The computer thinks of a number between 1 and 100. You guess, it tells you 'too high' or 'too low', and counts how many tries you needed.",
+      ["An input box and a Guess button",
+       "Hints after every guess",
+       "A counter for your attempts",
+       "A win message and a Play Again button"],
+      "Random numbers, comparisons, input values, game state",
+      "Give the player only 7 chances, and a score when they win."),
+    idea("b-tip", "🧾", "Bill Splitter", "beginner", "js", "2 hours",
+      "Four friends, one hotel bill, and nobody wants to do the maths. Enter the total and the number of people, and everyone knows their share.",
+      ["Inputs for total bill and number of people",
+       "Optional tip percentage buttons",
+       "Each person's share shown clearly in Rs",
+       "A friendly error if someone types letters"],
+      "Number inputs, arithmetic, validation, toFixed",
+      "Let one person pay for an extra item, like their own cold drink."),
+    idea("b-chars", "✍️", "Word & Character Counter", "beginner", "js", "1–2 hours",
+      "Paste any paragraph and instantly see how many words, characters and sentences it has. Writers and students genuinely use tools like this.",
+      ["A big text area that counts as you type",
+       "Words, characters and sentences, live",
+       "Reading time estimate",
+       "Clear and Copy buttons"],
+      "Input events, split, trim, live updates",
+      "Show the five most repeated words in the text."),
+
+    /* ---------- Beginner: PHP & MySQL ---------- */
+    idea("b-greet", "👋", "Greeting Form in PHP", "beginner", "php", "1–2 hours",
+      "Your first page that talks back from the server: type your name and age, press submit, and PHP greets you personally on the next page.",
+      ["An HTML form with name, age and city",
+       "A PHP page that receives the form with $_POST",
+       "A personal greeting built from the answers",
+       "A check that no field was left empty"],
+      "Forms, $_POST, echo, isset, basic validation",
+      "Tell the visitor which year they will turn 25."),
+    idea("b-marksheet", "🎓", "Marksheet Generator", "beginner", "php", "2–3 hours",
+      "Enter a student's marks for five subjects and PHP builds a proper marksheet with total, percentage and grade — just like the board office.",
+      ["Form for name, roll number and five subjects",
+       "Total and percentage calculated in PHP",
+       "Grade from A+ to F using if/elseif",
+       "Pass or Fail shown in green or red"],
+      "Arithmetic in PHP, conditions, tables, formatting",
+      "Add a position message: 'Excellent!' above 90%, encouragement below 50%."),
+    idea("b-calc", "🧮", "PHP Calculator & Table Printer", "beginner", "php", "2 hours",
+      "Two small tools on one page: a calculator for +, −, ×, ÷ and a multiplication table printer that shows any table up to 20.",
+      ["Two number inputs and an operation dropdown",
+       "The answer shown after submitting",
+       "A loop that prints the full table of any number",
+       "Protection against dividing by zero"],
+      "Loops, switch, forms, error handling",
+      "Print tables from 2 to 10 side by side on one page."),
+
+    /* ---------- Intermediate: HTML & CSS ---------- */
+    idea("i-shop-ui", "🛍️", "Complete Online Shop Design", "intermediate", "html", "3–5 days",
+      "The full front-end of a shop — home, products, product detail, cart and checkout pages — designed properly, before any PHP touches it. This is exactly how real projects start.",
+      ["Home page with hero, categories and featured products",
+       "Product listing with filters in the sidebar",
+       "Product detail page with gallery and price",
+       "Cart and checkout pages that look ready for real orders"],
+      "Multi-page layout, responsive grid, consistent design",
+      "Design it mobile-first, then make the desktop version shine."),
+    idea("i-dashboard", "📊", "Admin Dashboard UI", "intermediate", "html", "2–3 days",
+      "A professional dashboard with a sidebar, stat cards, a table of recent orders and charts drawn with pure CSS bars. Every business app needs this screen.",
+      ["Fixed sidebar with navigation and icons",
+       "Four stat cards: sales, orders, customers, products",
+       "A bar chart made only with CSS heights",
+       "Recent orders table with status badges"],
+      "Flexbox, grid, sidebar layout, data tables",
+      "Add a dark version of the same dashboard with CSS variables."),
+    idea("i-animation", "✨", "CSS Animation Showcase", "intermediate", "html", "2 days",
+      "A page that shows off what CSS alone can do: loaders, bouncing balls, a moving car, cards that flip — no JavaScript allowed.",
+      ["At least eight different animations",
+       "One loading spinner collection",
+       "A card that flips over on hover",
+       "A small scene, like a car driving past houses"],
+      "Keyframes, transforms, transitions, timing",
+      "Respect prefers-reduced-motion so the page stays comfortable for everyone."),
+
+    /* ---------- Intermediate: JavaScript ---------- */
+    idea("i-todo", "✅", "To-Do App That Remembers", "intermediate", "js", "1–2 days",
+      "The classic project, done properly: add tasks, tick them off, delete them — and they are all still there tomorrow because the browser saved them.",
+      ["Add, complete and delete tasks",
+       "Tasks saved in localStorage",
+       "Filters: All, Active, Done",
+       "A counter of tasks left to do"],
+      "Arrays of objects, localStorage, rendering lists",
+      "Add due dates, and highlight tasks that are overdue."),
+    idea("i-quiz", "❓", "Quiz Game with Score", "intermediate", "js", "2 days",
+      "Ten questions, four options each, a timer ticking down and a result screen at the end. Make it about HTML and CSS and your classmates will actually play it.",
+      ["Questions stored in an array of objects",
+       "One question at a time with a progress bar",
+       "Instant right/wrong colouring",
+       "Final score with a message and Play Again"],
+      "Data structures, state, timers, conditional rendering",
+      "Shuffle the questions and options so no two games are the same."),
+    idea("i-expense", "💸", "Expense Tracker", "intermediate", "js", "2 days",
+      "Track where your money actually goes: chai, petrol, mobile load. Every expense saved, with a running total for the month.",
+      ["Add expenses with name, amount and category",
+       "List with delete buttons",
+       "Total spent, and total per category",
+       "Everything saved between visits"],
+      "Forms, reduce, grouping data, localStorage",
+      "Draw a simple bar chart of spending by category."),
+    idea("i-cart", "🛒", "Working Shopping Cart", "intermediate", "js", "2–3 days",
+      "Products with Add to Cart buttons, a cart that slides in, quantities you can change and a total that updates instantly. The heart of every shop.",
+      ["Product grid built from a JavaScript array",
+       "Cart with quantity plus/minus and remove",
+       "Subtotal, delivery and grand total",
+       "Cart count badge in the header"],
+      "State management, arrays, DOM updates, maths",
+      "Add a promo code box — STC10 gives 10% off."),
+    idea("i-weather", "🌤️", "Live Weather App", "intermediate", "js", "1–2 days",
+      "Real weather for any city, fetched live from the free Open-Meteo API (no key needed). Your first project that talks to the internet.",
+      ["Search box for city names",
+       "Current temperature, wind and conditions",
+       "A 5-day forecast row",
+       "Loading and 'city not found' states handled kindly"],
+      "fetch, async/await, APIs, JSON",
+      "Remember the last city and load it automatically next time."),
+    idea("i-pomodoro", "🍅", "Study Timer (Pomodoro)", "intermediate", "js", "1 day",
+      "25 minutes of study, 5 minutes of rest, with a sound when time is up. Build the tool, then use it for the rest of the course.",
+      ["Start, pause and reset",
+       "Automatic switch between study and break",
+       "Session counter for today",
+       "A beep made with the Web Audio API"],
+      "setInterval, time maths, modes, audio",
+      "Let the student choose 25/5, 50/10 or their own timings."),
+    idea("i-notes", "🗒️", "Notes App with Search", "intermediate", "js", "2 days",
+      "Sticky notes for your browser: write, colour, pin the important ones, and find anything instantly with search.",
+      ["Create, edit and delete notes",
+       "Colour choices per note",
+       "Live search across all notes",
+       "Pinned notes always stay on top"],
+      "CRUD in the browser, filtering, sorting",
+      "Show 'edited 5 minutes ago' under every note."),
+    idea("i-validator", "🛡️", "Smart Signup Form", "intermediate", "js", "1–2 days",
+      "A signup form that helps instead of scolding: it checks the email as you type, shows password strength, and only enables the button when everything is right.",
+      ["Live validation with messages under each field",
+       "Password strength meter",
+       "Show/hide password eye button",
+       "Pakistani mobile number format check"],
+      "Regex, input events, UX details, accessibility",
+      "Check that the two password fields match, while typing."),
+
+    /* ---------- Intermediate: PHP & MySQL ---------- */
+    idea("i-crud", "🧑‍🎓", "Student Records System", "intermediate", "php", "3–4 days",
+      "The most important PHP project you will build: students stored in MySQL, with add, edit, delete and search. Almost every real system is this, wearing different clothes.",
+      ["Students table in MySQL",
+       "Add and edit forms with validation",
+       "List page with search by name",
+       "Delete with a confirmation step"],
+      "MySQLi/PDO, CRUD, prepared statements, forms",
+      "Add photo upload for each student."),
+    idea("i-login", "🔐", "Login & Signup System", "intermediate", "php", "3 days",
+      "Real accounts: people sign up, their password is stored safely as a hash, and only logged-in users can see the dashboard.",
+      ["Signup with hashed passwords (password_hash)",
+       "Login with sessions",
+       "A protected dashboard page",
+       "Logout that properly ends the session"],
+      "Sessions, password hashing, redirects, security basics",
+      "Add a 'remember me' option and a profile page."),
+    idea("i-blog", "✍️", "Your Own Blog", "intermediate", "php", "4–5 days",
+      "Write posts from an admin panel and publish them for the world. Categories, a reading page for each post, and comments if you are feeling brave.",
+      ["Admin area to write and edit posts",
+       "Home page listing the newest posts first",
+       "A page for reading each full post",
+       "Categories you can filter by"],
+      "Relationships between tables, URLs with IDs, dates",
+      "Add comments under posts, with the admin able to remove them."),
+    idea("i-library", "📚", "Library Books Manager", "intermediate", "php", "3 days",
+      "Which books does the library have, who borrowed what, and what is overdue? A small system with a genuinely useful answer.",
+      ["Books with title, author and copies",
+       "Issue a book to a student",
+       "Return books and see what is still out",
+       "Overdue list highlighted in red"],
+      "Joins, dates in MySQL, status handling",
+      "Calculate a late fine of Rs 10 per day automatically."),
+    idea("i-contact", "📬", "Contact Messages Inbox", "intermediate", "php", "2 days",
+      "A contact form that saves every message to the database, plus an admin inbox where you read, mark and delete them.",
+      ["Public contact form with validation",
+       "Messages saved with date and time",
+       "Admin inbox with unread highlighting",
+       "Mark as read and delete"],
+      "Inserts, admin lists, read/unread state",
+      "Show an unread count badge in the admin header."),
+    idea("i-complaint", "🗣️", "Institute Complaint Box", "intermediate", "php", "2–3 days",
+      "Students submit complaints or suggestions, each gets a tracking number, and the office updates the status. A project your own institute might actually use.",
+      ["Complaint form with category and details",
+       "A tracking number for every complaint",
+       "Status check page for students",
+       "Admin list: Pending, In Progress, Solved"],
+      "Status workflows, unique codes, search by code",
+      "Allow anonymous complaints, but keep the tracking number."),
+
+    /* ---------- Advanced: HTML & CSS ---------- */
+    idea("a-clone", "🪞", "Pixel-Perfect Website Clone", "advanced", "html", "4–6 days",
+      "Pick a famous website's home page and rebuild it so precisely that people cannot tell which is yours. This is how professional designers train their eye.",
+      ["The full home page, section by section",
+       "Exact spacing, fonts and colours",
+       "Responsive behaviour matching the original",
+       "Hover states and small animations included"],
+      "Attention to detail, responsive design, dev tools",
+      "Then redesign one section your own way, and explain why yours is better."),
+    idea("a-design-system", "🧩", "Your Own Design System", "advanced", "html", "1 week",
+      "Build a library of reusable pieces — buttons, cards, forms, tables, alerts — documented on one page, ready to drop into every future project.",
+      ["Colour palette and typography scale as CSS variables",
+       "Buttons, inputs, cards, badges and tables",
+       "Dark mode built into the variables",
+       "A documentation page showing every piece with its code"],
+      "CSS variables, components, consistency, documentation",
+      "Rebuild an old project using only your design system."),
+
+    /* ---------- Advanced: JavaScript ---------- */
+    idea("a-kanban", "📌", "Kanban Board with Drag & Drop", "advanced", "js", "4–5 days",
+      "To Do, Doing, Done — and cards you can drag between columns with the mouse, just like Trello. Everything saved exactly where you left it.",
+      ["Three columns with add-card in each",
+       "Real drag and drop between columns",
+       "Edit and delete cards",
+       "Board saved in localStorage"],
+      "Drag events, complex state, rendering",
+      "Add labels with colours and a filter by label."),
+    idea("a-canvas", "🖌️", "Drawing App", "advanced", "js", "3–4 days",
+      "A proper little paint program in the browser: brushes, colours, an eraser, undo, and a button to download your drawing as a PNG.",
+      ["Canvas drawing with mouse and touch",
+       "Colour picker and brush sizes",
+       "Eraser, clear and undo",
+       "Download the drawing as an image"],
+      "Canvas API, pointer events, history stacks",
+      "Add shapes — lines, rectangles and circles."),
+    idea("a-countries", "🌍", "Country Explorer", "advanced", "js", "3 days",
+      "Every country on Earth from the free REST Countries API: search, filter by continent, and open any country for its flag, capital, population and neighbours.",
+      ["Grid of all countries with flags",
+       "Search and continent filter together",
+       "Detail view with bordering countries",
+       "Click a neighbour to jump to it"],
+      "APIs, filtering large data, routing by state",
+      "Add a quiz mode: 'Whose flag is this?'"),
+    idea("a-budget", "📈", "Budget Dashboard with Charts", "advanced", "js", "1 week",
+      "Income and expenses across months, with charts you draw yourself on canvas — no library. You will understand data visualisation from the inside.",
+      ["Monthly income and expense entries",
+       "Bar and line charts drawn by hand",
+       "Category breakdown with percentages",
+       "Compare this month with the last one"],
+      "Canvas charts, aggregation, dates, dashboards",
+      "Export the data as a CSV file that opens in Excel."),
+
+    /* ---------- Advanced: PHP & MySQL ---------- */
+    idea("a-store", "🏪", "Complete Online Store", "advanced", "php", "2–3 weeks",
+      "The big one: products, cart, checkout, orders and an admin panel. Finish this and you can honestly say you build full websites.",
+      ["Shop with categories, search and product pages",
+       "Cart and checkout with cash on delivery",
+       "Customer accounts and order history",
+       "Admin panel for products and orders"],
+      "Everything: auth, CRUD, joins, uploads, sessions",
+      "Add order status tracking the customer can follow."),
+    idea("a-pos", "🧾", "Shop POS & Inventory", "advanced", "php", "2 weeks",
+      "A point-of-sale system for a real kiryana or mobile shop: fast billing, stock that reduces itself, and a daily sales report.",
+      ["Product and stock management",
+       "Fast billing screen with search",
+       "Printable receipt",
+       "Daily and monthly sales reports"],
+      "Transactions, stock logic, reports, printing",
+      "Warn the owner when any product is about to finish."),
+    idea("a-school", "🏫", "School Management System", "advanced", "php", "2–3 weeks",
+      "Students, classes, teachers, fees and results in one system with different logins for admin and teachers.",
+      ["Students, classes and teachers",
+       "Fee records with paid/unpaid status",
+       "Exam marks and result cards",
+       "Role-based logins: admin and teacher"],
+      "Many tables, roles, reports, relationships",
+      "Generate a printable result card for the whole class."),
+    idea("a-appointment", "🩺", "Clinic Appointment System", "advanced", "php", "1–2 weeks",
+      "Patients book a doctor's time slot online, the clinic sees today's list, and double-booking is impossible.",
+      ["Doctors with their available days and times",
+       "Booking that blocks taken slots",
+       "Today's appointments for the clinic",
+       "Cancel and reschedule"],
+      "Time slots, conflict checks, calendars",
+      "Give every patient a token number for the day."),
+    idea("a-jobs", "💼", "Local Jobs Portal", "advanced", "php", "2 weeks",
+      "Shops and offices post jobs, people apply with their details. A jobs board for your own city could genuinely help people.",
+      ["Employer accounts that post jobs",
+       "Public job listing with search and filters",
+       "Apply form with CV upload",
+       "Employer sees only their own applicants"],
+      "Two user types, file uploads, permissions",
+      "Add 'featured job' pinning and expiry dates."),
+    idea("a-attendance", "🕘", "Attendance & Reports System", "advanced", "php", "1–2 weeks",
+      "Mark a whole class present in under a minute, then answer any question: who was absent most, what is this month's percentage, print the register.",
+      ["One-screen attendance for a full class",
+       "Monthly register view",
+       "Per-student percentage and absent list",
+       "Printable monthly report"],
+      "Bulk inserts, date queries, aggregation, print CSS",
+      "Flag students whose attendance falls below 75%.")
+  ];
+
+  var PYTHON_IDEAS = [
+    idea("pb-calc", "🧮", "Smart Calculator", "beginner", "console", "1–2 hours",
+      "A calculator that keeps running until you tell it to stop, and never crashes — even when someone types letters or divides by zero.",
+      ["Add, subtract, multiply and divide",
+       "A menu that repeats with a while loop",
+       "Friendly messages for wrong input",
+       "History of the last calculations"],
+      "input, float, while, if/elif, try/except",
+      "Add power, square root and percentage."),
+    idea("pb-marks", "🎓", "Marksheet in the Console", "beginner", "console", "2 hours",
+      "Type a student's marks and Python prints a neat marksheet with total, percentage, grade and a line of encouragement.",
+      ["Five subjects asked one by one",
+       "Total, percentage and grade",
+       "A tidy printed table with f-strings",
+       "Pass or Fail with a message"],
+      "Lists, sum, f-strings, conditions",
+      "Handle a whole class and announce the topper."),
+    idea("pb-guess", "🎯", "Guess the Number", "beginner", "games", "1–2 hours",
+      "Python picks a secret number; you hunt it down with 'too high' and 'too low' hints and a limited number of chances.",
+      ["Random number between 1 and 100",
+       "Hints after every guess",
+       "Seven chances, then game over",
+       "Play again without restarting"],
+      "random, while, comparisons, counters",
+      "Add difficulty levels: Easy, Medium, Hard."),
+    idea("pb-rps", "✊", "Rock, Paper, Scissors", "beginner", "games", "2 hours",
+      "The playground classic against the computer, first to five points, with a scoreboard after every round.",
+      ["Computer chooses randomly",
+       "Winner decided correctly every time",
+       "Running score for both players",
+       "Match ends at five points"],
+      "random.choice, conditions, loops, score",
+      "Teach the computer to notice if you always pick rock."),
+    idea("pb-diary", "📔", "Daily Diary", "beginner", "files", "2–3 hours",
+      "Write one entry a day and Python saves it with the date into a text file, so your diary is still there next week.",
+      ["Add today's entry",
+       "Entries saved to a .txt file",
+       "Read all past entries",
+       "Search entries by a word"],
+      "open, read/write/append, datetime",
+      "Show a random old entry each time it starts."),
+    idea("pb-contacts", "📇", "Contact Book", "beginner", "files", "3 hours",
+      "Names and phone numbers stored in a file, with add, search and delete — your first real data program.",
+      ["Add and list contacts",
+       "Search by part of a name",
+       "Delete a contact",
+       "Data survives closing the program"],
+      "Dictionaries, files, string methods",
+      "Check that phone numbers look like real Pakistani numbers."),
+    idea("pi-atm", "🏧", "ATM Machine Simulator", "intermediate", "console", "1 day",
+      "PIN login, balance, deposit, withdraw and a mini statement. Three wrong PINs and the card is blocked, just like the real machine.",
+      ["PIN check with three attempts",
+       "Deposit and withdraw with limits",
+       "Balance and mini statement",
+       "Every transaction recorded"],
+      "Functions, state, validation, lists of dicts",
+      "Support several accounts, each with its own PIN."),
+    idea("pi-quiz", "❓", "Quiz Master", "intermediate", "console", "1 day",
+      "A quiz program that reads its questions from a list of dictionaries, shuffles them, times you, and grades you at the end.",
+      ["At least 15 questions with options",
+       "Shuffled order every game",
+       "Score and percentage at the end",
+       "Review of the questions you missed"],
+      "Lists of dicts, shuffle, functions, timing",
+      "Save high scores to a file with player names."),
+    idea("pi-hangman", "🪢", "Hangman", "intermediate", "games", "1–2 days",
+      "Guess the hidden word letter by letter before the drawing is finished. The drawing itself is made of text characters.",
+      ["Word list with categories",
+       "Letters revealed as you guess them",
+       "ASCII drawing that grows with mistakes",
+       "Repeated guesses handled politely"],
+      "Strings, sets, loops, game state",
+      "Add hints that cost one life."),
+    idea("pi-tictactoe", "❌", "Tic-Tac-Toe vs Computer", "intermediate", "games", "2 days",
+      "The 3×3 board in the console, two players or against a computer that blocks your winning move.",
+      ["Board drawn after every move",
+       "Win and draw detection",
+       "Computer that takes wins and blocks yours",
+       "Score across many games"],
+      "Nested lists, logic, functions",
+      "Make the computer unbeatable with a smarter strategy."),
+    idea("pi-expense", "💸", "Expense Tracker with CSV", "intermediate", "files", "1–2 days",
+      "Record daily spending into a CSV file that opens in Excel, then ask Python where the money went this month.",
+      ["Add expenses with date and category",
+       "CSV storage using the csv module",
+       "Monthly and category totals",
+       "Most expensive day of the month"],
+      "csv, datetime, aggregation, sorting",
+      "Set a monthly budget and get warned at 80%."),
+    idea("pi-grades", "🏫", "Class Result Analyzer", "intermediate", "files", "2 days",
+      "Feed it a CSV of class marks and it returns the topper, the average, who failed, and a full report file.",
+      ["Read marks from CSV",
+       "Percentage and grade per student",
+       "Topper, average and failed list",
+       "Report written to a new file"],
+      "csv, statistics, sorting, formatting",
+      "Draw a text bar chart of the class grades."),
+    idea("pa-library", "📚", "Library System with Classes", "advanced", "console", "3–4 days",
+      "Books and members as proper classes, with issue, return, fines and a menu-driven program a librarian could actually use.",
+      ["Book and Member classes",
+       "Issue and return with due dates",
+       "Automatic late fines",
+       "Search by title or author"],
+      "OOP, methods, dates, program structure",
+      "Save everything to JSON so the library persists."),
+    idea("pa-bank", "🏦", "Bank Management System", "advanced", "console", "4–5 days",
+      "Accounts, transfers, statements and an admin view — the console version of a real banking core, built with classes.",
+      ["Create and close accounts",
+       "Deposit, withdraw and transfer",
+       "Full statement per account",
+       "Admin summary of the whole bank"],
+      "OOP, encapsulation, validation, menus",
+      "Add monthly profit calculation on savings accounts."),
+    idea("pa-snake-logic", "🐍", "Text Adventure Game", "advanced", "games", "4 days",
+      "A story you play by typing: rooms to explore, items to collect, locked doors and more than one ending. Writing and coding in one project.",
+      ["At least ten connected rooms",
+       "Inventory and items that matter",
+       "Locked paths that need keys",
+       "Two or more endings"],
+      "Dictionaries as maps, state, parsing commands",
+      "Let players save and load their game."),
+    idea("pa-cricket", "🏏", "Cricket Match Simulator", "advanced", "games", "3 days",
+      "Ball-by-ball T20 simulation with commentary, a live scorecard, and players whose skill actually changes the odds.",
+      ["Two teams with player ratings",
+       "Ball-by-ball outcomes with commentary",
+       "Full scorecard: runs, balls, wickets",
+       "Man of the match at the end"],
+      "random with weights, classes, simulation",
+      "Simulate a whole tournament with a points table."),
+    idea("pa-organizer", "🗂️", "Downloads Folder Organizer", "advanced", "files", "2 days",
+      "Point it at a messy folder and it sorts everything into Images, Documents, Videos and more. Genuinely useful on your own PC.",
+      ["Scan a folder and group by extension",
+       "Create folders and move files safely",
+       "Never overwrite — rename duplicates",
+       "A report of what moved where"],
+      "pathlib, shutil, os, safety checks",
+      "Add a dry-run mode that only shows the plan."),
+    idea("pa-passwords", "🔐", "Password Manager", "advanced", "files", "3–4 days",
+      "Store logins in an encrypted-looking JSON vault protected by one master password, with a strong password generator built in.",
+      ["Master password check",
+       "Add, view and delete logins",
+       "Strong random password generator",
+       "Data stored encoded, never plain"],
+      "json, hashlib, secrets, getpass",
+      "Warn when a saved password is weak or reused.")
+  ];
+
+  var IDEAS = ADVANCE ? PYTHON_IDEAS : WEB_IDEAS;
+
+  /* ================================================================
+     8. ERROR SAMJHAO
+     Student error paste karta hai; ye library usay pehchanti hai
+     aur Roman English mein matlab, wajah aur hal batati hai, aksar
+     ghalat/sahi code ke saath. {1} {2} wo naam hain jo error ke
+     andar se nikaale gaye — jaise konsa variable undefined hai —
+     taake jawab student ke apne code ki baat kare, aam lecture na
+     lage. Jo error list mein na ho, us ke liye jhoota jawab nahi:
+     saaf keh kar aam debugging steps aur Doubt Box ka rasta diya
+     jata hai.
+     ================================================================ */
+  function err(id, lang, title, re, sample, matlab, wajah, hal, wrong, right, tip) {
+    return { id: id, lang: lang, title: title, re: re, sample: sample,
+      matlab: matlab, wajah: wajah, hal: hal, wrong: wrong, right: right, tip: tip };
+  }
+
+  var WEB_ERRORS = [
+    /* ---------- JavaScript ---------- */
+    err("js-not-defined", "JavaScript", "ReferenceError — is not defined",
+      /(?:ReferenceError:\s*)?([A-Za-z_$][\w$]*) is not defined/i,
+      "Uncaught ReferenceError: userName is not defined",
+      "JavaScript keh raha hai: \"{1} naam ki koi cheez mujhe mili hi nahi.\" Tum ne {1} istemal to kar liya, lekin JavaScript ko pehle bataya hi nahi ke {1} hai kya.",
+      ["Variable banaya hi nahi, seedha istemal kar liya",
+       "Naam ki spelling alag hai — jaise userName aur username JavaScript ke liye do alag naam hain",
+       "Variable kisi function ke andar banaya tha, aur bahar istemal kar rahe ho",
+       "Script file pehle chal gayi, variable wali file baad mein load hui"],
+      ["Dekho ke {1} kahin let, const ya var se banaya bhi hai ya nahi",
+       "Spelling har jagah bilkul ek jaisi karo, bare chhote harf samait",
+       "Agar variable function ke andar hai to usay bahar banao ya function se return karo"],
+      "console.log(userName);",
+      "let userName = \"Faiz\";\nconsole.log(userName);",
+      "Console mein error par click karo — browser tumhein seedha usi line par le jayega."),
+    err("js-null-prop", "JavaScript", "TypeError — Cannot read properties of null",
+      /Cannot (?:read|set) propert(?:y|ies)(?:\s+['\"][^'\"]+['\"])?\s+of\s+(null|undefined)/i,
+      "Uncaught TypeError: Cannot read properties of null (reading 'textContent')",
+      "Tum kisi aisi cheez ko istemal kar rahe ho jo hai hi nahi ({1}). Aksar is ka matlab hota hai: querySelector ya getElementById ko wo element mila hi nahi, to us ne null de diya.",
+      ["ID ya class ka naam HTML se match nahi karta",
+       "Script HTML se pehle chal gayi, element abhi bana hi nahi tha",
+       "Element baad mein banta hai, lekin code pehle chal gaya"],
+      ["HTML mein ID/class ki spelling dobara check karo",
+       "Script tag ko body ke bilkul aakhir mein rakho, ya defer laga do",
+       "Pehle console.log kar ke dekho element mila bhi hai ya null aaya hai"],
+      "let btn = document.querySelector(\"#save-btn\");\nbtn.textContent = \"Saved\";  // btn null hai",
+      "let btn = document.querySelector(\"#saveBtn\");\nif (btn) btn.textContent = \"Saved\";",
+      "Ye JavaScript ka sab se aam error hai. null dikhe to pehla shak hamesha selector par karo."),
+    err("js-not-function", "JavaScript", "TypeError — is not a function",
+      /([\w$.]+) is not a function/i,
+      "Uncaught TypeError: document.queryselector is not a function",
+      "{1} ke aage tum ne () laga kar usay function ki tarah chalaya, lekin wo function hai hi nahi — ya to naam ghalat hai, ya wo cheez kuch aur hai.",
+      ["Method ki spelling ghalat hai, jaise queryselector ki jagah querySelector hona chahiye tha",
+       "Variable mein function ki jagah koi value aa gayi hai",
+       "Array wale method (map, forEach) ko kisi aisi cheez par chalaya jo array nahi hai"],
+      ["Method ka naam harf ba harf check karo, khaas kar bare harf",
+       "console.log(typeof {1}) se dekho wo asal mein hai kya",
+       "Agar array chahiye to pehle confirm karo data array hi aaya hai"],
+      "document.queryselector(\"#btn\");",
+      "document.querySelector(\"#btn\");",
+      "JavaScript mein bare chhote harf bohat matter karte hain — querySelector ka S bara hai."),
+    err("js-json", "JavaScript", "SyntaxError — is not valid JSON",
+      /is not valid JSON|Unexpected (?:token|end of JSON)[^\n]*JSON|JSON\.parse/i,
+      "Uncaught (in promise) SyntaxError: Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON",
+      "Tum ne server se JSON manga tha, lekin jawab mein JSON aaya hi nahi. '<' se shuru ho raha hai to matlab HTML page aa gaya hai — aksar 404 wala page ya PHP ka error.",
+      ["API ka address ghalat hai, is liye 404 page aa gaya",
+       "PHP file mein error hai aur wo error ka HTML bhej rahi hai",
+       "PHP ne JSON se pehle koi echo ya warning print kar di"],
+      ["Wohi address seedha browser mein khol kar dekho, asal mein aa kya raha hai",
+       "Network tab mein response parho",
+       "PHP mein sirf echo json_encode(...) rakho, us se pehle kuch bhi print na ho"],
+      "echo \"Done\";\necho json_encode($data);",
+      "header('Content-Type: application/json');\necho json_encode($data);",
+      "JSON wali file mein ek fazool space ya warning bhi poora jawab kharab kar deti hai."),
+    err("js-unexpected-token", "JavaScript", "SyntaxError — Unexpected token",
+      /SyntaxError:?\s*Unexpected token\s*['\"]?([^\s'\"]+)?/i,
+      "Uncaught SyntaxError: Unexpected token '}'",
+      "JavaScript ko ek aisi jagah {1} mil gaya jahan us ki umeed hi nahi thi. Matlab code ka koi bracket, comma ya quote idhar udhar ho gaya hai, aur poori file ruk gayi hai.",
+      ["Ek } ya ) zyada ya kam hai",
+       "String ka quote band karna bhool gaye",
+       "Object ya array mein comma reh gaya ya fazool lag gaya"],
+      ["Error wali line se shuru karo, lekin asal ghalti aksar ek do line upar hoti hai",
+       "Har { ka jora } aur har ( ka jora ) gin kar dekho",
+       "Editor mein bracket par click karo — VS Code us ka jora highlight kar deta hai"],
+      "let user = { name: \"Faiz\" age: 20 };",
+      "let user = { name: \"Faiz\", age: 20 };",
+      "SyntaxError aaye to code bilkul nahi chalta. Pehle ye theek karo, baaki sab baad mein."),
+    err("js-end-input", "JavaScript", "SyntaxError — Unexpected end of input",
+      /Unexpected end of (?:input|JSON)/i,
+      "Uncaught SyntaxError: Unexpected end of input",
+      "File khatam ho gayi lekin JavaScript abhi bhi kisi cheez ke band hone ka intezaar kar raha tha. Kahin ek } ya ) ya quote khula reh gaya hai.",
+      ["Function ya if ka } band nahi kiya",
+       "Template string ka backtick (`) reh gaya",
+       "Code copy karte hue aakhri hissa reh gaya"],
+      ["File ke aakhir se upar ki taraf brackets milao",
+       "VS Code mein poori file select kar ke format karo (Shift+Alt+F) — ghalat indentation ghalti dikha degi",
+       "Har function ko ek ek kar ke check karo ke wo band bhi hua hai"],
+      "function greet() {\n  console.log(\"Salam\");",
+      "function greet() {\n  console.log(\"Salam\");\n}",
+      "Jab bhi { likho, usi waqt } bhi likh do, phir beech mein code likho."),
+    err("js-const", "JavaScript", "TypeError — Assignment to constant variable",
+      /Assignment to constant variable/i,
+      "Uncaught TypeError: Assignment to constant variable.",
+      "Tum ne const se bani cheez ko nayi value dene ki koshish ki. const ka matlab hi ye hai ke ye naam ab kabhi nahi badlega.",
+      ["Variable const se banaya, phir baad mein = se badal diya",
+       "Counter ya score jaisi badalne wali cheez const bana di"],
+      ["Agar value badalni hai to const ki jagah let kar do",
+       "Yaad rakho: const array ke andar push ho sakta hai, lekin poora array naya nahi ban sakta"],
+      "const score = 0;\nscore = score + 10;",
+      "let score = 0;\nscore = score + 10;",
+      "Pehle const likho; jab badalna pare tab let kar do. Ye achhi aadat hai."),
+    err("js-already-declared", "JavaScript", "SyntaxError — already been declared",
+      /Identifier ['\"]([^'\"]+)['\"] has already been declared/i,
+      "Uncaught SyntaxError: Identifier 'total' has already been declared",
+      "{1} naam ka variable pehle se bana hua hai, aur tum ne let ya const se dobara bana diya. Ek hi jagah ek naam sirf ek dafa ban sakta hai.",
+      ["Ek hi file mein let {1} do dafa likh diya",
+       "Do script files mein ek hi naam istemal ho gaya",
+       "Code copy-paste kiya aur purani line bhi reh gayi"],
+      ["Doosri jagah let/const hata do, sirf value badal do",
+       "Ya doosre variable ka naam alag rakh lo",
+       "Ctrl+F se {1} dhoondo, dono jaghein nazar aa jayengi"],
+      "let total = 0;\nlet total = 100;",
+      "let total = 0;\ntotal = 100;",
+      "Naam saaf rakho — total, grandTotal, cartTotal — takraar khud kam ho jayega."),
+    err("js-cors", "JavaScript", "CORS — blocked by CORS policy",
+      /blocked by CORS policy|No ['\"]Access-Control-Allow-Origin/i,
+      "Access to fetch at 'https://example.com/api' has been blocked by CORS policy",
+      "Browser ne doosri website se data laane se rok diya, kyun ke us website ne ijazat nahi di. Ye tumhare code ki ghalti nahi, browser ki hifazat hai.",
+      ["Jis API ko call kar rahe ho wo browser se direct call ki ijazat nahi deti",
+       "API key ya sahi address istemal nahi ho raha"],
+      ["Aisi free API chuno jo CORS allow karti ho, jaise Open-Meteo ya REST Countries",
+       "Agar API tumhari apni PHP hai to us mein header('Access-Control-Allow-Origin: *'); lagao",
+       "Browser extension se CORS band karna hal nahi hai — asal users ke paas wo nahi hogi"],
+      "", "",
+      "CORS ka matlab hai: doosri website ka data sirf us ki marzi se milega."),
+    err("js-404", "Browser", "404 — Failed to load resource",
+      /(?:Failed to load resource|ERR_FILE_NOT_FOUND|404 \(Not Found\)|net::ERR_)/i,
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Browser ek file dhoondne gaya — image, CSS ya JavaScript — aur wahan kuch mila hi nahi. File ka rasta (path) ya naam ghalat hai.",
+      ["File ka naam ya extension ghalat likha hai, jaise style.css ki jagah styles.css",
+       "File doosre folder mein hai lekin path mein folder nahi likha",
+       "Bare chhote harf: Photo.jpg aur photo.jpg server par do alag files hain"],
+      ["Console mein error par click karo, poora path nazar aayega — usay asal file se milao",
+       "File jis folder mein hai, path mein wo folder shamil karo",
+       "Naam copy-paste karo, haath se likhne mein hi ghalti hoti hai"],
+      "<img src=\"photo.jpg\">",
+      "<img src=\"images/photo.jpg\">",
+      "Apne computer par chalne wali file server par 404 de to pehla shak bare chhote harfon par karo."),
+
+    /* ---------- PHP ---------- */
+    err("php-parse", "PHP", "Parse error — syntax error, unexpected",
+      /Parse error:?\s*syntax error, unexpected\s+(.+?)(?:\s+in\s+\S+|\s+on line|$)/i,
+      "Parse error: syntax error, unexpected token \"}\" in C:\\xampp\\htdocs\\shop\\index.php on line 14",
+      "PHP ko {1} ek aisi jagah mila jahan wo aa hi nahi sakta tha. Poori file ruk gayi hai, kyun ke PHP code parh hi nahi saka.",
+      ["Pichhli line ke aakhir mein semicolon (;) reh gaya — ye sab se aam wajah hai",
+       "Ek } ya ) zyada ya kam hai",
+       "String ka quote band nahi hua"],
+      ["Error wali line se ek line upar dekho, ghalti aksar wahan hoti hai",
+       "Har statement ke aakhir mein ; check karo",
+       "Brackets ke jore milao"],
+      "$name = \"Faiz\"\necho $name;",
+      "$name = \"Faiz\";\necho $name;",
+      "PHP mein semicolon bhoolna har beginner ki pehli ghalti hai. Sharam ki koi baat nahi."),
+    err("php-undefined-var", "PHP", "Warning — Undefined variable",
+      /Undefined variable \$?([A-Za-z_]\w*)/i,
+      "Warning: Undefined variable $total in C:\\xampp\\htdocs\\shop\\cart.php on line 22",
+      "Tum ne ${1} istemal kiya lekin PHP ko {1} kahin bana hua mila hi nahi. Page chal to jayega, lekin wahan khaali jagah aayegi.",
+      ["Variable banaya hi nahi ya naam ki spelling alag hai",
+       "Variable if ke andar banta hai, aur if chala hi nahi",
+       "Form se aane wali value aayi hi nahi, kyun ke form submit nahi hua tha"],
+      ["Naam ki spelling har jagah ek jaisi karo — PHP mein $Total aur $total alag hain",
+       "Variable ko pehle khaali value de kar bana lo",
+       "Form wali values isset() se check kar ke lo"],
+      "echo $total;",
+      "$total = 0;\n// ... hisaab ...\necho $total;",
+      "Warning ko nazarandaaz mat karo — ye aane wale bare error ki pehli nishani hoti hai."),
+    err("php-undefined-key", "PHP", "Warning — Undefined array key",
+      /Undefined (?:array key|index|offset):?\s*[\"']?([^\"'\s]+)/i,
+      "Warning: Undefined array key \"email\" in C:\\xampp\\htdocs\\shop\\login.php on line 9",
+      "Array mein \"{1}\" naam ki koi key hai hi nahi. Aksar ye $_POST ya $_GET hota hai: tum {1} maang rahe ho, lekin form ne wo bheja hi nahi.",
+      ["Form ke input ka name alag hai, jaise name=\"mail\" lekin PHP mein $_POST['email']",
+       "Input par name attribute lagaya hi nahi — id kaafi nahi hota",
+       "Page seedha khola, form submit kiye baghair"],
+      ["Input ka name aur PHP ki key bilkul ek jaisi karo",
+       "Har input par name lazmi lagao",
+       "Value lene se pehle isset($_POST['{1}']) check karo"],
+      "$email = $_POST['email'];",
+      "$email = $_POST['email'] ?? '';",
+      "?? '' likhne se key na ho to khaali string mil jati hai, warning nahi aati."),
+    err("php-undefined-fn", "PHP", "Fatal error — Call to undefined function",
+      /Call to undefined function\s+([A-Za-z_][\w\\]*)\s*\(/i,
+      "Fatal error: Uncaught Error: Call to undefined function connectDB() in index.php:5",
+      "{1}() naam ka koi function PHP ko mila hi nahi, is liye page wahin ruk gaya.",
+      ["Function ki spelling ghalat hai",
+       "Function doosri file mein hai aur wo file include nahi ki",
+       "Function banaya hi nahi, sirf socha tha ke bana liya hai"],
+      ["Spelling check karo",
+       "Jis file mein function hai usay require_once se upar shamil karo",
+       "Agar ye MySQL wala function hai to dekho extension on hai ya nahi"],
+      "connectDB();",
+      "require_once 'config.php';\nconnectDB();",
+      "Fatal error ka matlab hai page aage nahi barhega. Pehle isi ko theek karo."),
+    err("php-require", "PHP", "Failed opening required file",
+      /(?:require|include)(?:_once)?\s*\(?['\"]?([^'\")\s]+)['\"]?\)?:\s*failed to open stream|failed to open stream: No such file/i,
+      "Warning: require(config.php): failed to open stream: No such file or directory",
+      "PHP wo file dhoondne gaya jo tum ne require ya include ki thi, lekin us raste par koi file hai hi nahi.",
+      ["File ka naam ya folder ghalat hai",
+       "File ek folder upar ya neeche hai, path mein ../ nahi lagaya",
+       "File banayi hi nahi, ya .php ki jagah .txt ban gayi"],
+      ["File asal mein kahan hai, folder khol kar dekho",
+       "Ek folder upar jana ho to ../ lagao",
+       "Naam copy-paste karo taake spelling pakki ho"],
+      "require 'config.php';",
+      "require __DIR__ . '/config.php';",
+      "__DIR__ istemal karne se path hamesha isi file ke folder se shuru hota hai — masla khatam."),
+    err("php-headers", "PHP", "Warning — headers already sent",
+      /headers already sent/i,
+      "Warning: Cannot modify header information - headers already sent by (output started at login.php:3)",
+      "Tum header() se redirect karna chahte the, lekin page par pehle hi kuch print ho chuka hai. Redirect sirf tab hota hai jab abhi tak kuch bhi screen par na gaya ho.",
+      ["header() se pehle echo ya HTML aa gaya",
+       "<?php se pehle ek khaali line ya space hai",
+       "Include ki hui file kuch print kar rahi hai"],
+      ["Redirect wala code file ke bilkul upar le jao",
+       "<?php se pehle koi space ya line na chhoro",
+       "header() ke baad exit; lazmi likho"],
+      "echo \"Welcome\";\nheader('Location: dashboard.php');",
+      "header('Location: dashboard.php');\nexit;",
+      "Error mein likha hota hai output kis line se shuru hua — seedha wahin jao."),
+    err("php-mysqli-connect", "PHP & MySQL", "mysqli_connect — Access denied / Connection failed",
+      /(?:mysqli_connect|mysqli::__construct|PDOException).*?(?:Access denied|Connection refused|Unknown database|No such file)|Access denied for user\s+'?([^'@\s]+)?/i,
+      "Warning: mysqli_connect(): (HY000/1045) Access denied for user 'root'@'localhost'",
+      "PHP MySQL se jud hi nahi saka. Ya to username/password ghalat hai, ya database bana hi nahi, ya MySQL chal hi nahi raha.",
+      ["XAMPP mein MySQL start hi nahi kiya",
+       "Password ghalat hai — XAMPP mein root ka password aam tor par khaali hota hai",
+       "Database ka naam ghalat hai ya phpMyAdmin mein banaya hi nahi"],
+      ["XAMPP kholo aur Apache ke saath MySQL bhi Start karo",
+       "phpMyAdmin mein dekho database asal mein hai aur naam kya hai",
+       "Local par aam setting ye hai: host localhost, user root, password khaali"],
+      "$conn = mysqli_connect('localhost','root','1234','shop');",
+      "$conn = mysqli_connect('localhost','root','','shop');\nif (!$conn) die(mysqli_connect_error());",
+      "Connection ke baad hamesha check lagao, warna asal wajah chhupi rehti hai."),
+    err("php-foreach", "PHP", "Warning — foreach() argument must be of type array",
+      /foreach\(\) argument must be of type array|Invalid argument supplied for foreach/i,
+      "Warning: foreach() argument must be of type array|object, null given",
+      "foreach ko array chahiye tha, lekin tum ne usay khaali (null) ya koi aur cheez de di. Aksar database query fail hui hoti hai aur result aaya hi nahi hota.",
+      ["Query mein ghalti thi, result false ya null aa gaya",
+       "Variable ka naam ghalat hai",
+       "Data aane se pehle hi loop chala diya"],
+      ["Pehle var_dump() se dekho variable mein asal mein hai kya",
+       "Query ko phpMyAdmin mein chala kar test karo",
+       "Loop se pehle check lagao ke data hai bhi ya nahi"],
+      "foreach ($rows as $row) { ... }",
+      "if ($rows) {\n  foreach ($rows as $row) { ... }\n}",
+      "var_dump() PHP ka sab se achha dost hai. Shak ho to print kar ke dekho."),
+    err("php-array-offset", "PHP", "Trying to access array offset on null",
+      /Trying to access array offset on (null|bool|int)/i,
+      "Warning: Trying to access array offset on null in profile.php on line 18",
+      "Tum kisi row se value nikaal rahe ho, lekin row hai hi nahi ({1}). Aksar query ko koi record mila hi nahi — jaise aisi ID jo database mein hai hi nahi.",
+      ["ID ghalat hai ya record delete ho chuka hai",
+       "Query fail hui aur tum ne check kiye baghair row istemal kar li",
+       "fetch ek dafa zyada chala diya, data khatam ho gaya"],
+      ["Row istemal karne se pehle check karo ke wo mili bhi hai",
+       "Na mile to saaf message dikhao: 'Record nahi mila'",
+       "ID ko var_dump kar ke dekho aa kya raha hai"],
+      "$row = mysqli_fetch_assoc($result);\necho $row['name'];",
+      "$row = mysqli_fetch_assoc($result);\nif (!$row) { echo 'Record nahi mila'; exit; }\necho $row['name'];",
+      "Database se aane wali har cheez ko pehle check karo, phir istemal karo."),
+    err("php-div-zero", "PHP", "Division by zero",
+      /Division by zero/i,
+      "Warning: Division by zero in result.php on line 12",
+      "Tum ne kisi number ko 0 se taqseem kar diya, jo hisaab mein mumkin hi nahi. Aksar total ya count khaali reh gaya hota hai.",
+      ["Jis se taqseem kar rahe ho wo 0 hai, jaise students ka count",
+       "Data aaya hi nahi, is liye total 0 reh gaya"],
+      ["Taqseem se pehle check karo ke neeche wala number 0 to nahi",
+       "0 ho to 0 ya saaf message dikha do"],
+      "$avg = $total / $count;",
+      "$avg = $count > 0 ? $total / $count : 0;",
+      "Average aur percentage wali har jagah ye check lazmi lagao."),
+    err("php-max-time", "PHP", "Maximum execution time exceeded",
+      /Maximum execution time of (\d+) seconds? exceeded/i,
+      "Fatal error: Maximum execution time of 30 seconds exceeded in loop.php on line 8",
+      "Code {1} second tak chalta raha aur khatam hi nahi hua, to PHP ne usay zabardasti rok diya. Kahin koi loop hamesha ke liye phans gaya hai.",
+      ["while loop ki shart kabhi jhooti hoti hi nahi",
+       "Counter barhana bhool gaye, jaise $i++ reh gaya",
+       "Function khud ko baar baar bula raha hai"],
+      ["Loop mein dekho shart kabhi khatam bhi hogi ya nahi",
+       "Counter har chakkar mein badalna chahiye",
+       "Shak ho to loop mein ek had laga do, jaise 1000 chakkar ke baad break"],
+      "$i = 0;\nwhile ($i < 10) {\n  echo $i;\n}",
+      "$i = 0;\nwhile ($i < 10) {\n  echo $i;\n  $i++;\n}",
+      "while likhne se pehle socho: ye loop rukega kab?"),
+
+    /* ---------- MySQL ---------- */
+    err("sql-syntax", "MySQL", "1064 — SQL syntax error",
+      /(?:1064|You have an error in your SQL syntax)/i,
+      "You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near ''Faiz')' at line 1",
+      "MySQL tumhari query parh hi nahi saka. Kahin quote, comma ya bracket idhar udhar hai — aur error mein 'near' ke baad wahi jagah likhi hoti hai jahan wo atka.",
+      ["String ke gird single quotes (' ') reh gaye",
+       "Column aur values ki tadaad barabar nahi",
+       "Table ya column ka naam MySQL ka reserved word hai, jaise order ya group"],
+      ["'near' ke baad wala hissa parho — ghalti usi ke aas paas hai",
+       "Query ko phpMyAdmin ke SQL tab mein chala kar test karo",
+       "Prepared statements istemal karo, quotes ka masla hi khatam ho jayega"],
+      "INSERT INTO students (name) VALUES (Faiz)",
+      "INSERT INTO students (name) VALUES ('Faiz')",
+      "Query pehle phpMyAdmin mein chalao, phir PHP mein lagao. Aadha waqt bach jayega."),
+    err("sql-unknown-column", "MySQL", "1054 — Unknown column",
+      /Unknown column\s+'?([^'\s]+)?/i,
+      "Unknown column 'emial' in 'field list'",
+      "{1} naam ka column is table mein hai hi nahi. Aksar sirf spelling ki ghalti hoti hai.",
+      ["Column ke naam ki spelling ghalat hai",
+       "Column doosri table ka hai",
+       "Table mein wo column abhi banaya hi nahi"],
+      ["phpMyAdmin mein table ka Structure khol kar asal naam dekho",
+       "Naam copy-paste karo",
+       "Agar column chahiye to pehle table mein banao"],
+      "SELECT emial FROM students",
+      "SELECT email FROM students",
+      "Column ke naam chhote harfon mein aur saaf rakho — email, created_at, student_id."),
+    err("sql-no-table", "MySQL", "1146 — Table doesn't exist",
+      /Table\s+'([^']+)' doesn't exist/i,
+      "Table 'shop.products' doesn't exist",
+      "MySQL ko {1} table mili hi nahi. Ya table bani nahi, ya tum ghalat database se jude hue ho.",
+      ["Table phpMyAdmin mein banayi hi nahi",
+       "Connection mein database ka naam ghalat hai",
+       "Table ke naam ki spelling ya bare chhote harf alag hain"],
+      ["phpMyAdmin mein dekho table kis database mein hai",
+       "Connection wala database naam usi se milao",
+       "Table ka naam bilkul waisa likho jaisa wahan hai"],
+      "", "",
+      "Error mein database.table dono likhe hote hain — pehle database check karo."),
+    err("sql-duplicate", "MySQL", "1062 — Duplicate entry",
+      /Duplicate entry\s+'([^']*)'\s*for key\s+'?([^'\s]+)?/i,
+      "Duplicate entry 'faiz@gmail.com' for key 'email'",
+      "'{1}' pehle se maujood hai, aur ye column ek hi value do dafa nahi leta. Ye asal mein achhi baat hai — database tumhein duplicate account se bacha raha hai.",
+      ["Wahi email ya username dobara signup kar raha hai",
+       "Form do dafa submit ho gaya",
+       "ID khud de rahe ho jo pehle se hai"],
+      ["Insert se pehle check karo ke ye value pehle se hai to nahi",
+       "Ho to user ko saaf message do: 'Ye email pehle se registered hai'",
+       "ID ko AUTO_INCREMENT par chhor do, khud mat do"],
+      "", "",
+      "Duplicate error ko user ke liye dostana message mein badalna hi asal kaam hai."),
+    err("sql-foreign", "MySQL", "1452 / 1451 — Foreign key constraint fails",
+      /(?:1452|1451|foreign key constraint fails)/i,
+      "Cannot add or update a child row: a foreign key constraint fails",
+      "Tum ek aise record ki taraf ishara kar rahe ho jo hai hi nahi — ya wo record delete kar rahe ho jis par doosre records khare hain.",
+      ["student_id aisi di jo students table mein hai hi nahi",
+       "Pehle parent record banana tha, tum ne child pehle bana diya",
+       "Delete karte waqt us ke bachay abhi maujood hain"],
+      ["Pehle check karo parent ID asal mein maujood hai",
+       "Order theek karo: pehle student, phir us ke marks",
+       "Delete se pehle jude hue records sambhalo"],
+      "", "",
+      "Foreign key dushman nahi hai — wo tumhare data ko tootne se bachati hai."),
+    err("sql-null", "MySQL", "1048 / 1364 — Column cannot be null",
+      /(?:Column '([^']+)' cannot be null|Field '([^']+)' doesn't have a default value)/i,
+      "Column 'name' cannot be null",
+      "Is column ko value lazmi chahiye thi, lekin tum ne khaali bhej diya. Aksar form se wo field aaya hi nahi hota.",
+      ["Form ka input khaali tha ya name ghalat tha",
+       "Query mein wo column likhna bhool gaye",
+       "Variable khaali tha aur check nahi lagaya"],
+      ["Insert se pehle check karo zaroori fields bhare hue hain",
+       "Form par required lagao, lekin PHP mein bhi check rakho",
+       "Query mein saare zaroori columns shamil karo"],
+      "", "",
+      "Database tak khaali data pohchne hi mat do — pehle PHP mein roko."),
+
+    /* ---------- Aam maslay, jo error nahi dete ---------- */
+    err("css-not-working", "CSS", "CSS kaam nahi kar raha",
+      /css.*(nahi|nahin|not working|kaam nahi|lag nahi|apply nahi)|style.*(nahi|not working)/i,
+      "CSS kaam nahi kar raha, page bilkul saada dikh raha hai",
+      "CSS kabhi error nahi deti — wo khamoshi se kaam chhor deti hai. Is liye masla dhoondna parta hai, aur aksar wo teen jaghon mein se ek par hota hai.",
+      ["Stylesheet link hi nahi hui ya path ghalat hai",
+       "Selector HTML se match nahi karta — class par . aur ID par # bhool gaye",
+       "Upar kahin ek } reh gaya, aur us ke baad ki saari CSS mar gayi",
+       "Browser purani file cache se utha raha hai"],
+      ["Console kholo — CSS file 404 to nahi de rahi?",
+       "Selector aur HTML ka naam harf ba harf milao",
+       "Element par right-click → Inspect, dekho style lag bhi rahi hai ya kat gayi hai",
+       "Ctrl+Shift+R se hard refresh karo"],
+      "btn { color: red; }",
+      ".btn { color: red; }",
+      "Inspect tool CSS ka sab se bara ustaad hai. Usay aadat bana lo."),
+    err("img-not-showing", "HTML", "Image nazar nahi aa rahi",
+      /(image|img|photo|tasveer).*(nahi|not showing|broken|nazar nahi)/i,
+      "Image nazar nahi aa rahi, toota hua icon dikh raha hai",
+      "Browser ko image ki file mili hi nahi. HTML theek hai, bas rasta (path) ghalat hai — ye beginner ka sab se aam masla hai.",
+      ["Image doosre folder mein hai lekin path mein folder nahi",
+       "Naam ya extension ghalat: .jpg ki jagah .png, ya Photo ki jagah photo",
+       "Apne computer ka poora rasta likh diya, jaise C:\\Users\\...",
+       "Image upload hi nahi ki, sirf HTML bhej diya"],
+      ["Dekho image HTML file ke hisaab se kahan hai, path waisa likho",
+       "Naam copy-paste karo, extension samait",
+       "Hamesha relative path istemal karo: images/photo.jpg",
+       "alt lazmi likho taake image na mile to bhi pata chale wahan kya tha"],
+      "<img src=\"C:\\Users\\Faiz\\photo.jpg\">",
+      "<img src=\"images/photo.jpg\" alt=\"Meri photo\">",
+      "Project ke andar images ka folder banao aur saari tasveerein wahin rakho."),
+    err("blank-page", "PHP", "Blank page — safed screen",
+      /(blank|white|safed|khaali).*(page|screen)|page.*(blank|khaali|safed)/i,
+      "PHP page bilkul blank aa raha hai, koi error bhi nahi",
+      "Safed screen ka matlab hai PHP mein fatal error aaya, lekin errors dikhana band hai. Pehle error ko saamne lao, phir wo khud bata dega masla kya hai.",
+      ["Syntax error hai lekin display_errors off hai",
+       "Require ki hui file nahi mili",
+       "Function ya class maujood nahi"],
+      ["File ke bilkul upar errors on kar do (neeche wala code)",
+       "Page refresh karo — ab asal error nazar aayega",
+       "Us error ko yahan paste karo, main samjha dunga",
+       "Live website par ye lines hata dena, errors users ko nahi dikhane chahiye"],
+      "",
+      "<?php\nini_set('display_errors', 1);\nerror_reporting(E_ALL);",
+      "Blank page se daro mat. Error dikhao, aadha masla wahin hal ho jata hai."),
+    err("xampp-port", "XAMPP", "Apache start nahi ho raha / Port 80",
+      /(apache.*(start nahi|not start|shutdown|band))|port 80|port 443/i,
+      "Apache start nahi ho raha, Port 80 in use by another program",
+      "Port 80 pehle se koi aur program istemal kar raha hai, is liye Apache ko jagah nahi mil rahi. Aksar ye Skype, VMware ya doosra server hota hai.",
+      ["Koi aur program port 80 par baitha hai",
+       "XAMPP pehle se chal raha hai aur doosri dafa khol liya",
+       "Antivirus ya Windows ki koi service rok rahi hai"],
+      ["XAMPP band kar ke dobara kholo, aur sirf ek hi dafa chalao",
+       "Na ho to Apache ka port badal do: Config → httpd.conf mein Listen 80 ko Listen 8080 karo",
+       "Phir website localhost:8080 par khulegi",
+       "MySQL na chale to us ka port 3306 se 3307 kar ke dekho"],
+      "", "",
+      "Port badalna bilkul mehfooz hai. Bas yaad rakho phir address mein :8080 lagega."),
+    err("localhost-php", "PHP", "PHP code screen par dikh raha hai",
+      /(php code|code).*(dikh|show|nazar)|file:\/\/|double click.*php/i,
+      "PHP code screen par waisa ka waisa dikh raha hai",
+      "Tum ne PHP file ko double click kar ke khola hai. PHP browser mein nahi chalti — usay server chahiye, aur tumhare paas wo XAMPP hai.",
+      ["File file:// se khuli hai, localhost se nahi",
+       "File htdocs ke bahar hai",
+       "Apache start hi nahi kiya"],
+      ["XAMPP mein Apache Start karo",
+       "Project ka folder C:\\xampp\\htdocs ke andar rakho",
+       "Browser mein localhost/project-ka-naam likho"],
+      "file:///C:/xampp/htdocs/shop/index.php",
+      "http://localhost/shop/",
+      "HTML double click se chal jati hai, PHP kabhi nahi. Ye farq hamesha yaad rakho.")
+  ];
+
+  var PYTHON_ERRORS = [
+    err("py-name", "Python", "NameError — name is not defined",
+      /NameError:\s*name ['\"]([^'\"]+)['\"] is not defined/i,
+      "NameError: name 'total' is not defined",
+      "Python ko {1} naam ki koi cheez mili hi nahi. Ya to tum ne usay banaya nahi, ya naam ki spelling kahin alag ho gayi.",
+      ["Variable banaye baghair istemal kar liya",
+       "Spelling alag hai — Total aur total Python ke liye do naam hain",
+       "String par quotes bhool gaye, Python usay variable samajh baitha"],
+      ["Dekho {1} ko pehle value di bhi hai ya nahi",
+       "Naam har jagah bilkul ek jaisa karo",
+       "Agar ye lafz tha to us ke gird quotes lagao"],
+      "print(total)",
+      "total = 0\nprint(total)",
+      "Python oopar se neeche chalta hai. Jo cheez baad mein bani, wo pehle nahi milti."),
+    err("py-syntax", "Python", "SyntaxError — invalid syntax",
+      /SyntaxError:\s*(invalid syntax|expected .+|unterminated .+|EOL while scanning .+)/i,
+      "SyntaxError: invalid syntax",
+      "Python code parh hi nahi saka — kahin colon, bracket ya quote reh gaya hai. Poora program ruk gaya hai, ek line bhi nahi chali.",
+      ["if, for, while ya def ke aakhir mein : reh gaya",
+       "Bracket ya quote band nahi hua",
+       "= aur == mein ghalti: shart mein == hota hai"],
+      ["Error wali line aur us se ek line upar, dono dekho",
+       "Har if/for/def ke aakhir mein : check karo",
+       "Brackets aur quotes ke jore milao"],
+      "if marks > 50\n    print(\"Pass\")",
+      "if marks > 50:\n    print(\"Pass\")",
+      "SyntaxError mein teer (^) jahan ishara kare, ghalti aksar us se zara pehle hoti hai."),
+    err("py-indent", "Python", "IndentationError",
+      /IndentationError:\s*(.+)/i,
+      "IndentationError: expected an indented block after 'if' statement",
+      "Python mein khaali jagah (indentation) hi batati hai ke konsi line kis ke andar hai. Tumhari lines ki jagah aapas mein mel nahi kha rahi.",
+      ["if ya loop ke baad wali line andar nahi ki",
+       "Kahin tab aur kahin spaces mil gaye",
+       "Ek line zyada andar chali gayi"],
+      ["Har block ko 4 spaces andar rakho, hamesha",
+       "Editor mein tabs ko spaces mein badal do",
+       "Poora block select kar ke dobara indent karo"],
+      "if marks > 50:\nprint(\"Pass\")",
+      "if marks > 50:\n    print(\"Pass\")",
+      "Doosri languages mein { } hota hai, Python mein khaali jagah hi { } hai."),
+    err("py-type-operand", "Python", "TypeError — unsupported operand / can only concatenate",
+      /TypeError:\s*(unsupported operand type\(s\) for .+|can only concatenate .+|must be str, not .+|unsupported operand)/i,
+      "TypeError: can only concatenate str (not \"int\") to str",
+      "Tum do alag qisam ki cheezon ko jorne ki koshish kar rahe ho — aksar string aur number ko. Python khud andaza nahi lagata, tumhein batana parta hai.",
+      ["\"Age: \" + 20 likha, jabke 20 number hai",
+       "input() se aayi value hamesha string hoti hai, us par hisaab kar diya"],
+      ["Number ko str() mein lapeto, ya behtar: f-string istemal karo",
+       "input() wali value ko int() ya float() se badlo"],
+      "print(\"Age: \" + age)",
+      "print(f\"Age: {age}\")",
+      "f-string seekh lo, ye error zindagi bhar ke liye khatam ho jayega."),
+    err("py-value", "Python", "ValueError — invalid literal for int()",
+      /ValueError:\s*invalid literal for int\(\) with base 10:\s*['\"]([^'\"]*)['\"]/i,
+      "ValueError: invalid literal for int() with base 10: 'abc'",
+      "Tum ne '{1}' ko number banane ko kaha, lekin wo number hai hi nahi. Aksar user ne umar ki jagah naam likh diya hota hai, ya khaali chhor diya hota hai.",
+      ["User ne number ki jagah lafz likh diye",
+       "Khaali input par Enter daba diya",
+       "Decimal wali value ko int() mein daal diya"],
+      ["try/except lagao aur dobara poochho",
+       "Decimal aa sakta hai to float() istemal karo"],
+      "age = int(input(\"Age: \"))",
+      "try:\n    age = int(input(\"Age: \"))\nexcept ValueError:\n    print(\"Number likho, lafz nahi\")",
+      "User hamesha wo karega jis ki tumhein umeed nahi. Input ko kabhi bharosa mat karo."),
+    err("py-index", "Python", "IndexError — list index out of range",
+      /IndexError:\s*(list|string|tuple)?\s*index out of range/i,
+      "IndexError: list index out of range",
+      "Tum list ki us jagah ko maang rahe ho jo hai hi nahi. Yaad rakho, Python ginti 0 se shuru karta hai — 5 cheezon wali list ki aakhri jagah 4 hai, 5 nahi.",
+      ["len(list) wali jagah maang li, jabke aakhri len-1 hai",
+       "List khaali thi aur tum ne pehli cheez maang li",
+       "Loop ek chakkar zyada chal gaya"],
+      ["Pehle len() se dekho list mein hai kitna",
+       "Aakhri cheez ke liye list[-1] istemal karo",
+       "Loop mein range(len(list)) ya seedha for item in list likho"],
+      "print(names[5])  # names mein 5 naam hain",
+      "print(names[-1])",
+      "0 se ginti shuru karna har language mein hai. Ek dafa aadat par gayi to masla khatam."),
+    err("py-key", "Python", "KeyError",
+      /KeyError:\s*['\"]([^'\"]+)['\"]/i,
+      "KeyError: 'email'",
+      "Dictionary mein '{1}' naam ki koi key hai hi nahi. Ya spelling alag hai, ya wo data aaya hi nahi.",
+      ["Key ki spelling ya bare chhote harf alag hain",
+       "Wo key kabhi daali hi nahi gayi"],
+      ["print(dictionary.keys()) se dekho keys hain konsi",
+       "Shak ho to .get() istemal karo — key na ho to error ki jagah None milega"],
+      "print(user[\"email\"])",
+      "print(user.get(\"email\", \"Nahi diya\"))",
+      ".get() ke saath doosri value de do, program kabhi nahi rukega."),
+    err("py-zero", "Python", "ZeroDivisionError",
+      /ZeroDivisionError/i,
+      "ZeroDivisionError: division by zero",
+      "Kisi number ko 0 se taqseem kar diya, jo mumkin hi nahi. Aksar count ya total khaali reh gaya hota hai.",
+      ["List khaali thi, len() 0 aa gaya",
+       "User ne 0 likh diya"],
+      ["Taqseem se pehle check karo neeche wala number 0 to nahi",
+       "Ya try/except mein lapet do"],
+      "avg = total / len(marks)",
+      "avg = total / len(marks) if marks else 0",
+      "Average wali har jagah ye check lazmi hai."),
+    err("py-file", "Python", "FileNotFoundError",
+      /FileNotFoundError:.*['\"]([^'\"]+)['\"]/i,
+      "FileNotFoundError: [Errno 2] No such file or directory: 'data.txt'",
+      "Python ko '{1}' file mili hi nahi. Aksar file hoti hai, bas Python kisi aur folder se chal raha hota hai.",
+      ["File doosre folder mein hai",
+       "Naam ya extension ghalat hai, jaise data.txt.txt",
+       "Program kahin aur se chalaya, is liye rasta badal gaya"],
+      ["Dekho file asal mein kahan hai aur program kahan se chal raha hai",
+       "File ko program wale folder mein rakho",
+       "Naam copy-paste karo, extension samait"],
+      "open(\"data.txt\")",
+      "from pathlib import Path\npath = Path(__file__).parent / \"data.txt\"\nopen(path)",
+      "Path(__file__).parent se rasta hamesha program ke folder se banta hai."),
+    err("py-module", "Python", "ModuleNotFoundError",
+      /ModuleNotFoundError:\s*No module named ['\"]([^'\"]+)['\"]/i,
+      "ModuleNotFoundError: No module named 'requests'",
+      "'{1}' library tumhare computer par lagi hi nahi hai, ya us ka naam ghalat likha hai.",
+      ["Library install nahi ki",
+       "Naam ki spelling ghalat hai",
+       "Apni file ka naam hi wahi rakh liya, jaise random.py"],
+      ["Terminal mein pip install {1} chalao",
+       "Naam check karo — kuch libraries ke naam alag hote hain",
+       "Apni file ka naam library wala kabhi mat rakho"],
+      "", "pip install requests",
+      "random.py, math.py, string.py — ye naam apni files ko kabhi mat do."),
+    err("py-attribute", "Python", "AttributeError",
+      /AttributeError:\s*['\"]([^'\"]+)['\"] object has no attribute ['\"]([^'\"]+)['\"]/i,
+      "AttributeError: 'str' object has no attribute 'append'",
+      "{1} ke paas {2} naam ki koi cheez hai hi nahi. Matlab tum jis cheez par method chala rahe ho, wo wo hai hi nahi jo tum samajh rahe the.",
+      ["List samajh kar string par append kar diya",
+       "Method ki spelling ghalat hai",
+       "Function ne None wapas kiya aur tum ne us par method chala diya"],
+      ["print(type(x)) se dekho wo asal mein hai kya",
+       "Method ka naam check karo",
+       "Dekho function return kar bhi raha hai ya nahi"],
+      "name = \"Faiz\"\nname.append(\"a\")",
+      "names = [\"Faiz\"]\nnames.append(\"Ali\")",
+      "type() print karna Python ki sab se tez jasoosi hai."),
+    err("py-args", "Python", "TypeError — missing / too many arguments",
+      /TypeError:\s*(\w+)\(\) (?:missing|takes|got) (.+)/i,
+      "TypeError: greet() missing 1 required positional argument: 'name'",
+      "{1}() ko jitni cheezein chahiye theen, tum ne utni di hi nahi — ya zyada de dein. Error mein likha hota hai konsi reh gayi.",
+      ["Function bulate waqt ek argument bhool gaye",
+       "Function badla, lekin purani calls nahi badleen",
+       "Class ke method mein self likhna bhool gaye"],
+      ["Function ki pehli line dekho, wahan likha hai usay kya kya chahiye",
+       "Call mein utni hi values do",
+       "Jo cheez aksar ek jaisi ho, usay default value de do"],
+      "def greet(name): ...\ngreet()",
+      "def greet(name=\"Dost\"): ...\ngreet()",
+      "Default values se function dostana ho jata hai."),
+    err("py-none", "Python", "TypeError — 'NoneType' object is not subscriptable",
+      /['\"]NoneType['\"] object is not (?:subscriptable|iterable|callable)/i,
+      "TypeError: 'NoneType' object is not subscriptable",
+      "Tum kisi khaali cheez (None) ke andar se kuch nikaalne ki koshish kar rahe ho. Aksar function ne kuch return hi nahi kiya hota.",
+      ["Function mein print tha, return nahi tha",
+       "Search ko kuch mila nahi aur None aa gaya",
+       "sort() ya append() ka result variable mein daal diya — ye None dete hain"],
+      ["Dekho function return kar raha hai ya sirf print",
+       "Result ko pehle check karo: if result is not None",
+       "Yaad rakho, list.sort() list ko wahin badal deta hai, nayi list nahi deta"],
+      "names = names.sort()",
+      "names.sort()",
+      "print aur return ka farq samajh liya to aadhe Python errors khatam."),
+    err("py-recursion", "Python", "RecursionError",
+      /RecursionError/i,
+      "RecursionError: maximum recursion depth exceeded",
+      "Function khud ko itni dafa bula chuka hai ke Python ne rok diya. Us ke rukne ki shart ya to hai nahi, ya kabhi poori hoti nahi.",
+      ["Base case likha hi nahi",
+       "Shart hai lekin value us ki taraf barhti hi nahi"],
+      ["Pehle wo shart likho jis par function rukega",
+       "Har call mein masla chhota hona chahiye"],
+      "def count(n):\n    return count(n - 1)",
+      "def count(n):\n    if n == 0:\n        return 0\n    return count(n - 1)",
+      "Recursion likhne se pehle poochho: ye rukega kab?")
+  ];
+
+  var ERRORS = ADVANCE ? PYTHON_ERRORS : WEB_ERRORS;
+
+  /* ---------- styles ---------- */
+  var cssText = [
+    ".stc-tools{margin:24px 0}",
+    ".stc-tools-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:0 2px 14px}",
+    ".stc-tools-head h2{margin:0;font-size:1.25rem;font-weight:900;color:var(--text)}",
+    ".stc-tools-head p{margin:0;color:var(--dim);font-size:.88rem;line-height:1.5}",
+    ".stc-tools-grid{display:grid;grid-template-columns:1fr;gap:18px;align-items:start}",
+    "@media(min-width:1024px){.stc-tools-grid{grid-template-columns:1fr 1fr}}",
+    ".stc-tool{min-width:0}",
+    ".stc-tool .stc-fx-title{font-size:1.08rem}",
+    ".stc-tool-sub{margin:-6px 0 14px;color:var(--dim);font-size:.88rem;line-height:1.55}",
+    ".stc-tool-label{margin:0 0 7px;color:var(--dim);font-size:.72rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase}",
+    ".stc-tool-chips{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 13px}",
+    ".stc-tool-chip{min-height:36px;padding:7px 13px;border:1px solid var(--border);border-radius:999px;background:color-mix(in srgb,var(--surface-alt) 72%,transparent);color:var(--text);font:inherit;font-size:.82rem;font-weight:800;cursor:pointer;transition:transform .15s,border-color .15s,background .15s}",
+    ".stc-tool-chip:hover{transform:translateY(-1px);border-color:var(--accent)}",
+    ".stc-tool-chip.on{border-color:transparent;background:linear-gradient(135deg,#0284c7,#7c3aed);color:#fff;box-shadow:0 8px 18px -10px #7c3aed}",
+    ".stc-tool-chip:focus-visible,.stc-tool-btn:focus-visible,.stc-tool-saved-row:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px}",
+    ".stc-tool-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:10px 17px;border:1px solid var(--border);border-radius:12px;background:color-mix(in srgb,var(--surface-alt) 72%,transparent);color:var(--text);font:inherit;font-size:.9rem;font-weight:850;cursor:pointer;transition:transform .15s,border-color .15s}",
+    ".stc-tool-btn:hover{transform:translateY(-1px);border-color:var(--accent)}",
+    ".stc-tool-btn.primary{border-color:transparent;background:linear-gradient(135deg,#0284c7,#7c3aed);color:#fff;box-shadow:0 12px 24px -12px #7c3aed}",
+    ".stc-tool-btn.warm{background:linear-gradient(135deg,#ea580c,#db2777);box-shadow:0 12px 24px -12px #db2777}",
+    ".stc-tool-btn:disabled{opacity:.65;cursor:wait;transform:none}",
+    ".stc-tool-actions{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:0 0 14px}",
+    ".stc-tool-count{color:var(--dim);font-size:.8rem;font-weight:800}",
+    ".stc-tool-dice{display:inline-block}",
+    ".stc-tool-dice.spin{animation:stc-tool-spin .45s cubic-bezier(.2,1.2,.4,1)}",
+    "@keyframes stc-tool-spin{from{transform:rotate(0) scale(1)}55%{transform:rotate(220deg) scale(1.35)}to{transform:rotate(360deg) scale(1)}}",
+    ".stc-idea{border:1.5px solid color-mix(in srgb,var(--accent) 42%,var(--border));border-radius:16px;padding:17px 18px;background:linear-gradient(155deg,color-mix(in srgb,var(--accent) 10%,transparent),color-mix(in srgb,var(--surface) 55%,transparent) 70%)}",
+    ".stc-idea.pop{animation:stc-tool-pop .38s cubic-bezier(.2,1.25,.4,1) both}",
+    "@keyframes stc-tool-pop{from{transform:translateY(14px) scale(.98);opacity:0}to{transform:none;opacity:1}}",
+    ".stc-idea h3{margin:0;font-size:1.16rem;font-weight:900;line-height:1.3}",
+    ".stc-idea-desc{margin:9px 0 0;color:var(--dim);font-size:.92rem;line-height:1.65}",
+    ".stc-tool-pills{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 0}",
+    ".stc-tool-pill{padding:4px 11px;border:1px solid var(--border);border-radius:999px;background:color-mix(in srgb,var(--surface-alt) 75%,transparent);font-size:.76rem;font-weight:900}",
+    ".stc-tool-pill.lv{border-color:color-mix(in srgb,#10b981 55%,transparent);background:rgba(16,185,129,.12)}",
+    ".stc-tool-pill.time{border-color:color-mix(in srgb,#f59e0b 55%,transparent);background:rgba(245,158,11,.12)}",
+    ".stc-tool-pill.lang{border-color:color-mix(in srgb,#ef4444 55%,transparent);background:rgba(239,68,68,.12)}",
+    ".stc-tool-h{margin:16px 0 8px;font-size:.8rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}",
+    ".stc-tool-list{list-style:none;margin:0;padding:0;display:grid;gap:7px}",
+    ".stc-tool-list li{display:flex;gap:9px;align-items:flex-start;font-size:.9rem;line-height:1.55}",
+    ".stc-tool-list li i{flex:0 0 auto;width:20px;height:20px;display:grid;place-items:center;border-radius:50%;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent);font-style:normal;font-size:.7rem;font-weight:900;margin-top:1px}",
+    ".stc-tool-list.steps li i{background:linear-gradient(135deg,#0284c7,#7c3aed);color:#fff}",
+    ".stc-tool-skills{margin:0;font-size:.88rem;line-height:1.6;color:var(--dim)}",
+    ".stc-tool-bonus{margin:15px 0 0;padding:12px 14px;border:1px solid color-mix(in srgb,#f59e0b 50%,transparent);border-radius:13px;background:rgba(245,158,11,.1);font-size:.89rem;line-height:1.6}",
+    ".stc-idea .stc-tool-actions{margin:16px 0 0}",
+    ".stc-tool-saved{margin-top:14px}",
+    ".stc-tool-saved summary{cursor:pointer;font-weight:850;font-size:.9rem;padding:6px 0}",
+    ".stc-tool-saved-list{display:grid;gap:7px;margin-top:9px}",
+    ".stc-tool-saved-row{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:color-mix(in srgb,var(--surface) 50%,transparent);color:var(--text);font:inherit;text-align:left;cursor:pointer}",
+    ".stc-tool-saved-row:hover{border-color:var(--accent)}",
+    ".stc-tool-saved-row b{flex:1;min-width:0;font-size:.88rem;line-height:1.35}",
+    ".stc-tool-saved-row small{display:block;color:var(--dim);font-size:.74rem;font-weight:800;margin-top:2px}",
+    ".stc-tool-x{flex:0 0 auto;width:32px;height:32px;border:1px solid var(--border);border-radius:50%;background:transparent;color:var(--dim);cursor:pointer;font-size:.85rem}",
+    ".stc-tool-x:hover{color:#f87171;border-color:rgba(239,68,68,.6)}",
+    ".stc-err-input{width:100%;box-sizing:border-box;min-height:104px;padding:13px 14px;border:1px solid #263650;border-radius:14px;background:#0b1220;color:#fca5a5;caret-color:#38bdf8;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86rem;line-height:1.65;resize:vertical;outline:none}",
+    ".stc-err-input::placeholder{color:#7d90aa}",
+    ".stc-err-input:focus{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--accent) 70%,transparent)}",
+    ".stc-err-result{border:1.5px solid color-mix(in srgb,#ef4444 45%,var(--border));border-radius:16px;padding:17px 18px;background:linear-gradient(155deg,rgba(239,68,68,.09),color-mix(in srgb,var(--surface) 55%,transparent) 70%)}",
+    ".stc-err-result.pop{animation:stc-tool-pop .38s cubic-bezier(.2,1.25,.4,1) both}",
+    ".stc-err-result h3{margin:0;font-size:1.1rem;font-weight:900;line-height:1.35}",
+    ".stc-err-where{margin:13px 0 0;padding:11px 13px;border:1px solid color-mix(in srgb,var(--accent) 50%,transparent);border-radius:12px;background:color-mix(in srgb,var(--accent) 10%,transparent);font-size:.88rem;line-height:1.6}",
+    ".stc-tool-code{margin:0;padding:13px 14px;border-radius:12px;background:#0b1220;border:1px solid #263650;color:#e2e8f0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.82rem;line-height:1.65;white-space:pre-wrap;word-break:break-word;overflow-x:auto}",
+    ".stc-tool-code.bad{border-color:rgba(239,68,68,.55);color:#fecaca}",
+    ".stc-tool-code.good{border-color:rgba(16,185,129,.55);color:#bbf7d0}",
+    ".stc-tool-empty{margin:0;padding:18px;border:1.5px dashed var(--border);border-radius:16px;color:var(--dim);font-size:.9rem;line-height:1.65;text-align:center}",
+    ".stc-tool-browse{margin-top:14px}",
+    ".stc-tool-browse summary{cursor:pointer;font-weight:850;font-size:.9rem;padding:6px 0}",
+    ".stc-tool-browse .stc-tool-chips{margin:10px 0 0}",
+    ".stc-tool-note{margin:12px 0 0;color:var(--dim);font-size:.82rem;line-height:1.6}",
+    "@media(max-width:640px){.stc-tool-actions .stc-tool-btn{flex:1 1 auto}.stc-idea,.stc-err-result{padding:15px 14px}}",
+    "@media(prefers-reduced-motion:reduce){.stc-tool-chip,.stc-tool-btn{transition:none}.stc-tool-chip:hover,.stc-tool-btn:hover{transform:none}.stc-idea.pop,.stc-err-result.pop,.stc-tool-dice.spin{animation:none}}"
+  ].join("\n");
+
+  function ensureStyle() {
+    if (document.getElementById("stc-tools-style")) return;
+    var st = document.createElement("style");
+    st.id = "stc-tools-style";
+    st.textContent = cssText;
+    document.head.appendChild(st);
+  }
+
+  /* ---------- state ---------- */
+  var section = null;
+  var currentUser = null;
+  var level = "beginner";
+  var tech = "all";
+  var bag = [];
+  var bagKey = "";
+  var currentIdea = null;
+  var savedIds = [];
+  var copied = false;
+
+  function savedSlot() { return (currentUser || "guest") + "|" + (ADVANCE ? "advance" : "normal"); }
+  function loadSaved() {
+    try {
+      var all = JSON.parse(window.localStorage.getItem(SAVED_KEY) || "{}");
+      var mine = all && all[savedSlot()];
+      savedIds = Array.isArray(mine)
+        ? mine.filter(function (id) { return IDEAS.some(function (x) { return x.id === id; }); })
+        : [];
+    } catch (e) { savedIds = []; }
+  }
+  function persistSaved() {
+    try {
+      var all = JSON.parse(window.localStorage.getItem(SAVED_KEY) || "{}");
+      if (!all || typeof all !== "object") all = {};
+      all[savedSlot()] = savedIds;
+      window.localStorage.setItem(SAVED_KEY, JSON.stringify(all));
+    } catch (e) {}
+  }
+
+  function pool() {
+    return IDEAS.filter(function (x) {
+      return (level === "all" || x.level === level) &&
+        (tech === "all" || x.tech === tech);
+    });
+  }
+  /* Shuffle bag: poori list ek dafa ulta seedha kar ke ek ek
+     nikaalo. Isi liye "naya idea" kabhi wahi nahi deta jo abhi
+     screen par hai, aur list khatam hone par hi dobara shuru
+     hoti hai. */
+  function nextIdea() {
+    var key = level + "|" + tech;
+    var list = pool();
+    if (!list.length) return null;
+    if (key !== bagKey || !bag.length) {
+      bagKey = key;
+      bag = list.slice();
+      for (var i = bag.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = bag[i]; bag[i] = bag[j]; bag[j] = t;
+      }
+      /* Nayi bag ka pehla idea wahi na ho jo abhi dikh raha hai. */
+      if (currentIdea && bag.length > 1 && bag[bag.length - 1].id === currentIdea.id) {
+        bag.unshift(bag.pop());
+      }
+    }
+    return bag.pop();
+  }
+
+  /* ---------- ideas rendering ---------- */
+  function chipsHtml(items, active, attr) {
+    return items.map(function (item) {
+      return "<button type=\"button\" class=\"stc-tool-chip" +
+        (item.id === active ? " on" : "") + "\" " + attr + "=\"" + item.id +
+        "\" aria-pressed=\"" + (item.id === active) + "\">" + esc(item.label) + "</button>";
+    }).join("");
+  }
+
+  function ideaHtml(x) {
+    var isSaved = savedIds.indexOf(x.id) > -1;
+    return "<div class=\"stc-idea pop\">" +
+      "<h3>" + x.icon + " " + esc(x.title) + "</h3>" +
+      "<p class=\"stc-idea-desc\">" + esc(x.desc) + "</p>" +
+      "<div class=\"stc-tool-pills\">" +
+      "<span class=\"stc-tool-pill lv\">" + LEVEL_LABEL[x.level] + "</span>" +
+      "<span class=\"stc-tool-pill\">" + TECH_LABEL[x.tech] + "</span>" +
+      "<span class=\"stc-tool-pill time\">⏱️ " + esc(x.time) + "</span></div>" +
+      "<p class=\"stc-tool-h\">What you'll build</p>" +
+      "<ul class=\"stc-tool-list\">" + x.build.map(function (b, i) {
+        return "<li><i>" + (i + 1) + "</i><span>" + esc(b) + "</span></li>";
+      }).join("") + "</ul>" +
+      "<p class=\"stc-tool-h\">You'll practice</p>" +
+      "<p class=\"stc-tool-skills\">" + esc(x.skills) + "</p>" +
+      "<p class=\"stc-tool-bonus\"><strong>⭐ Bonus challenge:</strong> " + esc(x.bonus) + "</p>" +
+      "<div class=\"stc-tool-actions\">" +
+      "<button type=\"button\" class=\"stc-tool-btn\" data-idea-save>" +
+      (isSaved ? "❤️ Saved" : "🤍 Save this idea") + "</button>" +
+      "<button type=\"button\" class=\"stc-tool-btn\" data-idea-copy>" +
+      (copied ? "✓ Copied!" : "📋 Copy the brief") + "</button>" +
+      "</div></div>";
+  }
+
+  function renderIdea() {
+    var host = section && section.querySelector("#stc-idea-host");
+    if (!host) return;
+    host.innerHTML = currentIdea ? ideaHtml(currentIdea)
+      : "<p class=\"stc-tool-empty\">Is combination mein abhi koi idea nahi hai — " +
+        "level ya technology badal kar dekho.</p>";
+    var count = section.querySelector("#stc-idea-count");
+    if (count) {
+      count.textContent = pool().length + " ideas in this selection · " +
+        IDEAS.length + " in total";
+    }
+    bindIdeaButtons(host);
+    renderSaved();
+  }
+
+  function renderSaved() {
+    var host = section && section.querySelector("#stc-idea-saved");
+    if (!host) return;
+    if (!savedIds.length) {
+      host.innerHTML = "<p class=\"stc-tool-note\">🤍 Pasand aane wala idea save kar lo — " +
+        "wo yahin tumhare account ke saath is device par mehfooz rahega.</p>";
+      return;
+    }
+    var wasOpen = host.querySelector("details") && host.querySelector("details").open;
+    host.innerHTML = "<details class=\"stc-tool-saved\"" + (wasOpen ? " open" : "") + ">" +
+      "<summary>❤️ My saved ideas (" + savedIds.length + ")</summary>" +
+      "<div class=\"stc-tool-saved-list\">" +
+      savedIds.map(function (id) {
+        var x = IDEAS.filter(function (y) { return y.id === id; })[0];
+        if (!x) return "";
+        return "<div class=\"stc-tool-saved-row\" role=\"button\" tabindex=\"0\" data-idea-open=\"" +
+          x.id + "\"><span aria-hidden=\"true\" style=\"font-size:20px\">" + x.icon + "</span>" +
+          "<b>" + esc(x.title) + "<small>" + LEVEL_LABEL[x.level] + " · " +
+          TECH_LABEL[x.tech] + " · ⏱️ " + esc(x.time) + "</small></b>" +
+          "<button type=\"button\" class=\"stc-tool-x\" data-idea-remove=\"" + x.id +
+          "\" aria-label=\"Remove " + esc(x.title) + " from saved ideas\">✕</button></div>";
+      }).join("") + "</div></details>";
+    host.querySelectorAll("[data-idea-open]").forEach(function (row) {
+      function open() {
+        var x = IDEAS.filter(function (y) {
+          return y.id === row.getAttribute("data-idea-open");
+        })[0];
+        if (!x) return;
+        currentIdea = x;
+        copied = false;
+        renderIdea();
+        var card = section.querySelector(".stc-idea");
+        if (card) card.scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "nearest" });
+      }
+      row.addEventListener("click", function (e) {
+        if (e.target.closest("[data-idea-remove]")) return;
+        open();
+      });
+      row.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
+      });
+    });
+    host.querySelectorAll("[data-idea-remove]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-idea-remove");
+        savedIds = savedIds.filter(function (x) { return x !== id; });
+        persistSaved();
+        renderIdea();
+      });
+    });
+  }
+
+  function bindIdeaButtons(host) {
+    var save = host.querySelector("[data-idea-save]");
+    if (save) save.addEventListener("click", function () {
+      if (!currentIdea) return;
+      var i = savedIds.indexOf(currentIdea.id);
+      if (i > -1) savedIds.splice(i, 1);
+      else savedIds.unshift(currentIdea.id);
+      persistSaved();
+      renderIdea();
+    });
+    var copy = host.querySelector("[data-idea-copy]");
+    if (copy) copy.addEventListener("click", function () {
+      if (!currentIdea) return;
+      var x = currentIdea;
+      var text = x.icon + " " + x.title + "\n" +
+        LEVEL_LABEL[x.level] + " · " + TECH_LABEL[x.tech] + " · " + x.time + "\n\n" +
+        x.desc + "\n\nWhat I'll build:\n" +
+        x.build.map(function (b, i) { return (i + 1) + ". " + b; }).join("\n") +
+        "\n\nI'll practice: " + x.skills +
+        "\n\n⭐ Bonus challenge: " + x.bonus +
+        "\n\n— STC Developers, Project Ideas Generator";
+      function done() {
+        copied = true;
+        renderIdea();
+        window.setTimeout(function () { copied = false; renderIdea(); }, 2000);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+      } else { fallbackCopy(text); done(); }
+    });
+  }
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+    } catch (e) {}
+  }
+
+  function generate(btn) {
+    var pick = nextIdea();
+    copied = false;
+    if (!pick) { currentIdea = null; renderIdea(); return; }
+    var host = section.querySelector("#stc-idea-host");
+    if (reduced() || !host) { currentIdea = pick; renderIdea(); return; }
+    /* Chhota sa shuffle: chand naam tezi se badalte hain, phir
+       asal idea aa jata hai. Aadha second se kam, taake maza bhi
+       aaye aur intezaar bhi na karna pare. */
+    var dice = btn && btn.querySelector(".stc-tool-dice");
+    if (dice) { dice.classList.remove("spin"); void dice.offsetWidth; dice.classList.add("spin"); }
+    if (btn) btn.disabled = true;
+    var list = pool();
+    var steps = 0;
+    var timer = window.setInterval(function () {
+      steps++;
+      if (steps >= 6) {
+        window.clearInterval(timer);
+        if (btn) btn.disabled = false;
+        currentIdea = pick;
+        renderIdea();
+        return;
+      }
+      var flash = list[Math.floor(Math.random() * list.length)];
+      host.innerHTML = "<div class=\"stc-idea\"><h3>" + flash.icon + " " +
+        esc(flash.title) + "</h3><p class=\"stc-idea-desc\">Idea dhoond raha hoon…</p></div>";
+    }, 70);
+  }
+
+  /* ---------- error explaining ---------- */
+  function fill(text, match) {
+    return String(text || "").replace(/\{(\d)\}/g, function (_, n) {
+      var v = match && match[Number(n)];
+      return v ? String(v).trim() : "wo cheez";
+    });
+  }
+  function whereIs(text) {
+    var line = null, file = null;
+    var m = text.match(/\bon line\s+(\d+)/i) || text.match(/,\s*line\s+(\d+)/i) ||
+      text.match(/\bline\s+(\d+)\b/i) || text.match(/\.(?:php|js|html|py|css):(\d+)/i) ||
+      text.match(/:(\d+)(?::\d+)?\s*\)?\s*$/m);
+    if (m) line = m[1];
+    var f = text.match(/([\w.\-]+\.(?:php|js|html|py|css))\b/i);
+    if (f) file = f[1];
+    return { line: line, file: file };
+  }
+
+  function explain(raw) {
+    var text = String(raw || "").trim();
+    if (!text) return null;
+    for (var i = 0; i < ERRORS.length; i++) {
+      var m = text.match(ERRORS[i].re);
+      if (m) return { entry: ERRORS[i], match: m, where: whereIs(text) };
+    }
+    return { entry: null, match: null, where: whereIs(text), raw: text };
+  }
+
+  function errorHtml(result) {
+    if (!result) {
+      return "<p class=\"stc-tool-empty\">Pehle error paste karo, phir main samjhata hoon. " +
+        "Console ya page par jo laal si line nazar aa rahi hai, wahi copy kar ke yahan daal do.</p>";
+    }
+    var where = (result.entry && result.entry.lang === "MySQL")
+      ? { line: null, file: null } : result.where;
+    var whereHtml = "";
+    if (where.line || where.file) {
+      whereHtml = "<p class=\"stc-err-where\">📍 <strong>Kahan dekho:</strong> " +
+        (where.file ? "<strong>" + esc(where.file) + "</strong>" : "apni file") +
+        (where.line ? " ki <strong>line " + esc(where.line) + "</strong>" : "") +
+        ". Yaad rakho, asal ghalti aksar us line se ek do line <em>upar</em> hoti hai — " +
+        "computer ko masla wahan nazar aata hai jahan wo phansta hai.</p>";
+    }
+    if (!result.entry) {
+      return "<div class=\"stc-err-result pop\">" +
+        "<h3>🤔 Ye error meri list mein nahi hai</h3>" +
+        "<p class=\"stc-idea-desc\">Main jhoota jawab nahi dunga. Lekin ghabrao mat — " +
+        "har error ko isi tareeqe se pakra jata hai, aur tum ye kar sakte ho.</p>" +
+        whereHtml +
+        "<p class=\"stc-tool-h\">Khud dhoondne ke steps</p>" +
+        "<ul class=\"stc-tool-list steps\">" +
+        ["Error ko aaram se parho. Us mein aksar file ka naam, line number aur wajah, teeno likhe hote hain.",
+         "Us line par jao aur ek do line upar bhi dekho. Semicolon, bracket aur spelling — teen cheezein sab se pehle check karo.",
+         ADVANCE
+           ? "Shak wali value ko print() kar ke dekho, type() ke saath. Aadhe errors wahin pakre jate hain."
+           : "Shak wali value ko console.log() ya var_dump() kar ke dekho. Aadhe errors wahin pakre jate hain.",
+         "Aakhri tabdeeli yaad karo. Error aksar wahin se aata hai jo tum ne sab se aakhir mein likha tha.",
+         "Ek waqt mein ek hi cheez badlo, phir dobara chalao. Sab kuch ek saath badalne se pata nahi chalta theek kya hua."
+        ].map(function (s, i) {
+          return "<li><i>" + (i + 1) + "</i><span>" + esc(s) + "</span></li>";
+        }).join("") + "</ul>" +
+        "<p class=\"stc-tool-bonus\">💬 <strong>Phir bhi atke hue ho?</strong> Yehi error " +
+        "copy kar ke dashboard ke <strong>Doubt Box</strong> mein bhej do, apne code ke saath. " +
+        "Sir ya Admin wahin jawab de denge.</p></div>";
+    }
+    var e = result.entry, m = result.match;
+    var html = "<div class=\"stc-err-result pop\">" +
+      "<h3>🔍 " + esc(e.title) + "</h3>" +
+      "<div class=\"stc-tool-pills\"><span class=\"stc-tool-pill lang\">" + esc(e.lang) +
+      "</span>" + (where.line
+        ? "<span class=\"stc-tool-pill\">📍 Line " + esc(where.line) + "</span>" : "") +
+      (where.file ? "<span class=\"stc-tool-pill\">📄 " + esc(where.file) + "</span>" : "") +
+      "</div>" +
+      "<p class=\"stc-tool-h\">Matlab kya hai?</p>" +
+      "<p class=\"stc-tool-skills\" style=\"color:var(--text)\">" + esc(fill(e.matlab, m)) + "</p>" +
+      whereHtml +
+      "<p class=\"stc-tool-h\">Wajah kya ho sakti hai</p>" +
+      "<ul class=\"stc-tool-list\">" + e.wajah.map(function (w) {
+        return "<li><i>•</i><span>" + esc(fill(w, m)) + "</span></li>";
+      }).join("") + "</ul>" +
+      "<p class=\"stc-tool-h\">Hal — step by step</p>" +
+      "<ul class=\"stc-tool-list steps\">" + e.hal.map(function (h, i) {
+        return "<li><i>" + (i + 1) + "</i><span>" + esc(fill(h, m)) + "</span></li>";
+      }).join("") + "</ul>";
+    if (e.wrong) {
+      html += "<p class=\"stc-tool-h\">❌ Ghalat</p>" +
+        "<pre class=\"stc-tool-code bad\">" + esc(fill(e.wrong, m)) + "</pre>";
+    }
+    if (e.right) {
+      html += "<p class=\"stc-tool-h\">✅ Sahi</p>" +
+        "<pre class=\"stc-tool-code good\">" + esc(fill(e.right, m)) + "</pre>";
+    }
+    if (e.tip) {
+      html += "<p class=\"stc-tool-bonus\">💡 <strong>Yaad rakhne wali baat:</strong> " +
+        esc(fill(e.tip, m)) + "</p>";
+    }
+    return html + "</div>";
+  }
+
+  /* ---------- build the section ---------- */
+  function build() {
+    section = document.createElement("section");
+    section.id = "stc-tools";
+    section.className = "stc-tools";
+    section.setAttribute("aria-label", "Developer tools");
+    var samples = ADVANCE
+      ? ["py-name", "py-indent", "py-value"]
+      : ["js-null-prop", "php-undefined-key", "sql-syntax"];
+    section.innerHTML =
+      "<div class=\"stc-tools-head\"><h2>🧰 Developer Tools</h2>" +
+      "<p>Do chhote saathi jo har developer ko chahiye hote hain — banane ke liye idea, " +
+      "aur atak jao to error ki samajh.</p></div>" +
+      "<div class=\"stc-tools-grid\">" +
+
+      "<div class=\"stc-fx-card stc-tool\">" +
+      "<div class=\"stc-fx-head\"><span class=\"stc-fx-title\">💡 Project Ideas Generator</span></div>" +
+      "<p class=\"stc-tool-sub\">Samajh nahi aa raha kya banao? Apna level chuno aur button " +
+      "dabao — har dafa ek naya project, banane wali cheezon aur bonus challenge ke saath.</p>" +
+      "<p class=\"stc-tool-label\">Level</p>" +
+      "<div class=\"stc-tool-chips\" id=\"stc-idea-levels\">" + chipsHtml(LEVELS, level, "data-idea-level") + "</div>" +
+      "<p class=\"stc-tool-label\">" + (ADVANCE ? "Type" : "Technology") + "</p>" +
+      "<div class=\"stc-tool-chips\" id=\"stc-idea-techs\">" + chipsHtml(TECHS, tech, "data-idea-tech") + "</div>" +
+      "<div class=\"stc-tool-actions\">" +
+      "<button type=\"button\" class=\"stc-tool-btn primary\" id=\"stc-idea-go\">" +
+      "<span class=\"stc-tool-dice\" aria-hidden=\"true\">🎲</span> Naya Project Idea Do</button>" +
+      "<span class=\"stc-tool-count\" id=\"stc-idea-count\"></span></div>" +
+      "<div id=\"stc-idea-host\" aria-live=\"polite\"></div>" +
+      "<div id=\"stc-idea-saved\"></div>" +
+      "</div>" +
+
+      "<div class=\"stc-fx-card stc-tool\">" +
+      "<div class=\"stc-fx-head\"><span class=\"stc-fx-title\">🩺 Error Samjhao</span></div>" +
+      "<p class=\"stc-tool-sub\">Laal si line dekh kar ghabrana band. Error yahan paste karo, " +
+      "main Roman English mein bataunga ke matlab kya hai, wajah kya hai aur hal kya hai.</p>" +
+      "<label class=\"stc-tool-label\" for=\"stc-err-input\">Apna error yahan paste karo</label>" +
+      "<textarea class=\"stc-err-input\" id=\"stc-err-input\" spellcheck=\"false\" " +
+      "placeholder=\"" + esc(ERRORS[0].sample) + "\"></textarea>" +
+      "<div class=\"stc-tool-actions\" style=\"margin-top:12px\">" +
+      "<button type=\"button\" class=\"stc-tool-btn primary warm\" id=\"stc-err-go\">🔍 Error Samjhao</button>" +
+      "<button type=\"button\" class=\"stc-tool-btn\" id=\"stc-err-clear\">Saaf karo</button>" +
+      "<span class=\"stc-tool-count\">" + ERRORS.length + " aam errors pehchanta hai</span></div>" +
+      "<p class=\"stc-tool-label\">Try kar ke dekho</p>" +
+      "<div class=\"stc-tool-chips\">" + samples.map(function (id) {
+        var e = ERRORS.filter(function (x) { return x.id === id; })[0];
+        return e ? "<button type=\"button\" class=\"stc-tool-chip\" data-err-sample=\"" + e.id +
+          "\">" + esc(e.title.split("—")[1] ? e.title.split("—")[1].trim() : e.title) + "</button>" : "";
+      }).join("") + "</div>" +
+      "<div id=\"stc-err-host\" aria-live=\"polite\">" +
+      "<p class=\"stc-tool-empty\">👆 Error paste karo ya upar kisi misal par click karo. " +
+      "Error dushman nahi hota — wo computer ka tareeqa hai batane ka ke wo atka kahan hai.</p></div>" +
+      "<details class=\"stc-tool-browse\"><summary>📚 Saare aam errors ki list</summary>" +
+      "<div class=\"stc-tool-chips\">" + ERRORS.map(function (e) {
+        return "<button type=\"button\" class=\"stc-tool-chip\" data-err-sample=\"" + e.id +
+          "\">" + esc(e.lang) + " · " + esc(e.title) + "</button>";
+      }).join("") + "</div></details>" +
+      "</div></div>";
+
+    /* --- ideas events --- */
+    section.querySelector("#stc-idea-levels").addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-idea-level]");
+      if (!btn) return;
+      level = btn.getAttribute("data-idea-level");
+      this.innerHTML = chipsHtml(LEVELS, level, "data-idea-level");
+      generate(section.querySelector("#stc-idea-go"));
+    });
+    section.querySelector("#stc-idea-techs").addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-idea-tech]");
+      if (!btn) return;
+      tech = btn.getAttribute("data-idea-tech");
+      this.innerHTML = chipsHtml(TECHS, tech, "data-idea-tech");
+      generate(section.querySelector("#stc-idea-go"));
+    });
+    section.querySelector("#stc-idea-go").addEventListener("click", function () {
+      generate(this);
+    });
+
+    /* --- error events --- */
+    var input = section.querySelector("#stc-err-input");
+    var host = section.querySelector("#stc-err-host");
+    function run() {
+      host.innerHTML = errorHtml(explain(input.value));
+      var card = host.querySelector(".stc-err-result");
+      if (card && input.value.trim()) {
+        card.scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "nearest" });
+      }
+    }
+    section.querySelector("#stc-err-go").addEventListener("click", run);
+    section.querySelector("#stc-err-clear").addEventListener("click", function () {
+      input.value = "";
+      host.innerHTML = "<p class=\"stc-tool-empty\">👆 Error paste karo ya upar kisi misal par " +
+        "click karo. Error dushman nahi hota — wo computer ka tareeqa hai batane ka ke wo " +
+        "atka kahan hai.</p>";
+      input.focus();
+    });
+    /* Paste karte hi samjha do — student ko doosra click na karna
+       pare. Chhota sa waqfa is liye ke paste ki hui value pehle
+       box mein aa jaye. */
+    input.addEventListener("paste", function () { window.setTimeout(run, 60); });
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); }
+    });
+    section.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-err-sample]");
+      if (!btn) return;
+      var entry = ERRORS.filter(function (x) {
+        return x.id === btn.getAttribute("data-err-sample");
+      })[0];
+      if (!entry) return;
+      input.value = entry.sample;
+      run();
+    });
+
+    currentIdea = nextIdea();
+    renderIdea();
+    return section;
+  }
+
+  /* ---------- placement ----------
+     Tools streak/certificates wale panel ke theek neeche rehte
+     hain (due dates hon to un ke neeche), assignments se pehle.
+     React jab dashboard dobara banata hai to observer inhein wapas
+     usi jagah rakh deta hai, lekin section dobara nahi banta —
+     is liye paste kiya hua error aur chuna hua idea kabhi
+     ghayab nahi hote. Login, Roadmap, Admin aur assignment views
+     par Overall Progress hota hi nahi, to tools wahan nazar hi
+     nahi aate. */
+  var anchorCache = null;
+  /* Progress ring isi section ke andar sab se pehle lagti hai, is
+     liye "Overall Progress" pehle bachay mein ho, ye zaroori nahi.
+     Ring wali class sab se tez nishani hai; wo na ho to pehle chand
+     bachon ka text dekha jata hai. Poore section ka text kabhi
+     nahi jora jata — khuli hui category mein 94 assignments hote
+     hain aur slow phone par yehi lag ban jata hai. */
+  function isProgress(el) {
+    if (!el || !document.contains(el)) return false;
+    if (el.classList && el.classList.contains("stc-adv-progress")) return true;
+    for (var i = 0; i < el.children.length && i < 3; i++) {
+      if (el.children[i].textContent.indexOf("Overall Progress") !== -1) return true;
+    }
+    return false;
+  }
+  function findAnchor() {
+    if (isProgress(anchorCache)) return anchorCache;
+    anchorCache = document.querySelector("main section.stc-adv-progress");
+    if (anchorCache) return anchorCache;
+    var sections = document.querySelectorAll("main section");
+    for (var i = 0; i < sections.length; i++) {
+      if (sections[i].id === "stc-tools") continue;
+      if (sections[i].id && sections[i].id.indexOf("cat-") === 0) continue;
+      if (isProgress(sections[i])) { anchorCache = sections[i]; break; }
+    }
+    return anchorCache;
+  }
+
+  var queued = false;
+  function check() {
+    queued = false;
+    var anchor = findAnchor();
+    if (!anchor) {
+      if (section && section.parentNode) section.remove();
+      return;
+    }
+    var me = user();
+    if (me !== currentUser) {
+      currentUser = me;
+      loadSaved();
+      if (section) renderIdea();
+    }
+    if (!section) { ensureStyle(); build(); }
+    var target = document.getElementById("stc-fx-due") ||
+      document.getElementById("stc-fx-panel") || anchor;
+    if (target === section) target = anchor;
+    if (section.previousElementSibling !== target) target.after(section);
+  }
+  function queue() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(check);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", queue);
+  } else {
+    queue();
+  }
+  new MutationObserver(queue)
+    .observe(document.documentElement, { childList: true, subtree: true });
 })();
     </script>
   </body>
