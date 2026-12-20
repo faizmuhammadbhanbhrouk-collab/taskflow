@@ -45165,9 +45165,11 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
      have separate notes and separate seen state, and the normal
      notes must never mention Python or /advance. */
   var WHATS_NEW = {
-    id: "2026-12-20-developer-tools",
+    id: "2026-12-20-stc-robot",
     date: "20 Dec 2026",
     normal: [
+      { icon: "🤖", title: "STC Robot aa gaya — apna idea Admin ko batao!",
+        text: "Screen ke neeche daayen kone mein ab ek chhota sa robot baitha hai. Us par click karo, chat khul jayegi: naya idea ho, koi cheez badalni ya hatani ho, kahin masla aa raha ho, ya bas feedback dena ho — likh kar bhej do. Tumhari baat tumhare naam ke saath seedha Admin ke inbox mein jati hai, portal par dusre students ko nahi dikhti. Admin jawab de ya tumhara idea ban jaye to robot par laal nishan lag jayega aur \u0022Meri baatein\u0022 mein sab nazar aayega. Internet na ho to bhi likh do, robot sambhal kar rakhega aur net aate hi khud bhej dega." },
       { icon: "💡", title: "Project Ideas Generator aa gaya!",
         text: "Samajh nahi aa raha kya banao? Dashboard par streak aur certificates ke neeche naye Developer Tools hain. Apna level aur technology chuno, 🎲 dabao, aur har dafa ek naya project milega — kul 46 ideas, har ek ke saath banane wali cheezein, takhmina waqt, practice hone wali skills aur ek bonus challenge. Pasand aaye to save kar lo, ya poora brief copy kar ke apne paas rakh lo." },
       { icon: "🩺", title: "Error Samjhao — laal line se darna band",
@@ -45176,6 +45178,8 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
         text: "Assignments ki list ke bilkul upar HTML, CSS, JS & More ki practice category hai — 36 chhote coding missions, live preview, Hint, Example aur XP ke saath. Ye practice tumhare 304 assignments ke progress se bilkul alag hai, aur dono naye tools ki tarah offline bhi chalti hai." }
     ],
     advance: [
+      { icon: "🤖", title: "STC Robot aa gaya — apna idea Admin ko batao!",
+        text: "Screen ke neeche daayen kone mein ab ek chhota sa robot baitha hai. Us par click karo, chat khul jayegi: naya idea ho, koi cheez badalni ya hatani ho, kahin masla aa raha ho, ya bas feedback dena ho — likh kar bhej do. Tumhari baat tumhare naam ke saath seedha Admin ke inbox mein jati hai, dusre students ko nahi dikhti. Admin jawab de ya tumhara idea ban jaye to robot par laal nishan lag jayega aur \u0022Meri baatein\u0022 mein sab nazar aayega. Internet na ho to bhi likh do, robot sambhal kar rakhega aur net aate hi khud bhej dega." },
       { icon: "💡", title: "Project Ideas Generator aa gaya!",
         text: "Dashboard par naye Developer Tools mein ab Python ke 18 project ideas hain, Beginner se Advanced tak — console apps, games, aur files aur data wale programs. Level chuno, 🎲 dabao, aur har dafa ek naya project milega, banane wali cheezon aur bonus challenge ke saath. Pasand aaye to save kar lo." },
       { icon: "🩺", title: "Error Samjhao — Python ke errors Roman English mein",
@@ -51141,6 +51145,1059 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
   }
   new MutationObserver(queue)
     .observe(document.documentElement, { childList: true, subtree: true });
+})();
+    </script>
+    <script>
+/* STC Developers — 🤖 STC Robot (bottom-right feedback chat).
+   Ek chhota sa robot har screen ke neeche daayen kone mein baitha
+   hai. Student us par click kar ke chat mein apna idea, feedback,
+   "ye cheez rakho", "ye na karo" ya koi masla likh kar bhej sakta
+   hai. Har baat student ke naam aur @username ke saath usi Supabase
+   stc_students table mein sync hoti hai jo portal pehle se istemal
+   karta hai (ek settings row har message ke liye: __stc-feedback-<id>,
+   name "feedback:<username>", JSON device_info mein — bilkul Doubt Box
+   ki tarah, is liye na nayi table chahiye na naya column, aur main
+   bundle __stc_ rows ko students mein ginta hi nahi).
+   Admin portal mein yehi baatein "Student Feedback Inbox" card mein
+   dikhti hain — kis ne kya bola, kab bola, kis portal se — aur Admin
+   wahan se status laga sakta hai (Dekha / Plan mein / Ho gaya) aur
+   jawab bhi bhej sakta hai; jawab student ko robot ki chat mein
+   nazar aata hai aur robot par nishan bhi lag jata hai.
+   Student sirf apni rows mangwata hai (name=feedback:<apna username>),
+   saari rows sirf Admin portal mangwata hai. Internet na ho to baat
+   device par save ho jati hai aur net aate hi khud chali jati hai —
+   robot jhooti "bhej diya" kabhi nahi kehta. Login ke baghair robot
+   chat to kholta hai lekin bhejta nahi, taake Admin ko hamesha pata
+   ho ke kis ne kaha. */
+(function () {
+  "use strict";
+
+  var DB_KEY = "stc-developers-static-db-v1";
+  var USER_KEY = "stc-developers-username";
+  var LOGIN_USER_KEY = "stc-developers-login-username";
+  var PENDING_KEY = "stc-robot-pending-v1";
+  var SEEN_KEY = "stc-robot-reply-seen-v1";
+  var TEASER_KEY = "stc-robot-teaser-v1";
+  var SB_URL = "https://felghthlmieghdzmecjw.supabase.co";
+  var SB_KEY = "sb_publishable_GN7NQrHFX24zgHl33YoV3w_yvlUmd8i";
+  var PREFIX = "__stc-feedback-";
+
+  var CATS = [
+    { id: "idea", icon: "💡", label: "Naya idea",
+      ask: "Wah, naya idea! 💡 Batao, STC mein kya naya rakhen? Jitna saaf likho ge, Admin ko samajhna utna asaan hoga.",
+      example: "Misal: \"Roz ka ek coding challenge rakho, karne par extra XP mile.\"" },
+    { id: "change", icon: "🔧", label: "Ye badlo",
+      ask: "Theek hai, kuch badalna hai. 🔧 Batao kya cheez hai aur usay kaisa hona chahiye?",
+      example: "Misal: \"Assignments ke cards phone par bohot bare hain, chhote kar do.\"" },
+    { id: "remove", icon: "🚫", label: "Ye na karo",
+      ask: "Samajh gaya — kuch pasand nahi aaya. 🚫 Batao kya cheez hatani ya band karni chahiye, aur kyun?",
+      example: "Misal: \"Welcome animation har dafa aati hai, sirf login par rakho.\"" },
+    { id: "bug", icon: "🐞", label: "Masla / bug",
+      ask: "Oh, kuch kaam nahi kar raha? 🐞 Batao kahan masla aaya aur kya hua — phone hai ya computer, ye bhi likh dena.",
+      example: "Misal: \"Phone par CSS ki category khulti hai lekin Done button dabta nahi.\"" },
+    { id: "love", icon: "⭐", label: "Feedback",
+      ask: "Feedback ke liye shukriya! ⭐ Batao, STC Developers kaisa lag raha hai? Kya sab se achha hai, kya aur behtar ho sakta hai?",
+      example: "Misal: \"Code Practice Games bohot mazay ke hain, aur missions rakho!\"" }
+  ];
+  var STATUSES = [
+    { id: "new", icon: "🆕", label: "Naya" },
+    { id: "seen", icon: "👀", label: "Dekha" },
+    { id: "planned", icon: "📌", label: "Plan mein" },
+    { id: "done", icon: "✅", label: "Ho gaya" },
+    { id: "no", icon: "🙏", label: "Abhi nahi" }
+  ];
+  function catOf(id) {
+    return CATS.filter(function (c) { return c.id === id; })[0] || CATS[0];
+  }
+  function statusOf(id) {
+    return STATUSES.filter(function (s) { return s.id === id; })[0] || STATUSES[0];
+  }
+
+  /* ---------- chhote helpers ---------- */
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function readJson(key, fallback) {
+    try {
+      var v = JSON.parse(window.localStorage.getItem(key) || "null");
+      return v == null ? fallback : v;
+    } catch (e) { return fallback; }
+  }
+  function writeJson(key, value) {
+    try { window.localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+  }
+  function readDb() {
+    try { return JSON.parse(window.localStorage.getItem(DB_KEY) || "{}") || {}; }
+    catch (e) { return {}; }
+  }
+  function user() {
+    try {
+      var u = (window.localStorage.getItem(LOGIN_USER_KEY) || "").trim().toLowerCase();
+      if (u && u !== "admin") return u;
+      u = (window.localStorage.getItem(USER_KEY) || "").trim().toLowerCase();
+      return u && u !== "admin" ? u : "";
+    } catch (e) { return ""; }
+  }
+  function myName(u) {
+    var st = (readDb().students || []).filter(function (s) {
+      return String(s.username || "").toLowerCase() === u;
+    })[0];
+    if (st && st.name) return st.name;
+    try {
+      var n = (window.localStorage.getItem(USER_KEY) || "").trim();
+      if (n && n.toLowerCase() !== "admin") return n;
+    } catch (e) {}
+    return u;
+  }
+  function mode() {
+    if (document.getElementById("stc-fx-admin-panel") ||
+        document.querySelector('button[title="Logout Admin"]')) return "admin";
+    return user() ? "student" : "guest";
+  }
+  function fmtWhen(at) {
+    var d = new Date(at);
+    if (isNaN(d)) return "";
+    var mins = Math.floor((Date.now() - d.getTime()) / 60000);
+    if (mins < 1) return "abhi abhi";
+    if (mins < 60) return mins + " minute pehle";
+    var hours = Math.floor(mins / 60);
+    if (hours < 24) return hours + (hours === 1 ? " ghanta pehle" : " ghante pehle");
+    return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) +
+      ", " + d.toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit" });
+  }
+  function whereNow() {
+    if (document.querySelector(".rm-card, .rm-flow-step-card")) return "Learning Roadmap";
+    if (document.getElementById("stc-fx-panel")) return "Dashboard";
+    var h = document.querySelector("main h1, main h2");
+    var t = h ? h.textContent.replace(/\s+/g, " ").trim() : "";
+    return t && t.length <= 60 ? t : "Portal";
+  }
+  function reduced() {
+    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  /* ---------- Supabase (wahi table, wahi tareeqa jo Doubt Box ka hai) ---------- */
+  function sbCfg() {
+    var cfg = (readDb().supabase) || {};
+    return { base: (cfg.projectUrl || SB_URL).replace(/\/+$/, ""), key: cfg.anonKey || SB_KEY };
+  }
+  function saveItem(item) {
+    var c = sbCfg();
+    return fetch(c.base + "/rest/v1/stc_students?on_conflict=username", {
+      method: "POST",
+      headers: {
+        apikey: c.key, Authorization: "Bearer " + c.key,
+        "Content-Type": "application/json",
+        Prefer: "resolution=merge-duplicates,return=minimal"
+      },
+      body: JSON.stringify([{ username: PREFIX + item.id,
+        name: "feedback:" + item.username, role: "settings",
+        device_info: JSON.stringify(item), synced_at: new Date().toISOString() }])
+    }).then(function (r) { return r.ok; }).catch(function () { return false; });
+  }
+  function fetchItems(scope, u) {
+    var c = sbCfg();
+    var url = c.base + "/rest/v1/stc_students?select=device_info&limit=1000" +
+      "&username=like." + encodeURIComponent(PREFIX) + "%25";
+    if (scope === "mine") url += "&name=eq." + encodeURIComponent("feedback:" + u);
+    var opts = { headers: { apikey: c.key, Authorization: "Bearer " + c.key } };
+    if (typeof AbortSignal !== "undefined" && AbortSignal.timeout) opts.signal = AbortSignal.timeout(8000);
+    return fetch(url, opts)
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (rows) {
+        if (!Array.isArray(rows)) return null;
+        var list = [];
+        rows.forEach(function (row) {
+          try {
+            var d = JSON.parse(row.device_info);
+            if (d && d.id && d.username && d.message && !d.deleted) list.push(d);
+          } catch (e) {}
+        });
+        list.sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); });
+        return list;
+      })
+      .catch(function () { return null; });
+  }
+
+  /* ---------- state ---------- */
+  var items = [];            /* student: apni baatein · admin: sab ki */
+  var itemsScope = "";       /* "mine:<user>" ya "admin" */
+  var itemsAt = 0, fetching = false, fetchFailed = false;
+  var panelOpen = false;
+  var tab = "chat";          /* chat | mine */
+  var transcript = [];       /* {from:"bot"|"me", text} */
+  var chatFor = "";          /* kis user/mode ki chat bani hui hai */
+  var picked = null;         /* chuni hui category */
+  var heldText = "";         /* category se pehle likhi hui baat */
+  var sending = false;
+  var adminFilter = "all";
+  var adminDrafts = {};      /* id -> likha hua jawab (render par na ude) */
+  var adminStatusMsg = "";
+  var confirmDelete = "";
+  var teaserShown = false;
+
+  function pending() {
+    var p = readJson(PENDING_KEY, []);
+    return Array.isArray(p) ? p : [];
+  }
+  function setPending(p) { writeJson(PENDING_KEY, p.slice(-20)); }
+
+  function refresh(force) {
+    var m = mode();
+    if (m === "guest") return;
+    var scope = m === "admin" ? "admin" : "mine:" + user();
+    if (scope !== itemsScope) { itemsScope = scope; items = []; itemsAt = 0; force = true; }
+    if (fetching || (!force && Date.now() - itemsAt < 60000)) return;
+    fetching = true;
+    fetchItems(m === "admin" ? "admin" : "mine", user()).then(function (list) {
+      fetching = false;
+      itemsAt = Date.now();
+      if (list === null) { fetchFailed = true; }
+      else { fetchFailed = false; items = list; }
+      renderBadge();
+      renderInbox();
+      if (panelOpen) renderPanelBody(true);
+    });
+  }
+
+  /* Offline queue: net aate hi ruki hui baatein khud chali jati hain. */
+  var flushing = false;
+  function flushPending() {
+    var q = pending();
+    if (!q.length || flushing || !navigator.onLine) return;
+    flushing = true;
+    var item = q[0];
+    saveItem(item).then(function (ok) {
+      flushing = false;
+      if (!ok) return;
+      setPending(pending().filter(function (x) { return x.id !== item.id; }));
+      if (!items.some(function (x) { return x.id === item.id; })) items.unshift(item);
+      if (panelOpen) renderPanelBody(true);
+      flushPending();
+    });
+  }
+  window.addEventListener("online", function () { flushPending(); refresh(true); });
+
+  function unseenReplies() {
+    var u = user();
+    if (!u) return 0;
+    var seen = readJson(SEEN_KEY, {})[u] || "";
+    return items.filter(function (i) {
+      return i.reply && String(i.repliedAt || "") > seen;
+    }).length;
+  }
+  function newCount() {
+    return items.filter(function (i) { return (i.status || "new") === "new"; }).length;
+  }
+
+  /* ---------- robot ki shakal (SVG, theme ke rang mein) ---------- */
+  var svgSeq = 0;
+  function robotSvg() {
+    var g = "stc-robot-g" + (++svgSeq);
+    return '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">' +
+      '<defs><linearGradient id="' + g + '" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cbd5e1"/>' +
+      "</linearGradient></defs>" +
+      /* antenna */
+      '<line x1="32" y1="14" x2="32" y2="7" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round"/>' +
+      '<circle class="stc-robot-ball" cx="32" cy="6" r="3.6"/>' +
+      /* kaan */
+      '<rect x="5" y="27" width="6" height="13" rx="3" fill="#94a3b8"/>' +
+      '<rect x="53" y="27" width="6" height="13" rx="3" fill="#94a3b8"/>' +
+      /* sar */
+      '<rect x="10" y="14" width="44" height="36" rx="13" fill="url(#' + g + ')"/>' +
+      /* chehra (screen) */
+      '<rect x="15.5" y="19.5" width="33" height="25" rx="9.5" fill="#0b1729"/>' +
+      '<g class="stc-robot-eyes">' +
+      '<circle cx="25" cy="30" r="3.4"/><circle cx="39" cy="30" r="3.4"/>' +
+      "</g>" +
+      '<path class="stc-robot-mouth" d="M26.5 37.5 Q32 41.5 37.5 37.5" fill="none" stroke-width="2.4" stroke-linecap="round"/>' +
+      '<circle cx="20" cy="36.5" r="2.2" fill="#f472b6" opacity=".65"/>' +
+      '<circle cx="44" cy="36.5" r="2.2" fill="#f472b6" opacity=".65"/>' +
+      /* gardan + jism ka ishara */
+      '<rect x="28" y="50" width="8" height="3.5" rx="1.75" fill="#94a3b8"/>' +
+      '<rect x="21" y="53.5" width="22" height="7" rx="3.5" fill="url(#' + g + ')"/>' +
+      '<circle class="stc-robot-ball" cx="32" cy="57" r="2.2"/>' +
+      "</svg>";
+  }
+
+  /* ---------- style ---------- */
+  function ensureStyle() {
+    if (document.getElementById("stc-robot-style")) return;
+    var s = document.createElement("style");
+    s.id = "stc-robot-style";
+    s.textContent = [
+      /* Install pill robot ke liye jagah chhod deti hai — robot hamesha
+         bilkul neeche daayen kone mein rehta hai, jaisa manga gaya tha. */
+      ".stc-fx-install{right:96px!important}",
+      /* Pehli device-choice screen sab se oopar ki layer hai; robot
+         wahan bhi neeche daayen kone mein nazar aana chahiye, warna
+         naye student ko wo hai hi nahi lagta. */
+      "body:has(.stc-dev-overlay) #stc-robot-btn,body:has(.stc-dev-overlay) #stc-robot-panel,body:has(.stc-dev-overlay) #stc-robot-teaser{z-index:2147483001}",
+      "#stc-robot-btn{position:fixed;right:18px;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:198;width:66px;height:66px;padding:7px;border:2px solid color-mix(in srgb,#fff 55%,transparent);border-radius:50%;cursor:pointer;color:#fff;background:linear-gradient(140deg,var(--accent,#38bdf8),var(--accent-violet,#a78bfa));box-shadow:0 16px 38px -8px color-mix(in srgb,var(--accent,#38bdf8) 65%,rgba(2,6,23,.7)),0 6px 16px rgba(2,6,23,.35);transition:transform .2s cubic-bezier(.2,1.3,.4,1),box-shadow .2s}",
+      "#stc-robot-btn:hover{transform:translateY(-3px) scale(1.05)}",
+      "#stc-robot-btn:active{transform:scale(.96)}",
+      "#stc-robot-btn:focus-visible{outline:3px solid color-mix(in srgb,var(--accent,#38bdf8) 60%,#fff);outline-offset:3px}",
+      "#stc-robot-btn::after{content:'';position:absolute;inset:-2px;border-radius:50%;border:2px solid color-mix(in srgb,var(--accent,#38bdf8) 70%,transparent);opacity:0;animation:stc-robot-ring 3.2s ease-out infinite;pointer-events:none}",
+      "@keyframes stc-robot-ring{0%{transform:scale(1);opacity:.8}55%,100%{transform:scale(1.35);opacity:0}}",
+      "#stc-robot-btn svg{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 5px rgba(2,6,23,.35));animation:stc-robot-bob 2.6s ease-in-out infinite}",
+      "@keyframes stc-robot-bob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-3.5px) rotate(1.5deg)}}",
+      ".stc-robot-eyes circle{fill:#5eead4;transform-box:fill-box;transform-origin:center;animation:stc-robot-blink 4.4s infinite}",
+      "@keyframes stc-robot-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}",
+      ".stc-robot-mouth{stroke:#5eead4}",
+      ".stc-robot-ball{fill:#fbbf24}",
+      "#stc-robot-badge{position:absolute;top:-3px;right:-3px;min-width:23px;height:23px;padding:0 6px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:999px;background:linear-gradient(135deg,#f43f5e,#dc2626);color:#fff;font-size:.76rem;font-weight:900;border:2px solid var(--bg,#0b1220);box-shadow:0 6px 14px rgba(220,38,38,.5);animation:stc-robot-pop .35s cubic-bezier(.2,1.4,.4,1) both}",
+      "@keyframes stc-robot-pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}",
+      "#stc-robot-teaser{position:fixed;right:92px;bottom:calc(34px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:197;max-width:min(240px,calc(100vw - 112px));padding:11px 14px;border:1px solid var(--border);border-radius:16px;border-bottom-right-radius:5px;background:var(--surface);color:var(--text);font-size:.86rem;font-weight:800;line-height:1.45;box-shadow:0 16px 38px rgba(2,6,23,.45);cursor:pointer;text-align:left;animation:stc-robot-pop .4s cubic-bezier(.2,1.3,.4,1) both}",
+      "#stc-robot-teaser small{display:block;color:var(--dim);font-weight:700;font-size:.76rem;margin-top:2px}",
+
+      "#stc-robot-panel{position:fixed;right:18px;bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:199;width:min(392px,calc(100vw - 24px));height:min(620px,calc(100dvh - 128px));min-height:380px;display:flex;flex-direction:column;overflow:hidden;border:1px solid color-mix(in srgb,var(--accent,#38bdf8) 38%,var(--border));border-radius:24px;background:var(--surface);color:var(--text);box-shadow:0 34px 80px -18px rgba(2,6,23,.7),0 0 0 1px rgba(255,255,255,.04) inset;transform-origin:calc(100% - 40px) 100%;animation:stc-robot-open .38s cubic-bezier(.2,1.25,.35,1) both}",
+      "@keyframes stc-robot-open{from{transform:translateY(26px) scale(.92);opacity:0}to{transform:none;opacity:1}}",
+      ".stc-robot-head{display:flex;align-items:center;gap:12px;padding:15px 16px 13px;color:#fff;background:linear-gradient(130deg,color-mix(in srgb,var(--accent,#0284c7) 82%,#0b1729),color-mix(in srgb,var(--accent-violet,#7c3aed) 82%,#0b1729));position:relative;overflow:hidden}",
+      ".stc-robot-head::after{content:'';position:absolute;width:190px;height:190px;border-radius:50%;right:-70px;top:-110px;background:radial-gradient(circle,rgba(255,255,255,.28),transparent 68%)}",
+      ".stc-robot-ava{flex-shrink:0;width:50px;height:50px;padding:5px;box-sizing:border-box;border-radius:50%;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.55);position:relative;z-index:1}",
+      ".stc-robot-ava svg{width:100%;height:100%;display:block}",
+      ".stc-robot-ava i{position:absolute;right:0;bottom:1px;width:12px;height:12px;border-radius:50%;background:#34d399;border:2px solid #123;box-shadow:0 0 8px rgba(52,211,153,.9)}",
+      ".stc-robot-head h2{margin:0;font-size:1.06rem;font-weight:900;letter-spacing:.1px}",
+      ".stc-robot-head p{margin:2px 0 0;font-size:.79rem;font-weight:700;color:rgba(255,255,255,.86);line-height:1.4}",
+      ".stc-robot-x{margin-left:auto;flex-shrink:0;width:36px;height:36px;border:1px solid rgba(255,255,255,.4);border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:1rem;cursor:pointer;position:relative;z-index:1}",
+      ".stc-robot-x:hover{background:rgba(255,255,255,.28)}",
+      ".stc-robot-tabs{display:flex;gap:6px;padding:10px 12px 4px}",
+      ".stc-robot-tabs button{flex:1;min-height:38px;border:1px solid var(--border);border-radius:999px;background:var(--surface-alt);color:var(--dim);font:inherit;font-size:.83rem;font-weight:850;cursor:pointer;transition:transform .15s,border-color .15s}",
+      ".stc-robot-tabs button.on{background:linear-gradient(135deg,var(--accent,#0284c7),var(--accent-violet,#7c3aed));color:#fff;border-color:transparent}",
+      ".stc-robot-scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:14px 14px 10px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}",
+      ".stc-robot-row{display:flex;gap:8px;align-items:flex-end;animation:stc-robot-msg .32s cubic-bezier(.2,1.2,.4,1) both}",
+      "@keyframes stc-robot-msg{from{transform:translateY(10px) scale(.97);opacity:0}to{transform:none;opacity:1}}",
+      ".stc-robot-row.me{justify-content:flex-end}",
+      ".stc-robot-mini{flex-shrink:0;width:30px;height:30px;padding:3px;box-sizing:border-box;border-radius:50%;background:linear-gradient(140deg,var(--accent,#38bdf8),var(--accent-violet,#a78bfa))}",
+      ".stc-robot-mini svg{width:100%;height:100%;display:block}",
+      ".stc-robot-bubble{max-width:82%;padding:10px 13px;border-radius:17px;border-bottom-left-radius:6px;background:var(--surface-alt);border:1px solid var(--border);font-size:.9rem;line-height:1.58;white-space:pre-wrap;word-break:break-word}",
+      ".stc-robot-row.me .stc-robot-bubble{border-radius:17px;border-bottom-right-radius:6px;border:0;color:#fff;background:linear-gradient(135deg,color-mix(in srgb,var(--accent,#0284c7) 88%,#0b1729),color-mix(in srgb,var(--accent-violet,#7c3aed) 88%,#0b1729));box-shadow:0 8px 20px -8px color-mix(in srgb,var(--accent,#0284c7) 70%,transparent)}",
+      ".stc-robot-bubble small{display:block;margin-top:6px;color:var(--dim);font-size:.79rem;line-height:1.5}",
+      ".stc-robot-typing{display:flex;gap:5px;padding:14px 15px}",
+      ".stc-robot-typing i{width:7px;height:7px;border-radius:50%;background:var(--accent,#38bdf8);animation:stc-robot-dot 1s ease-in-out infinite}",
+      ".stc-robot-typing i:nth-child(2){animation-delay:.15s}.stc-robot-typing i:nth-child(3){animation-delay:.3s}",
+      "@keyframes stc-robot-dot{0%,100%{transform:translateY(0);opacity:.45}40%{transform:translateY(-5px);opacity:1}}",
+      ".stc-robot-chips{display:flex;flex-wrap:wrap;gap:7px;padding:2px 0 2px 38px;animation:stc-robot-msg .32s cubic-bezier(.2,1.2,.4,1) both}",
+      ".stc-robot-chips button{min-height:40px;padding:8px 14px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--accent,#38bdf8) 55%,var(--border));background:color-mix(in srgb,var(--accent,#38bdf8) 10%,var(--surface));color:var(--text);font:inherit;font-size:.84rem;font-weight:850;cursor:pointer;transition:transform .15s,background .15s}",
+      ".stc-robot-chips button:hover{transform:translateY(-2px);background:color-mix(in srgb,var(--accent,#38bdf8) 22%,var(--surface))}",
+      ".stc-robot-composer{display:flex;gap:9px;align-items:flex-end;padding:11px 12px calc(12px + max(env(safe-area-inset-bottom,0px),0px));border-top:1px solid var(--border);background:color-mix(in srgb,var(--surface-alt) 55%,var(--surface))}",
+      ".stc-robot-composer textarea{flex:1;min-width:0;box-sizing:border-box;max-height:110px;min-height:46px;resize:none;border:1px solid var(--border);border-radius:16px;background:var(--surface);color:var(--text);padding:11px 13px;font:inherit;font-size:.92rem;line-height:1.5}",
+      ".stc-robot-composer textarea:focus{outline:2px solid var(--accent,#38bdf8);outline-offset:1px}",
+      ".stc-robot-send{flex-shrink:0;width:48px;height:48px;border:0;border-radius:50%;cursor:pointer;color:#fff;font-size:1.15rem;line-height:1;background:linear-gradient(135deg,var(--accent,#0284c7),var(--accent-violet,#7c3aed));box-shadow:0 10px 22px -8px color-mix(in srgb,var(--accent,#0284c7) 80%,transparent);transition:transform .15s}",
+      ".stc-robot-send:hover:not(:disabled){transform:translateY(-2px) rotate(-8deg)}",
+      ".stc-robot-send:disabled{opacity:.55;cursor:default}",
+      ".stc-robot-note{padding:0 16px 10px;margin:0;color:var(--dim);font-size:.76rem;font-weight:700;line-height:1.5;text-align:center;background:color-mix(in srgb,var(--surface-alt) 55%,var(--surface))}",
+      ".stc-robot-empty{text-align:center;color:var(--dim);font-size:.9rem;line-height:1.65;padding:34px 18px}",
+      ".stc-robot-empty .big{font-size:2.4rem;display:block;margin-bottom:10px}",
+      ".stc-robot-item{border:1px solid var(--border);border-radius:16px;padding:13px 14px;background:color-mix(in srgb,var(--surface-alt) 45%,var(--surface))}",
+      ".stc-robot-item.is-new{border-color:color-mix(in srgb,var(--accent,#38bdf8) 65%,var(--border));box-shadow:0 0 0 1px color-mix(in srgb,var(--accent,#38bdf8) 35%,transparent),0 12px 28px -18px color-mix(in srgb,var(--accent,#38bdf8) 80%,transparent)}",
+      ".stc-robot-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--dim);font-size:.76rem;font-weight:750}",
+      ".stc-robot-tag{border:1px solid var(--border);border-radius:999px;padding:3px 10px;font-size:.74rem;font-weight:900;background:var(--surface-alt);color:var(--text)}",
+      ".stc-robot-tag.idea{border-color:rgba(245,158,11,.65);color:#f59e0b}",
+      ".stc-robot-tag.bug{border-color:rgba(239,68,68,.65);color:#f87171}",
+      ".stc-robot-tag.remove{border-color:rgba(244,63,94,.6);color:#fb7185}",
+      ".stc-robot-tag.change{border-color:rgba(56,189,248,.65);color:#38bdf8}",
+      ".stc-robot-tag.love{border-color:rgba(16,185,129,.65);color:#34d399}",
+      ".stc-robot-tag.done{border-color:rgba(16,185,129,.65);color:#34d399}",
+      ".stc-robot-tag.planned{border-color:rgba(167,139,250,.7);color:#a78bfa}",
+      ".stc-robot-msgtext{margin:9px 0 0;font-size:.93rem;line-height:1.6;white-space:pre-wrap;word-break:break-word}",
+      ".stc-robot-reply{margin:11px 0 0;padding:10px 12px;border-radius:12px;border:1px solid rgba(16,185,129,.5);background:rgba(16,185,129,.1);font-size:.9rem;line-height:1.58;white-space:pre-wrap;word-break:break-word}",
+      ".stc-robot-wait{margin:9px 0 0;color:var(--dim);font-size:.82rem;font-weight:750}",
+
+      /* Admin inbox */
+      "#stc-robot-inbox{margin:0 0 18px}",
+      ".stc-robot-inbox-card{border:1px solid color-mix(in srgb,var(--accent,#38bdf8) 42%,var(--border));border-radius:18px;background:var(--surface);padding:20px 22px;color:var(--text);box-shadow:0 18px 44px -26px color-mix(in srgb,var(--accent,#38bdf8) 75%,rgba(2,6,23,.8))}",
+      ".stc-robot-inbox-head{display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin-bottom:6px}",
+      ".stc-robot-inbox-ava{flex-shrink:0;width:52px;height:52px;padding:6px;box-sizing:border-box;border-radius:16px;background:linear-gradient(140deg,var(--accent,#38bdf8),var(--accent-violet,#a78bfa))}",
+      ".stc-robot-inbox-ava svg{width:100%;height:100%;display:block}",
+      ".stc-robot-filters{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0 14px}",
+      ".stc-robot-filters button{min-height:38px;padding:7px 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface-alt);color:var(--text);font:inherit;font-size:.82rem;font-weight:850;cursor:pointer}",
+      ".stc-robot-filters button.on{background:linear-gradient(135deg,var(--accent,#0284c7),var(--accent-violet,#7c3aed));color:#fff;border-color:transparent}",
+      ".stc-robot-grid{display:grid;grid-template-columns:1fr;gap:12px}",
+      "@media(min-width:980px){.stc-robot-grid{grid-template-columns:1fr 1fr;align-items:start}}",
+      ".stc-robot-who{display:flex;align-items:center;gap:10px;min-width:0}",
+      ".stc-robot-initial{flex-shrink:0;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.95rem;color:#fff;background:linear-gradient(135deg,var(--accent,#0284c7),var(--accent-violet,#7c3aed))}",
+      ".stc-robot-who b{display:block;font-size:.94rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+      ".stc-robot-who span{display:block;color:var(--dim);font-size:.77rem;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+      ".stc-robot-statusrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}",
+      ".stc-robot-statusrow button{min-height:34px;padding:5px 11px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--dim);font:inherit;font-size:.78rem;font-weight:850;cursor:pointer}",
+      ".stc-robot-statusrow button:hover{color:var(--text);border-color:var(--accent,#38bdf8)}",
+      ".stc-robot-statusrow button.on{color:#fff;border-color:transparent;background:linear-gradient(135deg,var(--accent,#0284c7),var(--accent-violet,#7c3aed))}",
+      ".stc-robot-inbox-card textarea{width:100%;box-sizing:border-box;min-height:64px;resize:vertical;border:1px solid var(--border);border-radius:12px;background:var(--surface-alt);color:var(--text);padding:10px 12px;font:inherit;font-size:.9rem;line-height:1.5;margin-top:12px}",
+      ".stc-robot-inbox-card textarea:focus{outline:2px solid var(--accent,#38bdf8);outline-offset:1px}",
+      ".stc-robot-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:9px}",
+      ".stc-robot-btn2{min-height:38px;padding:7px 15px;border-radius:999px;border:1px solid var(--border);background:var(--surface-alt);color:var(--text);font:inherit;font-size:.82rem;font-weight:850;cursor:pointer}",
+      ".stc-robot-btn2.primary{border:0;color:#fff;background:linear-gradient(135deg,var(--accent,#0284c7),var(--accent-violet,#7c3aed))}",
+      ".stc-robot-btn2.danger{border-color:rgba(239,68,68,.55);color:#f87171;background:transparent}",
+      ".stc-robot-btn2:disabled{opacity:.55;cursor:default}",
+      "@media(max-width:560px){#stc-robot-panel{right:12px;left:12px;width:auto;bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}#stc-robot-btn{right:14px;width:62px;height:62px}.stc-fx-install{right:88px!important}#stc-robot-teaser{right:84px}.stc-robot-inbox-card{padding:17px 15px}}",
+      "@media(prefers-reduced-motion:reduce){#stc-robot-btn svg,#stc-robot-btn::after,.stc-robot-eyes circle,.stc-robot-typing i{animation:none!important}#stc-robot-panel,.stc-robot-row,.stc-robot-chips{animation:none!important}.stc-robot-scroll{scroll-behavior:auto}}"
+    ].join("\n");
+    document.head.appendChild(s);
+  }
+
+  /* ---------- robot button + teaser + badge ---------- */
+  function ensureButton() {
+    if (!document.body) return null;
+    var btn = document.getElementById("stc-robot-btn");
+    if (btn) return btn;
+    btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "stc-robot-btn";
+    btn.setAttribute("aria-label", "STC Robot — apna idea ya feedback Admin ko bhejo");
+    btn.setAttribute("aria-haspopup", "dialog");
+    btn.setAttribute("aria-expanded", "false");
+    btn.innerHTML = robotSvg() + '<span id="stc-robot-badge" hidden></span>';
+    btn.addEventListener("click", function () { panelOpen ? closePanel() : openPanel(); });
+    document.body.appendChild(btn);
+    return btn;
+  }
+  function renderBadge() {
+    var badge = document.getElementById("stc-robot-badge");
+    if (!badge) return;
+    var m = mode();
+    var n = m === "admin" ? newCount() : m === "student" ? unseenReplies() : 0;
+    var label = n > 9 ? "9+" : String(n);
+    if (badge.hidden === !n && badge.textContent === label) return;
+    badge.hidden = !n;
+    badge.textContent = label;
+    var btn = document.getElementById("stc-robot-btn");
+    if (btn) {
+      btn.setAttribute("aria-label", m === "admin"
+        ? "STC Robot — student feedback" + (n ? ", " + n + " nayi baatein" : "")
+        : "STC Robot — apna idea ya feedback Admin ko bhejo" +
+          (n ? ", Admin ka jawab aaya hai" : ""));
+    }
+  }
+  function hideTeaser() {
+    var t = document.getElementById("stc-robot-teaser");
+    if (t) t.remove();
+  }
+  function maybeTeaser() {
+    if (teaserShown || panelOpen || mode() !== "student") return;
+    var replies = unseenReplies();
+    var today = new Date().toDateString();
+    if (!replies && readJson(TEASER_KEY, "") === today) { teaserShown = true; return; }
+    teaserShown = true;
+    window.setTimeout(function () {
+      if (panelOpen || mode() !== "student" || document.getElementById("stc-robot-teaser")) return;
+      writeJson(TEASER_KEY, today);
+      var t = document.createElement("button");
+      t.type = "button";
+      t.id = "stc-robot-teaser";
+      t.innerHTML = replies
+        ? "💬 Admin ka jawab aaya hai!<small>Dekhne ke liye yahan dabao</small>"
+        : "💡 Koi idea hai? Mujhe batao!<small>Main seedha Admin tak pahuncha dunga</small>";
+      t.addEventListener("click", function () {
+        hideTeaser();
+        openPanel(replies ? "mine" : "chat");
+      });
+      document.body.appendChild(t);
+      window.setTimeout(hideTeaser, 9000);
+    }, reduced() ? 600 : 2600);
+  }
+
+  /* ---------- chat ---------- */
+  function bot(text, small) { transcript.push({ from: "bot", text: text, small: small || "" }); }
+  function me(text) { transcript.push({ from: "me", text: text }); }
+
+  function freshChat() {
+    transcript = [];
+    picked = null;
+    heldText = "";
+    var m = mode();
+    if (m === "guest") {
+      bot("Assalam-o-Alaikum! 🤖 Main STC Robot hoon — students ke ideas aur feedback Admin tak pahunchata hoon.");
+      bot("Pehle apne account se login kar lo, phir main tumhari baat tumhare naam ke saath bhej dunga. Login ke baad main yahin neeche milunga! 👋");
+      return;
+    }
+    if (m === "admin") {
+      var n = newCount();
+      bot("Assalam-o-Alaikum Admin! 🤖 Students ne jo ideas aur feedback bheje, wo sab main ne sambhal kar rakhe hain.");
+      bot(items.length
+        ? "Kul " + items.length + (items.length === 1 ? " baat hai" : " baatein hain") +
+          (n ? ", un mein se " + n + " nayi " + (n === 1 ? "hai" : "hain") + " jo abhi dekhi nahi. 🆕" : ", aur sab dekhi hui hain. ✅")
+        : fetchFailed
+          ? "Abhi internet se baatein nahi aa sakin — net check kar ke dobara kholo."
+          : "Abhi kisi student ne kuch nahi bheja. Jaisay hi koi idea aayega, mere upar laal nishan lag jayega.");
+      return;
+    }
+    var first = String(myName(user())).split(" ")[0];
+    bot("Assalam-o-Alaikum " + first + "! 🤖 Main STC Robot hoon.");
+    bot("STC Developers ko behtar banana tumhare haath mein hai — koi naya idea ho, koi cheez pasand na ho, ya kahin masla aa raha ho, mujhe bata do. Main tumhari baat tumhare naam ke saath seedha Admin tak pahuncha dunga. 📨");
+    if (unseenReplies()) {
+      bot("Aur haan — Admin ne tumhari baat ka jawab bhi diya hai! 💬 Upar \"Meri baatein\" mein dekho.");
+    }
+    bot("Batao, aaj kya kehna hai? Neeche se chuno, ya seedha likh do. 👇");
+  }
+
+  function chipsHtml() {
+    var m = mode();
+    if (m === "guest") return "";
+    if (m === "admin") {
+      return '<div class="stc-robot-chips">' +
+        (document.getElementById("stc-robot-inbox")
+          ? '<button type="button" data-robot="inbox">📥 Feedback Inbox kholo</button>'
+          : "") +
+        '<button type="button" data-robot="refresh">🔄 Dobara check karo</button></div>';
+    }
+    if (sending) return "";
+    if (!picked && !heldText) {
+      return '<div class="stc-robot-chips">' + CATS.map(function (c) {
+        return '<button type="button" data-robot-cat="' + c.id + '">' + c.icon + " " + esc(c.label) + "</button>";
+      }).join("") + "</div>";
+    }
+    if (heldText && !picked) {
+      return '<div class="stc-robot-chips">' + CATS.map(function (c) {
+        return '<button type="button" data-robot-cat="' + c.id + '">' + c.icon + " " + esc(c.label) + "</button>";
+      }).join("") + "</div>";
+    }
+    return '<div class="stc-robot-chips">' +
+      '<button type="button" data-robot="back">↩️ Kuch aur kehna hai</button></div>';
+  }
+
+  function itemHtml(i, opts) {
+    var c = catOf(i.category), st = statusOf(i.status || "new");
+    return '<div class="stc-robot-item' + ((i.status || "new") === "new" ? " is-new" : "") + '">' +
+      '<div class="stc-robot-meta">' +
+      '<span class="stc-robot-tag ' + c.id + '">' + c.icon + " " + esc(c.label) + "</span>" +
+      '<span class="stc-robot-tag ' + st.id + '">' + st.icon + " " + esc(st.label) + "</span>" +
+      "<span>" + esc(fmtWhen(i.at)) + "</span>" +
+      (i.queued ? '<span class="stc-robot-tag">📴 Net ka intezaar</span>' : "") +
+      "</div>" +
+      '<p class="stc-robot-msgtext">' + esc(i.message) + "</p>" +
+      (i.reply
+        ? '<p class="stc-robot-reply">💬 <b>Admin ka jawab:</b> ' + esc(i.reply) +
+          (i.repliedAt ? "\n" + esc(fmtWhen(i.repliedAt)) : "") + "</p>"
+        : '<p class="stc-robot-wait">' +
+          ((i.status || "new") === "new" ? "⏳ Admin ne abhi nahi dekha"
+            : i.status === "planned" ? "📌 Admin ne plan mein rakh liya hai"
+            : i.status === "done" ? "✅ Ye ho gaya hai — shukriya!"
+            : i.status === "no" ? "🙏 Abhi ye nahi ho sakta, lekin baat note kar li hai"
+            : "👀 Admin ne dekh liya hai") + "</p>") +
+      (opts && opts.deletable
+        ? '<div class="stc-robot-actions"><button type="button" class="stc-robot-btn2 danger" ' +
+          'data-robot-del="' + esc(i.id) + '">' +
+          (confirmDelete === i.id ? "Pakka delete karoon?" : "Delete") + "</button></div>"
+        : "") +
+      "</div>";
+  }
+
+  function mineHtml() {
+    var u = user();
+    var queued = pending().filter(function (i) { return i.username === u; })
+      .map(function (i) { var c = {}; Object.keys(i).forEach(function (k) { c[k] = i[k]; }); c.queued = true; return c; });
+    var all = queued.concat(items.filter(function (i) {
+      return !queued.some(function (q) { return q.id === i.id; });
+    }));
+    if (!all.length) {
+      return '<div class="stc-robot-empty"><span class="big">💡</span>' +
+        (fetchFailed
+          ? "Internet nahi mil raha, is liye tumhari baatein abhi nahi dikha sakta.<br>Net aate hi dobara kholo."
+          : "Abhi tum ne kuch nahi bheja.<br>Pehla idea tumhara ho sakta hai — Chat mein ja kar batao!") +
+        "</div>";
+    }
+    return all.map(function (i) { return itemHtml(i, { deletable: !i.queued }); }).join("");
+  }
+
+  function renderPanelBody(keepScroll) {
+    var panel = document.getElementById("stc-robot-panel");
+    if (!panel) return;
+    var m = mode();
+    var tabs = panel.querySelector(".stc-robot-tabs");
+    if (tabs) {
+      tabs.hidden = m !== "student";
+      var mineBtn = tabs.querySelector('[data-robot-tab="mine"]');
+      if (mineBtn) mineBtn.textContent = "📨 Meri baatein" + (items.length ? " (" + items.length + ")" : "");
+      tabs.querySelectorAll("[data-robot-tab]").forEach(function (b) {
+        b.classList.toggle("on", b.getAttribute("data-robot-tab") === tab);
+      });
+    }
+    var scroll = panel.querySelector(".stc-robot-scroll");
+    var composer = panel.querySelector(".stc-robot-composer");
+    var note = panel.querySelector(".stc-robot-note");
+    var wasAtBottom = !keepScroll ||
+      scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 90;
+    if (m === "student" && tab === "mine") {
+      scroll.innerHTML = mineHtml();
+      composer.hidden = true;
+      note.hidden = true;
+      /* Jawab dekh liye — robot ka nishan utar do. */
+      var seen = readJson(SEEN_KEY, {});
+      seen[user()] = new Date().toISOString();
+      writeJson(SEEN_KEY, seen);
+      renderBadge();
+      scroll.scrollTop = 0;
+      return;
+    }
+    scroll.innerHTML = transcript.map(function (msg) {
+      return msg.from === "me"
+        ? '<div class="stc-robot-row me"><div class="stc-robot-bubble">' + esc(msg.text) + "</div></div>"
+        : '<div class="stc-robot-row"><span class="stc-robot-mini">' + robotSvg() + "</span>" +
+          '<div class="stc-robot-bubble">' + esc(msg.text) +
+          (msg.small ? "<small>" + esc(msg.small) + "</small>" : "") + "</div></div>";
+    }).join("") +
+      (sending
+        ? '<div class="stc-robot-row"><span class="stc-robot-mini">' + robotSvg() + "</span>" +
+          '<div class="stc-robot-bubble stc-robot-typing" aria-label="Robot likh raha hai"><i></i><i></i><i></i></div></div>'
+        : chipsHtml());
+    composer.hidden = m !== "student";
+    note.hidden = m !== "student";
+    if (wasAtBottom) scroll.scrollTop = scroll.scrollHeight;
+  }
+
+  function sendFeedback(category, text) {
+    var u = user();
+    if (!u || sending) return;
+    /* Bohot zyada baatein ek saath — Admin ka inbox bhar jayega. */
+    var recent = items.concat(pending()).filter(function (i) {
+      return i.username === u && Date.now() - new Date(i.at).getTime() < 10 * 60000;
+    }).length;
+    if (recent >= 6) {
+      bot("Ruko ruko! 😅 Tum ne abhi abhi kaafi baatein bhej di hain. Thodi dair baad aur bhejna — Admin pehle inhein parh le.");
+      picked = null; heldText = "";
+      renderPanelBody();
+      return;
+    }
+    var item = {
+      id: Date.now() + "-" + Math.random().toString(36).slice(2, 8),
+      username: u,
+      name: myName(u),
+      category: category,
+      message: text,
+      portal: window.__stcAdvanceUnlocked ? "advance" : "normal",
+      where: whereNow(),
+      at: new Date().toISOString(),
+      status: "new",
+      reply: "",
+      repliedAt: ""
+    };
+    sending = true;
+    renderPanelBody();
+    var started = Date.now();
+    saveItem(item).then(function (ok) {
+      var wait = reduced() ? 0 : Math.max(0, 750 - (Date.now() - started));
+      window.setTimeout(function () {
+        sending = false;
+        picked = null;
+        heldText = "";
+        var c = catOf(category);
+        if (ok) {
+          items.unshift(item);
+          bot("Mil gaya! ✅ Tumhara " + c.label.toLowerCase() + " Admin ko bhej diya hai — " +
+            item.name + " (@" + u + ") ke naam ke saath, taake pata ho kis ne kaha.");
+          bot(category === "bug"
+            ? "Admin masla dekh kar yahin jawab dega. Tab tak tum apna kaam jaari rakho! 💪"
+            : category === "idea"
+              ? "Agar idea ban gaya to sab se pehle tumhein pata chalega — \"Meri baatein\" mein status badalta rahega. 🚀"
+              : "Jawab aaya to mere upar laal nishan lag jayega, aur \"Meri baatein\" mein sab dikhega.");
+        } else {
+          setPending(pending().concat([item]));
+          bot("Internet abhi nahi mil raha 📴 — lekin fikar na karo, main ne tumhari baat is device par sambhal li hai. Net aate hi khud Admin ko bhej dunga, tumhein kuch nahi karna.");
+        }
+        bot("Aur kuch kehna hai? 👇");
+        renderPanelBody();
+      }, wait);
+    });
+  }
+
+  function pickCategory(id) {
+    var c = catOf(id);
+    if (heldText) {
+      var text = heldText;
+      heldText = "";
+      me(c.icon + " " + c.label);
+      sendFeedback(c.id, text);
+      return;
+    }
+    picked = c.id;
+    me(c.icon + " " + c.label);
+    bot(c.ask, c.example);
+    renderPanelBody();
+    var ta = document.querySelector("#stc-robot-panel textarea");
+    if (ta) ta.focus();
+  }
+
+  function submitComposer() {
+    var ta = document.querySelector("#stc-robot-panel textarea");
+    if (!ta || sending) return;
+    var text = ta.value.trim();
+    if (!text) { ta.focus(); return; }
+    if (text.length < 4) {
+      bot("Itna chhota? 😊 Zara tafseel se likho, taake Admin ko samajh aaye ke tum chahte kya ho.");
+      renderPanelBody();
+      return;
+    }
+    ta.value = "";
+    ta.style.height = "";
+    me(text);
+    if (picked) {
+      var cat = picked;
+      picked = null;
+      sendFeedback(cat, text);
+    } else {
+      heldText = text;
+      bot("Samajh gaya! 👍 Bas ye bata do ke ye kis mein aata hai, phir main abhi bhej deta hoon:");
+      renderPanelBody();
+    }
+  }
+
+  function openPanel(which) {
+    ensureStyle();
+    hideTeaser();
+    var m = mode();
+    var key = m + ":" + user();
+    if (chatFor !== key) { chatFor = key; freshChat(); tab = "chat"; }
+    if (which) tab = which;
+    if (m !== "student") tab = "chat";
+    refresh(false);
+    flushPending();
+    var old = document.getElementById("stc-robot-panel");
+    if (old) old.remove();
+    var panel = document.createElement("section");
+    panel.id = "stc-robot-panel";
+    panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-label", "STC Robot chat");
+    panel.innerHTML =
+      '<div class="stc-robot-head"><span class="stc-robot-ava">' + robotSvg() + "<i></i></span>" +
+      "<div><h2>STC Robot</h2><p>" +
+      (m === "admin" ? "Students ke ideas aur feedback"
+        : m === "guest" ? "Ideas Admin tak pahunchata hoon"
+        : "Online — idea batao, Admin tak pahuncha dunga") +
+      '</p></div><button type="button" class="stc-robot-x" aria-label="Chat band karo">✕</button></div>' +
+      '<div class="stc-robot-tabs" role="tablist">' +
+      '<button type="button" data-robot-tab="chat">💬 Chat</button>' +
+      '<button type="button" data-robot-tab="mine">📨 Meri baatein</button></div>' +
+      '<div class="stc-robot-scroll" aria-live="polite"></div>' +
+      '<div class="stc-robot-composer">' +
+      '<textarea rows="1" maxlength="600" aria-label="Apna idea ya feedback likho" ' +
+      'placeholder="Apna idea yahan likho…"></textarea>' +
+      '<button type="button" class="stc-robot-send" aria-label="Admin ko bhejo">➤</button></div>' +
+      '<p class="stc-robot-note">Tumhari baat tumhare naam ke saath sirf Admin ko jati hai — dusre students ko nahi dikhti.</p>';
+    document.body.appendChild(panel);
+    panelOpen = true;
+    var btn = document.getElementById("stc-robot-btn");
+    if (btn) btn.setAttribute("aria-expanded", "true");
+
+    panel.querySelector(".stc-robot-x").addEventListener("click", closePanel);
+    panel.querySelector(".stc-robot-tabs").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-robot-tab]");
+      if (!b) return;
+      tab = b.getAttribute("data-robot-tab");
+      confirmDelete = "";
+      renderPanelBody();
+    });
+    panel.querySelector(".stc-robot-scroll").addEventListener("click", function (e) {
+      var cat = e.target.closest("[data-robot-cat]");
+      if (cat) { pickCategory(cat.getAttribute("data-robot-cat")); return; }
+      var del = e.target.closest("[data-robot-del]");
+      if (del) { deleteOwn(del.getAttribute("data-robot-del"), del); return; }
+      var act = e.target.closest("[data-robot]");
+      if (!act) return;
+      var what = act.getAttribute("data-robot");
+      if (what === "back") {
+        picked = null; heldText = "";
+        bot("Koi baat nahi! Batao phir, kya kehna hai? 👇");
+        renderPanelBody();
+      } else if (what === "inbox") {
+        closePanel();
+        var inbox = document.getElementById("stc-robot-inbox");
+        if (inbox) inbox.scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "start" });
+      } else if (what === "refresh") {
+        itemsAt = 0;
+        refresh(true);
+        bot("Dobara check kar raha hoon… 🔄");
+        renderPanelBody();
+      }
+    });
+    var ta = panel.querySelector("textarea");
+    ta.addEventListener("input", function () {
+      ta.style.height = "auto";
+      ta.style.height = Math.min(110, ta.scrollHeight) + "px";
+    });
+    ta.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && !e.shiftKey && window.innerWidth > 700) {
+        e.preventDefault();
+        submitComposer();
+      }
+    });
+    panel.querySelector(".stc-robot-send").addEventListener("click", submitComposer);
+    renderPanelBody();
+    if (m === "student" && tab === "chat" && window.innerWidth > 700) ta.focus();
+  }
+  function closePanel() {
+    var panel = document.getElementById("stc-robot-panel");
+    if (panel) panel.remove();
+    panelOpen = false;
+    confirmDelete = "";
+    var btn = document.getElementById("stc-robot-btn");
+    if (btn) btn.setAttribute("aria-expanded", "false");
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && panelOpen) closePanel();
+  });
+
+  function deleteOwn(id, btn) {
+    if (confirmDelete !== id) { confirmDelete = id; renderPanelBody(true); return; }
+    confirmDelete = "";
+    btn.disabled = true;
+    btn.textContent = "Delete ho raha hai…";
+    var target = items.filter(function (i) { return i.id === id; })[0];
+    saveItem({ id: id, username: target ? target.username : user(), deleted: true })
+      .then(function (ok) {
+        if (ok) items = items.filter(function (i) { return i.id !== id; });
+        renderPanelBody(true);
+        renderBadge();
+      });
+  }
+
+  /* ---------- Admin: Student Feedback Inbox ---------- */
+  var FILTERS = [
+    { id: "all", label: "📥 Sab" },
+    { id: "new", label: "🆕 Naye" },
+    { id: "idea", label: "💡 Ideas" },
+    { id: "bug", label: "🐞 Maslay" },
+    { id: "planned", label: "📌 Plan mein" },
+    { id: "done", label: "✅ Ho gaye" }
+  ];
+  function filteredItems() {
+    return items.filter(function (i) {
+      if (adminFilter === "all") return true;
+      if (adminFilter === "idea" || adminFilter === "bug") return i.category === adminFilter;
+      return (i.status || "new") === adminFilter;
+    });
+  }
+  function initials(name) {
+    var parts = String(name || "?").trim().split(/\s+/);
+    return ((parts[0] || "?")[0] + (parts[1] ? parts[1][0] : "")).toUpperCase();
+  }
+  function inboxItemHtml(i) {
+    var c = catOf(i.category);
+    return '<div class="stc-robot-item' + ((i.status || "new") === "new" ? " is-new" : "") + '" data-fb="' + esc(i.id) + '">' +
+      '<div class="stc-robot-who"><span class="stc-robot-initial" aria-hidden="true">' + esc(initials(i.name || i.username)) + "</span>" +
+      "<div style=\"min-width:0\"><b>" + esc(i.name || i.username) + "</b>" +
+      "<span>@" + esc(i.username) + " · " + esc(fmtWhen(i.at)) +
+      (i.portal === "advance" ? " · Advance portal" : "") +
+      (i.where ? " · " + esc(i.where) : "") + "</span></div>" +
+      '<span class="stc-robot-tag ' + c.id + '" style="margin-left:auto;flex-shrink:0">' + c.icon + " " + esc(c.label) + "</span></div>" +
+      '<p class="stc-robot-msgtext">' + esc(i.message) + "</p>" +
+      (i.reply
+        ? '<p class="stc-robot-reply">💬 <b>Tumhara jawab:</b> ' + esc(i.reply) +
+          (i.repliedAt ? "\n" + esc(fmtWhen(i.repliedAt)) : "") + "</p>"
+        : "") +
+      '<div class="stc-robot-statusrow" role="group" aria-label="Status">' +
+      STATUSES.map(function (s) {
+        return '<button type="button" data-fb-status="' + s.id + '"' +
+          ((i.status || "new") === s.id ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') +
+          ">" + s.icon + " " + esc(s.label) + "</button>";
+      }).join("") + "</div>" +
+      '<textarea maxlength="600" data-fb-reply="1" aria-label="' + esc(i.name || i.username) + ' ko jawab" ' +
+      'placeholder="' + (i.reply ? "Jawab badalna hai to naya likho…" : "Student ko jawab likho — usay robot ki chat mein dikhega…") + '">' +
+      esc(adminDrafts[i.id] || "") + "</textarea>" +
+      '<div class="stc-robot-actions">' +
+      '<button type="button" class="stc-robot-btn2 primary" data-fb-send="1">💬 Jawab bhejo</button>' +
+      '<button type="button" class="stc-robot-btn2 danger" data-fb-del="1">' +
+      (confirmDelete === i.id ? "Pakka delete karoon?" : "Delete") + "</button></div></div>";
+  }
+  var inboxSig = "";
+  function renderInbox() {
+    var adminPanel = document.getElementById("stc-fx-admin-panel");
+    var host = document.getElementById("stc-robot-inbox");
+    if (!adminPanel) { if (host) host.remove(); inboxSig = ""; return; }
+    ensureStyle();
+    if (!host) {
+      host = document.createElement("div");
+      host.id = "stc-robot-inbox";
+      host.addEventListener("click", inboxClick);
+      host.addEventListener("input", function (e) {
+        var card = e.target.closest("[data-fb]");
+        if (card && e.target.hasAttribute("data-fb-reply")) {
+          adminDrafts[card.getAttribute("data-fb")] = e.target.value;
+        }
+      });
+      inboxSig = "";
+    }
+    if (host.nextElementSibling !== adminPanel) adminPanel.before(host);
+    var n = newCount();
+    var list = filteredItems();
+    var sig = adminFilter + "|" + adminStatusMsg + "|" + confirmDelete + "|" + fetchFailed + "|" +
+      items.map(function (i) {
+        return i.id + ":" + (i.status || "new") + ":" + (i.repliedAt || "");
+      }).join(",");
+    if (sig === inboxSig) return;
+    /* Admin jawab likh raha ho to card ke neeche se zameen na kheencho. */
+    if (host.contains(document.activeElement) &&
+        document.activeElement.tagName === "TEXTAREA" && !host.dataset.force) return;
+    delete host.dataset.force;
+    inboxSig = sig;
+    var counts = {};
+    FILTERS.forEach(function (f) {
+      var keep = adminFilter;
+      adminFilter = f.id;
+      counts[f.id] = filteredItems().length;
+      adminFilter = keep;
+    });
+    host.innerHTML =
+      '<div class="stc-robot-inbox-card">' +
+      '<div class="stc-robot-inbox-head"><span class="stc-robot-inbox-ava">' + robotSvg() + "</span>" +
+      "<div style=\"flex:1;min-width:200px\"><div class=\"stc-fx-title\" style=\"font-size:1.12rem\">Student Feedback Inbox</div>" +
+      '<p class="stc-fx-dim" style="margin:3px 0 0">Robot se aaye hue ideas, feedback aur maslay — har baat par likha hai ke kis student ne kaha. ' +
+      "Status lagao ya jawab bhejo, student ko robot ki chat mein foran dikhega.</p></div>" +
+      (n ? '<span class="stc-fx-chip warn">🆕 ' + n + (n === 1 ? " nayi baat" : " nayi baatein") + "</span>"
+         : items.length ? '<span class="stc-fx-chip good">Sab dekha hua ✅</span>' : "") +
+      '<button type="button" class="stc-robot-btn2" data-fb-refresh="1">🔄 Refresh</button></div>' +
+      '<div class="stc-robot-filters">' + FILTERS.map(function (f) {
+        return '<button type="button" data-fb-filter="' + f.id + '"' +
+          (adminFilter === f.id ? ' class="on"' : "") + ">" + esc(f.label) +
+          (counts[f.id] ? " (" + counts[f.id] + ")" : "") + "</button>";
+      }).join("") + "</div>" +
+      (list.length
+        ? '<div class="stc-robot-grid">' + list.slice(0, 60).map(inboxItemHtml).join("") + "</div>" +
+          (list.length > 60 ? '<p class="stc-fx-dim" style="margin:12px 0 0">Sab se nayi 60 baatein dikha raha hoon — kul ' + list.length + " hain.</p>" : "")
+        : '<p class="stc-fx-dim" style="margin:4px 0 2px">' +
+          (fetchFailed
+            ? "📴 Internet se feedback nahi aa saka. Net check kar ke Refresh dabao."
+            : items.length
+              ? "Is filter mein kuch nahi hai."
+              : "🤖 Abhi kisi student ne robot ko kuch nahi kaha. Jaisay hi koi idea ya feedback aayega, yahan naam ke saath nazar aayega — aur robot par laal nishan bhi lag jayega.") +
+          "</p>") +
+      (adminStatusMsg ? '<p class="stc-fx-status">' + esc(adminStatusMsg) + "</p>" : "") +
+      "</div>";
+  }
+  function updateItem(id, change, doneMsg) {
+    var target = items.filter(function (i) { return i.id === id; })[0];
+    if (!target) return;
+    var updated = {};
+    Object.keys(target).forEach(function (k) { updated[k] = target[k]; });
+    Object.keys(change).forEach(function (k) { updated[k] = change[k]; });
+    saveItem(updated).then(function (ok) {
+      if (ok) {
+        items = items.map(function (i) { return i.id === id ? updated : i; });
+        adminStatusMsg = doneMsg;
+      } else {
+        adminStatusMsg = "❌ Save nahi hua. Internet check kar ke dobara try karo.";
+      }
+      var host = document.getElementById("stc-robot-inbox");
+      if (host) host.dataset.force = "1";
+      inboxSig = "";
+      renderInbox();
+      renderBadge();
+    });
+  }
+  function inboxClick(e) {
+    var filter = e.target.closest("[data-fb-filter]");
+    if (filter) {
+      adminFilter = filter.getAttribute("data-fb-filter");
+      confirmDelete = "";
+      inboxSig = "";
+      var h = document.getElementById("stc-robot-inbox");
+      if (h) h.dataset.force = "1";
+      renderInbox();
+      return;
+    }
+    if (e.target.closest("[data-fb-refresh]")) {
+      adminStatusMsg = "";
+      itemsAt = 0;
+      refresh(true);
+      return;
+    }
+    var card = e.target.closest("[data-fb]");
+    if (!card) return;
+    var id = card.getAttribute("data-fb");
+    var target = items.filter(function (i) { return i.id === id; })[0];
+    var statusBtn = e.target.closest("[data-fb-status]");
+    if (statusBtn && target) {
+      var st = statusBtn.getAttribute("data-fb-status");
+      if ((target.status || "new") === st) return;
+      statusBtn.disabled = true;
+      updateItem(id, { status: st },
+        statusOf(st).icon + " " + (target.name || target.username) + " ki baat par \"" +
+        statusOf(st).label + "\" lag gaya — student ko robot mein dikhega.");
+      return;
+    }
+    if (e.target.closest("[data-fb-send]") && target) {
+      var ta = card.querySelector("[data-fb-reply]");
+      var reply = ta ? ta.value.trim() : "";
+      if (!reply) {
+        adminStatusMsg = "⚠️ Pehle jawab likho, phir Jawab bhejo dabao.";
+        inboxSig = "";
+        var host = document.getElementById("stc-robot-inbox");
+        if (host) host.dataset.force = "1";
+        renderInbox();
+        return;
+      }
+      e.target.closest("[data-fb-send]").disabled = true;
+      delete adminDrafts[id];
+      updateItem(id, {
+        reply: reply,
+        repliedAt: new Date().toISOString(),
+        status: (target.status || "new") === "new" ? "seen" : target.status
+      }, "✅ Jawab " + (target.name || target.username) + " ko chala gaya — robot ki chat mein dikhega.");
+      return;
+    }
+    if (e.target.closest("[data-fb-del]")) {
+      if (confirmDelete !== id) {
+        confirmDelete = id;
+        inboxSig = "";
+        var host2 = document.getElementById("stc-robot-inbox");
+        if (host2) host2.dataset.force = "1";
+        renderInbox();
+        return;
+      }
+      confirmDelete = "";
+      e.target.closest("[data-fb-del]").disabled = true;
+      saveItem({ id: id, username: target ? target.username : "admin", deleted: true })
+        .then(function (ok) {
+          if (ok) items = items.filter(function (i) { return i.id !== id; });
+          adminStatusMsg = ok ? "Baat delete ho gayi." : "❌ Delete nahi hua. Internet check karo.";
+          inboxSig = "";
+          var host3 = document.getElementById("stc-robot-inbox");
+          if (host3) host3.dataset.force = "1";
+          renderInbox();
+          renderBadge();
+        });
+    }
+  }
+
+  /* ---------- hamesha saath: view badle, robot wahin rehta hai ---------- */
+  var lastKey = "";
+  var queued = false;
+  function check() {
+    queued = false;
+    ensureStyle();
+    if (!ensureButton()) return;
+    var m = mode();
+    var key = m + ":" + user();
+    if (key !== lastKey) {
+      lastKey = key;
+      if (panelOpen) closePanel();
+      hideTeaser();
+      teaserShown = false;
+      itemsScope = "";
+      refresh(true);
+      flushPending();
+    } else {
+      refresh(false);
+    }
+    renderBadge();
+    renderInbox();
+    maybeTeaser();
+  }
+  function queue() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(check);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", queue);
+  else queue();
+  new MutationObserver(queue).observe(document.documentElement, { childList: true, subtree: true });
+  /* Admin portal khula rakha ho to naye ideas khud aa jayen. */
+  window.setInterval(function () {
+    if (document.visibilityState === "visible") { refresh(false); flushPending(); }
+  }, 45000);
 })();
     </script>
   </body>
