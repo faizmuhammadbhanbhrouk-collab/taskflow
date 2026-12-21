@@ -45834,7 +45834,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
      nahi tha — taake jis ne kahin se wo dekh bhi liya ho, usay
      bhi ye saaf wala message ek dafa zaroor mile. */
   var WHATS_NEW = {
-    id: "2026-12-21-bari-assignment-3-tab",
+    id: "2026-12-21-laal-nishan-aur-hint",
     date: "21 Dec 2026",
     normal: [
       { icon: "🔄", hot: true, badge: "⚠️ SAB SE ZAROORI — PEHLE YE PARHO",
@@ -45847,6 +45847,12 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
           "**Tumhara purana record mitaya nahi gaya.** Wo mehfooz rakha hai. Sir kahein ke 0 se na karo to wo waisa ka waisa wapas aa sakta hai, aur is dauran jo naya kaam karo ge wo bhi nahi udega.",
           "**Code tumhare paas pehle se hai?** To dobara likhne ki zaroorat nahi. Assignment kholo, 💻 Code mein apna purana code paste karo, aur Done foran wapas aa jayegi.",
           "**Baaki sab waisa ka waisa hai** — attendance, streak, bookmarks, doubts aur Code Practice Games ko haath nahi lagaya gaya. Sirf assignments 0 se shuru hain."
+        ] },
+      { icon: "🔴", title: "Code mein do nayi cheezein: laal nishan aur 💡 Hint",
+        text: "Check ke baad \u201ckya reh gaya\u201d wali list parhna mushkil tha. Ab portal wo cheez asal assignment par dikha bhi deta hai, aur phans jao to ishara bhi deta hai.",
+        points: [
+          "**🔴 Laal nishan asal assignment par.** Check dabate hi jo headings, table ki rows, form ke fields, images, buttons aur list items tumhari page mein nahi mile, un par asal wali taraf laal nishan lag jata hai. Upar ek patti batati hai ke kitne nishan hain, aur **\u201cAgla ↓\u201d** ek ek kar ke wahan le jata hai. Project mein brief ki wo lines laal hoti hain jin ki cheez code mein nahi mili. Nishan na chahiye hon to **🔴 Farq** wala button band kar deta hai.",
+          "**💡 Hint button — ishara, poora jawab nahi.** Phans jao to editor ke neeche 💡 Hint dabao. Pehle sab se bari reh gayi cheez ka ishara milega, ek chhoti si apni misaal ke saath, phir **Agla hint** se agli. Misaal ke naam portal ke apne hain — asal text aur asal code tumhein khud likhna hoga, warna seekho ge kaisay? Code badal do to hints bhi naye ban jate hain, jo theek kar liya wo dobara nahi aata."
         ] },
       { icon: "🗂️", title: "Bari assignment ya project par ab upar 3 tab honge",
         text: "Bara project Code view ke teen column mein pura nahi aata tha — asal website tang si jagah mein phans jati thi aur menu kat jata tha. Ab bari assignment par wahi 3 tab aate hain jo mobile view mein hote hain.",
@@ -45882,6 +45888,12 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
           "**Tumhara purana record mitaya nahi gaya.** Wo mehfooz rakha hai. Sir kahein ke 0 se na karo to wo waisa ka waisa wapas aa sakta hai, aur is dauran kiya gaya naya kaam bhi nahi udega.",
           "**Code pehle se likha hua hai?** To dobara likhne ki zaroorat nahi — assignment kholo, 💻 Code mein paste karo, Done foran wapas.",
           "**Baaki sab waisa ka waisa hai** — attendance, streak aur bookmarks ko haath nahi lagaya gaya."
+        ] },
+      { icon: "🔴", title: "Code mein do nayi cheezein: laal nishan aur 💡 Hint",
+        text: "Check ke baad \u201ckya reh gaya\u201d wali list parhna mushkil tha. Ab portal wo cheez dikha bhi deta hai, aur phans jao to ishara bhi deta hai.",
+        points: [
+          "**🔴 Laal nishan example code par.** Check dabate hi assignment ke example ki wo lines laal ho jati hain jin ka concept — maslan loop, dictionary ya function — tumhare code mein reh gaya hai. Upar wali patti ka **\u201cAgla ↓\u201d** ek ek kar ke wahan le jata hai.",
+          "**💡 Hint button — ishara, poora jawab nahi.** Phans jao to 💡 Hint dabao: pehle sab se bari reh gayi cheez, ek chhoti si apni misaal ke saath, phir **Agla hint** se agli. Misaal ke naam portal ke apne hain — code tumhein khud likhna hoga. Code badal do to hints bhi naye ban jate hain."
         ] },
       { icon: "➡️", title: "\u201cAgli assignment\u201d ab sach mein agli kholti hai",
         text: "Ye hamari ghalti thi: code pass hone ke baad Agli assignment dabane par wohi purani assignment wapas aa jati thi. Viewer apni pehli file yaad rakhta tha aur nayi mangta hi nahi tha — browser ke Back aur bookmark par bhi yehi hota tha. Teeno theek kar diye hain, aur ab button ke upar agli assignment ka naam bhi likha aata hai. Assignments pehle se tez bhi khulti hain." },
@@ -53435,6 +53447,340 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     });
   }
 
+
+  /* ---------------- farq highlight: asal par laal nishan ----------------
+     Check ke baad sirf list parhna mushkil hota hai — student ko
+     asal page par aankh se dikhna chahiye ke reh kya gaya. Ye
+     function asal assignment wale iframe KE ANDAR chalta hai
+     (sandboxed hai, portal ka data us tak nahi jata — sirf student
+     ke apne code ka text aur ginti jati hai, jo usi ki apni cheez
+     hai). Wo headings, table ki rows, form ke fields, images,
+     buttons, links aur list items jo student ki page mein nahi
+     mile, un par laal nishan lag jata hai, aur upar ek chhoti si
+     patti batati hai ke kitne nishan hain aur "Agla" se ek ek kar
+     ke wahan le jati hai. Project brief mein brief ki wo lines
+     laal hoti hain jin ki cheez code mein nahi mili, aur
+     Python/MySQL mein example code ki wo lines jin ka concept
+     reh gaya hai. */
+  function stcDiffHighlighter() {
+    var marks = [], at = -1, savedPre = [];
+    function norm(s) {
+      return String(s || "").toLowerCase().replace(/&[a-z]+;/g, " ")
+        .replace(/[^a-z0-9\u0600-\u06ff]+/g, " ").trim();
+    }
+    function words(s) {
+      return norm(s).split(" ").filter(function (w) { return w.length > 2; });
+    }
+    function style() {
+      if (document.getElementById("stc-diff-style")) return;
+      var st = document.createElement("style");
+      st.id = "stc-diff-style";
+      st.textContent =
+        ".stc-diff{outline:3px solid #ef4444!important;outline-offset:2px;" +
+        "box-shadow:inset 0 0 0 999px rgba(239,68,68,.16)!important;border-radius:3px}" +
+        ".stc-diff-line{display:block;background:rgba(239,68,68,.22)!important;" +
+        "box-shadow:inset 4px 0 0 #ef4444;padding-left:6px;margin-left:-6px}" +
+        "@keyframes stc-diff-pulse{0%,100%{outline-color:#ef4444}50%{outline-color:#fbbf24}}" +
+        ".stc-diff-now{animation:stc-diff-pulse .7s ease-in-out 3}" +
+        "@media(prefers-reduced-motion:reduce){.stc-diff-now{animation:none}}" +
+        "#stc-diff-bar{position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:2147483000;" +
+        "display:flex;align-items:center;gap:8px;max-width:calc(100vw - 16px);box-sizing:border-box;" +
+        "background:#1f0a0a;color:#fecaca;border:1px solid #ef4444;border-radius:999px;" +
+        "padding:7px 8px 7px 15px;font:700 13px/1.35 system-ui,sans-serif;" +
+        "box-shadow:0 10px 30px rgba(0,0,0,.45)}" +
+        "#stc-diff-bar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+        "#stc-diff-bar button{border:0;border-radius:999px;cursor:pointer;font:800 12.5px system-ui,sans-serif;" +
+        "padding:7px 13px;background:#ef4444;color:#fff;white-space:nowrap}" +
+        "#stc-diff-bar button.x{background:rgba(255,255,255,.14);color:#fecaca;padding:7px 11px}";
+      (document.head || document.documentElement).appendChild(st);
+    }
+    function clear() {
+      marks.forEach(function (m) {
+        if (m.el && m.el.classList) m.el.classList.remove("stc-diff", "stc-diff-now", "stc-diff-line");
+      });
+      marks = []; at = -1;
+      savedPre.forEach(function (s) { s.el.innerHTML = s.html; });
+      savedPre = [];
+      var bar = document.getElementById("stc-diff-bar");
+      if (bar) bar.remove();
+    }
+    function tell(on) {
+      try { parent.postMessage({ stcDiffState: { on: !!on, count: marks.length } }, "*"); } catch (e) {}
+    }
+    function skip(el) {
+      if (!el || !el.closest) return true;
+      if (el.closest("#assignment-download-btn-container,#assignment-floating-container," +
+          "#taskFloatingHintModal,#stc-diff-bar")) return true;
+      var pre = el.closest("pre");
+      if (pre && /<\?php/.test(pre.textContent || "") && el !== pre) return true;
+      /* Chhupa hua hissa na gino, lekin getClientRects se nahi:
+         phone aur 3-tab wale view mein Check dabate waqt asal wali
+         taraf khud chhupi hoti hai, to har cheez ka rect khaali aata
+         tha aur ek bhi nishan nahi lagta tha (test mein pakra).
+         Computed style chhupe iframe mein bhi sach bolti hai. */
+      try {
+        var n = el, hops = 0;
+        while (n && n.nodeType === 1 && hops++ < 8) {
+          var cs = getComputedStyle(n);
+          if (cs.display === "none" || cs.visibility === "hidden") return true;
+          n = n.parentElement;
+        }
+      } catch (e) {}
+      return false;
+    }
+    function mark(el, label, line) {
+      if (!el || marks.length >= 70) return;
+      for (var i = 0; i < marks.length; i++) {
+        if (marks[i].el === el) return;
+        /* Baap par nishan hai to bachay par dobara nahi, aur bachay
+           par hai to baap ko bhi laal karna sirf shor hai. */
+        if (!line && marks[i].el.contains && (marks[i].el.contains(el) || el.contains(marks[i].el))) return;
+      }
+      el.classList.add(line ? "stc-diff-line" : "stc-diff");
+      el.setAttribute("title", "🔴 " + label);
+      marks.push({ el: el, label: label });
+    }
+    function bar() {
+      var old = document.getElementById("stc-diff-bar");
+      if (old) old.remove();
+      if (!marks.length) return;
+      var b = document.createElement("div");
+      b.id = "stc-diff-bar";
+      b.innerHTML = "<span></span><button type=\"button\" data-d=\"next\">Agla ↓</button>" +
+        "<button type=\"button\" class=\"x\" data-d=\"x\" aria-label=\"Nishan chhupao\">✕</button>";
+      document.body.appendChild(b);
+      b.addEventListener("click", function (e) {
+        var t = e.target.closest("[data-d]");
+        if (!t) return;
+        if (t.getAttribute("data-d") === "x") { clear(); tell(false); return; }
+        go(at + 1);
+      });
+      label();
+    }
+    function label() {
+      var b = document.querySelector("#stc-diff-bar span");
+      if (!b) return;
+      b.textContent = at >= 0 && marks[at]
+        ? "🔴 " + (at + 1) + "/" + marks.length + " — " + marks[at].label
+        : "🔴 Laal = jo reh gaya (" + marks.length + ")";
+    }
+    function go(i) {
+      if (!marks.length) return;
+      at = ((i % marks.length) + marks.length) % marks.length;
+      marks.forEach(function (m) { m.el.classList.remove("stc-diff-now"); });
+      var m = marks[at];
+      m.el.classList.add("stc-diff-now");
+      try { m.el.scrollIntoView({ block: "center", behavior: "smooth" }); }
+      catch (e) { m.el.scrollIntoView(); }
+      label();
+    }
+    function showVisual(spec) {
+      var hay = " " + (spec.text || "") + " ";
+      var counts = spec.counts || {}, inputs = spec.inputs || {};
+      function missingText(t, need) {
+        var n = norm(t);
+        if (!n) return false;
+        if (hay.indexOf(n) >= 0) return false;
+        var ws = words(t);
+        if (!ws.length) return true;
+        var hit = ws.filter(function (w) { return hay.indexOf(" " + w) >= 0; }).length;
+        return hit / ws.length < (need == null ? 0.6 : need);
+      }
+      function each(sel, fn) {
+        Array.prototype.forEach.call(document.querySelectorAll(sel), function (el) {
+          if (!skip(el)) fn(el);
+        });
+      }
+      each("h1,h2,h3,h4", function (el) {
+        if (missingText(el.innerText || el.textContent)) mark(el, "Ye heading reh gayi hai");
+      });
+      each("tr", function (el) {
+        if (missingText(el.innerText || el.textContent)) {
+          mark(el, el.querySelector("th") ? "Table ki ye heading row reh gayi" : "Table ki ye row reh gayi");
+        }
+      });
+      /* Form ke fields: qism ke hisaab se jo zyada hain, aakhir se
+         utne laal — student aam tor par upar se shuru karta hai. */
+      var byType = {};
+      each("input,select,textarea", function (el) {
+        var t = el.tagName === "INPUT"
+          ? String(el.getAttribute("type") || "text").toLowerCase()
+          : el.tagName.toLowerCase();
+        if (t === "hidden") return;
+        (byType[t] = byType[t] || []).push(el);
+      });
+      Object.keys(byType).forEach(function (t) {
+        var list = byType[t], have = inputs[t] || 0;
+        if (t === "submit" || t === "button" || t === "reset") {
+          list.forEach(function (el) {
+            if (missingText(el.value || "")) mark(el, "Ye button reh gaya hai");
+          });
+          return;
+        }
+        list.slice(have).forEach(function (el) {
+          var lab = el.id ? document.querySelector("label[for=\"" + el.id + "\"]") : null;
+          if (!lab && el.closest) lab = el.closest("label");
+          var name = lab ? (lab.innerText || "").replace(/\s+/g, " ").trim().slice(0, 40) : "";
+          mark(el, (name ? "“" + name + "” wala " : "") + t + " field reh gaya hai");
+          if (lab && !lab.contains(el)) mark(lab, "Is field ka label bhi chahiye");
+        });
+      });
+      each("button", function (el) {
+        if (missingText(el.innerText || el.textContent)) mark(el, "Ye button reh gaya hai");
+      });
+      each("li", function (el) {
+        if (el.querySelector("li")) return;
+        if (missingText(el.innerText || el.textContent)) mark(el, "List ka ye item reh gaya");
+      });
+      each("a", function (el) {
+        var t = (el.innerText || el.textContent || "").trim();
+        if (t.length >= 2 && missingText(t)) mark(el, "Ye link reh gaya hai");
+      });
+      var imgs = [];
+      each("img", function (el) { imgs.push(el); });
+      var imgExcess = imgs.length - (counts.img || 0);
+      if (imgExcess > 0) {
+        imgs.slice(imgs.length - imgExcess).forEach(function (el) {
+          mark(el, "Image reh gayi — asal mein " + imgs.length + ", tumhari " + (counts.img || 0));
+        });
+      }
+      each("p", function (el) {
+        var t = (el.innerText || el.textContent || "").trim();
+        if (t.length > 25 && missingText(t, 0.45)) mark(el, "Ye paragraph reh gaya hai");
+      });
+      each("caption,legend", function (el) {
+        if (missingText(el.innerText || el.textContent)) mark(el, "Ye " + el.tagName.toLowerCase() + " reh gaya");
+      });
+    }
+    function patterns(spec) {
+      return (spec.items || []).map(function (it) {
+        var re = null;
+        try { re = new RegExp(it.src, (it.flags || "").replace(/g/g, "")); } catch (e) {}
+        return { label: it.label, re: re };
+      }).filter(function (it) { return it.re; });
+    }
+    function showBrief(spec) {
+      var items = patterns(spec), used = {};
+      /* Pehle brief ki list, phir paragraphs — har cheez ke zyada se
+         zyada do nishan, warna "page" jaisa lafz poora brief laal
+         kar deta. */
+      ["li", "p,h1,h2,h3,h4,td"].forEach(function (sel) {
+        Array.prototype.forEach.call(document.querySelectorAll(sel), function (el) {
+          if (skip(el) || (sel !== "li" && el.closest("li"))) return;
+          var t = (el.innerText || el.textContent || "").replace(/\s+/g, " ").trim();
+          if (!t || t.length > 240) return;
+          for (var i = 0; i < items.length; i++) {
+            if ((used[items[i].label] || 0) >= 2) continue;
+            if (items[i].re.test(t)) {
+              used[items[i].label] = (used[items[i].label] || 0) + 1;
+              mark(el, "Ye cheez code mein nahi mili: " + items[i].label);
+              return;
+            }
+          }
+        });
+      });
+    }
+    function showCode(spec) {
+      var items = patterns(spec);
+      if (!items.length) return;
+      var pres = Array.prototype.slice.call(document.querySelectorAll("pre"));
+      if (!pres.length) { showBrief(spec); return; }
+      pres.slice(0, 6).forEach(function (pre) {
+        if (skip(pre)) return;
+        var text = pre.textContent || "";
+        if (text.length < 20) return;
+        savedPre.push({ el: pre, html: pre.innerHTML });
+        pre.textContent = "";
+        text.split("\n").forEach(function (line) {
+          var span = document.createElement("span");
+          span.textContent = line === "" ? " " : line;
+          var hit = null;
+          for (var i = 0; i < items.length; i++) {
+            if (line.trim() && items[i].re.test(line)) { hit = items[i]; break; }
+          }
+          if (!hit) span.style.display = "block";
+          pre.appendChild(span);
+          if (hit) mark(span, "Ye concept tumhare code mein reh gaya: " + hit.label, true);
+        });
+      });
+    }
+    window.addEventListener("message", function (e) {
+      var d = e.data;
+      if (!d || !d.stcDiff) return;
+      try {
+        if (d.stcDiff === "hide") { clear(); tell(false); return; }
+        if (d.stcDiff === "next") { go(at + 1); return; }
+        if (d.stcDiff !== "show" || !d.spec) return;
+        style();
+        clear();
+        if (d.spec.kind === "visual") showVisual(d.spec);
+        else if (d.spec.kind === "code") showCode(d.spec);
+        else showBrief(d.spec);
+        /* Nishan page ki tartib mein hon, taake "Agla" upar se neeche
+           chale, idhar udhar na kooday. */
+        marks.sort(function (a, b) {
+          var p = a.el.compareDocumentPosition(b.el);
+          return p & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+        });
+        bar();
+        tell(marks.length > 0);
+      } catch (err) { tell(false); }
+    });
+    try { parent.postMessage({ stcDiffReady: true }, "*"); } catch (e) {}
+  }
+  /* Parent taraf: nishan bhejna, jawab na aaye to asal page dobara
+     khol kar phir bhejna (student ne andar koi link daba diya ho
+     to highlighter wahan hota hi nahi). */
+  function diffFrame() { return document.getElementById("stc-cc-target"); }
+  function sendDiff(spec, attempt) {
+    var frame = diffFrame();
+    if (!frame || !frame.contentWindow || !openState) return;
+    openState.diffSpec = spec;
+    openState.diffAck = false;
+    try { frame.contentWindow.postMessage({ stcDiff: "show", spec: spec }, "*"); } catch (e) {}
+    setTimeout(function () {
+      if (!openState || openState.diffAck || openState.diffSpec !== spec) return;
+      if ((attempt || 0) < 2) { sendDiff(spec, (attempt || 0) + 1); return; }
+      if ((attempt || 0) === 2 && openState.target) {
+        var f = diffFrame();
+        if (f) f.srcdoc = withHighlighter(openState.target);
+        setTimeout(function () { sendDiff(spec, 3); }, 900);
+      }
+    }, 650);
+  }
+  function hideDiff() {
+    var frame = diffFrame();
+    if (openState) { openState.diffOn = false; openState.diffCount = 0; }
+    try { if (frame && frame.contentWindow) frame.contentWindow.postMessage({ stcDiff: "hide" }, "*"); } catch (e) {}
+    paintDiffBtn();
+  }
+  function withHighlighter(html) {
+    return String(html || "") + "<script>(" + stcDiffHighlighter.toString() + ")();<\/script>";
+  }
+  function paintDiffBtn() {
+    var btn = document.querySelector('#stc-cc [data-cc="diff"]');
+    if (!btn || !openState) return;
+    if (!openState.diffSpec) { btn.hidden = true; return; }
+    btn.hidden = false;
+    btn.textContent = openState.diffOn
+      ? "🔴 Farq (" + (openState.diffCount || 0) + ") · chhupao"
+      : "🔍 Farq dikhao";
+    btn.setAttribute("aria-pressed", String(!!openState.diffOn));
+  }
+  window.addEventListener("message", function (e) {
+    if (!e.data || !e.data.stcDiffState || !openState) return;
+    openState.diffAck = true;
+    openState.diffOn = !!e.data.stcDiffState.on;
+    openState.diffCount = e.data.stcDiffState.count || 0;
+    paintDiffBtn();
+    var line = document.querySelector("#stc-cc [data-cc-diff-line]");
+    if (line) {
+      line.textContent = openState.diffCount
+        ? "🔴 Asal par " + openState.diffCount + " jagah laal nishan laga diya hai — wahi cheezein reh gayi hain. Upar wali patti ka “Agla ↓” ek ek kar ke wahan le jayega."
+        : "🔍 Asal par laal nishan wali koi jagah nahi mili — jo reh gaya wo neeche wali list mein hai (maslan rang ya design, jis par nishan nahi lagta).";
+    }
+  });
+
   /* ---------------- student ke code ko preview ke qabil banana ------- */
   function previewHtml(code) {
     var src = String(code || "");
@@ -53590,11 +53936,16 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
   function featureScore(library, wantSrc, userSrc, label) {
     var want = library.filter(function (f) { return f[1].test(wantSrc); });
     if (!want.length) return null;
-    var missing = [], ok = [];
+    var missing = [], ok = [], missingRaw = [];
     want.forEach(function (f) {
-      (f[1].test(userSrc) ? ok : missing).push(label + ": " + f[0]);
+      if (f[1].test(userSrc)) ok.push(label + ": " + f[0]);
+      else {
+        missing.push(label + ": " + f[0]);
+        missingRaw.push({ tag: label, label: f[0], src: f[1].source, flags: f[1].flags });
+      }
     });
-    return { score: ok.length / want.length, missing: missing, ok: ok };
+    return { score: ok.length / want.length, missing: missing, ok: ok,
+      missingRaw: missingRaw };
   }
 
   var STRUCTURE = [
@@ -53768,6 +54119,15 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
         result.missing.unshift(row[1] + " poori karo — ye kam hon to assignment mukammal nahi mani jati");
       }
     });
+    /* Laal nishan ke liye: asal wala iframe student ke text aur
+       ginti se khud tay karta hai ke us ki kaunsi cheez reh gayi. */
+    var inMap = {};
+    (user.inputs || []).forEach(function (t) { inMap[t] = (inMap[t] || 0) + 1; });
+    result.highlight = { kind: "visual", text: norm(userAll),
+      counts: user.counts, inputs: inMap };
+    result.behaviourMissing = behaviour.reduce(function (a, b) {
+      return a.concat(b.missingRaw || []);
+    }, []);
     return result;
   }
   function finish(parts, missing, good) {
@@ -53846,8 +54206,15 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     var lines = codeLines(userCode);
     var need = Math.max(4, Math.round((wantLines || 12) * 0.7));
     parts.push({ label: labels.size, weight: 26, score: ratio(lines, need) });
-    if (lines < need) missing.push("Code abhi chhota hai: " + lines + " lines hain, is kaam ke liye taqreeban " + need + " ya zyada chahiyein");
-    return finish(parts, missing, good);
+    var short = lines < need
+      ? "Code abhi chhota hai: " + lines + " lines hain, is kaam ke liye taqreeban " + need + " ya zyada chahiyein"
+      : "";
+    if (short) missing.push(short);
+    var r = finish(parts, missing, good);
+    r.missingFeatures = f ? f.missingRaw : [];
+    r.highlight = { kind: "code", items: r.missingFeatures };
+    r.info = { short: short };
+    return r;
   }
   function scorePython(targetSrc, userCode) {
     var doc = parseDoc(targetSrc);
@@ -53918,7 +54285,14 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       missing.unshift("Assignment mein " + questions + " sawal hain aur tumhare code mein " +
         outputs + " jawab (print / console.log) nazar aa rahe hain — baqi sawal bhi hal karo");
     }
-    return finish(parts, missing, good);
+    var qr = finish(parts, missing, good);
+    qr.missingFeatures = wanted.filter(function (row) { return !row[2].test(code); })
+      .map(function (row) {
+        return { tag: "", label: row[1], src: row[0].source, flags: row[0].flags };
+      });
+    qr.highlight = { kind: "code", items: qr.missingFeatures };
+    qr.info = { questions: questions, outputs: outputs };
+    return qr;
   }
   /* Project brief ke li items se requirements: har item jo kisi
      pehchani hui cheez ka naam le, wo ek check ban jata hai. */
@@ -53973,7 +54347,15 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     ];
     if (lines < 90) missing.push("Project abhi chhota hai: " + lines +
       " lines hain, ek mukammal project aam tor par 90+ lines ka hota hai (HTML, CSS aur JS/PHP sab mila kar paste karo)");
-    return finish(parts, missing, good);
+    var pr = finish(parts, missing, good);
+    pr.missingFeatures = wanted.filter(function (row) { return !row[2].test(userCode); })
+      .map(function (row) {
+        return { tag: "", label: row[1], src: row[0].source, flags: row[0].flags };
+      });
+    /* Brief ki wo lines laal hongi jin ki cheez code mein nahi mili. */
+    pr.highlight = { kind: "brief", items: pr.missingFeatures };
+    pr.info = {};
+    return pr;
   }
   function scoreRoadmap(userCode, kind) {
     var library = kind === "php" ? PHP_FEATURES : JS_FEATURES;
@@ -53986,12 +54368,430 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       else missing.push(f[0] + " dikhao");
     });
     var lines = codeLines(userCode);
-    return finish([
+    var rr = finish([
       { label: "Roadmap ke buniyadi topics code mein", weight: 76, score: ok / core.length },
       { label: "Code ki lambai", weight: 24, score: ratio(lines, 30) }
     ], lines < 30
       ? ["Ye roadmap ki list hai, banane wali page nahi — is ke topics par apna practice code paste karo (taqreeban 30+ lines)"].concat(missing)
       : missing, good);
+    rr.missingFeatures = core.filter(function (f) { return !f[1].test(userCode); })
+      .map(function (f) {
+        return { tag: kind === "php" ? "PHP" : "JavaScript", label: f[0],
+          src: f[1].source, flags: f[1].flags };
+      });
+    rr.highlight = { kind: "brief", items: rr.missingFeatures };
+    rr.info = { short: lines < 30
+      ? "Ye roadmap ki list hai — is ke topics par apna practice code likho, taqreeban 30+ lines. Ek topic, ek chhota sa tukra."
+      : "" };
+    return rr;
+  }
+
+
+  /* ---------------- hint: ishara, poora jawab nahi ----------------
+     Student phanse to 💡 Hint ek ek kar ke ishara deta hai — pehle
+     sab se bari reh gayi cheez, phir agli. Har hint mein ye hota hai
+     ke kya reh gaya, wo banta kaisay hai, aur ek CHHOTI SI APNI
+     misaal (Ali, Marks, chai — assignment ke naam kabhi nahi).
+     Asal text aur asal code student ko khud Asal wali taraf se parh
+     kar apne tareeqay se likhna hai; hint sirf raasta dikhata hai,
+     manzil par utha kar nahi rakhta. Code badal jaye to hints dobara
+     bante hain, is liye jo theek kar liya wo hint dobara nahi aata. */
+  var CONCEPT_HINTS = {
+    /* JavaScript */
+    "click/event par kaam (onclick ya addEventListener)": ["Button dabane par kuch hona chahiye, aur browser ko ye addEventListener se pata chalta hai. Pehle button pakro, phir bolo ke click par kaunsa kaam chalana hai.", "document.getElementById(\"btn\").addEventListener(\"click\", function () {\n  // yahan wo kaam jo click par ho\n});"],
+    "JavaScript|function": ["Jo kaam bar bar chalta hai, usay function mein band kar do — phir jahan chahiye naam se bula lo.", "function salam(naam) {\n  return \"Assalam o Alaikum, \" + naam;\n}"],
+    "page se element lena (getElementById / querySelector)": ["JavaScript page ki cheez tab tak nahi chhoo sakti jab tak usay pakray nahi. Element ko id do, phir getElementById se pakro.", "var dabba = document.getElementById(\"jawab\");"],
+    "page par jawab likhna (innerHTML / textContent / value)": ["Hisaab kar lena kaafi nahi, jawab page par dikhna bhi chahiye. textContent se kisi element ka text badal do.", "document.getElementById(\"jawab\").textContent = \"Kul: \" + kul;"],
+    "input ki value parhna": ["User ne input mein jo likha hai wo .value mein hota hai. Yaad rakho, wo hamesha text hota hai — number chahiye to Number() lagao.", "var umar = Number(document.getElementById(\"umar\").value);"],
+    "JavaScript|condition (if / else)": ["Do raaston mein se ek chunna hai to if / else. Pehle socho shart kya hai, phir dono surat ka jawab likho.", "if (marks >= 50) {\n  natija = \"Pass\";\n} else {\n  natija = \"Fail\";\n}"],
+    "loop (for / while / forEach)": ["Ek hi kaam kai dafa karna hai to loop — copy paste nahi. Ginti kahan se kahan tak hai, pehle ye tay karo.", "for (var i = 1; i <= 5; i++) {\n  console.log(i);\n}"],
+    "array ka kaam": ["Kai cheezein ek saath rakhni hain to array. push se joro, length se gino, aur loop se sab par ghoomo.", "var phal = [\"aam\", \"kela\"];\nphal.push(\"seb\");\nconsole.log(phal.length); // 3"],
+    "number banana (Number / parseInt / parseFloat)": ["Input se aaya \"5\" text hai, aur \"5\" + \"3\" ka jawab \"53\" hota hai. Hisaab se pehle Number() zaroor lagao.", "var a = Number(\"5\"); // ab a + 3 = 8"],
+    "Math ka kaam": ["Random number, gol karna, bara chhota dhoondna — ye sab Math ke andar tayyar para hai.", "var n = Math.floor(Math.random() * 10) + 1; // 1 se 10"],
+    "JavaScript|date/time": ["Aaj ki tareekh aur waqt new Date() deta hai. Us se saal, mahina, ghanta alag alag nikal sakte ho.", "var ab = new Date();\nconsole.log(ab.getFullYear(), ab.getHours());"],
+    "timer (setInterval / setTimeout)": ["Har second kuch karna hai to setInterval, ek dafa dair se karna hai to setTimeout. Waqt millisecond mein hota hai.", "setInterval(function () {\n  // ye har second chalega\n}, 1000);"],
+    "localStorage": ["Page band karne ke baad bhi data chahiye to localStorage. Array ya object ho to JSON.stringify se rakho aur JSON.parse se wapas lo.", "localStorage.setItem(\"naam\", \"Ali\");\nvar naam = localStorage.getItem(\"naam\");"],
+    "JavaScript|fetch / API": ["Internet se data lana hai to fetch. Ye waqt leta hai, is liye jawab .then ya await mein milta hai, foran nahi.", "fetch(\"https://api.example.com/data\")\n  .then(function (r) { return r.json(); })\n  .then(function (data) { console.log(data); });"],
+    "naya element banana (createElement / appendChild)": ["List mein nayi cheez JavaScript se jorni hai to pehle createElement se banao, text do, phir appendChild se page par lagao.", "var li = document.createElement(\"li\");\nli.textContent = \"Nayi cheez\";\ndocument.getElementById(\"list\").appendChild(li);"],
+    "class badalna (classList)": ["Rang ya shakl badalni hai to CSS mein class bana kar classList se lagao hatao — JavaScript mein style likhne se ye saaf rehta hai.", "dabba.classList.add(\"ho-gaya\");\ndabba.classList.toggle(\"khula\");"],
+    "style badalna JavaScript se": ["Kisi element ki style seedha JavaScript se bhi badalti hai. CSS ka naam yahan camelCase ho jata hai — background-color ban jata hai backgroundColor.", "dabba.style.backgroundColor = \"tomato\";"],
+    "alert ya console": ["Jawab foran dekhna hai to alert, aur apne liye check karna hai to console.log (F12 wala console).", "console.log(\"Kul =\", kul);\nalert(\"Ho gaya!\");"],
+    "class / constructor": ["Ek jaisi kai cheezein banani hain to class sancha hai aur new us se cheez banata hai. constructor mein shuru ki values aati hain.", "class Student {\n  constructor(naam) { this.naam = naam; }\n}\nvar a = new Student(\"Ali\");"],
+    "try / catch": ["Jahan ghalti aa sakti hai wahan try lagao, taake poora program rukne ki jagah catch sambhal le.", "try {\n  // khatray wala kaam\n} catch (e) {\n  console.log(\"Masla:\", e.message);\n}"],
+    "canvas ya drawing": ["Canvas par pehle context lena parta hai, phir usi par lakeerein aur gole bante hain.", "var ctx = document.getElementById(\"c\").getContext(\"2d\");\nctx.fillRect(10, 10, 80, 40);"],
+    "form submit rokna (preventDefault)": ["Form submit par page refresh ho jata hai aur jawab ud jata hai. preventDefault() usay rok deta hai.", "form.addEventListener(\"submit\", function (e) {\n  e.preventDefault();\n  // ab apna kaam karo\n});"],
+    /* PHP */
+    "PHP tag (<?php)": ["PHP ka code <?php se shuru hota hai — is ke baghair server usay aam text samajhta hai.", "<?php\n  // PHP yahan\n?>"],
+    "echo se jawab dikhana": ["PHP mein page par kuch bhejna hai to echo. HTML ke tag bhi echo se hi jate hain.", "<?php echo \"<h2>Khush Aamdeed</h2>\"; ?>"],
+    "form ka data lena ($_POST / $_GET / $_REQUEST)": ["Form ka method jo ho, data waisay hi aata hai: method=\"post\" to $_POST, aur input ka name hi chabi hai.", "$naam = $_POST[\"naam\"];"],
+    "isset se check": ["Pehli bar page khule to form ka data hota hi nahi. isset se pehle pooch lo, warna error aayega.", "if (isset($_POST[\"naam\"])) {\n  // form bheja gaya hai\n}"],
+    "PHP|condition (if / else)": ["Shart par faisla PHP mein bhi if / else se hota hai. Barabar check karne ke liye == hai, ek = value rakh deta hai.", "if ($marks >= 50) { echo \"Pass\"; } else { echo \"Fail\"; }"],
+    "loop (for / while / foreach)": ["Array par ghoomna hai to foreach sab se aasan hai — ginti ka jhanjhat hi nahi.", "foreach ($phal as $p) {\n  echo $p . \"<br>\";\n}"],
+    "PHP|function": ["Bar bar wala kaam function mein rakho. PHP mein variable ke aage $ lazmi hai, parameter par bhi.", "function kul($a, $b) {\n  return $a + $b;\n}"],
+    "array": ["PHP ki array mein naam wali chabiyan bhi ho sakti hain, jo student ya product jaisi cheez ke liye perfect hai.", "$student = [\"naam\" => \"Ali\", \"marks\" => 85];\necho $student[\"naam\"];"],
+    "session ya cookie": ["Login yaad rakhna hai to session. session_start() sab se upar, kisi bhi echo se pehle.", "session_start();\n$_SESSION[\"user\"] = \"ali\";"],
+    "database (mysqli / PDO)": ["Pehle connection, phir query. Connection ek dafa bana kar har jagah wohi istemal karo.", "$conn = mysqli_connect(\"localhost\", \"root\", \"\", \"mydb\");\n$result = mysqli_query($conn, \"SELECT * FROM students\");"],
+    "file ka kaam (fopen / file_get_contents / move_uploaded_file)": ["File parhna file_get_contents se ek line ka kaam hai. Upload wali file move_uploaded_file se apni jagah jati hai.", "$text = file_get_contents(\"notes.txt\");"],
+    "PHP|date/time": ["date() ko shakl batao, wo waisi tareekh de dega. Y saal, m mahina, d din.", "echo date(\"d-m-Y\");"],
+    "include / require": ["Header aur footer har page par copy karne ki jagah include karo — ek jagah badlo, sab jagah badal jayega.", "<?php include \"header.php\"; ?>"],
+    "class / object": ["PHP mein class ke andar property $this se milti hai, aur object new se banta hai.", "class Student {\n  public $naam;\n}\n$a = new Student();\n$a->naam = \"Ali\";"],
+    "string ke functions": ["Text ke aam kaam tayyar hain: lambai strlen, bare harf strtoupper, khaali jagah hatana trim.", "echo strlen(\"Umerkot\"); // 7"],
+    /* Python */
+    "print()": ["Jawab screen par print() se aata hai. Kai cheezein koma se alag kar ke ek saath de sakte ho.", "print(\"Kul =\", kul)"],
+    "input() se user se lena": ["User se poochna hai to input(), aur sawaal usi ke andar likho. Jawab hamesha text aata hai.", "naam = input(\"Apna naam likho: \")"],
+    "variable banana": ["Value ko naam de kar rakh lo, phir jahan chahiye naam istemal karo. Python mein type likhna nahi parta.", "shehar = \"Umerkot\"\numar = 18"],
+    "number banana — int() / float()": ["input() se aaya \"18\" text hai. Hisaab karna hai to int() mein lapeto, decimal chahiye to float().", "umar = int(input(\"Umar: \"))"],
+    "if / else": ["Shart ke baad colon : lazmi hai, aur neeche wali lines andar (indent) honi chahiyein — Python mein yehi bracket hai.", "if marks >= 50:\n    print(\"Pass\")\nelse:\n    print(\"Fail\")"],
+    "elif": ["Do se zyada raaste hon to beech mein elif. Grade wala kaam isi se saaf hota hai.", "if marks >= 80:\n    grade = \"A\"\nelif marks >= 60:\n    grade = \"B\"\nelse:\n    grade = \"C\""],
+    "for loop": ["List ya ginti par ghoomna hai to for. Har dafa variable mein agli cheez khud aa jati hai.", "for p in [\"aam\", \"kela\"]:\n    print(p)"],
+    "while loop": ["Jab tak shart sach hai, chalte raho. Andar kuch badalna mat bhoolo, warna loop kabhi nahi rukega.", "n = 1\nwhile n <= 5:\n    print(n)\n    n += 1"],
+    "range()": ["range(1, 6) ka matlab 1 se 5 tak — aakhri number shamil nahi hota. Yehi sab se aam ghalti hai.", "for i in range(1, 6):\n    print(i)  # 1 2 3 4 5"],
+    "break ya continue": ["break loop se bahir nikal deta hai, continue sirf is dafa ko chhor kar agli par jata hai.", "for i in range(10):\n    if i == 3:\n        continue\n    print(i)"],
+    "function — def": ["def se function banta hai. Jo cheez andar chahiye wo parameter mein lo, bahir wali par bharosa mat karo.", "def salam(naam):\n    return \"Assalam o Alaikum, \" + naam"],
+    "return": ["print sirf dikhata hai, return jawab wapas deta hai taake aage istemal ho sake. Function mein aam tor par return chahiye.", "def dugna(n):\n    return n * 2\n\nx = dugna(7)  # 14"],
+    "Python|list": ["Kai cheezein ek saath list mein. Ginti 0 se shuru hoti hai, is liye pehli cheez [0] hai.", "phal = [\"aam\", \"kela\", \"seb\"]\nprint(phal[0])  # aam"],
+    "list ka kaam — append / pop / remove / sort": ["Jorna append, aakhri nikalna pop, tartib sort. Ye list ke apne tareeqay hain, dot se bulaye jate hain.", "phal.append(\"angoor\")\nphal.sort()"],
+    "dictionary": ["Naam se value dhoondni hai to dictionary. Chabi (key) tum apni marzi ki rakhte ho.", "student = {\"naam\": \"Ali\", \"marks\": 85}\nprint(student[\"marks\"])"],
+    "tuple ya set": ["Tuple badalta nahi, set mein dobara wahi cheez nahi rehti. Kaunsi khaasiyat chahiye, usi se chuno.", "din = (\"Sat\", \"Itwar\")\nunique = set([1, 2, 2, 3])  # {1, 2, 3}"],
+    "string ke methods — lower / upper / strip / split / replace": ["Text saaf karna ho to strip() aur lower() pehle lagao — user \" Ali \" bhi likh sakta hai.", "naam = input(\"Naam: \").strip().title()"],
+    "f-string": ["Text ke andar variable rakhne ka sab se saaf tareeqa f-string hai — aage f, andar ghungralay bracket.", "print(f\"{naam} ke {marks} marks hain\")"],
+    "len() / sum() / max() / min()": ["Ginna, jorna, bara chhota — ye tayyar hain, loop likhne ki zaroorat nahi.", "marks = [80, 65, 92]\nprint(len(marks), sum(marks), max(marks))"],
+    "enumerate()": ["Loop mein number bhi chahiye aur cheez bhi, to enumerate dono de deta hai.", "for i, p in enumerate(phal, 1):\n    print(i, p)"],
+    "try / except": ["User number ki jagah lafz likh de to program gir jata hai. try / except usay sambhal leta hai.", "try:\n    n = int(input(\"Number: \"))\nexcept ValueError:\n    print(\"Number likho, lafz nahi\")"],
+    "file ka kaam — open() / read() / write()": ["\"w\" likhta hai (purana mita kar), \"a\" aakhir mein jorta hai, \"r\" parhta hai. Galat mode sab se aam masla hai.", "with open(\"notes.txt\", \"a\") as f:\n    f.write(\"Nayi line\\n\")"],
+    "with statement": ["with file khud band kar deta hai, chahe beech mein error aa jaye. File hamesha isi se kholo.", "with open(\"notes.txt\") as f:\n    print(f.read())"],
+    "import": ["Tayyar auzaar import se aate hain — random, math, datetime. Upar likho, phir dot se istemal karo.", "import random\nprint(random.randint(1, 10))"],
+    "modulus % (baqi)": ["% baqi deta hai. Jift taaq (even/odd) ka saara khel yehi hai: n % 2 == 0 to even.", "if n % 2 == 0:\n    print(\"Even\")"],
+    "comparison — ==, !=, >=, <=": ["Barabar check karna == hai, ek = value rakh deta hai. Condition mein ye ghalti sab se zyada hoti hai.", "if jawab == \"haan\":\n    print(\"Theek hai\")"],
+    "and / or / not": ["Dono shartein sach chahiyein to and, koi ek kaafi ho to or.", "if umar >= 18 and shehar == \"Umerkot\":\n    print(\"Aa sakte ho\")"],
+    "+= ya -= jaisa chhota operator": ["kul = kul + n ki chhoti shakl kul += n hai. Loop mein jama karte waqt yehi chalta hai.", "kul = 0\nfor n in [10, 20, 30]:\n    kul += n"],
+    "in se check karna": ["Cheez list ya text mein hai ya nahi, in ek lafz mein bata deta hai.", "if \"aam\" in phal:\n    print(\"Hai\")"],
+    "True / False": ["Python mein True aur False bare harf se shuru hote hain. Jhande (flag) ke liye yehi istemal hote hain.", "mila = False\n# loop mein mil jaye to mila = True"],
+    /* MySQL */
+    "CREATE DATABASE": ["Sab se pehle database banta hai, phir us ke andar tables. Naam chhota aur baghair space ke rakho.", "CREATE DATABASE school;"],
+    "USE database": ["Table banane se pehle MySQL ko batao ke kaunse database mein kaam kar rahe ho, warna \"no database selected\" aayega.", "USE school;"],
+    "CREATE TABLE": ["Har column ka naam aur us ki type saath likhi jati hai. Pehle socho ek row mein kya kya hoga.", "CREATE TABLE students (\n  id INT PRIMARY KEY,\n  naam VARCHAR(50)\n);"],
+    "PRIMARY KEY": ["Har row ki pehchan wali column. Ye dobara nahi ho sakti aur khaali bhi nahi.", "id INT PRIMARY KEY"],
+    "AUTO_INCREMENT": ["Id khud barhta jaye to AUTO_INCREMENT — phir INSERT mein id dena hi nahi parta.", "id INT AUTO_INCREMENT PRIMARY KEY"],
+    "NOT NULL": ["Jo cheez khaali nahi honi chahiye, us par NOT NULL. Naam ke baghair student ka kya faida?", "naam VARCHAR(50) NOT NULL"],
+    "FOREIGN KEY / REFERENCES": ["Do tables jorni hain to dusri table ki primary key yahan rakho aur REFERENCES se bata do ke ye wahan se aati hai.", "class_id INT,\nFOREIGN KEY (class_id) REFERENCES classes(id)"],
+    "UNIQUE": ["Email ya roll number dobara na aaye to UNIQUE — database khud rok dega.", "email VARCHAR(100) UNIQUE"],
+    "DEFAULT value": ["Value na di jaye to kya rakha jaye, ye DEFAULT batata hai.", "status VARCHAR(20) DEFAULT 'active'"],
+    "INSERT INTO": ["Columns ke naam likhna achi aadat hai — phir tartib bhoolne se data ghalat jagah nahi jata.", "INSERT INTO students (naam, marks) VALUES ('Ali', 85);"],
+    "SELECT": ["* ka matlab saari columns. Jo chahiye sirf wohi maango to query tez aur saaf rehti hai.", "SELECT naam, marks FROM students;"],
+    "WHERE se filter": ["Saari rows nahi, sirf shart wali — ye WHERE ka kaam hai.", "SELECT * FROM students WHERE marks >= 50;"],
+    "ORDER BY": ["Tartib chahiye to ORDER BY. Ulti tartib ke liye aakhir mein DESC.", "SELECT * FROM students ORDER BY marks DESC;"],
+    "LIMIT": ["Sirf pehli chand rows — top 5 wala kaam ORDER BY aur LIMIT mil kar karte hain.", "SELECT * FROM students ORDER BY marks DESC LIMIT 5;"],
+    "DISTINCT": ["Dobara aayi hui values ek dafa chahiyein to DISTINCT.", "SELECT DISTINCT shehar FROM students;"],
+    "COUNT / SUM / AVG / MAX / MIN": ["Ginti, kul, ausat — ye database khud kar deta hai, rows la kar ginne ki zaroorat nahi.", "SELECT COUNT(*), AVG(marks) FROM students;"],
+    "GROUP BY": ["Har group ka alag hisaab — maslan har class ke kitne student. COUNT ke saath yehi chalta hai.", "SELECT class_id, COUNT(*) FROM students GROUP BY class_id;"],
+    "HAVING": ["WHERE rows chhanta hai, HAVING groups. COUNT par shart lagani hai to HAVING hi lagega.", "SELECT class_id, COUNT(*) AS kul FROM students\nGROUP BY class_id HAVING kul > 10;"],
+    "JOIN": ["Do tables ka data ek jawab mein chahiye to JOIN, aur ON mein batao ke kaunsi column dono ko jorti hai.", "SELECT s.naam, c.class_naam\nFROM students s JOIN classes c ON s.class_id = c.id;"],
+    "UPDATE ... SET": ["UPDATE mein WHERE bhoolna sab se mehngi ghalti hai — saari rows badal jati hain.", "UPDATE students SET marks = 90 WHERE id = 3;"],
+    "DELETE FROM": ["DELETE bhi WHERE ke baghair poori table khaali kar deta hai. Pehle wohi WHERE SELECT se check kar lo.", "DELETE FROM students WHERE id = 3;"],
+    "ALTER TABLE": ["Bani hui table mein column jorna ya badalna ALTER se hota hai, table dobara nahi banani parti.", "ALTER TABLE students ADD phone VARCHAR(20);"],
+    "DROP": ["DROP poori table ura deta hai, data sameet. DELETE se farq yaad rakho.", "DROP TABLE purani_table;"],
+    "LIKE se search": ["% ka matlab \"kuch bhi\". 'A%' yani A se shuru hone wale saaray naam.", "SELECT * FROM students WHERE naam LIKE 'A%';"],
+    "BETWEEN ya IN": ["Ek hadd ke andar BETWEEN, chand values mein se koi ek IN.", "SELECT * FROM students WHERE marks BETWEEN 50 AND 80;"],
+    "AND / OR": ["Dono shartein AND, koi ek OR. Mile jule hon to bracket lagao, warna jawab aur aayega.", "WHERE marks >= 50 AND shehar = 'Umerkot'"],
+    "AS se naam dena (alias)": ["COUNT(*) ka naam ajeeb aata hai. AS se apna saaf naam do.", "SELECT COUNT(*) AS kul_students FROM students;"],
+    "SHOW / DESCRIBE": ["Kya bana hua hai ye dekhna hai to SHOW TABLES aur DESCRIBE table_ka_naam.", "SHOW TABLES;\nDESCRIBE students;"],
+    "VARCHAR / INT / DATE jaisi data types": ["Text VARCHAR, poora number INT, paisa DECIMAL, tareekh DATE. Phone number INT mat rakho — shuru ka 0 ud jayega.", "naam VARCHAR(50), umar INT, fees DECIMAL(10,2)"],
+    "INDEX": ["Jis column par bar bar search hoti hai, us par index query tez kar deta hai.", "CREATE INDEX idx_naam ON students(naam);"],
+    "VIEW": ["Lambi query bar bar likhne ki jagah view bana lo, phir usay table ki tarah parho.", "CREATE VIEW pass_students AS\nSELECT * FROM students WHERE marks >= 50;"],
+    "TRANSACTION / COMMIT": ["Kai kaam ya to saaray hon ya koi bhi nahi — paisay wale kaam mein yehi chahiye. COMMIT pakka karta hai, ROLLBACK wapas.", "START TRANSACTION;\n-- kaam\nCOMMIT;"],
+    /* Project brief */
+    "form aur fields": ["Brief mein jahan user kuch bharta hai, wahan form chahiye. Har field ka label bhi rakho, sirf placeholder kaafi nahi.", "<form>\n  <label>Naam <input type=\"text\" required></label>\n  <button>Save karo</button>\n</form>"],
+    "table": ["Records ya list table mein saaf dikhti hai. Pehli row th wali heading, baqi td.", "<table>\n  <tr><th>Naam</th><th>Shehar</th></tr>\n  <tr><td>Ali</td><td>Umerkot</td></tr>\n</table>"],
+    "images": ["Har image par alt lazmi likho — image na aaye to wohi batata hai ke yahan kya tha.", "<img src=\"photo.jpg\" alt=\"School ki building\">"],
+    "header / navigation": ["Upar naam aur menu — header ke andar nav, aur nav mein links ki list.", "<header>\n  <h1>Meri Dukaan</h1>\n  <nav><a href=\"#home\">Home</a> <a href=\"#about\">About</a></nav>\n</header>"],
+    "footer": ["Neeche copyright aur rabta. Har page par ek jaisa rakho.", "<footer><p>© 2026 Meri Dukaan</p></footer>"],
+    "Flexbox ya Grid layout": ["Cheezein saath saath rakhni hain to flex, jaali (cards) chahiye to grid. Float ka zamana gaya.", ".cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }"],
+    "responsive design (@media)": ["Phone par teen column tang ho jate hain. @media mein unhein ek column kar do.", "@media (max-width: 640px) {\n  .cards { grid-template-columns: 1fr; }\n}"],
+    "CSS design": ["Bina CSS ke project kacha lagta hai. Pehle rang aur font tay karo, phir har hisse ko jagah (padding) do.", "body { font-family: system-ui, sans-serif; margin: 0; color: #1e293b; }"],
+    "hover / animation": ["Mouse aane par halki si tabdeeli page ko zinda karti hai. transition ke baghair wo jhatka lagti hai.", ".card { transition: transform .2s; }\n.card:hover { transform: translateY(-4px); }"],
+    "JavaScript ka kaam": ["Project mein kuch hona bhi chahiye, sirf dikhna nahi. Ek button se shuru karo jo sach mein kuch badlay.", "document.getElementById(\"btn\").addEventListener(\"click\", function () {\n  // yahan asal kaam\n});"],
+    "localStorage mein save karna": ["Data refresh ke baad bhi rahe to localStorage. Array ko JSON.stringify se rakho.", "localStorage.setItem(\"items\", JSON.stringify(items));\nvar items = JSON.parse(localStorage.getItem(\"items\") || \"[]\");"],
+    "fetch / API": ["Asal data API se aata hai. Loading aur error ki surat bhi socho — net hamesha nahi hota.", "fetch(url).then(function (r) { return r.json(); }).then(dikhao);"],
+    "search ya filter": ["Search ka matlab hai: jo likha, us se milti cheezein rakho, baqi chhupa do. includes() aur toLowerCase() yehi karte hain.", "var mile = items.filter(function (x) {\n  return x.naam.toLowerCase().includes(q.toLowerCase());\n});"],
+    "validation": ["Khaali ya ghalat data andar na jaye. required pehli deewar hai, JavaScript dusri.", "<input type=\"email\" required>"],
+    "PHP ka code": ["Server wala kaam PHP mein hoga. Form ka data $_POST se lo aur isset se pehle check karo.", "<?php\nif (isset($_POST[\"naam\"])) { /* save karo */ }\n?>"],
+    "session / login": ["Login yaad rakhne ke liye session. Har mehfooz page ke upar session check karo.", "session_start();\nif (!isset($_SESSION[\"user\"])) { header(\"Location: login.php\"); exit; }"],
+    "database (MySQL / SQL)": ["Pehle table ka naqsha kagaz par banao: kaunsi columns, kaunsi primary key. Code us ke baad aasan ho jata hai.", "CREATE TABLE items (id INT AUTO_INCREMENT PRIMARY KEY, naam VARCHAR(80));"],
+    "cart / checkout": ["Cart asal mein ek list hai — cheez, tadaad, qeemat. Kul har dafa dobara gino, yaad mat rakho.", "var cart = []; // { naam, qeemat, tadaad }"],
+    "admin / dashboard hissa": ["Admin hisse mein pehle ginti (kitne record, kul kitna) aur phir list. Aam user ko ye nazar nahi aana chahiye.", "<section class=\"dashboard\"><h2>Dashboard</h2></section>"],
+    "add / edit / delete": ["CRUD ke chaar kaam hain: jorna, dekhna, badalna, mitana. Ek ek kar ke banao aur har ek test karo.", "// add -> list mein joro\n// edit -> wohi form bhar kar kholo\n// delete -> pehle pooch lo, phir mitao"],
+    "links": ["Page ke hisse aapas mein links se jurte hain. Ek hi page mein ho to id par # se jao.", "<a href=\"#about\">About</a>"],
+    "list": ["Jahan cheezein ek ke neeche ek hain, wahan ul/li hai — br ki lakeer nahi.", "<ul>\n  <li>HTML</li>\n  <li>CSS</li>\n</ul>"],
+    "buttons": ["Jo cheez dabti hai wo button hai, div nahi. Button par saaf likho ke dabane se kya hoga.", "<button type=\"button\">Save karo</button>"],
+    "condition (if / else)": ["Shart par faisla hai to if / else. Pehle dono surat ka jawab kagaz par likho, phir code — aur barabar ke liye == hai, ek = nahi.", "if n > 0:\n    print(\"Positive\")\nelse:\n    print(\"Zero ya negative\")"],
+    "user se input lena": ["Sawal mein user se poochna hai to input() (Python) ya prompt() (JavaScript). Jawab text aata hai — number chahiye to badlo zaroor.", "n = int(input(\"Number likho: \"))"],
+    "loop": ["Ek hi kaam bar bar hai to loop. Pehle tay karo: kahan se shuru, kahan khatam, har dafa kitna barhega.", "for i in range(1, 11):\n    print(i)"],
+    "modulus %": ["% baqi deta hai. Even/odd, aakhri digit, taqseem hoti hai ya nahi — sab yehi hai.", "if n % 2 == 0:\n    print(\"Even\")"],
+    "decimal numbers (float)": ["Decimal wala number float hai. Ausat aur qeemat mein int istemal karo ge to jawab kat jayega.", "ausat = kul / 3\nprint(round(ausat, 2))"],
+    "text / string": ["Naam aur lafz quotes mein hote hain. Do text jorne hain to + ya f-string.", "naam = \"Ali\"\nprint(f\"Salam {naam}\")"],
+    "variables": ["Har value ko saaf naam do. a, b, x se do din baad khud ko bhi samajh nahi aata.", "marks = 85\nkul_marks = 100"],
+    "semantic sections": ["Har hisse ko us ka asal naam do: header, main, section, footer. Div sirf wahan jahan koi naam na ho.", "<main>\n  <section id=\"about\"><h2>About</h2></section>\n</main>"]
+  };
+  function conceptHint(tag, label) {
+    var h = CONCEPT_HINTS[tag + "|" + label] || CONCEPT_HINTS[label];
+    if (h) return { title: label, body: h[0], code: h[1] || "" };
+    return { title: label,
+      body: "Ye cheez is assignment mein chahiye aur tumhare code mein abhi nazar nahi aa rahi. " +
+        "Asal wali taraf dekho ke wo kahan istemal hui hai, phir apne code mein apne tareeqay se lagao.",
+      code: "" };
+  }
+
+  function visualHints(target, user, code, result) {
+    var hints = [], tc = target.counts, uc = user.counts;
+    function add(title, body, snippet) {
+      hints.push({ title: title, body: body, code: snippet || "" });
+    }
+    if (code.replace(/\s/g, "").length < 60) {
+      add("Shuruaat kahan se karun?",
+        "Poori page ek saath sochne se banda phans jata hai. Pehle sirf dhancha banao — heading, " +
+        "phir ek ek hissa. Rang aur design sab se aakhir mein; pehle ye dekho ke asal mein hai kya kya.",
+        "<!doctype html>\n<html>\n<head><title>Meri Page</title></head>\n<body>\n  <h1>Yahan se shuru</h1>\n</body>\n</html>");
+    }
+    if (tc.h1 && !uc.h1) {
+      add("Bara heading (h1) nahi hai",
+        "Har page ka ek bara unwan hota hai aur wo h1 hai — bold kiya hua paragraph us ki jagah nahi le sakta. " +
+        "Asal assignment ka sab se bara text dekho, wohi tumhara h1 hai.",
+        "<h1>Meri Dukaan</h1>");
+    } else if (tc.headings > uc.headings + 1) {
+      add("Headings kam hain (" + uc.headings + " / " + tc.headings + ")",
+        "Asal mein har hisse ka apna unwan hai. Page ko hisson mein baanto aur har hisse ko h2 ya h3 do — " +
+        "tartib bhi rakho, h1 ke baad seedha h4 nahi aata.",
+        "<h2>Hamari Khidmaat</h2>\n<h3>Web Design</h3>");
+    }
+    if (tc.table && !uc.table) {
+      add("Table bilkul nahi hai",
+        "Ye is assignment ka dil hai. Table rows se banti hai: pehli row mein th (heading), baqi mein td. " +
+        "Pehle sirf do rows bana kar dekho, baqi usi ki copy hain.",
+        "<table>\n  <tr><th>Naam</th><th>Marks</th></tr>\n  <tr><td>Ali</td><td>85</td></tr>\n</table>");
+    } else if (tc.tr && uc.tr < tc.tr) {
+      add("Table ki rows kam hain (" + uc.tr + " / " + tc.tr + ")",
+        "Dhancha theek hai, bas rows poori karo. Asal wali taraf laal nishan wali rows gin lo — har row ek tr hai, " +
+        "aur har tr mein utne hi td jitne heading mein th hain.",
+        "<tr><td>Sana</td><td>92</td></tr>");
+    }
+    if (tc.form && !uc.form) {
+      add("Form nahi hai",
+        "Jahan user kuch bharta hai wo saara hissa form ke andar aata hai. Fields form se bahir hon to submit " +
+        "ka matlab hi nahi rehta.",
+        "<form>\n  <label>Naam <input type=\"text\"></label>\n  <button type=\"submit\">Bhejo</button>\n</form>");
+    }
+    var wantTypes = {}, haveTypes = {};
+    (target.inputs || []).forEach(function (t) { wantTypes[t] = (wantTypes[t] || 0) + 1; });
+    (user.inputs || []).forEach(function (t) { haveTypes[t] = (haveTypes[t] || 0) + 1; });
+    var missingTypes = Object.keys(wantTypes).filter(function (t) {
+      return ["submit", "button", "hidden"].indexOf(t) < 0 && (haveTypes[t] || 0) < wantTypes[t];
+    });
+    if (missingTypes.length) {
+      var t0 = missingTypes[0];
+      add("Form ke fields reh gaye: " + missingTypes.join(", "),
+        "Har field ki qism us ke kaam se hoti hai — email ke liye type=\"email\" to browser khud check kar leta hai, " +
+        "tareekh ke liye type=\"date\" to calendar aa jata hai. Asal form mein ek ek field gin kar apna banao.",
+        t0 === "select" ? "<select>\n  <option>Chuno…</option>\n  <option>HTML</option>\n</select>"
+          : t0 === "textarea" ? "<textarea rows=\"4\" placeholder=\"Apna message\"></textarea>"
+          : t0 === "radio" || t0 === "checkbox"
+            ? "<label><input type=\"" + t0 + "\" name=\"pasand\"> Chai</label>\n<label><input type=\"" + t0 + "\" name=\"pasand\"> Coffee</label>"
+            : "<label>Naam <input type=\"" + t0 + "\"></label>");
+    }
+    if (tc.label > 2 && uc.label < tc.label / 2) {
+      add("Labels reh gaye",
+        "Har field ke saath label hona chahiye — label par click karne se field bhi chun jata hai. " +
+        "Placeholder label ki jagah nahi hai, likhte hi wo ghayab ho jata hai.",
+        "<label for=\"naam\">Poora naam</label>\n<input id=\"naam\" type=\"text\">");
+    }
+    if (tc.img && uc.img < tc.img) {
+      add("Images kam hain (" + uc.img + " / " + tc.img + ")",
+        "Har image ka alt zaroor likho. Tasveer ka size CSS se tay karo, warna bari image poora layout tor deti hai.",
+        "<img src=\"photo.jpg\" alt=\"Dukaan ki tasveer\">\n\n/* CSS */\nimg { max-width: 100%; height: auto; }");
+    }
+    if (tc.button && uc.button < tc.button) {
+      add("Buttons kam hain (" + uc.button + " / " + tc.button + ")",
+        "Jo cheez dabti hai wo button hai. Button par wahi likho jo dabane se hoga — \"Click\" se kisi ko kuch pata nahi chalta.",
+        "<button type=\"button\">Save karo</button>");
+    }
+    if (tc.a >= 3 && uc.a < tc.a / 2) {
+      add("Links / menu reh gaya",
+        "Upar wala menu asal mein links ki list hai. Ek hi page ke hisse hon to id de kar # se joro.",
+        "<nav>\n  <a href=\"#home\">Home</a>\n  <a href=\"#about\">About</a>\n</nav>");
+    }
+    if (tc.li >= 3 && uc.li < tc.li / 2) {
+      add("List ke items kam hain (" + uc.li + " / " + tc.li + ")",
+        "Jahan cheezein ek ke neeche ek hain wahan ul aur li hai. Tartib matter karti ho to ol.",
+        "<ul>\n  <li>HTML</li>\n  <li>CSS</li>\n  <li>JavaScript</li>\n</ul>");
+    }
+    if (tc.sections >= 3 && uc.sections < 2) {
+      add("Page ke hisse (sections) nahi bane",
+        "Sab kuch ek hi dhair mein hai. Asal page ko dekho: upar header, beech mein sections, neeche footer. " +
+        "Ye naam dene se CSS bhi aasan ho jati hai.",
+        "<header>…</header>\n<main>\n  <section>…</section>\n</main>\n<footer>…</footer>");
+    }
+    if (tc.p >= 4 && uc.p < tc.p / 2) {
+      add("Text / paragraphs kam hain",
+        "Dhancha ban gaya, ab andar ka text reh gaya hai. Asal wali taraf se ek ek hissa parh kar apni page mein " +
+        "rakho — khaali dabbe assignment nahi hote.", "");
+    }
+    /* Text ka ishara — kaunsi qism ka text raha, jawab nahi. */
+    var userAll = user.text + " " + (user.placeholders || []).join(" ") + " " + user.title;
+    [["Headings ka text asal se nahi mil raha", target.headings,
+      "Heading ka tag hai lekin lafz aur hain. Asal wali taraf laal nishan wali headings parho — unwan wohi hona chahiye, chahe code tumhara apna ho."],
+     ["Table / form ke naam reh gaye", target.labels,
+      "Column ke naam aur field ke label wohi rakho jo asal mein hain. Ye chhote lafz hain lekin checker inhein boht dekhta hai."],
+     ["Buttons par likha text", target.buttons,
+      "Button hai, us par likha kuch aur hai. Asal button par jo likha hai wohi likho."]].forEach(function (row) {
+      var r = textRecall(row[1], userAll);
+      if (r && r.missing.length && r.score < 0.85) {
+        add(row[0] + " (" + r.missing.length + " reh gaye)", row[2], "");
+      }
+    });
+    /* Design */
+    var td = target.design, ud = user.design;
+    var cssLen = (String(code).match(/<style\b[^>]*>[\s\S]*?<\/style>/gi) || []).join("").length +
+      (String(code).match(/style\s*=\s*"[^"]*"/gi) || []).join("").length;
+    var styled = td.flex || td.grid || td.rounded || td.shadow || td.gradient;
+    if (styled && !cssLen) {
+      add("CSS bilkul nahi likhi",
+        "HTML dhancha hai, CSS us ke kapre. <style> head mein rakho aur pehle sirf teen cheezein karo: " +
+        "body ka font aur rang, dabbon ki padding, aur heading ka rang. Farq foran nazar aayega.",
+        "<style>\n  body { font-family: system-ui, sans-serif; background: #f1f5f9; }\n  h1 { color: #0f766e; }\n</style>");
+    } else {
+      if (colorClose(td.bodyBg, ud.bodyBg) < 0.55) {
+        add("Page ka background rang alag hai",
+          "Asal page ka peeche wala rang dekho — halka hai ya gehra, garam hai ya thanda? Bilkul wohi code " +
+          "zaroori nahi, lekin usi khandan ka rang hona chahiye. Ye body par lagta hai.",
+          "body { background: #0f172a; color: #f1f5f9; }  /* gehra */\nbody { background: #f8fafc; color: #1e293b; }  /* halka */");
+      }
+      if (td.flex && !ud.flex && !ud.grid) {
+        add("Cheezein saath saath nahi aa raheen (Flexbox)",
+          "Menu, cards ya do column — jo bhi ek line mein hai wo flex se aata hai. Baap par display:flex lagao, " +
+          "bachay khud saath baith jayenge.",
+          ".row { display: flex; gap: 16px; align-items: center; justify-content: space-between; }");
+      }
+      if (td.grid && !ud.grid) {
+        add("Jaali wala layout (Grid) reh gaya",
+          "Barabar ke cards ki qatarein grid ka kaam hain. Column ki tadaad bata do, baqi wo sambhal lega.",
+          ".cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }");
+      }
+      if (td.centered > 2 && !ud.centered) {
+        add("Text center mein nahi hai",
+          "Text ke liye text-align: center, aur poora dabba center karna ho to margin: 0 auto ke saath max-width.",
+          "h1 { text-align: center; }\n.dabba { max-width: 640px; margin: 0 auto; }");
+      }
+      if (td.rounded > 2 && !ud.rounded) {
+        add("Gol kone (border-radius)",
+          "Asal ke dabbe aur button gol konon wale hain. Chhoti si value se page foran narm lagti hai.",
+          ".card { border-radius: 14px; }\nbutton { border-radius: 999px; }");
+      }
+      if (td.shadow && !ud.shadow) {
+        add("Shadow reh gayi",
+          "Halki si shadow dabbe ko page se utha deti hai. Boht gehri mat rakho — halki hi achi lagti hai.",
+          ".card { box-shadow: 0 10px 30px rgba(0,0,0,.12); }");
+      }
+      if (td.gradient && !ud.gradient) {
+        add("Gradient wala rang",
+          "Jahan rang ek se dusre mein dhalta hai wahan linear-gradient hai. Do rang chuno jo aapas mein jachte hon.",
+          ".hero { background: linear-gradient(135deg, #0f766e, #38bdf8); color: #fff; }");
+      }
+      if (td.bordered > 3 && !ud.bordered) {
+        add("Borders nahi hain",
+          "Table aur dabbon ki lakeerein border se aati hain. Table mein border-collapse bhi lagao, warna dohari lakeer aayegi.",
+          "table { border-collapse: collapse; }\nth, td { border: 1px solid #cbd5e1; padding: 10px; }");
+      }
+    }
+    (result.behaviourMissing || []).slice(0, 6).forEach(function (f) {
+      hints.push(conceptHint(f.tag, f.label));
+    });
+    return hints;
+  }
+  function hintsFor(state, code, ev) {
+    var result = ev.result, hints = [];
+    if (ev.target && ev.user) hints = visualHints(ev.target, ev.user, code, result);
+    else {
+      if (result.info && result.info.questions) {
+        if (result.info.outputs < result.info.questions) {
+          hints.push({ title: "Sawal reh gaye hain",
+            body: "Assignment mein " + result.info.questions + " sawal hain aur tumhare code mein " +
+              result.info.outputs + " jawab nazar aa rahe hain. Ek ek sawal lo, us ke upar comment mein " +
+              "number likho, aur jawab print kar ke aage barho — saaray ek saath sochne se kaam rukta hai.",
+            code: "# Sawal 1\nprint(...)\n\n# Sawal 2\nprint(...)" });
+        }
+      }
+      (result.missingFeatures || []).forEach(function (f) {
+        hints.push(conceptHint(f.tag || "", f.label));
+      });
+      if (result.info && result.info.short) {
+        hints.push({ title: "Code abhi chhota hai",
+          body: result.info.short, code: "" });
+      }
+      if (state.mode === "project" && codeLines(code) < 90) {
+        hints.push({ title: "Project ko hisson mein baanto",
+          body: "Bara project ek baithak mein nahi banta. Pehle sirf HTML ka dhancha, phir CSS, phir JavaScript " +
+            "ka ek ek kaam. Har hisse ke baad preview dekho — aur yaad rakho, yahan HTML, CSS aur JS/PHP sab " +
+            "mila kar paste karna hai, alag file yahan nahi chalegi.", code: "" });
+      }
+    }
+    if (!hints.length) {
+      hints.push({ title: "Kuch reh nahi gaya 🌟",
+        body: "Checker ko is code mein koi bari kami nazar nahi aayi. Ab ✓ Check karo dabao — " +
+          "agar number phir bhi kam aaye to laal nishan aur neeche wali list dekho, ya Feedback se Admin ko batao.",
+        code: "" });
+    }
+    return hints.slice(0, 14);
+  }
+  function paintHint() {
+    var box = document.querySelector("#stc-cc [data-cc-hint]");
+    if (!box || !openState || !openState.hints) return;
+    var hints = openState.hints, i = Math.min(openState.hintAt || 0, hints.length - 1);
+    openState.hintAt = i;
+    var h = hints[i];
+    box.hidden = false;
+    box.innerHTML =
+      '<div class="stc-cc-hint-head"><span>💡 Hint ' + (i + 1) + " / " + hints.length +
+      "</span><b>" + esc(h.title) + "</b>" +
+      '<button type="button" class="stc-cc-hint-x" data-cc="hint-close" aria-label="Hint band karo">✕</button></div>' +
+      "<p>" + esc(h.body) + "</p>" +
+      (h.code ? "<pre>" + esc(h.code) + "</pre>" : "") +
+      '<div class="stc-cc-hint-foot">' +
+      (i > 0 ? '<button type="button" class="stc-cc-btn" data-cc="hint-prev">← Pichla</button>' : "") +
+      (i < hints.length - 1
+        ? '<button type="button" class="stc-cc-btn primary" data-cc="hint-next">Agla hint →</button>'
+        : '<span class="stc-cc-hint-end">Ye aakhri ishara tha — ab code mein laga kar Check karo 💪</span>') +
+      "</div>" +
+      '<p class="stc-cc-hint-note">Hint mein ishara aur apni misaal hai, assignment ka jawab nahi. ' +
+      "Asal text 🎯 Asal wali taraf se lo, code apna likho.</p>";
+    box.scrollIntoView({ block: "nearest" });
+  }
+  function askHint(btn) {
+    if (!openState || openState.hinting) return;
+    var state = openState;
+    var editor = document.getElementById("stc-cc-code");
+    var code = editor ? editor.value : "";
+    /* Code wahi hai to hints bhi wohi — dobara dono pages chalane
+       ki zaroorat nahi. Code badla to hints naye bante hain. */
+    if (state.hints && state.hintCode === code) { paintHint(); return; }
+    state.hinting = true;
+    if (btn) { btn.disabled = true; btn.dataset.label = btn.textContent; btn.textContent = "⏳ Dekh raha hoon…"; }
+    evaluate(state, code).then(function (ev) {
+      state.hinting = false;
+      if (btn) { btn.disabled = false; btn.textContent = btn.dataset.label || "💡 Hint"; }
+      if (openState !== state) return;
+      state.hints = hintsFor(state, code, ev);
+      state.hintCode = code;
+      state.hintAt = 0;
+      paintHint();
+    }).catch(function () {
+      state.hinting = false;
+      if (btn) { btn.disabled = false; btn.textContent = btn.dataset.label || "💡 Hint"; }
+      state.hints = [{ title: "Hint abhi nahi ban saka",
+        body: "Dono pages chalane mein masla aa gaya. Ek dafa ✓ Check karo dabao — neeche wali list bhi " +
+          "wahi batati hai jo reh gaya hai.", code: "" }];
+      state.hintCode = code; state.hintAt = 0;
+      paintHint();
+    });
   }
 
   /* ---------------- boom ---------------- */
@@ -54153,7 +54953,8 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       ".stc-cc-code:focus{box-shadow:inset 0 0 0 2px rgba(56,189,248,.65)}",
       ".stc-cc-frame{flex:1;width:100%;min-height:220px;border:1px solid var(--border,#263650);border-radius:14px;background:#fff}",
       ".stc-cc-actions{display:flex;gap:8px;flex-wrap:wrap;padding-top:10px}",
-      ".stc-cc-actions .primary{flex:1;min-width:170px;padding:12px 18px;font-size:.95rem}",
+      ".stc-cc-actions .primary{flex:1 1 190px;min-width:160px;padding:12px 14px;font-size:.93rem}",
+      ".stc-cc-actions .stc-cc-btn{padding:11px 14px}",
       ".stc-cc-result{border-top:1px solid var(--border,#263650);background:var(--surface,#111c30);padding:12px 14px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));max-height:42dvh;overflow:auto}",
       ".stc-cc-result-in{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.2fr);gap:18px;align-items:start;max-width:1500px;margin:0 auto}",
       ".stc-cc-ring{--p:0;width:104px;height:104px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(closest-side,var(--surface,#111c30) 76%,transparent 77% 100%),conic-gradient(var(--ring,#38bdf8) calc(var(--p)*1%),rgba(148,163,184,.22) 0);font-weight:900}",
@@ -54207,6 +55008,25 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       "@media(min-width:761px){#stc-cc.stc-cc-tabbed .stc-cc-tabs{padding:10px 12px 0}#stc-cc.stc-cc-tabbed .stc-cc-tabs button{padding:13px 8px;font-size:.96rem}}",
       "@media(max-width:1150px){.stc-cc-grid{grid-template-columns:1fr 1fr}.stc-cc-pane.code{grid-column:1/-1;min-height:300px}.stc-cc-result-in{grid-template-columns:auto 1fr}.stc-cc-result-in .stc-cc-feedback{grid-column:1/-1}}",
       "@media(max-width:760px){.stc-cc-tabs{display:flex}.stc-cc-grid{grid-template-columns:1fr;padding-top:8px}.stc-cc-pane{display:none}.stc-cc-pane.on{display:flex}.stc-cc-pane.code{min-height:0}.stc-cc-result{max-height:48dvh}.stc-cc-result-in{grid-template-columns:auto 1fr;gap:12px}.stc-cc-ring{width:82px;height:82px}.stc-cc-ring b{font-size:1.2rem}.stc-cc-admin-grid{grid-template-columns:1fr}.stc-cc-head h2{flex-basis:100%;order:-1}}",
+      /* Hint: editor ke neeche garam sa dabba — code se alag nazar
+         aaye, lekin editor ko itna na dabaye ke likhna mushkil ho. */
+      ".stc-cc-pane.code{overflow-y:auto;padding-right:2px}",
+      ".stc-cc-editor{min-height:260px}",
+      ".stc-cc-hint{flex:none;max-height:300px;overflow:auto;margin-top:10px;border:1px solid rgba(250,204,21,.55);background:linear-gradient(160deg,rgba(250,204,21,.14),rgba(251,146,60,.08)),var(--surface,#111c30);border-radius:14px;padding:13px 15px}",
+      ".stc-cc-hint-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap}",
+      ".stc-cc-hint-head span{font-size:.72rem;font-weight:900;letter-spacing:.04em;border-radius:999px;padding:3px 10px;background:rgba(250,204,21,.2);color:#eab308;border:1px solid rgba(250,204,21,.5);white-space:nowrap}",
+      ".stc-cc-hint-head b{font-size:.95rem;flex:1;min-width:140px}",
+      ".stc-cc-hint-x{border:0;background:transparent;color:var(--dim,#94a3b8);font:inherit;font-size:15px;cursor:pointer;padding:4px 8px;border-radius:8px}",
+      ".stc-cc-hint p{margin:9px 0 0;font-size:.9rem;line-height:1.65}",
+      ".stc-cc-hint pre{margin:10px 0 0;padding:12px 14px;border-radius:11px;background:#0b1220;color:#e2e8f0;border:1px solid #263650;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.65;overflow:auto;white-space:pre}",
+      ".stc-cc-hint-foot{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}",
+      ".stc-cc-hint-end{font-size:.86rem;font-weight:750;color:var(--dim,#94a3b8)}",
+      ".stc-cc-hint-note{color:var(--dim,#94a3b8);font-size:.78rem!important;line-height:1.55!important}",
+      ".stc-cc-btn.hint-btn{border-color:rgba(250,204,21,.6);background:rgba(250,204,21,.13)}",
+      ".stc-cc-diff-btn{margin-left:auto;border:1px solid rgba(239,68,68,.6);background:rgba(239,68,68,.12);color:var(--text,#f1f5f9);border-radius:999px;padding:5px 13px;font:inherit;font-size:.78rem;font-weight:850;cursor:pointer;white-space:nowrap}",
+      ".stc-cc-diff-btn:hover{filter:brightness(1.15)}",
+      ".stc-cc-note-btn{border:1px solid rgba(56,189,248,.6);background:rgba(56,189,248,.14);color:var(--text,#f1f5f9);border-radius:999px;padding:4px 12px;font:inherit;font-size:.8rem;font-weight:850;cursor:pointer;margin:2px 4px}",
+      "@media(max-width:760px){.stc-cc-hint{max-height:46dvh}.stc-cc-hint pre{font-size:12px}}",
       "@media(prefers-reduced-motion:reduce){.stc-cc-boom-card,.stc-cc-boom-emoji,.stc-cc-boom-ring,.stc-cc-boom-flash{animation:none}.stc-cc-bar i b{transition:none}.stc-cc-open-btn{transition:none}}"
     ].join("\n");
     document.head.appendChild(st);
@@ -54215,6 +55035,15 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
   /* ---------------- code view ---------------- */
   var openState = null;
   function closeCode() {
+    /* Band karne se pehle aakhri code is device par rakh lo —
+       debounce ka intezaar yahan code kha sakta tha. Code kahin
+       bheja nahi jata: shared table par abhi asal login ki hifazat
+       nahi hai, aur wahan code rakhna students ke kaam ko sab ke
+       saamne rakhne ke barabar hota. */
+    if (openState) {
+      var editor = document.getElementById("stc-cc-code");
+      if (editor) saveDraft(openState.task.key, { code: editor.value });
+    }
     var el = document.getElementById("stc-cc");
     if (el) el.remove();
     openState = null;
@@ -54294,15 +55123,18 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
         : "Apna sara code yahan paste karo…") + '"></textarea></div>' +
       '<div class="stc-cc-actions">' +
       '<button type="button" class="stc-cc-btn primary" data-cc="check">✓ Check karo — 80% par Done</button>' +
+      '<button type="button" class="stc-cc-btn hint-btn" data-cc="hint" title="Phans gaye ho? Chhota ishara milega, poora jawab nahi">💡 Hint</button>' +
       '<button type="button" class="stc-cc-btn" data-cc="clear">↺ Saaf karo</button>' +
       "</div>" +
+      '<div class="stc-cc-hint" data-cc-hint hidden></div>' +
       '<p class="stc-cc-note" data-cc-saved>' +
-      (saved.code ? "Tumhara pichla code wapas le aaya hoon — wahin se aage barho." :
-        "Code khud save hota rehta hai, page band ho jaye to bhi nahi udega.") + "</p>" +
+      (saved.code ? "Tumhara pichla code wapas le aaya hoon — wahin se aage barho."
+        : "💾 Code is device par khud save hota rehta hai — aadha likh kar page band karo, wapas wohi milega.") + "</p>" +
       "</section>" +
       '<section class="stc-cc-pane target"><p class="stc-cc-label">🎯 Asal ' +
       (isProject ? "project" : "assignment") +
-      '<span class="tag">TARGET</span></p>' +
+      '<span class="tag">TARGET</span>' +
+      '<button type="button" class="stc-cc-diff-btn" data-cc="diff" hidden>🔍 Farq dikhao</button></p>' +
       '<iframe class="stc-cc-frame" id="stc-cc-target" title="Asal ' +
       (isProject ? "project" : "assignment") + ' ka preview" ' +
       'sandbox="allow-scripts allow-popups"></iframe></section>' +
@@ -54338,7 +55170,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       if (!openState || openState.task.key !== task.key) return;
       openState.target = html;
       var frame = wrap.querySelector("#stc-cc-target");
-      if (frame) frame.srcdoc = html;
+      if (frame) frame.srcdoc = withHighlighter(html);
     });
     var timer = 0, saveTimer = 0;
     editor.addEventListener("input", function () {
@@ -54348,8 +55180,10 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       saveTimer = setTimeout(function () {
         saveDraft(task.key, { code: editor.value });
         var note = wrap.querySelector("[data-cc-saved]");
-        if (note) note.textContent = "Code save ho gaya ✓ — " +
-          codeLines(editor.value) + " lines";
+        if (note) {
+          note.textContent = "💾 Code is device par save ho gaya ✓ — " +
+            codeLines(editor.value) + " lines. Page band kar ke wapas aao to yehi milega.";
+        }
       }, 500);
     });
     editor.addEventListener("keydown", function (e) {
@@ -54362,16 +55196,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     });
     wrap.addEventListener("click", function (e) {
       var tab = e.target.closest("[data-cc-tab]");
-      if (tab) {
-        var id = tab.getAttribute("data-cc-tab");
-        wrap.querySelectorAll("[data-cc-tab]").forEach(function (b) {
-          b.setAttribute("aria-selected", String(b === tab));
-        });
-        wrap.querySelectorAll(".stc-cc-pane").forEach(function (p) {
-          p.classList.toggle("on", p.classList.contains(id));
-        });
-        return;
-      }
+      if (tab) { ccShowTab(tab.getAttribute("data-cc-tab")); return; }
       var btn = e.target.closest("[data-cc]");
       if (!btn) return;
       var what = btn.getAttribute("data-cc");
@@ -54379,15 +55204,42 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       else if (what === "clear") {
         editor.value = starterFor(mode, task);
         saveDraft(task.key, { code: editor.value });
+        if (openState) { openState.hints = null; openState.diffSpec = null; hideDiff(); }
         paintMine(); editor.focus();
       } else if (what === "check") runCheck(btn);
-      else if (what === "next") goNext();
+      else if (what === "hint") { ccShowTab("code"); askHint(btn); }
+      else if (what === "hint-next") {
+        if (openState) { openState.hintAt = (openState.hintAt || 0) + 1; paintHint(); }
+      } else if (what === "hint-prev") {
+        if (openState) { openState.hintAt = Math.max(0, (openState.hintAt || 0) - 1); paintHint(); }
+      } else if (what === "hint-close") {
+        var hb = wrap.querySelector("[data-cc-hint]");
+        if (hb) hb.hidden = true;
+      } else if (what === "diff") {
+        if (openState && openState.diffOn) hideDiff();
+        else if (openState && openState.diffSpec) sendDiff(openState.diffSpec);
+      } else if (what === "diff-view") {
+        ccShowTab("target");
+        if (openState && openState.diffSpec && !openState.diffOn) sendDiff(openState.diffSpec);
+        var tf = diffFrame();
+        if (tf) tf.scrollIntoView({ block: "nearest" });
+      } else if (what === "next") goNext();
       else if (what === "dashboard") { closeCode(); backToDashboard(); }
     });
     wrap.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && !document.getElementById("stc-cc-boom")) closeCode();
     });
     if (window.innerWidth > 760) editor.focus();
+  }
+  function ccShowTab(id) {
+    var wrap = document.getElementById("stc-cc");
+    if (!wrap) return;
+    wrap.querySelectorAll("[data-cc-tab]").forEach(function (b) {
+      b.setAttribute("aria-selected", String(b.getAttribute("data-cc-tab") === id));
+    });
+    wrap.querySelectorAll(".stc-cc-pane").forEach(function (p) {
+      p.classList.toggle("on", p.classList.contains(id));
+    });
   }
   function backToDashboard() {
     var back = document.querySelector(".stc-assign-back-btn");
@@ -54477,6 +55329,13 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
               esc(m) + "</span></li>";
           }).join("") + "</ul>"
         : '<p class="stc-cc-verdict">🌟 Kuch bhi nahi raha — mukammal kaam hai.</p>') +
+      (result.highlight
+        ? '<p class="stc-cc-note" data-cc-diff-line>🔴 Asal par laal nishan laga raha hoon…</p>' +
+          '<div class="stc-cc-actions">' +
+          '<button type="button" class="stc-cc-btn" data-cc="diff-view">🎯 Asal par laal nishan dekho</button>' +
+          (passed ? "" : '<button type="button" class="stc-cc-btn hint-btn" data-cc="hint">💡 Hint do — kahan se shuru karun?</button>') +
+          "</div>"
+        : "") +
       '<p class="stc-cc-note">Checker class, id, spacing ya code ki tartib nahi dekhta — sirf ye ke ' +
       "page mein kya hai aur wo kaisi dikhti hai. Agar tumhara kaam sahi hai phir bhi number kam aaye, " +
       "to Sir ya Admin ko dikhao — Admin khud Done kar sakta hai.</p>" +
@@ -54488,6 +55347,35 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     box.scrollIntoView({ block: "nearest" });
   }
 
+  /* Ek hi jaanch, teen istemal: Check ka number, asal par laal
+     nishan, aur Hint ka ishara. Alag alag hisaab hota to teeno kabhi
+     na kabhi ek dusre se jhoot bolte. */
+  function evaluate(state, code) {
+    var targetSrc = state.target || state.raw;
+    if (state.mode === "visual") {
+      return Promise.all([
+        state.targetData ? Promise.resolve(state.targetData) : analyzeHtml(targetSrc),
+        analyzeHtml(previewHtml(code))
+      ]).then(function (both) {
+        state.targetData = both[0];
+        if (!both[0] || !both[1]) {
+          /* Iframe se shakl na aaye (boht purana browser) to code ki
+             cheezon se check kar lo — student ko phasana nahi hai. */
+          return { result: scoreProject(targetSrc, code, state.task.name),
+            target: null, user: null };
+        }
+        return { result: scoreVisual(both[0], both[1], targetSrc, code, state.cat.id),
+          target: both[0], user: both[1] };
+      });
+    }
+    var r;
+    if (state.mode === "python") r = scorePython(state.raw, code);
+    else if (state.mode === "sql") r = scoreSql(state.raw, code);
+    else if (state.mode === "questions") r = scoreQuestions(state.raw, code);
+    else if (state.mode === "project") r = scoreProject(state.raw, code, state.task.name);
+    else r = scoreRoadmap(code, state.mode === "roadmap-php" ? "php" : "js");
+    return Promise.resolve({ result: r, target: null, user: null });
+  }
   function runCheck(btn) {
     if (!openState || openState.checking) return;
     var state = openState;
@@ -54503,34 +55391,21 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     btn.textContent = "⏳ Dono pages chala kar mila raha hoon…";
     saveDraft(state.task.key, { code: code });
     var wasDone = isDone(state.task.key);
-    var targetSrc = state.target || state.raw;
-    var work;
-    if (state.mode === "visual") {
-      work = Promise.all([
-        state.targetData ? Promise.resolve(state.targetData) : analyzeHtml(targetSrc),
-        analyzeHtml(previewHtml(code))
-      ]).then(function (both) {
-        state.targetData = both[0];
-        if (!both[0] || !both[1]) {
-          /* Iframe se shakl na aaye (boht purana browser) to code ki
-             cheezon se check kar lo — student ko phasana nahi hai. */
-          return scoreProject(targetSrc, code, state.task.name);
-        }
-        return scoreVisual(both[0], both[1], targetSrc, code, state.cat.id);
-      });
-    } else if (state.mode === "python") work = Promise.resolve(scorePython(state.raw, code));
-    else if (state.mode === "sql") work = Promise.resolve(scoreSql(state.raw, code));
-    else if (state.mode === "questions") work = Promise.resolve(scoreQuestions(state.raw, code));
-    else if (state.mode === "project") work = Promise.resolve(scoreProject(state.raw, code, state.task.name));
-    else work = Promise.resolve(scoreRoadmap(code, state.mode === "roadmap-php" ? "php" : "js"));
-
-    work.then(function (result) {
+    evaluate(state, code).then(function (ev) {
+      var result = ev.result;
       state.checking = false;
       btn.disabled = false;
       btn.textContent = "✓ Check karo — 80% par Done";
       saveDraft(state.task.key, { code: code, pct: result.pct,
         best: Math.max(result.pct, loadDraft(state.task.key).best || 0) });
+      /* Hints is code ke liye tayyar rakh lo — 💡 dabate hi khulenge,
+         dono pages dobara chalane ka intezaar nahi hoga. */
+      state.hints = hintsFor(state, code, ev);
+      state.hintCode = code;
+      state.hintAt = 0;
       showResult(result, wasDone);
+      if (result.highlight) sendDiff(result.highlight);
+      else { state.diffSpec = null; hideDiff(); }
       if (result.pct >= PASS && !wasDone) {
         markDone(state.task.key).then(function (ok) {
           var head = document.querySelector("#stc-cc .stc-cc-head");
@@ -54827,7 +55702,10 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     analyzeHtml: analyzeHtml, scoreVisual: scoreVisual, scorePython: scorePython,
     scoreSql: scoreSql, scoreQuestions: scoreQuestions, scoreProject: scoreProject,
     scoreRoadmap: scoreRoadmap, previewHtml: previewHtml, modeFor: modeFor,
-    openCode: openCode, findByKey: findByKey, renderAdminOverride: renderAdminOverride, adminMarkDone: adminMarkDone, targetHtml: targetHtml, PASS: PASS
+    openCode: openCode, findByKey: findByKey, renderAdminOverride: renderAdminOverride, adminMarkDone: adminMarkDone, targetHtml: targetHtml, PASS: PASS,
+    evaluate: evaluate, hintsFor: hintsFor, conceptHint: conceptHint,
+    sendDiff: sendDiff, hideDiff: hideDiff, withHighlighter: withHighlighter,
+    state: function () { return openState; }
   };
 })();
     </script>
