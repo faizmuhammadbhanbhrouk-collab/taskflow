@@ -42462,13 +42462,14 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       ".c-tr{top:12px;right:12px;border-left:0;border-bottom:0;border-top-right-radius:12px}\n" +
       ".c-bl{bottom:12px;left:12px;border-right:0;border-top:0;border-bottom-left-radius:12px}\n" +
       ".c-br{bottom:12px;right:12px;border-left:0;border-top:0;border-bottom-right-radius:12px}\n" +
-      ".brandrow{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}\n" +
-      ".cert-logo{width:clamp(120px,26vw,168px);height:auto;display:block;background:#fff;border-radius:12px;" +
-      "border:3px solid #0a1450;box-shadow:0 0 0 3px #fff,0 0 0 6px rgba(0,183,235,.75),0 14px 30px rgba(10,20,80,.28)}\n" +
-      ".brand{font-family:Arial,sans-serif;font-weight:900;letter-spacing:.22em;text-transform:uppercase;" +
-      "color:#0a1450;font-size:clamp(.95rem,2.6vw,1.2rem);text-align:left}\n" +
-      ".brand small{display:block;letter-spacing:.3em;font-size:.6rem;color:#0090c4;margin-top:3px}\n" +
-      "h1{position:relative;margin:22px 0 6px;font-size:clamp(1.85rem,5.6vw,3.1rem);line-height:1.12;color:" +
+      ".brandrow{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}\n" +
+      ".cert-logo{width:clamp(118px,24vw,152px);height:auto;aspect-ratio:1/1;object-fit:contain;display:block;" +
+      "mix-blend-mode:multiply}\n" +
+      ".brand{font-family:Arial,sans-serif;font-weight:900;letter-spacing:.34em;text-indent:.34em;text-transform:uppercase;" +
+      "color:#0a1450;font-size:clamp(.82rem,2.2vw,1rem);text-align:center;line-height:1.5}\n" +
+      ".brand:after{content:'';display:block;width:72px;height:3px;border-radius:2px;margin:10px auto 0;" +
+      "background:linear-gradient(90deg,#0a1450,#00b7eb)}\n" +
+      "h1{position:relative;margin:20px 0 6px;font-size:clamp(1.85rem,5.6vw,3.1rem);line-height:1.12;color:" +
       (gold ? "#0a1450" : "#0a1450") + "}\n" +
       ".divider{position:relative;display:flex;align-items:center;gap:12px;max-width:440px;margin:12px auto 4px;color:#00b7eb}\n" +
       ".divider:before,.divider:after{content:'';flex:1;height:2px;" +
@@ -42524,7 +42525,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       "<div class=\"wm\">STC</div><span class=\"corner c-tl\"></span><span class=\"corner c-tr\"></span>" +
       "<span class=\"corner c-bl\"></span><span class=\"corner c-br\"></span>\n" +
       "<div class=\"brandrow\"><img class=\"cert-logo\" src=\"" + STC_CERT_LOGO + "\" alt=\"Super Sys-Tech Computers (STC) logo\" />" +
-      "<div class=\"brand\">Student Achievement<small>Super Sys-Tech Computers</small></div></div>\n" +
+      "<div class=\"brand\">Student Achievement</div></div>\n" +
       "<h1>" + esc(o.heading) + "</h1>\n" +
       "<div class=\"divider\">◆</div>\n" +
       "<p class=\"sub\">" + esc(o.sub) + "</p>\n" +
@@ -42704,7 +42705,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
      for an offline page load — assignments opened in a new tab
      failed offline. The new cache name + saved key make every
      device throw the old copy away and save a clean one. */
-  var OFFLINE_CACHE = "stc-offline-v7"; /* keep in sync with sw.js */
+  var OFFLINE_CACHE = "stc-offline-v8"; /* keep in sync with sw.js */
   var OFFLINE_SAVED_KEY = "stc-developers-offline-saved-v2";
   var OFFLINE_FILES = [
     "./", "./index.html", "assets/manifest.webmanifest", "assets/logo.png",
