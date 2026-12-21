@@ -42705,7 +42705,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
      for an offline page load — assignments opened in a new tab
      failed offline. The new cache name + saved key make every
      device throw the old copy away and save a clean one. */
-  var OFFLINE_CACHE = "stc-offline-v8"; /* keep in sync with sw.js */
+  var OFFLINE_CACHE = "stc-offline-v9"; /* keep in sync with sw.js */
   var OFFLINE_SAVED_KEY = "stc-developers-offline-saved-v2";
   var OFFLINE_FILES = [
     "./", "./index.html", "assets/manifest.webmanifest", "assets/logo.png",
@@ -56242,6 +56242,224 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
           }
         });
       }
+      var timer = 0;
+      function schedule() {
+        if (timer) return;
+        timer = setTimeout(function () {
+          timer = 0; try { apply(); } catch (e) {}
+        }, 200);
+      }
+      function start() {
+        if (!document.body) return;
+        new MutationObserver(schedule).observe(document.body,
+          { childList: true, subtree: true });
+        schedule();
+      }
+      if (document.readyState === "loading")
+        document.addEventListener("DOMContentLoaded", start);
+      else start();
+    })();
+    </script>
+
+    <script>
+    /* Student side sections alag alag tabs mein (Sir Mukesh,
+       2026-12-21): student portal par sab kuch ek lambi page par
+       mixup tha — greeting, progress, topper/streak/attendance/
+       certificates/graph/doubts/bookmarks, tools, search, games
+       aur 9 categories. Ab sticky tabs hain:
+       Assignments (default) | My Progress | Tools & Games |
+       Doubts & Saved | Roadmap. Ek waqt mein sirf chuna hua
+       section dikhta hai. Admin dashboard par ye script kuch
+       nahi karta (wahan ke apne tabs hain). */
+    (function () {
+      var TABS = [
+        ["assignments", "📚 Assignments"],
+        ["progress", "📈 My Progress"],
+        ["tools", "🧰 Tools & Games"],
+        ["more", "❓ Doubts & Saved"],
+        ["roadmap", "🗺️ Roadmap"]
+      ];
+      var current = "assignments";
+      function isAdminView() {
+        var t = document.body ? document.body.innerText || "" : "";
+        return /Admin Control Panel|Registered Students/.test(t) &&
+          !document.getElementById("task-search");
+      }
+      function findBlocks() {
+        var main = document.querySelector("main");
+        if (!main) return null;
+        var search = document.getElementById("task-search");
+        if (!search) return null; /* login / roadmap / notes view */
+        var blocks = { main: main, overall: null, panel: null,
+          panelCards: [], tools: null, toolbar: null,
+          catsWrap: null, cats: [], games: null };
+        blocks.panel = document.getElementById("stc-fx-panel");
+        if (blocks.panel)
+          blocks.panelCards = Array.prototype.slice.call(
+            blocks.panel.children);
+        blocks.tools = document.getElementById("stc-tools");
+        var node = search;
+        while (node && node.parentElement !== main) node = node.parentElement;
+        blocks.toolbar = node;
+        var cat = main.querySelector('section[id^="cat-"]');
+        if (cat) {
+          blocks.catsWrap = cat.parentElement;
+          blocks.cats = Array.prototype.slice.call(
+            blocks.catsWrap.querySelectorAll(':scope > section[id^="cat-"]'));
+          blocks.games = document.getElementById("cat-code-games");
+        }
+        Array.prototype.forEach.call(main.children, function (el) {
+          if (el.id === "stc-student-tabs" || el.id === "stc-cat-chips")
+            return;
+          if (/Overall Progress/.test(el.innerText || "") &&
+              el !== blocks.panel && el !== blocks.toolbar &&
+              el !== blocks.catsWrap)
+            blocks.overall = el;
+        });
+        return blocks;
+      }
+      function cardTab(el) {
+        var t = el.innerText || "";
+        if (/My Doubts|My Bookmarks/.test(t)) return "more";
+        return "progress"; /* topper, streak, attendance,
+                              certificates, progress graph */
+      }
+      function show(el, on) {
+        if (el) el.style.display = on ? "" : "none";
+      }
+      function apply() {
+        if (!document.body || isAdminView()) return;
+        var b = findBlocks();
+        if (!b) return;
+        var bar = document.getElementById("stc-student-tabs");
+        if (!bar) {
+          bar = document.createElement("div");
+          bar.id = "stc-student-tabs";
+          bar.setAttribute("role", "tablist");
+          bar.setAttribute("aria-label", "Student sections");
+          bar.style.cssText = "position:sticky;top:8px;z-index:60;" +
+            "display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;padding:10px;" +
+            "margin:0 0 14px;border-radius:16px;" +
+            "border:1px solid var(--border,#334155);" +
+            "background:var(--surface,#0f172a);" +
+            "box-shadow:0 8px 24px rgba(0,0,0,.25);" +
+            "scrollbar-width:thin;-webkit-overflow-scrolling:touch";
+          TABS.forEach(function (pair) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.textContent = pair[1];
+            btn.setAttribute("role", "tab");
+            btn.dataset.tab = pair[0];
+            btn.style.cssText = "padding:9px 16px;border-radius:999px;" +
+              "font-weight:700;font-size:14px;cursor:pointer;" +
+              "white-space:nowrap;flex:0 0 auto;" +
+              "border:1px solid var(--border,#334155);" +
+              "background:transparent;color:var(--text,#f1f5f9)";
+            btn.addEventListener("click", function () {
+              if (pair[0] === "roadmap") {
+                var rb = Array.prototype.slice.call(
+                  document.querySelectorAll("button")).filter(
+                  function (x) {
+                    return /Learning Roadmap/.test(x.textContent || "") &&
+                      !x.closest("#stc-student-tabs");
+                  })[0];
+                if (rb) { rb.click(); return; }
+              }
+              current = pair[0];
+              apply();
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            });
+            bar.appendChild(btn);
+          });
+          var hello = document.getElementById("stc-adv-hello");
+          if (hello && hello.parentElement === b.main)
+            b.main.insertBefore(bar, hello.nextSibling);
+          else
+            b.main.insertBefore(bar, b.main.firstChild);
+          /* Category quick chips — Assignments tab mein */
+          var chips = document.createElement("div");
+          chips.id = "stc-cat-chips";
+          chips.style.cssText = "display:flex;flex-wrap:nowrap;gap:8px;" +
+            "overflow-x:auto;max-width:100%;" +
+            "padding:2px 2px 10px;scrollbar-width:thin";
+          b.main.insertBefore(chips, bar.nextSibling);
+        }
+        var chipsEl = document.getElementById("stc-cat-chips");
+        if (chipsEl && !chipsEl.children.length && b.cats.length) {
+          b.cats.forEach(function (cat) {
+            if (cat.id === "cat-code-games") return;
+            var head = cat.querySelector("button");
+            var label = head ? (head.innerText || "").split("\n")[0]
+              .replace(/\s+/g, " ").trim() : cat.id;
+            var chip = document.createElement("button");
+            chip.type = "button";
+            chip.textContent = label;
+            chip.style.cssText = "padding:7px 13px;border-radius:999px;" +
+              "font-weight:600;font-size:13px;cursor:pointer;" +
+              "white-space:nowrap;flex:0 0 auto;" +
+              "border:1px solid var(--border,#334155);" +
+              "background:transparent;color:var(--text,#f1f5f9)";
+            chip.addEventListener("click", function () {
+              var target = document.getElementById(cat.id);
+              if (!target) return;
+              var h = target.querySelector("button");
+              if (h && h.getAttribute("aria-expanded") === "false")
+                h.click();
+              setTimeout(function () {
+                target.scrollIntoView({ behavior: "smooth",
+                  block: "start" });
+              }, 60);
+            });
+            chipsEl.appendChild(chip);
+          });
+        }
+        bar.querySelectorAll("button").forEach(function (btn) {
+          var on = btn.dataset.tab === current;
+          btn.style.background = on ? "#0284c7" : "transparent";
+          btn.style.color = on ? "#ffffff" : "var(--text,#f1f5f9)";
+          btn.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        show(chipsEl, current === "assignments");
+        if (chipsEl && current === "assignments")
+          chipsEl.style.display = "flex";
+        show(b.overall, current === "progress");
+        show(b.toolbar, current === "assignments");
+        show(b.tools, current === "tools");
+        if (b.panel) {
+          var anyCard = false;
+          b.panelCards.forEach(function (card) {
+            var on = cardTab(card) === current;
+            show(card, on);
+            if (on) anyCard = true;
+          });
+          show(b.panel, anyCard);
+        }
+        if (b.catsWrap) {
+          show(b.catsWrap,
+            current === "assignments" || current === "tools");
+          b.cats.forEach(function (cat) {
+            if (cat.id === "cat-code-games")
+              show(cat, current === "tools");
+            else
+              show(cat, current === "assignments");
+          });
+        }
+      }
+      /* Search / Continue Learning assignments par le jaye */
+      document.addEventListener("focusin", function (e) {
+        if (e.target && e.target.id === "task-search" &&
+            current !== "assignments") {
+          current = "assignments"; apply();
+        }
+      }, true);
+      document.addEventListener("click", function (e) {
+        var t = e.target && e.target.closest
+          ? e.target.closest("button") : null;
+        if (t && /Continue Learning/.test(t.textContent || "") &&
+            current !== "assignments") {
+          current = "assignments"; apply();
+        }
+      }, true);
       var timer = 0;
       function schedule() {
         if (timer) return;
