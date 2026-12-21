@@ -1580,6 +1580,23 @@ function AdminPanel({
     },
   });
 
+  const advanceAccessMutation = useMutation({
+    mutationFn: async (student: Student) =>
+      api.setStudentAdvanceAccess({
+        id: student.id,
+        enabled: !student.advanceAccess,
+      }),
+    onSuccess: (_data, student) =>
+      showToast(
+        student.advanceAccess
+          ? `⭐ Advance band kar diya — ${student.name} ko ab Advance section nahi dikhega`
+          : `⭐ Advance on kar diya — ${student.name} ko ab Advance section dikhega`,
+      ),
+    onError: () => showToast("⚠️ Advance access change failed — please try again"),
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: ["students"] }),
+  });
+
   const bindStudentMutation = useMutation({
     mutationFn: async (student: Student) => {
       const deviceId = getDeviceId();
@@ -2731,6 +2748,37 @@ function AdminPanel({
                                   </button>
                                 )
                               )}
+                              <button
+                                type="button"
+                                disabled={advanceAccessMutation.isPending}
+                                onClick={() =>
+                                  advanceAccessMutation.mutate(s)
+                                }
+                                aria-label={`Toggle Advance access for ${s.name}`}
+                                title={
+                                  s.advanceAccess
+                                    ? "Advance ON hai — band karne ke liye dabao"
+                                    : "Advance OFF hai — sirf selected students ko Advance dikhta hai, on karne ke liye dabao"
+                                }
+                                className="rounded-lg border px-3 py-1.5 text-xs font-bold transition"
+                                style={
+                                  s.advanceAccess
+                                    ? {
+                                        borderColor: "rgba(245,158,11,0.5)",
+                                        background: "rgba(245,158,11,0.18)",
+                                        color: "var(--warning)",
+                                      }
+                                    : {
+                                        borderColor: "var(--border)",
+                                        background: "var(--surface-alt)",
+                                        color: "var(--dim)",
+                                      }
+                                }
+                              >
+                                {s.advanceAccess
+                                  ? "⭐ Advance ON"
+                                  : "☆ Advance OFF"}
+                              </button>
                               <button
                                 type="button"
                                 onClick={() => {

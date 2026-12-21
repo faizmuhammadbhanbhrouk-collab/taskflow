@@ -32,6 +32,7 @@ type Filter = "all" | "pending" | "completed";
 const USERNAME_KEY = "stc-developers-username";
 const LOGIN_USERNAME_KEY = "stc-developers-login-username";
 const SESSION_KEY = "stc-developers-session-id";
+const ADVANCE_KEY = "stc-developers-advance-access";
 
 const NOTES = [
   {
@@ -206,6 +207,7 @@ function LoginScreen({
     name: string,
     loginUsername: string,
     sessionId: number | null,
+    advanceAccess: boolean,
   ) => void;
 }) {
   const [username, setUsername] = useState("");
@@ -230,6 +232,7 @@ function LoginScreen({
           res.name ?? username.trim(),
           res.username ?? username.trim(),
           res.sessionId,
+          res.advanceAccess,
         );
       } else if (res.mode === "locked") {
         setError(
@@ -797,20 +800,39 @@ function Dashboard({
     [data, loginUsername],
   );
 
+  // Advance section: only admin-selected students see it (Sir
+  // Mukesh, 2026-12-21). The flag arrives with the login response.
+  const advanceAccess = (() => {
+    try {
+      return window.localStorage.getItem(ADVANCE_KEY) === "1";
+    } catch {
+      return false;
+    }
+  })();
+  const isAdvanceKey = (key: string) =>
+    key.startsWith("html_adv_") ||
+    key.startsWith("css_adv_") ||
+    key.startsWith("js_adv_");
+
   const stats = useMemo(() => {
     const completedByCat: Record<string, number> = {};
     const totalsByCat: Record<string, number> = {};
     let completed = 0;
+    let advanceTotal = 0;
     for (const cat of data?.categories ?? []) {
-      totalsByCat[cat.id] = cat.tasks.length;
-      const n = cat.tasks.filter((t) => completedSet.has(t.key)).length;
+      const tasks = advanceAccess
+        ? cat.tasks
+        : cat.tasks.filter((t) => !isAdvanceKey(t.key));
+      advanceTotal += cat.tasks.length - tasks.length;
+      totalsByCat[cat.id] = tasks.length;
+      const n = tasks.filter((t) => completedSet.has(t.key)).length;
       completedByCat[cat.id] = n;
       completed += n;
     }
-    const total = data?.total ?? 0;
+    const total = (data?.total ?? 0) - advanceTotal;
     const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
     return { completedByCat, totalsByCat, completed, total, pct };
-  }, [data, completedSet]);
+  }, [data, completedSet, advanceAccess]);
 
   const badges = useMemo(
     () => computeBadges(stats.completedByCat, stats.totalsByCat, stats.completed),
@@ -1018,6 +1040,7 @@ function Dashboard({
   function visibleTasks(cat: Category): Task[] {
     const q = query.trim().toLowerCase();
     return cat.tasks.filter((t) => {
+      if (!advanceAccess && isAdvanceTask(t)) return false;
       const done = completedSet.has(t.key);
       if (filter === "pending" && done) return false;
       if (filter === "completed" && !done) return false;
@@ -2541,10 +2564,12 @@ export function App() {
     name: string,
     loginName: string,
     newSessionId: number | null,
+    advanceAccess: boolean,
   ) {
     try {
       window.localStorage.setItem(USERNAME_KEY, name);
       window.localStorage.setItem(LOGIN_USERNAME_KEY, loginName);
+      window.localStorage.setItem(ADVANCE_KEY, advanceAccess ? "1" : "0");
       if (newSessionId) {
         window.localStorage.setItem(SESSION_KEY, String(newSessionId));
       } else {
@@ -2568,6 +2593,7 @@ export function App() {
       window.localStorage.removeItem(USERNAME_KEY);
       window.localStorage.removeItem(LOGIN_USERNAME_KEY);
       window.localStorage.removeItem(SESSION_KEY);
+      window.localStorage.removeItem(ADVANCE_KEY);
     } catch {
       // ignore
     }

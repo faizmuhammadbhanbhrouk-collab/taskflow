@@ -273,6 +273,7 @@ const studentItem = z.object({
   importedCompleted: z.number().nullable(),
   importedPercentage: z.number().nullable(),
   isExempt: z.boolean(),
+  advanceAccess: z.boolean(),
 });
 
 // Result of the one-time TaskFlow Pro profile import: how many
@@ -311,6 +312,9 @@ const studentLoginResponse = z.object({
   // back with each heartbeat so the admin can see how long the user
   // stays active. Null when the sign-in was rejected.
   sessionId: z.number().nullable(),
+  // Advance (Python) portal: true only for admin-selected students
+  // (and admin-role accounts). False on rejected/open sign-ins.
+  advanceAccess: z.boolean(),
 });
 
 const loginLogsResponse = z.object({
@@ -481,6 +485,7 @@ function toStudentItem(
     importedCompleted: row.importedCompleted ?? null,
     importedPercentage: row.importedPercentage ?? null,
     isExempt: (row.isExempt ?? 0) === 1,
+    advanceAccess: (row.advanceAccess ?? 0) === 1 || row.role === "admin",
   };
 }
 
@@ -1237,6 +1242,28 @@ export const Actions = {
     },
   }),
 
+  setStudentAdvanceAccess: defineAction({
+    description:
+      "Admin selects which students may see the Advance (Python) section (Sir Mukesh, 2026-12-21). Turning it on for a student lets that student open the Advance portal; everyone else never sees it. Default off for every student.",
+    request: z.object({
+      id: z.number().int().positive(),
+      enabled: z.boolean(),
+    }),
+    response: studentSavedResponse,
+    handler: async (ctx, args): Promise<z.infer<typeof studentSavedResponse>> => {
+      const db = ctx.db<typeof schema>();
+      const updated = await db
+        .update(schema.students)
+        .set({ advanceAccess: args.enabled ? 1 : 0 })
+        .where(eq(schema.students.id, args.id))
+        .returning();
+      const row = updated[0];
+      if (!row) throw new Error("This student record was not found.");
+      ctx.invalidateQueries();
+      return { ok: true as const, student: toStudentItem(row) };
+    },
+  }),
+
   changeStudentPassword: defineAction({
     description:
       "Lets a signed-in student change their own portal password from the student dashboard's Profile & Security view (Faiz, 2026-12-04: item 3 — \"student apna password khud change kar sake\"). The current password must match the registered record; the new password then replaces it, and the student signs in with the new password from then on (the admin sees the updated password in the students table, as with any admin-assigned password). Open sign-ins (no registered student record) have no account password to change and are rejected.",
@@ -1430,6 +1457,7 @@ export const Actions = {
           name: args.username,
           username: args.username,
           sessionId: session[0]?.id ?? null,
+          advanceAccess: false,
         };
       }
       const wanted = args.username.toLowerCase();
@@ -1444,6 +1472,7 @@ export const Actions = {
           name: null,
           username: null,
           sessionId: null,
+          advanceAccess: false,
         };
       }
       const now = new Date();
@@ -1468,6 +1497,7 @@ export const Actions = {
             name: null,
             username: null,
             sessionId: null,
+            advanceAccess: false,
           };
         }
         if (match.boundDeviceId === null && args.deviceId) {
@@ -1504,6 +1534,8 @@ export const Actions = {
         name: match.name,
         username: match.username,
         sessionId: session[0]?.id ?? null,
+        advanceAccess:
+          (match.advanceAccess ?? 0) === 1 || match.role === "admin",
       };
     },
   }),

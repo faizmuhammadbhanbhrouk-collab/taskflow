@@ -940,3 +940,15 @@ button.header-chip:hover {
   }
 }
 
+
+/* stc-visible-scrollbar: right side scrollbar hamesha visible
+   (Sir Mukesh, 2026-12-21) — poore pages par. */
+html { overflow-y: scroll; scrollbar-width: auto;
+  scrollbar-color: #38bdf8 rgba(148,163,184,.18); }
+* { scrollbar-width: auto;
+  scrollbar-color: #38bdf8 rgba(148,163,184,.18); }
+*::-webkit-scrollbar { width: 12px; height: 12px; display: block; }
+*::-webkit-scrollbar-track { background: rgba(148,163,184,.18); }
+*::-webkit-scrollbar-thumb { background: #38bdf8; border-radius: 999px;
+  border: 2px solid rgba(15,23,42,.35); }
+*::-webkit-scrollbar-thumb:hover { background: #0ea5e9; }

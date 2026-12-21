@@ -81,6 +81,10 @@ export const students = sqliteTable("students", {
   importedCompleted: integer("imported_completed"),
   importedPercentage: integer("imported_percentage"),
   isExempt: integer("is_exempt").notNull().default(0),
+  // Advance (Python) portal access, selected per student by the
+  // admin (Sir Mukesh, 2026-12-21): only selected students see the
+  // Advance section. Default 0 = not selected.
+  advanceAccess: integer("advance_access").notNull().default(0),
 });
 
 // One row per successful student sign-in, newest first in the admin's
