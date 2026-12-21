@@ -14,7 +14,7 @@
    an assignment in a new tab while offline failed even though the
    page was "cached". v2 stores clean (non-redirected) copies only,
    and the version bump deletes the poisoned v1 cache on update. */
-var OFFLINE_CACHE = "stc-offline-v11"; /* keep in sync with index.html */
+var OFFLINE_CACHE = "stc-offline-v12"; /* keep in sync with index.html */
 
 var CORE_FILES = [
   "./",
