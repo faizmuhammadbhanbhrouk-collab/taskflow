@@ -2955,14 +2955,33 @@
         } catch (e) { return "guest"; }
       }
       function choiceKey() { return "stc-advance-track-v1:" + username(); }
+      function choiceKeys() {
+        var keys = [choiceKey(), "stc-advance-track-v1"];
+        try {
+          ["stc-developers-login-username", "stc-developers-username"]
+            .forEach(function (k) {
+              var u = (window.localStorage.getItem(k) || "").trim().toLowerCase();
+              if (u) keys.push("stc-advance-track-v1:" + u);
+            });
+        } catch (e) {}
+        return keys.filter(function (k, i) { return keys.indexOf(k) === i; });
+      }
       function getChoice() {
         try {
-          var v = window.localStorage.getItem(choiceKey());
-          return (v === "mern" || v === "laravel") ? v : null;
+          var keys = choiceKeys();
+          for (var i = 0; i < keys.length; i++) {
+            var v = window.localStorage.getItem(keys[i]);
+            if (v === "mern" || v === "laravel") return v;
+          }
+          return null;
         } catch (e) { return null; }
       }
       function setChoice(v) {
-        try { window.localStorage.setItem(choiceKey(), v); } catch (e) {}
+        try {
+          choiceKeys().forEach(function (k) {
+            window.localStorage.setItem(k, v);
+          });
+        } catch (e) {}
         try {
           var db = JSON.parse(window.localStorage.getItem(
             "stc-developers-static-db-v1") || "null");
@@ -42875,7 +42894,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
      for an offline page load — assignments opened in a new tab
      failed offline. The new cache name + saved key make every
      device throw the old copy away and save a clean one. */
-  var OFFLINE_CACHE = "stc-offline-v13"; /* keep in sync with sw.js */
+  var OFFLINE_CACHE = "stc-offline-v14"; /* keep in sync with sw.js */
   var OFFLINE_SAVED_KEY = "stc-developers-offline-saved-v2";
   var OFFLINE_FILES = [
     "./", "./index.html", "assets/manifest.webmanifest", "assets/logo.png",
@@ -56694,7 +56713,8 @@ var LOGO_SVG = {
           'style="flex:1 1 280px;text-align:left;cursor:pointer;color:#f8fafc;' +
           'background:' + grad + ';border:2px solid ' + (sel ? accent : "rgba(148,163,184,.35)") + ';' +
           'border-radius:20px;padding:20px;box-shadow:0 14px 34px rgba(0,0,0,.35);' +
-          'font-family:inherit;transition:border-color .2s ease,transform .2s ease">' +
+          'font-family:inherit;pointer-events:auto;touch-action:manipulation;' +
+          'position:relative;z-index:21;transition:border-color .2s ease,transform .2s ease">' +
           '<span style="display:flex;align-items:center;gap:12px;margin-bottom:12px">' + logos +
           '<span style="margin-left:auto;font-size:11px;font-weight:800;letter-spacing:.8px;' +
           'text-transform:uppercase;color:' + accent + '">' + (sel ? "Selected ✓" : "18 Assignments") + "</span></span>" +
@@ -56721,7 +56741,10 @@ var LOGO_SVG = {
           : (tabs0 && tabs0.parentElement === main ? tabs0 : main.firstChild);
         if (existing) {
           existing.style.display = "block";
-          if (existing.parentElement !== main || existing.nextSibling !== anchor0)
+          /* Sirf tab move karo jab box main se bahar ho — har mutation par
+             move karne se mousedown/mouseup ke beech node hil jata tha aur
+             click fire hi nahi hota tha (choose work nahi karta tha). */
+          if (existing.parentElement !== main)
             main.insertBefore(existing, anchor0);
           return;
         }
@@ -56732,7 +56755,8 @@ var LOGO_SVG = {
         box.style.cssText = "margin:0 0 18px;padding:22px;border-radius:22px;" +
           "border:1px solid rgba(148,163,184,.3);" +
           "background:linear-gradient(145deg,rgba(30,41,59,.92),rgba(15,23,42,.96));" +
-          "color:#f8fafc;box-shadow:0 16px 40px rgba(0,0,0,.35)";
+          "color:#f8fafc;box-shadow:0 16px 40px rgba(0,0,0,.35);" +
+          "position:relative;z-index:20;pointer-events:auto";
         var title = choice
           ? "Tumhara Advance Track: " + (choice === "mern" ? "MERN Stack" : "Laravel")
           : "Apna Advance Track Choose Karo";
@@ -56745,16 +56769,42 @@ var LOGO_SVG = {
           '<p style="margin:0 0 16px;font-size:14px;line-height:1.65;color:#cbd5e1;max-width:760px">' + desc + "</p>" +
           '<div style="display:flex;flex-wrap:wrap;gap:14px">' +
           card("mern", choice) + card("laravel", choice) + "</div>";
-        box.querySelectorAll("button[data-track]").forEach(function (b) {
-          b.addEventListener("click", function () {
-            var v = b.dataset.track;
-            if (v === choice) return;
-            if (choice && !window.confirm(
-              "Track badal kar " + (v === "mern" ? "MERN Stack" : "Laravel") +
-              " kar dein? Pehle track ki progress save rahegi.")) return;
-            if (window.__stcTrackSetChoice) window.__stcTrackSetChoice(v);
-          });
-        });
+        /* Click delegation document par capture phase mein: React re-render
+           ya node move ho jaye tab bhi choose hamesha chale. */
+        if (!window.__stcTrackDelegated) {
+          window.__stcTrackDelegated = true;
+          document.addEventListener("click", function (e) {
+            var b = e.target && e.target.closest &&
+              e.target.closest("#stc-track-choice button[data-track]");
+            if (!b) return;
+            e.preventDefault();
+            e.stopPropagation();
+            var v = b.getAttribute("data-track");
+            if (v !== "mern" && v !== "laravel") return;
+            var label = v === "mern" ? "MERN Stack" : "Laravel";
+            b.innerHTML = '<span style="display:block;font-size:18px;' +
+              'font-weight:900">✓ ' + label + ' choose ho gaya</span>' +
+              '<span style="display:block;margin-top:6px;font-size:13px;' +
+              'color:#cbd5e1">Assignments load ho rahe hain…</span>';
+            try {
+              if (window.__stcTrackSetChoice) {
+                window.__stcTrackSetChoice(v);
+                return;
+              }
+            } catch (err) {}
+            try {
+              window.localStorage.setItem("stc-advance-track-v1", v);
+              ["stc-developers-login-username", "stc-developers-username"]
+                .forEach(function (k) {
+                  var u = (window.localStorage.getItem(k) || "")
+                    .trim().toLowerCase();
+                  if (u) window.localStorage.setItem(
+                    "stc-advance-track-v1:" + u, v);
+                });
+            } catch (err) {}
+            window.location.reload();
+          }, true);
+        }
         main.insertBefore(box, anchor0);
       }
       /* Category / roadmap headings mein emoji ki jagah original logo */
