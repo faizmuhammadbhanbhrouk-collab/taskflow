@@ -3147,93 +3147,6 @@ Error generating stack: `+I.message+`
 <\/script>
 
 
-    <script>
-    /* Advance track choice UI (Sir Mukesh, 2026-12-22): /advance
-       student dashboard par MERN ya Laravel choice ka card.
-       Choice save ho jati hai; badalna ho to yahin se badal sakta
-       hai. Admin dashboard par kuch nahi dikhta. */
-    (function () {
-      if (!window.__stcAdvanceUnlocked) return;
-      function isAdminView() {
-        var t = document.body ? document.body.innerText || "" : "";
-        return /Admin Control Panel|Registered Students/.test(t) &&
-          !document.getElementById("task-search");
-      }
-      function apply() {
-        if (!document.body || isAdminView()) return;
-        var main = document.querySelector("main");
-        var search = document.getElementById("task-search");
-        if (!main || !search) return;
-        if (document.getElementById("stc-track-choice")) return;
-        var choice = window.__stcTrackChoice || null;
-        var box = document.createElement("section");
-        box.id = "stc-track-choice";
-        box.setAttribute("aria-label", "Advance track choice");
-        box.style.cssText = "margin:0 0 16px;padding:18px;border-radius:18px;" +
-          "border:1px solid var(--border,#334155);" +
-          "background:var(--surface,#0f172a);color:var(--text,#f1f5f9);" +
-          "box-shadow:0 8px 24px rgba(0,0,0,.25)";
-        var title = choice
-          ? "🎯 Tumhara Advance Track: " +
-            (choice === "mern" ? "⚛️ MERN Stack" : "🔺 Laravel")
-          : "🎯 Apna Advance Track Choose Karo";
-        var desc = choice
-          ? "Python ke saath tumhara chuna hua track neeche assignments mein hai. Choice save hai — badalna ho to doosra track dabao."
-          : "Python sab ke liye hai. Us ke ilawa aik track choose karo — MERN (MongoDB, Express, React, Node) ya Laravel (PHP framework). Jo choose karo ge, sirf usi ke assignments dikhenge aur choice save ho jayegi.";
-        box.innerHTML =
-          '<h2 style="margin:0 0 6px;font-size:20px">' + title + "</h2>" +
-          '<p style="margin:0 0 14px;opacity:.85;line-height:1.55">' +
-            desc + "</p>" +
-          '<div style="display:flex;flex-wrap:wrap;gap:10px">' +
-          '<button type="button" data-track="mern" style="flex:1 1 220px;' +
-            'padding:14px;border-radius:14px;cursor:pointer;font-weight:800;' +
-            'font-size:15px;border:2px solid #38bdf8;' +
-            (choice === "mern"
-              ? 'background:#0284c7;color:#fff">⚛️ MERN Stack — Selected ✓'
-              : 'background:transparent;color:var(--text,#f1f5f9)">⚛️ MERN Stack Choose Karo') +
-          "</button>" +
-          '<button type="button" data-track="laravel" style="flex:1 1 220px;' +
-            'padding:14px;border-radius:14px;cursor:pointer;font-weight:800;' +
-            'font-size:15px;border:2px solid #f87171;' +
-            (choice === "laravel"
-              ? 'background:#dc2626;color:#fff">🔺 Laravel — Selected ✓'
-              : 'background:transparent;color:var(--text,#f1f5f9)">🔺 Laravel Choose Karo') +
-          "</button></div>";
-        box.querySelectorAll("button[data-track]").forEach(function (b) {
-          b.addEventListener("click", function () {
-            var v = b.dataset.track;
-            if (v === choice) return;
-            if (choice && !window.confirm(
-              "Track badal kar " +
-              (v === "mern" ? "MERN Stack" : "Laravel") +
-              " kar dein? Pehle track ki progress save rahegi.")) return;
-            if (window.__stcTrackSetChoice) window.__stcTrackSetChoice(v);
-          });
-        });
-        var tabs = document.getElementById("stc-student-tabs");
-        if (tabs && tabs.parentElement === main)
-          main.insertBefore(box, tabs);
-        else
-          main.insertBefore(box, main.firstChild);
-      }
-      var timer = 0;
-      function schedule() {
-        if (timer) return;
-        timer = setTimeout(function () {
-          timer = 0; try { apply(); } catch (e) {}
-        }, 200);
-      }
-      function start() {
-        if (!document.body) return;
-        new MutationObserver(schedule).observe(document.body,
-          { childList: true, subtree: true });
-        schedule();
-      }
-      if (document.readyState === "loading")
-        document.addEventListener("DOMContentLoaded", start);
-      else start();
-    })();
-    <\/script>
 </body>
 </html>
 `,"HTML Assignments/A-assignments (10).html":`<!DOCTYPE html>
@@ -42955,7 +42868,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
      for an offline page load — assignments opened in a new tab
      failed offline. The new cache name + saved key make every
      device throw the old copy away and save a clean one. */
-  var OFFLINE_CACHE = "stc-offline-v11"; /* keep in sync with sw.js */
+  var OFFLINE_CACHE = "stc-offline-v12"; /* keep in sync with sw.js */
   var OFFLINE_SAVED_KEY = "stc-developers-offline-saved-v2";
   var OFFLINE_FILES = [
     "./", "./index.html", "assets/manifest.webmanifest", "assets/logo.png",
@@ -56710,6 +56623,107 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
           current = "assignments"; apply();
         }
       }, true);
+      var timer = 0;
+      function schedule() {
+        if (timer) return;
+        timer = setTimeout(function () {
+          timer = 0; try { apply(); } catch (e) {}
+        }, 200);
+      }
+      function start() {
+        if (!document.body) return;
+        new MutationObserver(schedule).observe(document.body,
+          { childList: true, subtree: true });
+        schedule();
+      }
+      if (document.readyState === "loading")
+        document.addEventListener("DOMContentLoaded", start);
+      else start();
+    })();
+    </script>
+    <script>
+    /* Advance track choice UI (Sir Mukesh, 2026-12-22): /advance
+       student dashboard par MERN ya Laravel choice ka card.
+       Choice save ho jati hai; badalna ho to yahin se badal sakta
+       hai. Admin dashboard par kuch nahi dikhta. */
+    (function () {
+      if (!window.__stcAdvanceUnlocked) return;
+      function isAdminView() {
+        var t = document.body ? document.body.innerText || "" : "";
+        return /Admin Control Panel|Registered Students/.test(t) &&
+          !document.getElementById("task-search");
+      }
+      function apply() {
+        if (!document.body || isAdminView()) return;
+        var main = document.querySelector("main");
+        var search = document.getElementById("task-search");
+        if (!main || !search) return;
+        var existing = document.getElementById("stc-track-choice");
+        if (existing) {
+          existing.style.display = "block";
+          var hello0 = document.getElementById("stc-adv-hello");
+          var tabs0 = document.getElementById("stc-student-tabs");
+          var anchor0 = (hello0 && hello0.parentElement === main)
+            ? hello0.nextSibling
+            : (tabs0 && tabs0.parentElement === main ? tabs0 : main.firstChild);
+          if (existing.parentElement !== main || existing.nextSibling !== anchor0)
+            main.insertBefore(existing, anchor0);
+          return;
+        }
+        var choice = window.__stcTrackChoice || null;
+        var box = document.createElement("section");
+        box.id = "stc-track-choice";
+        box.setAttribute("aria-label", "Advance track choice");
+        box.style.cssText = "margin:0 0 16px;padding:18px;border-radius:18px;" +
+          "border:1px solid var(--border,#334155);" +
+          "background:var(--surface,#0f172a);color:var(--text,#f1f5f9);" +
+          "box-shadow:0 8px 24px rgba(0,0,0,.25)";
+        var title = choice
+          ? "🎯 Tumhara Advance Track: " +
+            (choice === "mern" ? "⚛️ MERN Stack" : "🔺 Laravel")
+          : "🎯 Apna Advance Track Choose Karo";
+        var desc = choice
+          ? "Python ke saath tumhara chuna hua track neeche assignments mein hai. Choice save hai — badalna ho to doosra track dabao."
+          : "Python sab ke liye hai. Us ke ilawa aik track choose karo — MERN (MongoDB, Express, React, Node) ya Laravel (PHP framework). Jo choose karo ge, sirf usi ke assignments dikhenge aur choice save ho jayegi.";
+        box.innerHTML =
+          '<h2 style="margin:0 0 6px;font-size:20px">' + title + "</h2>" +
+          '<p style="margin:0 0 14px;opacity:.85;line-height:1.55">' +
+            desc + "</p>" +
+          '<div style="display:flex;flex-wrap:wrap;gap:10px">' +
+          '<button type="button" data-track="mern" style="flex:1 1 220px;' +
+            'padding:14px;border-radius:14px;cursor:pointer;font-weight:800;' +
+            'font-size:15px;border:2px solid #38bdf8;' +
+            (choice === "mern"
+              ? 'background:#0284c7;color:#fff">⚛️ MERN Stack — Selected ✓'
+              : 'background:transparent;color:var(--text,#f1f5f9)">⚛️ MERN Stack Choose Karo') +
+          "</button>" +
+          '<button type="button" data-track="laravel" style="flex:1 1 220px;' +
+            'padding:14px;border-radius:14px;cursor:pointer;font-weight:800;' +
+            'font-size:15px;border:2px solid #f87171;' +
+            (choice === "laravel"
+              ? 'background:#dc2626;color:#fff">🔺 Laravel — Selected ✓'
+              : 'background:transparent;color:var(--text,#f1f5f9)">🔺 Laravel Choose Karo') +
+          "</button></div>";
+        box.querySelectorAll("button[data-track]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var v = b.dataset.track;
+            if (v === choice) return;
+            if (choice && !window.confirm(
+              "Track badal kar " +
+              (v === "mern" ? "MERN Stack" : "Laravel") +
+              " kar dein? Pehle track ki progress save rahegi.")) return;
+            if (window.__stcTrackSetChoice) window.__stcTrackSetChoice(v);
+          });
+        });
+        var hello = document.getElementById("stc-adv-hello");
+        var tabs = document.getElementById("stc-student-tabs");
+        if (hello && hello.parentElement === main)
+          main.insertBefore(box, hello.nextSibling);
+        else if (tabs && tabs.parentElement === main)
+          main.insertBefore(box, tabs);
+        else
+          main.insertBefore(box, main.firstChild);
+      }
       var timer = 0;
       function schedule() {
         if (timer) return;
