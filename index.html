@@ -42702,7 +42702,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
      for an offline page load — assignments opened in a new tab
      failed offline. The new cache name + saved key make every
      device throw the old copy away and save a clean one. */
-  var OFFLINE_CACHE = "stc-offline-v4"; /* keep in sync with sw.js */
+  var OFFLINE_CACHE = "stc-offline-v5"; /* keep in sync with sw.js */
   var OFFLINE_SAVED_KEY = "stc-developers-offline-saved-v2";
   var OFFLINE_FILES = [
     "./", "./index.html", "assets/manifest.webmanifest", "assets/logo.png",
@@ -56180,6 +56180,20 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
         return { main: main, blocks: out };
       }
       function apply() {
+        /* Single footer + inner lists main scroll na roken */
+        var footers = document.querySelectorAll("body footer");
+        footers.forEach(function (f, i) { if (i > 0) f.remove(); });
+        var fxFooter = document.getElementById("stc-fx-footer");
+        if (fxFooter) fxFooter.remove();
+        if (!document.getElementById("stc-admin-scroll-fix")) {
+          var st = document.createElement("style");
+          st.id = "stc-admin-scroll-fix";
+          st.textContent =
+            "#stc-advance-access-panel div{max-height:none!important;overflow:visible!important}" +
+            "main .overflow-x-auto{overflow-y:visible!important;overscroll-behavior:auto!important}" +
+            "html,body{overflow-y:auto!important;overscroll-behavior:auto!important}";
+          document.head.appendChild(st);
+        }
         var found = findBlocks();
         if (!found) return;
         var bar = document.getElementById("stc-admin-tabs");
