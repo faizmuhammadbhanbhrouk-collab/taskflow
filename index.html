@@ -42900,7 +42900,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
      for an offline page load — assignments opened in a new tab
      failed offline. The new cache name + saved key make every
      device throw the old copy away and save a clean one. */
-  var OFFLINE_CACHE = "stc-offline-v16"; /* keep in sync with sw.js */
+  var OFFLINE_CACHE = "stc-offline-v17"; /* keep in sync with sw.js */
   var OFFLINE_SAVED_KEY = "stc-developers-offline-saved-v2";
   var OFFLINE_FILES = [
     "./", "./index.html", "assets/manifest.webmanifest", "assets/logo.png",
@@ -56813,6 +56813,29 @@ var LOGO_SVG = {
         }
         main.insertBefore(box, anchor0);
       }
+      /* Roadmap tabs mein sirf naam tha, icon nahi (Sir Mukesh
+         2026-12-22) — tab button ke andar original logo lagao. */
+      function tabIcons() {
+        document.querySelectorAll(".rm-tab-btn").forEach(function (b) {
+          if (b.querySelector(".stc-tab-logo")) return;
+          var t = (b.textContent || "").trim();
+          var logos = null;
+          if (/^MERN/.test(t))
+            logos = logoSvg("mongodb", 20) + logoSvg("express", 20) +
+              logoSvg("react", 20) + logoSvg("node", 20);
+          else if (/^Laravel/.test(t))
+            logos = logoSvg("laravel", 22) + logoSvg("php", 22);
+          if (!logos) return;
+          var span = document.createElement("span");
+          span.className = "stc-tab-logo";
+          span.style.cssText = "display:inline-flex;align-items:center;gap:5px;margin-right:8px;vertical-align:middle";
+          span.innerHTML = logos;
+          b.insertBefore(span, b.firstChild);
+          b.style.display = "inline-flex";
+          b.style.alignItems = "center";
+          b.style.justifyContent = "center";
+        });
+      }
       /* Category / roadmap headings mein emoji ki jagah original logo */
       function swapIcons() {
         if (!document.body) return;
@@ -56841,6 +56864,7 @@ var LOGO_SVG = {
           timer = 0;
           try { apply(); } catch (e) {}
           try { swapIcons(); } catch (e) {}
+          try { tabIcons(); } catch (e) {}
         }, 200);
       }
       function start() {
