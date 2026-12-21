@@ -2452,7 +2452,113 @@
     '  <section class="card practice">\n    <h2>🎯 Your Turn</h2>\n    <p style="margin:0">' + esc(item.p) + "</p>\n  </section>\n" +
     '  <p class="foot">STC Developers · Mentored by: Sir Mukesh · Developed by: Faiz Muhammad</p>\n' +
     "</main>\n" +
-"</body>\n</html>\n";
+"<script>
+/* Admin sections alag tabs mein (Sir Mukesh, 2026-12-21):
+   sab kuch ek lambi page par tha, problem hoti thi. Ab admin
+   dashboard mein upar tabs hain — Overview / Students /
+   Advance Access / Announcement / Reports — ek waqt mein
+   sirf chuna hua section dikhta hai. */
+(function () {
+  var TABS = [
+    ["overview", "📊 Overview"],
+    ["students", "👥 Students"],
+    ["advance", "⭐ Advance Access"],
+    ["announce", "📢 Announcement"],
+    ["reports", "📋 Reports"]
+  ];
+  var current = "overview";
+  try { current = sessionStorage.getItem("stc-admin-tab") || "overview"; } catch (e) {}
+  function tabForCard(title) {
+    if (/Announcement|Due Dates/.test(title)) return "announce";
+    if (/Attendance|Doubt|Certificate/.test(title)) return "reports";
+    return "overview";
+  }
+  function blocks() {
+    var out = [];
+    var stats = document.querySelector('section[aria-label="Overview statistics"]');
+    if (stats) out.push({ tab: "overview", el: stats });
+    var headings = document.querySelectorAll("h2,h3");
+    headings.forEach(function (h) {
+      if (/Registered Students/.test(h.textContent || "")) {
+        var sec = h.closest("section");
+        if (sec) out.push({ tab: "students", el: sec });
+      }
+    });
+    var adv = document.getElementById("stc-advance-access-panel");
+    if (adv) out.push({ tab: "advance", el: adv });
+    var panel = document.getElementById("stc-fx-admin-panel");
+    if (panel) {
+      panel.querySelectorAll(":scope > .stc-fx-card").forEach(function (card) {
+        var t = card.querySelector(".stc-fx-title");
+        out.push({ tab: tabForCard(t ? t.textContent : ""), el: card });
+      });
+    }
+    return out;
+  }
+  function apply() {
+    var list = blocks();
+    if (!list.length) return;
+    var bar = document.getElementById("stc-admin-tabs");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "stc-admin-tabs";
+      bar.setAttribute("role", "tablist");
+      bar.style.cssText = "position:sticky;top:64px;z-index:40;display:flex;gap:8px;" +
+        "flex-wrap:wrap;margin:14px 0;padding:10px;border-radius:14px;" +
+        "background:var(--surface,#111827);border:1px solid var(--border,#334155)";
+      TABS.forEach(function (pair) {
+        var b = document.createElement("button");
+        b.type = "button"; b.textContent = pair[1];
+        b.setAttribute("role", "tab");
+        b.dataset.tab = pair[0];
+        b.style.cssText = "padding:9px 16px;border-radius:999px;font-weight:700;" +
+          "font-size:14px;cursor:pointer;border:1px solid var(--border,#334155);" +
+          "background:transparent;color:var(--text,#f1f5f9)";
+        b.addEventListener("click", function () {
+          current = pair[0];
+          try { sessionStorage.setItem("stc-admin-tab", current); } catch (e) {}
+          apply();
+          bar.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+        bar.appendChild(b);
+      });
+      var first = list[0].el;
+      first.parentElement.insertBefore(bar, first);
+    }
+    bar.querySelectorAll("button").forEach(function (b) {
+      var on = b.dataset.tab === current;
+      b.style.background = on ? "#0284c7" : "transparent";
+      b.style.color = on ? "#ffffff" : "var(--text,#f1f5f9)";
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    list.forEach(function (item) {
+      item.el.style.display = item.tab === current ? "" : "none";
+    });
+    var panel = document.getElementById("stc-fx-admin-panel");
+    if (panel) panel.style.display =
+      (current === "overview" || current === "announce" || current === "reports") ? "" : "none";
+  }
+  var timer = 0;
+  function schedule() {
+    if (timer) return;
+    timer = setTimeout(function () { timer = 0; try { apply(); } catch (e) {} }, 250);
+  }
+  function isAdminPage() {
+    return !!document.querySelector('section[aria-label="Overview statistics"]') ||
+      /Registered Students/.test(document.body ? document.body.textContent.slice(0, 4000) : "");
+  }
+  var obs = new MutationObserver(function () { if (isAdminPage()) schedule(); });
+  function start() {
+    if (!document.body) return;
+    obs.observe(document.body, { childList: true, subtree: true });
+    schedule();
+  }
+  if (document.readyState === "loading")
+    document.addEventListener("DOMContentLoaded", start);
+  else start();
+})();
+</script>
+</body>\n</html>\n";
   }
 
   var files = {};
