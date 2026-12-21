@@ -42872,20 +42872,11 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       if (pill) pill.remove();
       return;
     }
-    if (!footer) {
-      footer = document.createElement("footer");
-      footer.id = "stc-fx-footer";
-      footer.className = "stc-fx-footer";
-      footer.innerHTML =
-        "<div class=\"stc-fx-footer-inner\">" +
-          "<p class=\"stc-fx-footer-credit\">STC Developers — Mentored by: Sir Mukesh · Developed by: Faiz Muhammad</p>" +
-        "</div>";
-      document.body.appendChild(footer);
-    }
-    /* The pill and Logout both live in the header now — clear any
-       copies an older version left in the footer. */
-    footer.querySelectorAll(".stc-fx-net, .stc-fx-footer-logout, .stc-fx-footer-actions")
-      .forEach(function (el) { el.remove(); });
+    /* Single footer only (Sir Mukesh, 2026-12-21): the app's own
+       premium footer is the one footer — never add a second
+       credit footer below it. Remove any copy an older version
+       left behind. */
+    if (footer) footer.remove();
     if (!pill) {
       pill = document.createElement("span");
       pill.id = "stc-fx-net-pill";
