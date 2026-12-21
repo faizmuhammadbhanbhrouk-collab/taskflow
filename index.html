@@ -40196,7 +40196,7 @@ ${w}
    Bootstrap ki CSS jaan boojh kar rokti hui rakhi hai: us ke baghair
    project pehle toota hua dikhega, phir uchhal kar theek hoga. Us ki
    jagah portal khaali pal mein use pehle se cache mein rakh leta hai
-   (neeche wala "alag tab" script), to khulte waqt wo device par
+   (neeche wala bari-assignment script), to khulte waqt wo device par
    hoti hai. */
 function stcFastAssign(html){
   if(typeof html!=="string"||!html)return html;
@@ -40978,13 +40978,10 @@ function jv(A,g){let M=g.split("#")[0]?.split("?")[0]??"";if(!M)return null;let 
    catalog, dashboard) before the assignment appeared — that was the
    long wait. The hash is pushed so the browser Back button closes
    the assignment and the address still names it.
-   Ek istisna hai (2026-12-21): tang screen par bari website project
-   alag tab mein jati hai, kyun ke laptop ke liye bani website phone
-   jitne iframe mein toot jati thi. Wo tab portal dobara load nahi
-   karti — sirf us ek assignment se banti hai, is liye wo purana
-   intezaar wapas nahi aata. Tafseel neeche wale "alag tab" script
-   mein hai; browser tab rok de to yahan ka purana rasta chal jata hai. */
-function stcOpenAssign(v){try{if(window.__stcMaybeOpenTab&&window.__stcMaybeOpenTab(v))return}catch{}let stcKey=null;for(let x of uA?.categories??[]){let G=x.tasks.find((P)=>P.path===v);if(G){stcKey=G.key;break}}try{window.history.pushState(null,"","#assignment="+encodeURIComponent(v))}catch{}rM({key:stcKey,path:v})}function Ft(v){let stcCat=stcCatForPath(v);if(stcCat&&!stcIsUnlocked(stcCat.id)){VI(stcLockedMsg(stcCat.id));return}stcOpenAssign(v)}function EU(v){let stcCat=stcCatForPath(v);if(stcCat&&!stcIsUnlocked(stcCat.id)){VI(stcLockedMsg(stcCat.id));return}Eg(!1);stcOpenAssign(v)}function hU(){let v={app:"STC Developers",exportedAt:new Date().toISOString(),completedKeys:[...gI]},x=new Blob([JSON.stringify(v,null,2)],{type:"application/json"}),G=URL.createObjectURL(x),P=document.createElement("a");P.href=G,P.download="stc-developers-backup.json",P.click(),URL.revokeObjectURL(G),z(!1),VI("\uD83D\uDCE5 Backup file downloaded")}function JU(v){Jg(null),v.text().then((x)=>{let G=JSON.parse(x),P=[];if(Array.isArray(G))P=G.filter((Ag)=>typeof Ag==="string");else if(G&&typeof G==="object"&&"completedKeys"in G&&Array.isArray(G.completedKeys))P=G.completedKeys.filter((Ag)=>typeof Ag==="string");else if(G&&typeof G==="object")P=Object.entries(G).filter(([,Ag])=>Ag===!0).map(([Ag])=>Ag);if(P.length===0){Jg("No completed tasks found in that file.");return}kU.mutate(P)}).catch(()=>Jg("That file could not be read."))}function OD(v){r(!1),AI(v)}function fU(v){if(!navigator.clipboard)return;navigator.clipboard.writeText(v).then(()=>{r(!0),window.setTimeout(()=>r(!1),2000)}).catch(()=>r(!1))}let Pt=C.trim().length>0,ai=(v)=>v.level==="ADVANCE"||v.key.startsWith("html_adv_")||v.key.startsWith("css_adv_")||v.key.startsWith("js_adv_"),stcIsProject=(v)=>v.level==="PROJECT",HU={html:{heading:"Assignments from the HTML Notes' 10 Advanced Topics",topics:"Semantic HTML5 · Audio & Video · Meta Tags & SEO · Responsive Images · Form Validation · Advanced Form Elements · Details, Summary & Dialog · SVG & Canvas · Accessibility · HTML Entities & Symbols"},css:{heading:"Assignments from the CSS Notes' 10 Advanced Topics",topics:"CSS Grid · Media Queries · CSS Variables · Pseudo-classes & Pseudo-elements · CSS Specificity · Gradients & Shadows · CSS Units · CSS Functions · Filters & Clip-path · 3D Transform"},js:{heading:"Assignments from the JS Notes' 10 Advanced Topics",topics:"Advanced Functions · Advanced Objects · Classes · Modules · Typed Arrays · DOM Navigation · Window Object · Web APIs · Async JavaScript · jQuery Basics"}};function Et(v){if(!stcIsUnlocked(v.id))return[];let x=C.trim().toLowerCase();return v.tasks.filter((G)=>{let P=gI.has(G.key);if(d==="pending"&&P)return!1;if(d==="completed"&&!P)return!1;if(x&&!`${G.name} ${G.path}`.toLowerCase().includes(x))return!1;return!0})}if(w.isPending)return e("div",{className:"min-h-screen bg-[var(--bg)]",children:[o(lw,{backgroundColor:"var(--bg)"}),e("main",{className:"px-4 py-16 text-center",children:[o("p",{className:"text-4xl",children:"\uD83D\uDCDA"}),o("p",{className:"mt-3 text-sm text-[var(--dim)]",children:"Loading your assignments…"})]})]});if(w.error||!uA)return e("div",{className:"min-h-screen bg-[var(--bg)]",children:[o(lw,{backgroundColor:"var(--bg)"}),e("main",{className:"px-4 py-16 text-center",children:[o("p",{className:"text-base text-[var(--text)]",children:"Assignments could not be loaded."}),o("button",{type:"button",onClick:()=>w.refetch(),className:"smart-btn smart-btn-primary mt-4",children:"Try again"})]})]});let fg=tg?gi[tg]:void 0,stcHgCat=hg?stcCatForPath(hg.path):null,stcHgLocked=!!stcHgCat&&!stcIsUnlocked(stcHgCat.id);if(hg&&hg.newTab&&!stcHgLocked)return o(yU,{path:hg.path,filePaths:uA.filePaths,taskKey:hg.key,newTab:!0,completed:hg.key?gI.has(hg.key):!1,onToggleComplete:(v)=>{if(hg.key)stcToggleByKey(hg.key,v)},onDownload:(v)=>Nw.mutate(v),onBack:()=>{rM(null);stcClearHashRoute("assignment=")}},hg.path);if(oi)return e("div",{className:"min-h-screen bg-[var(--bg)]",children:[o(lw,{backgroundColor:"var(--bg)"}),o(vU,{unlockedIds:stcUnlocked,onBack:()=>{Eg(!1);stcClearHashRoute("roadmap");window.scrollTo({top:0})},onOpenNotes:(v)=>{if(v!=="html"&&!stcIsUnlocked(v)){VI(stcLockedMsg(v));return}v==="html"?bM(!0):v==="css"?vM(!0):v==="js"?gA(!0):v==="php"?pA(!0):v==="python"?stcSetPyNotes(!0):kA(!0)},onOpenTaskPath:EU}),BA&&o(zU,{unlockedIds:stcUnlocked,onClose:()=>kA(!1),onOpenRoadmap:()=>kA(!1),onOpenHtmlNotes:()=>{kA(!1),bM(!0)},onOpenCssNotes:()=>{kA(!1),vM(!0)},onOpenJsNotes:()=>{kA(!1),gA(!0)},onOpenPhpNotes:()=>{kA(!1),pA(!0)},onOpenPythonNotes:()=>{kA(!1),stcSetPyNotes(!0)}}),kD&&o(sM,{onBack:()=>bM(!1)}),WD&&o(sM,{subject:"css",onBack:()=>vM(!1)}),ii&&o(sM,{subject:"js",onBack:()=>gA(!1)}),ZD&&o(sM,{subject:"php",onBack:()=>pA(!1)}),stcPyNotes&&o(sM,{subject:"python",onBack:()=>stcSetPyNotes(!1)})]});return e("div",{className:"min-h-screen bg-[var(--bg)] text-[var(--text)]",children:[o(lw,{backgroundColor:"var(--bg)"}),o("header",{className:"stc-portal-header border-b border-[var(--border)]/60 shadow-[0_4px_25px_rgba(0,0,0,0.18)]",style:{background:"var(--header-bg)"},children:e("div",{className:"mx-auto flex w-full max-w-[1400px] flex-col gap-2 px-4 py-2.5 sm:px-6 lg:flex-row lg:items-center lg:justify-between",children:[e("div",{className:"flex items-center gap-3",children:[o("img",{src:pg,alt:"Super Sys-Tech Computers logo",className:"h-9 w-9 shrink-0 rounded-[10px] bg-white object-contain p-0.5 shadow-[0_4px_14px_rgba(56,189,248,0.35)]"}),e("span",{className:"flex flex-col justify-center",children:[o("span",{className:"text-[17px] font-extrabold leading-[1.1] tracking-[-0.3px] text-[var(--text)]",children:"STC Developers"}),e("span",{className:"flex items-center gap-1 text-[11px] font-semibold text-[var(--accent)]",children:[o("span",{"aria-hidden":"true",children:"\uD83C\uDF93"})," Mentored by: Sir Mukesh"]}),o("span",{className:"flex items-center gap-1 text-[11px] font-semibold text-[var(--dim)]",children:"Developed by: Faiz Muhammad"})]})]}),e("div",{className:"flex flex-wrap items-center gap-1.5",children:[e("span",{className:"header-chip","aria-label":"Focus timer",children:[o("span",{"aria-hidden":"true",children:"⏱️"}),o("span",{className:"font-mono text-[13px] font-bold tracking-[0.5px] text-[var(--accent)]",children:Ov(QU)}),o("button",{type:"button",className:"timer-btn",onClick:()=>ti((v)=>!v),"aria-label":ei?"Pause focus timer":"Start focus timer",children:ei?"⏸":"▶"}),o("button",{type:"button",className:"timer-btn",onClick:()=>{ti(!1),Yt(1500)},"aria-label":"Reset focus timer",children:"↺"})]}),e("button",{type:"button",className:"header-chip",onClick:()=>b(!0),"aria-label":"View milestones and badges",children:["\uD83C\uDFC5"," ",e("span",{className:"font-bold text-[var(--warning-strong)]",children:[ZU,"/6"]})]}),o("span",{className:"rank-badge",children:xU(wA.pct)}),e("button",{type:"button",className:"header-chip !pl-1",onClick:()=>K(!0),"aria-label":"View profile",children:[o("span",{className:"flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-[#facc15] to-[#f97316] text-xs font-extrabold text-[#0f172a]",children:A.charAt(0).toUpperCase()}),o("span",{className:"text-[13px] font-bold",children:A}),o("span",{className:"text-[11px] text-[var(--accent)]",children:"⚙️"})]}),o(stcDeviceStatusChip,{username:g||A}),o(stcThemeToggle,{}),stcOnOpenAdmin&&e("button",{type:"button",onClick:stcOnOpenAdmin,"aria-label":"Admin Panel",title:"Admin Panel",className:"inline-flex h-[34px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--accent)] bg-[#38bdf8]/15 px-3 text-[13px] font-semibold text-[var(--accent)] transition hover:border-[#38bdf8] hover:bg-[#38bdf8]/15",children:[o("span",{"aria-hidden":"true",children:"🛡️"}),"Admin"]}),e("button",{type:"button",onClick:I,className:"inline-flex h-[34px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-red-500/35 bg-red-500/10 px-3 text-[13px] font-semibold text-[var(--danger)] transition hover:bg-[#ef4444] hover:text-[var(--text)]",children:[e("svg",{viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:"2.5",strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":"true",className:"h-3.5 w-3.5",children:[o("path",{d:"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"}),o("polyline",{points:"16 17 21 12 16 7"}),o("line",{x1:"21",y1:"12",x2:"9",y2:"12"})]}),"Logout"]})]})]})}),e("main",{className:"mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 sm:py-8",children:[e("section",{className:"flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[var(--surface)] px-4 py-4 sm:px-6",children:[e("div",{children:[o("p",{className:"text-lg",children:"\uD83D\uDCC8 Overall Progress"}),e("p",{className:"text-2xl font-bold text-[var(--accent)]",children:[wA.pct,"%"]})]}),e("div",{className:"flex flex-col gap-1",children:[e("p",{children:[o("span",{className:"text-lg font-bold text-[var(--accent)]",children:wA.completed})," ","/"," ",o("span",{className:"font-semibold",children:wA.total})," tasks completed"]}),o("p",{className:"text-[13px] text-[var(--dim)]",children:FU})]}),e("div",{className:"flex flex-wrap items-center gap-2",children:[o("button",{type:"button",onClick:rw,className:"smart-btn",style:{background:"linear-gradient(135deg, rgba(56,189,248,0.2), rgba(168,85,247,0.25))",borderColor:"rgba(56,189,248,0.45)",color:"var(--accent)"},children:"\uD83D\uDDFA️ Learning Roadmap"}),o("button",{type:"button",onClick:Zt,className:"smart-btn smart-btn-primary",children:"\uD83C\uDFAF Continue Learning →"}),o("button",{type:"button",onClick:()=>{z(!0),Jg(null)},className:"smart-btn",children:"\uD83D\uDCBE Backup & Restore"}),wi?e("span",{className:"flex gap-2",children:[o("button",{type:"button",onClick:()=>kt.mutate(),disabled:kt.isPending,className:"smart-btn",style:{background:"#ef4444",borderColor:"#ef4444",color:"#fff"},children:"Confirm Reset?"}),o("button",{type:"button",onClick:()=>GI(!1),className:"smart-btn",children:"Cancel"})]}):o("button",{type:"button",onClick:()=>GI(!0),className:"rounded-full border border-[var(--border)] bg-[var(--surface-alt)] px-5 py-2 text-sm font-semibold text-[var(--text)] transition hover:border-[var(--danger)] hover:text-[var(--danger)]",children:"⟳ Reset"})]})]}),e("section",{className:"mt-6 flex flex-col gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)]/70 p-4 shadow-[0_10px_25px_rgba(0,0,0,0.2)] backdrop-blur-xl sm:p-5",children:[e("div",{className:"relative flex items-center",children:[e("svg",{viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:"2",strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":"true",className:"pointer-events-none absolute left-3.5 h-[18px] w-[18px] text-[var(--dim)]",children:[o("circle",{cx:"11",cy:"11",r:"8"}),o("line",{x1:"21",y1:"21",x2:"16.65",y2:"16.65"})]}),o("label",{htmlFor:"task-search",className:"sr-only",children:"Search assignments"}),o("input",{id:"task-search",ref:IA,type:"search",value:C,onChange:(v)=>t(v.target.value),placeholder:"Search tasks, topics, keywords (e.g. calculator, even odd, css, pdo, loops)...",className:"w-full min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] py-3 pl-11 pr-3 text-[15px] text-[var(--text)] placeholder:text-[var(--dim)] focus:border-[var(--accent)] focus:outline-none focus:ring-[3px] focus:ring-[var(--accent)]/25 sm:pr-20"}),o("kbd",{className:"pointer-events-none absolute right-3 hidden rounded border border-[var(--border)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--dim)] sm:block",children:"Ctrl + K"})]}),e("div",{className:"flex flex-wrap items-center justify-between gap-2.5",children:[e("div",{className:"flex flex-wrap items-center gap-2",role:"group","aria-label":"Filter tasks by status",children:[o("span",{className:"mr-1 text-[13px] text-[var(--dim)]",children:"Status:"}),e("button",{type:"button",onClick:()=>N("all"),className:`filter-pill ${d==="all"?"active":""}`,children:["All Tasks (",wA.total,")"]}),e("button",{type:"button",onClick:()=>N("pending"),className:`filter-pill ${d==="pending"?"active":""}`,children:["⏳ Pending (",OU,")"]}),e("button",{type:"button",onClick:()=>N("completed"),className:`filter-pill ${d==="completed"?"active":""}`,children:["✅ Completed (",wA.completed,")"]})]}),e("div",{className:"flex flex-wrap gap-2.5",children:[e("div",{className:"flex gap-2",role:"group","aria-label":"Assignments view — list or grid",children:[o("button",{type:"button",onClick:()=>j("list"),"aria-pressed":l==="list",className:"accordion-toggle-btn",style:l==="list"?{background:"var(--accent)",borderColor:"var(--accent)",color:"var(--accent-text)",fontWeight:700}:void 0,children:"☰ List"}),o("button",{type:"button",onClick:()=>j("grid"),"aria-pressed":l==="grid",className:"accordion-toggle-btn",style:l==="grid"?{background:"var(--accent)",borderColor:"var(--accent)",color:"var(--accent-text)",fontWeight:700}:void 0,children:"▦ Grid"})]}),o("button",{type:"button",onClick:()=>vw(!0),className:"accordion-toggle-btn",children:"▼ Expand All"}),o("button",{type:"button",onClick:()=>vw(!1),className:"accordion-toggle-btn",children:"▲ Collapse All"})]})]})]}),e("div",{className:"mt-6",children:[stcOrderedCats.map((v)=>{let stcLocked=!stcIsUnlocked(v.id),stcPrev=stcPrevCat(v.id),x=Et(v),G=wA.completedByCat[v.id]??0,P=v.tasks.length,Ag=P>0?Math.round(G/P*100):0,zg=!stcLocked&&(Pt?x.length>0:m.has(v.id));return e("section",{id:`cat-${v.id}`,className:`mb-5 scroll-mt-28 overflow-hidden rounded-2xl border backdrop-blur-[10px] transition-all ${zg?"border-[var(--accent)]/45 bg-[var(--surface)]/70 shadow-[0_10px_30px_rgba(0,0,0,0.35)]":"border-[var(--border)]"} ${stcLocked?"opacity-85":""}`,style:zg?void 0:{background:"var(--surface-trans)"},children:[e("button",{type:"button",onClick:()=>PU(v.id),"aria-expanded":zg,"aria-disabled":stcLocked,className:"stc-cat-head flex w-full justify-between text-left transition hover:bg-[var(--border)]/30",children:[e("span",{className:"stc-cat-main",children:[e("span",{className:"stc-cat-title text-lg font-bold leading-snug text-[var(--text)] sm:text-xl",children:[v.icon," ",v.title,stcLocked?o("span",{className:"inline-flex items-center gap-1 rounded-full border border-amber-500/50 bg-amber-500/15 px-2.5 py-0.5 align-middle text-[11px] font-extrabold uppercase tracking-wide text-[var(--warning)]",children:"\uD83D\uDD12 Locked"}):null]}),stcLocked&&stcPrev?o("span",{className:"stc-cat-lockmsg block text-[13px] font-semibold text-[var(--warning)]",children:`Complete all ${stcLockShort[stcPrev.id]} assignments (${wA.completedByCat[stcPrev.id]??0}/${stcPrev.tasks.length}) to unlock ${stcLockShort[v.id]}.`}):null,o("span",{className:"stc-cat-bar block overflow-hidden rounded-full bg-[var(--border)]",children:o("span",{className:"block h-full rounded-full bg-gradient-to-r from-[#38bdf8] to-[#818cf8] transition-all duration-500",style:{width:`${Ag}%`}})})]}),e("span",{className:"stc-cat-stats flex shrink-0 items-center",children:[e("span",{className:"text-[13px] text-[var(--dim)]",children:[G,"/",P]}),v.id==="progressive"?e("span",{className:"rounded-full bg-gradient-to-br from-[#ec4899] to-[#a855f7] px-3 py-1 text-sm font-bold text-white",children:[Ag,"%"]}):e("span",{className:"rounded-full bg-[var(--surface)] px-3 py-1 text-sm",children:[Ag,"%"]}),o(Fv,{open:zg})]})]}),stcLocked?e("div",{className:"stc-cat-locked",children:e("div",{className:"stc-cat-locked-box flex rounded-xl border border-amber-500/35 bg-amber-500/[0.07]",children:[o("span",{className:"stc-cat-locked-icon","aria-hidden":"true",children:"\uD83D\uDD12"}),e("div",{className:"min-w-0",children:[o("p",{className:"font-bold text-[var(--text)]",children:`${stcLockShort[v.id]} is locked`}),o("p",{className:"mt-1 text-sm leading-relaxed text-[var(--dim)]",children:stcPrev?`Finish all ${stcPrev.tasks.length} ${stcLockShort[stcPrev.id]} assignments first — ${stcLockShort[v.id]} will unlock automatically with a surprise, no refresh needed.`:"Complete the previous category first."})]})]})}):zg&&e("div",{className:"fade-in-content stc-cat-body px-4 pb-6 sm:px-6",children:[v.id==="js"&&e("div",{className:"mb-4 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface-alt)]/70 px-3.5 py-2.5",children:[e("p",{className:"flex items-center gap-2 text-sm text-[var(--dim)]",children:[o("span",{className:"text-lg",children:"\uD83D\uDCA1"}),e("span",{children:["Need help with any JS task? Click"," ",o("strong",{children:"\uD83D\uDCA1 Hint"})," on any card or view the master guide!"]})]}),e("span",{className:"flex flex-wrap gap-2",children:[o("button",{type:"button",onClick:()=>OD("task1"),className:"smart-btn",style:{background:"rgba(245, 158, 11, 0.15)",borderColor:"rgba(245, 158, 11, 0.4)",color:"var(--warning)"},children:"\uD83D\uDCA1 JS Hints & Logic Guide"}),o("button",{type:"button",onClick:()=>OD("roadmap_assignments"),className:"smart-btn",style:{background:"rgba(56, 189, 248, 0.12)",borderColor:"rgba(56, 189, 248, 0.3)",color:"var(--accent)"},children:"\uD83D\uDDFA️ Open Full Roadmap"})]})]}),x.length===0?o("p",{className:"py-6 text-center text-sm text-[#64748b]",children:"No matching tasks in this category"}):o("ul",{className:l==="grid"?"grid grid-cols-[repeat(auto-fill,minmax(min(280px,100%),1fr))] gap-4":"flex flex-col gap-2.5",children:x.flatMap((sA,di)=>{let ci=gI.has(sA.key),yw=HU[v.id],stcProjDiv=v.id==="website-projects"&&stcIsProject(sA)&&(di===0||!stcIsProject(x[di-1]))?e("li",{className:"col-span-full list-none py-1",children:[e("div",{className:"flex items-center gap-3",role:"separator","aria-label":"Website projects start here",children:[o("span",{className:"stc-project-line-l h-0.5 flex-1 rounded"}),o("span",{className:"stc-project-pill rounded-full px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider",children:"\uD83C\uDF10 Project"}),o("span",{className:"stc-project-line-r h-0.5 flex-1 rounded"})]}),e("p",{className:"mt-2 text-center text-[13px] font-semibold text-[var(--text)]",children:["Build Complete Websites"," ",e("span",{className:"stc-project-count",children:["(",v.tasks.filter(stcIsProject).length,")"]})]}),o("p",{className:"mt-0.5 text-center text-xs text-[var(--dim)]",children:"Complete websites built with HTML & CSS \u2014 open each project, study its layout, and build it yourself."})]},`${v.id}-project-divider`):null,ht=yw!==void 0&&ai(sA)&&(di===0||!ai(x[di-1]))?e("li",{className:"col-span-full list-none py-1",children:[e("div",{className:"flex items-center gap-3",role:"separator","aria-label":"Advance assignments start here",children:[o("span",{className:"h-0.5 flex-1 rounded bg-gradient-to-r from-transparent to-amber-500/70"}),o("span",{className:"rounded-full border border-amber-500/60 bg-amber-500/15 px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider text-[var(--warning)]",children:"⭐ Advance"}),o("span",{className:"h-0.5 flex-1 rounded bg-gradient-to-l from-transparent to-amber-500/70"})]}),e("p",{className:"mt-2 text-center text-[13px] font-semibold text-[var(--text)]",children:[yw.heading," ",e("span",{className:"text-[var(--warning)]",children:["(",v.tasks.filter(ai).length,")"]})]}),o("p",{className:"mt-0.5 text-center text-xs text-[var(--dim)]",children:yw.topics})]},`${v.id}-advance-divider`):null,Jt=e("li",{id:`task-${sA.key}`,className:`flex scroll-mt-40 items-center justify-between gap-2 rounded-xl border p-4 transition hover:-translate-y-0.5 ${ci?"border-emerald-500/40 bg-emerald-500/[0.08]":"border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-alt)]"} ${c===sA.key?"task-highlight":""}`,children:[e("button",{type:"button",onClick:()=>Ft(sA.path),"data-stc-path":sA.path,title:`Open assignment file: ${sA.path}`,"aria-label":`Open assignment file: ${sA.name}`,className:`task-link min-w-0 flex-1 text-left ${ci?"font-semibold text-[var(--success)]":""}`,children:[o("span",{className:"block",children:sA.name}),ai(sA)&&e("span",{className:"mt-1.5 flex flex-wrap items-center gap-1.5",children:[o("span",{className:"rounded border border-amber-500/50 bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[var(--warning)]",children:"Advance"}),sA.topic&&o("span",{className:"text-[11px] font-medium text-[var(--dim)]",children:sA.topic})]}),stcIsProject(sA)&&e("span",{className:"mt-1.5 flex flex-wrap items-center gap-1.5",children:[o("span",{className:"stc-project-badge rounded px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide",children:"Project"}),o("span",{className:"text-[11px] font-medium text-[var(--dim)]",children:"Website"})]})]}),e("span",{className:"flex shrink-0 items-center gap-2",children:[o("button",{type:"button",onClick:()=>Nw.mutate(sA.path),disabled:Nw.isPending,title:"Download Source File","aria-label":`Download source file for ${sA.name}`,className:"flex items-center text-[#64748b] transition hover:text-[var(--accent)] disabled:opacity-50",children:e("svg",{xmlns:"http://www.w3.org/2000/svg",width:"16",height:"16",viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:"2.5",strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":"true",children:[o("path",{d:"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"}),o("polyline",{points:"7 10 12 15 17 10"}),o("line",{x1:"12",y1:"15",x2:"12",y2:"3"})]})}),v.id==="js"&&o("button",{type:"button",onClick:()=>OD(CU(sA.path)),"aria-label":`Show hint for ${sA.name}`,className:"flex items-center gap-1 rounded-md border border-amber-500/35 bg-amber-500/15 px-2 py-1 text-xs font-bold text-[var(--warning)] transition hover:border-[var(--warning)] hover:bg-amber-500/30",children:"\uD83D\uDCA1 Hint"}),e("label",{className:"flex cursor-pointer items-center gap-2 text-sm text-[var(--dim)]",children:[o("input",{type:"checkbox",checked:ci,onChange:(qU)=>stcToggleTask(sA,v,qU.target.checked),"aria-label":`Mark ${sA.name} as complete`,className:"h-5 w-5 shrink-0 accent-[#38bdf8]"}),ci?"Done ✅":"Complete"]})]})]},sA.key);return[...(stcProjDiv?[stcProjDiv]:[]),...(ht?[ht]:[]),Jt]})})]})]},v.id)}),Pt&&stcOrderedCats.filter((v)=>stcIsUnlocked(v.id)).every((v)=>Et(v).length===0)&&!stcOrderedCats.some((v)=>!stcIsUnlocked(v.id)&&(v.title.toLowerCase().includes(C.trim().toLowerCase())||v.tasks.some((t)=>`${t.name} ${t.path}`.toLowerCase().includes(C.trim().toLowerCase()))))&&e("p",{className:"rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-6 text-center text-sm text-[var(--dim)]",children:["No assignment found for “",C.trim(),"”."]})]})]}),o("footer",{className:"mt-16 border-t border-[var(--border)] pb-6 pt-14",style:{background:"var(--footer-bg)"},children:e("div",{className:"mx-auto w-full max-w-[1400px] px-4 sm:px-6",children:[e("div",{className:"mb-12 grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[2fr_1.2fr_1.2fr_1.4fr]",children:[e("div",{children:[e("h3",{className:"mb-3 flex items-center gap-2.5 text-xl font-extrabold text-[var(--text)]",children:[o("img",{src:pg,alt:"Super Sys-Tech Computers logo",className:"h-8 w-8 shrink-0 rounded-md bg-white object-contain p-0.5"})," ","STC Developers"]}),o("p",{className:"mb-5 text-sm leading-relaxed text-[var(--dim)]",children:"A comprehensive interactive web development platform and assignment tracking system engineered for modern full-stack development students."}),e("div",{className:"flex flex-wrap gap-2",children:[e("span",{className:"inline-flex items-center gap-2 rounded-full border border-[var(--accent)]/30 bg-[var(--accent)]/10 px-3.5 py-1.5 text-[13px] font-semibold text-[var(--accent)]",children:[o("span",{"aria-hidden":"true",children:"\uD83C\uDF93"})," Mentored by:"," ",o("strong",{children:"Sir Mukesh"})]}),e("span",{className:"inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface-alt)] px-3.5 py-1.5 text-[13px] font-semibold text-[var(--text)]",children:["Developed by: ",o("strong",{children:"Faiz Muhammad"})]})]})]}),e("nav",{"aria-label":"Learning tracks",children:[o("h4",{className:"relative mb-5 pb-2 text-base font-bold text-[var(--text)] after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-[30px] after:rounded after:bg-gradient-to-r after:from-[#38bdf8] after:to-[#a855f7]",children:"Learning Tracks"}),e("ul",{className:"flex flex-col gap-2.5 text-sm",children:window.__stcAdvanceUnlocked?[o("li",{children:o("button",{type:"button",onClick:rw,className:"text-[var(--dim)] transition hover:text-[var(--accent)]",children:"\uD83D\uDDFA️ Learning Roadmap"})}),o("li",{children:o("button",{type:"button",onClick:()=>Ot("python"),className:"text-[var(--dim)] transition hover:text-[var(--accent)]",children:"\uD83D\uDC0D Python Assignments"})})]:[o("li",{children:o("button",{type:"button",onClick:rw,className:"text-[var(--dim)] transition hover:text-[var(--accent)]",children:"\uD83D\uDDFA️ Learning Roadmap"})}),o("li",{children:o("button",{type:"button",onClick:()=>Ot("website-projects"),className:"text-[var(--dim)] transition hover:text-[var(--accent)]",children:"\uD83C\uDF10 Website Projects"})}),o("li",{children:o("button",{type:"button",onClick:()=>{if(stcIsUnlocked("js")){Ot("js");OD("roadmap_assignments")}else{VI(stcLockedMsg("js"));li("cat-js")}},className:"text-[var(--dim)] transition hover:text-[var(--accent)]",children:"⚡ JavaScript Masterclass"})}),o("li",{children:o("button",{type:"button",onClick:()=>Ot("php"),className:"text-[var(--dim)] transition hover:text-[var(--accent)]",children:"\uD83D\uDC18 PHP Backend Engine"})}),o("li",{children:o("button",{type:"button",onClick:()=>{if(stcIsUnlocked("progressive")){vw(!0);li("cat-progressive")}else{VI(stcLockedMsg("progressive"));li("cat-progressive")}},className:"text-[var(--dim)] transition hover:text-[var(--accent)]",children:"\uD83D\uDE80 Progressive Pathway"})})]})]}),e("nav",{"aria-label":"Productivity tools",children:[o("h4",{className:"relative mb-5 pb-2 text-base font-bold text-[var(--text)] after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-[30px] after:rounded after:bg-gradient-to-r after:from-[#38bdf8] after:to-[#a855f7]",children:"Productivity Tools"}),e("ul",{className:"flex flex-col gap-2.5 text-sm",children:[o("li",{children:o("button",{type:"button",onClick:Zt,className:"text-[var(--dim)] transition hover:text-[var(--accent)]",children:"\uD83C\uDFAF Next Incomplete Task"})}),o("li",{children:o("button",{type:"button",onClick:()=>b(!0),className:"text-[var(--dim)] transition hover:text-[var(--accent)]",children:"\uD83C\uDFC5 Achievement Badges"})}),o("li",{children:o("button",{type:"button",onClick:()=>{z(!0),Jg(null)},className:"text-[var(--dim)] transition hover:text-[var(--accent)]",children:"\uD83D\uDCBE Backup & Restore"})}),o("li",{children:o("button",{type:"button",onClick:()=>{ti(!0),window.scrollTo({top:0,behavior:"smooth"})},className:"text-[var(--dim)] transition hover:text-[var(--accent)]",children:"⏱️ Focus Pomodoro Timer"})})]})]}),e("div",{children:[o("h4",{className:"relative mb-5 pb-2 text-base font-bold text-[var(--text)] after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-[30px] after:rounded after:bg-gradient-to-r after:from-[#38bdf8] after:to-[#a855f7]",children:"Platform Status"}),e("div",{className:"space-y-2 text-[13px]",children:[[["Total Assignments",`${wA.total} Active`],["Tasks Completed",`${wA.completed} / ${wA.total}`],["Overall Progress",`${wA.pct}%`],["Progress Storage","Saved in this app"]].map(([v,x])=>e("p",{className:"flex items-center justify-between rounded-lg border border-[var(--border)] bg-[var(--surface)]/60 px-3 py-2",children:[o("span",{className:"text-[var(--dim)]",children:v}),o("span",{className:"font-semibold text-[var(--text)]",children:x})]},v)),e("p",{className:"flex items-center justify-between rounded-lg border border-[var(--border)] bg-[var(--surface)]/60 px-3 py-2",children:[o("span",{className:"text-[var(--dim)]",children:"Server Health"}),o("span",{className:"font-semibold text-[var(--success)]",children:"● Online & Synced"})]})]})]})]}),e("div",{className:"flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-6 text-[13px] text-[var(--dim)]",children:[e("p",{children:["© 2026 ",o("strong",{className:"text-[var(--text)]",children:"STC Developers"})," ","— Crafted with precision for ambitious developers. · Mentored by: Sir Mukesh · Developed by Faiz Muhammad"]}),e("span",{className:"flex items-center gap-4",children:[o("span",{className:"text-[#64748b]",children:"Persistent Cross-Device Ready"}),o(zD,{})]})]})]})}),s&&o("div",{className:"fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-[8px]",role:"dialog","aria-label":"Student milestones and badges",onClick:()=>b(!1),children:e("div",{className:"fade-in-content max-h-[88vh] w-full max-w-[480px] overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl",onClick:(v)=>v.stopPropagation(),children:[e("div",{className:"mb-4 flex items-center justify-between",children:[o("h3",{className:"flex items-center gap-2 text-lg font-bold",children:"\uD83C\uDFC5 Student Milestones & Badges"}),o("button",{type:"button",onClick:()=>b(!1),"aria-label":"Close badges",className:"text-2xl leading-none text-[var(--dim)] hover:text-[var(--text)]",children:"×"})]}),o("p",{className:"mb-5 text-sm text-[var(--dim)]",children:"Complete tasks across web technologies to unlock developer badges!"}),o("ul",{className:"grid grid-cols-1 gap-3 sm:grid-cols-2",children:Wt.map((v)=>e("li",{className:`flex items-center gap-3 rounded-xl border p-3.5 transition ${v.earned?"border-amber-500/50 bg-amber-500/[0.08]":"border-[var(--border)] bg-[var(--surface-alt)] opacity-45"}`,children:[o("span",{className:"text-[29px]",children:v.icon}),e("span",{children:[e("span",{className:`block text-sm font-bold ${v.earned?"text-[var(--warning-strong)]":"text-[var(--dim)]"}`,children:[v.name," ",v.earned?"✅":"\uD83D\uDD12"]}),o("span",{className:"block text-xs text-[var(--dim)]",children:v.desc})]})]},v.id))})]})}),L&&o("div",{className:"fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-[8px]",role:"dialog","aria-label":"Progress backup and restore",onClick:()=>z(!1),children:e("div",{className:"fade-in-content max-h-[88vh] w-full max-w-[480px] overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl",onClick:(v)=>v.stopPropagation(),children:[e("div",{className:"mb-4 flex items-center justify-between",children:[o("h3",{className:"flex items-center gap-2 text-lg font-bold",children:"\uD83D\uDCBE Progress Backup & Restore"}),o("button",{type:"button",onClick:()=>z(!1),"aria-label":"Close backup and restore",className:"text-2xl leading-none text-[var(--dim)] hover:text-[var(--text)]",children:"×"})]}),o("p",{className:"mb-6 text-sm text-[var(--dim)]",children:"Export your completed assignments record to take to another device, or restore a previously saved backup file."}),e("div",{className:"flex flex-col gap-3.5",children:[e("div",{className:"rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] p-4",children:[e("div",{className:"mb-2 flex items-center gap-2.5",children:[o("span",{className:"text-xl",children:"\uD83D\uDCE5"}),e("div",{children:[o("h4",{className:"text-[15px] font-bold text-[var(--text)]",children:"Export Progress (JSON)"}),o("p",{className:"text-xs text-[var(--dim)]",children:"Download a backup file of all your completed tasks."})]})]}),o("button",{type:"button",onClick:hU,className:"smart-btn smart-btn-primary mt-1.5 w-full justify-center",children:"\uD83D\uDCE5 Download Backup File"})]}),e("div",{className:"rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] p-4",children:[e("div",{className:"mb-2 flex items-center gap-2.5",children:[o("span",{className:"text-xl",children:"\uD83D\uDCE4"}),e("div",{children:[o("h4",{className:"text-[15px] font-bold text-[var(--text)]",children:"Restore from Backup (JSON)"}),o("p",{className:"text-xs text-[var(--dim)]",children:"Upload your previously saved JSON file to restore progress."})]})]}),o("button",{type:"button",onClick:()=>xA.current?.click(),className:"smart-btn mt-1.5 w-full justify-center",style:{background:"rgba(56, 189, 248, 0.15)",borderColor:"var(--accent)",color:"var(--accent)"},children:"\uD83D\uDCE4 Upload & Restore File"}),o("input",{ref:xA,type:"file",accept:"application/json,.json",className:"hidden","aria-label":"Choose backup file to restore",onChange:(v)=>{let x=v.target.files?.[0];if(x)JU(x);v.target.value=""}}),Ci&&o("p",{className:"mt-2 text-xs font-semibold text-[#0e9f6e]",children:Ci})]})]})]})}),y&&o("div",{className:"fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-[8px]",role:"dialog","aria-label":"Student profile",onClick:()=>K(!1),children:e("div",{className:"fade-in-content w-full max-w-[440px] rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl",onClick:(v)=>v.stopPropagation(),children:[e("div",{className:"mb-3 flex items-center justify-between",children:[o("h3",{className:"flex items-center gap-2 text-lg font-bold",children:"\uD83D\uDC64 Student Profile & Security"}),o("button",{type:"button",onClick:()=>K(!1),"aria-label":"Close profile",className:"text-2xl leading-none text-[var(--dim)] hover:text-[var(--text)]",children:"×"})]}),e("div",{className:"mb-3.5 flex items-center gap-3 rounded-[10px] border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-2",children:[o("span",{className:"flex h-[38px] w-[38px] items-center justify-center rounded-full bg-gradient-to-br from-[#facc15] to-[#f97316] text-lg font-extrabold text-[#0f172a]",children:A.charAt(0).toUpperCase()}),e("div",{children:[e("p",{className:"text-[15px] font-bold text-[var(--text)]",children:["@",A]}),e("p",{className:"text-xs text-[var(--dim)]",children:[wA.completed," / ",wA.total," tasks completed (",wA.pct,"%) · ",xU(wA.pct)]})]})]}),o("h4",{className:"mb-2.5 flex items-center gap-1.5 text-sm font-bold uppercase tracking-[0.5px] text-[var(--accent)]",children:"\uD83D\uDD11 Change Account Password"}),o("p",{className:"mb-3 text-sm leading-relaxed text-[var(--dim)]",children:"You can change your own portal password here — type your current password, then your new one. From your next sign-in, only the new password will work."}),e("form",{onSubmit:WU,className:"space-y-3",children:[e("div",{children:[o("label",{htmlFor:"pw-current",className:"mb-1.5 block text-sm text-[var(--dim)]",children:"Current Password"}),e("div",{className:"relative",children:[o("input",{...cw.changeStudentPassword.currentPassword,id:"pw-current",type:Di?"text":"password",autoComplete:"current-password",value:p,onChange:(v)=>B(v.target.value),placeholder:"Enter current password",className:"w-full rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] px-4 py-2.5 pr-12 text-base text-[var(--text)] placeholder:text-[var(--dim)] focus:border-[var(--accent)] focus:outline-none focus:ring-[3px] focus:ring-[var(--accent)]/20"}),o(UM,{visible:Di,onToggle:()=>GD((v)=>!v),label:"current password"})]})]}),e("div",{children:[o("label",{htmlFor:"pw-new",className:"mb-1.5 block text-sm text-[var(--dim)]",children:"New Password"}),e("div",{className:"relative",children:[o("input",{...cw.changeStudentPassword.newPassword,id:"pw-new",type:VD?"text":"password",autoComplete:"new-password",value:oA,onChange:(v)=>ZA(v.target.value),placeholder:"Enter new password (at least 4 characters)",className:"w-full rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] px-4 py-2.5 pr-12 text-base text-[var(--text)] placeholder:text-[var(--dim)] focus:border-[var(--accent)] focus:outline-none focus:ring-[3px] focus:ring-[var(--accent)]/20"}),o(UM,{visible:VD,onToggle:()=>RD((v)=>!v),label:"new password"})]})]}),e("div",{children:[o("label",{htmlFor:"pw-confirm",className:"mb-1.5 block text-sm text-[var(--dim)]",children:"Confirm New Password"}),e("div",{className:"relative",children:[o("input",{id:"pw-confirm",type:YD?"text":"password",autoComplete:"new-password",value:EA,onChange:(v)=>xI(v.target.value),placeholder:"Type the new password again",className:"w-full rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] px-4 py-2.5 pr-12 text-base text-[var(--text)] placeholder:text-[var(--dim)] focus:border-[var(--accent)] focus:outline-none focus:ring-[3px] focus:ring-[var(--accent)]/20"}),o(UM,{visible:YD,onToggle:()=>$M((v)=>!v),label:"confirm password"})]})]}),ni&&o("p",{role:"alert",className:"text-sm font-semibold text-[var(--danger)]",children:ni}),QD&&o("p",{role:"status",className:"text-sm font-semibold text-[#0e9f6e]",children:QD}),o("button",{type:"submit",disabled:bw.isPending,className:"smart-btn smart-btn-primary w-full justify-center",children:bw.isPending?"Changing…":"\uD83D\uDD11 Change Password"})]}),e("div",{className:"mt-4 flex gap-2",children:[o("button",{type:"button",onClick:()=>K(!1),className:"smart-btn flex-1 justify-center",children:"Close"}),o("button",{type:"button",onClick:I,className:"smart-btn flex-1 justify-center",style:{background:"rgba(239, 68, 68, 0.12)",borderColor:"rgba(239, 68, 68, 0.35)",color:"var(--danger)"},children:"Logout"})]})]})}),BA&&o(zU,{unlockedIds:stcUnlocked,onClose:()=>kA(!1),onOpenRoadmap:()=>{kA(!1),rw()},onOpenHtmlNotes:()=>{kA(!1),bM(!0)},onOpenCssNotes:()=>{kA(!1),vM(!0)},onOpenJsNotes:()=>{kA(!1),gA(!0)},onOpenPhpNotes:()=>{kA(!1),pA(!0)},onOpenPythonNotes:()=>{kA(!1),stcSetPyNotes(!0)}}),kD&&o(sM,{onBack:()=>bM(!1)}),WD&&o(sM,{subject:"css",onBack:()=>vM(!1)}),ii&&o(sM,{subject:"js",onBack:()=>gA(!1)}),ZD&&o(sM,{subject:"php",onBack:()=>pA(!1)}),stcPyNotes&&o(sM,{subject:"python",onBack:()=>stcSetPyNotes(!1)}),hg&&!stcHgLocked&&o(yU,{path:hg.path,filePaths:uA.filePaths,taskKey:hg.key,newTab:!!hg.newTab,completed:hg.key?gI.has(hg.key):!1,onToggleComplete:(v)=>{if(hg.key)stcToggleByKey(hg.key,v)},onDownload:(v)=>Nw.mutate(v),onBack:()=>{rM(null);stcClearHashRoute("assignment=")}},hg.path),tg&&fg&&o("div",{className:"fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-[8px]",role:"dialog","aria-label":"JavaScript task hint",onClick:()=>AI(null),children:e("div",{className:"fade-in-content flex max-h-[88vh] w-full max-w-[680px] flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl",onClick:(v)=>v.stopPropagation(),children:[e("div",{className:"flex items-center justify-between border-b border-[var(--border)] bg-[var(--surface-alt)] px-6 py-4",children:[e("div",{className:"flex items-center gap-2.5",children:[o("span",{className:"text-[26px]",children:"\uD83D\uDCA1"}),e("div",{children:[o("h3",{className:"text-lg font-bold leading-tight text-[var(--text)]",children:fg.title}),o("p",{className:"text-xs font-bold uppercase tracking-[0.5px] text-[var(--warning)]",children:fg.badge})]})]}),o("button",{type:"button",onClick:()=>AI(null),"aria-label":"Close hint",className:"text-2xl leading-none text-[var(--dim)] hover:text-[var(--text)]",children:"×"})]}),e("div",{className:"flex flex-col gap-3.5 overflow-y-auto px-6 py-5",children:[e("div",{className:"flex flex-wrap items-center gap-2.5",children:[o("label",{htmlFor:"hint-task-select",className:"text-sm font-semibold text-[var(--dim)]",children:"Select JS Task:"}),o("select",{id:"hint-task-select",value:tg,onChange:(v)=>OD(v.target.value),className:"w-full min-w-0 flex-1 cursor-pointer rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-2 text-sm text-[var(--text)] focus:border-[var(--accent)] focus:outline-none sm:min-w-[220px]",children:wU.map((v)=>{let x=gi[v];return x?e("option",{value:v,children:[x.title," (",x.badge,")"]},v):null})})]}),e("div",{className:"rounded-xl border border-[var(--border)] bg-[var(--surface-alt)]/60 p-3.5",children:[o("p",{className:"mb-1.5 text-[13px] font-bold uppercase tracking-[0.5px] text-[var(--accent)]",children:"\uD83C\uDFAF Task Objective"}),o("p",{className:"text-sm leading-relaxed text-[var(--dim)]",children:o(Rt,{text:fg.objective})})]}),e("div",{className:"rounded-xl border border-amber-500/25 bg-amber-500/[0.06] p-3.5",children:[o("p",{className:"mb-2 text-[13px] font-bold uppercase tracking-[0.5px] text-[var(--warning)]",children:"\uD83E\uDDE0 Step-by-Step Approach (Logic)"}),o("ol",{className:"list-decimal space-y-1 pl-5 text-sm leading-relaxed text-[var(--text)]",children:fg.steps.map((v,x)=>o("li",{children:o(Rt,{text:v})},x))})]}),e("div",{className:"rounded-xl border border-[#1e293b] bg-[#020617] p-3.5",children:[e("div",{className:"mb-2 flex items-center justify-between gap-2",children:[o("p",{className:"text-[13px] font-bold uppercase tracking-[0.5px] text-[#a855f7]",children:"\uD83D\uDCBB Code Syntax Hint & Template"}),o("button",{type:"button",onClick:()=>fU(fg.code),className:"smart-btn !min-h-0 px-2.5 py-1 text-xs",style:{background:"rgba(56, 189, 248, 0.15)",borderColor:"rgba(56, 189, 248, 0.3)",color:"var(--accent)"},children:Uw?"✅ Copied!":"\uD83D\uDCCB Copy Code"})]}),o("pre",{className:"overflow-x-auto whitespace-pre-wrap break-words rounded-lg bg-[#090d16] p-3 font-mono text-[13px] leading-relaxed text-[#38bdf8]",children:fg.code})]}),e("div",{className:"rounded-md border-l-[3px] border-[var(--accent)] bg-[var(--accent)]/[0.08] px-3.5 py-2.5 text-[13px] leading-relaxed text-[var(--dim)]",children:["\uD83D\uDCA1 ",o("strong",{className:"text-[var(--text)]",children:"Pro Tip:"})," ",o(Rt,{text:fg.tip})]})]}),e("div",{className:"flex flex-wrap items-center justify-between gap-2.5 border-t border-[var(--border)] bg-[var(--surface-alt)] px-6 py-4",children:[o("button",{type:"button",onClick:()=>{let v=fg.path;AI(null),Ft(v)},className:"smart-btn smart-btn-primary",style:{fontSize:"0.85rem",padding:"8px 16px"},children:"\uD83D\uDE80 Open Task File"}),o("button",{type:"button",onClick:()=>AI(null),className:"smart-btn",style:{fontSize:"0.85rem",padding:"8px 16px"},children:"Close"})]})]})}),stcSurprise&&e("div",{className:"fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-4 backdrop-blur-[8px]",role:"dialog","aria-modal":"true","aria-label":stcSurprise.completeAll?"All assignments complete":`Welcome to ${stcLockShort[stcSurprise.to.id]}`,onClick:()=>stcSetSurprise(null),children:[o("div",{className:"stc-confetti","aria-hidden":"true",children:Array.from({length:36},(unused,i)=>o("span",{className:"stc-confetti-piece",style:{left:`${(i*37)%100}%`,background:["#38bdf8","#f59e0b","#ec4899","#10b981","#a855f7","#facc15"][i%6],animationDelay:`${(i%12)*0.14}s`,transform:`rotate(${(i*53)%360}deg)`}},i))}),e("div",{className:"stc-surprise-card relative w-full max-w-[440px] rounded-3xl border border-[var(--accent)]/50 bg-[var(--surface)] p-7 text-center shadow-2xl sm:p-9",onClick:(ev)=>ev.stopPropagation(),children:[o("p",{className:"stc-surprise-emoji text-[64px] leading-none","aria-hidden":"true",children:stcSurprise.completeAll?"\uD83C\uDFC6":"\uD83C\uDF89"}),o("h3",{className:"mt-4 text-[26px] font-extrabold leading-tight text-[var(--text)]",children:stcSurprise.completeAll?"Pathway Complete!":`Welcome to ${stcLockShort[stcSurprise.to.id]}!`}),o("p",{className:"mt-2.5 text-[15px] leading-relaxed text-[var(--dim)]",children:stcSurprise.completeAll?"Amazing work — you have completed every assignment, including the Progressive Full-Stack Projects Pathway. You are a full-stack developer now!":`You completed all ${stcLockShort[stcSurprise.from.id]} assignments. ${stcSurprise.unlocked.map((c)=>stcLockShort[c.id]).join(" and ")} ${stcSurprise.unlocked.length>1?"are":"is"} now unlocked — keep going, no refresh needed!`}),e("div",{className:"mt-6 flex flex-col gap-2.5",children:[o("button",{type:"button",className:"smart-btn smart-btn-primary w-full justify-center py-3 text-[15px]",onClick:()=>{let target=stcSurprise.completeAll?"progressive":stcSurprise.to.id;stcSetSurprise(null);u((prev)=>new Set(prev).add(target));li(`cat-${target}`)},children:stcSurprise.completeAll?"\uD83D\uDE80 View the Pathway":`Start ${stcLockShort[stcSurprise.to.id]} \u2192`}),o("button",{type:"button",className:"smart-btn w-full justify-center",onClick:()=>stcSetSurprise(null),children:"Close"})]})]})]}),F&&o("div",{role:"status","aria-live":"polite",className:"sync-toast fixed bottom-5 right-5 z-[60] rounded-full px-[18px] py-2.5 text-sm font-semibold text-white shadow-[0_4px_12px_rgba(0,0,0,0.3)]",style:{backgroundColor:F.includes("Dis completed")?"#d97706":"#10b981"},children:F})]})}function VU(){let[A,g]=S(!1),[M,I]=S(!1);function D(){g(!1);try{if(window.location.hash.replace(/^#\/?/,"")==="admin")window.history.replaceState(null,"",window.location.pathname+window.location.search)}catch{}}let[n,i]=S(()=>{try{return window.localStorage.getItem(aw)}catch{return null}}),[w,C]=S(()=>{try{return window.localStorage.getItem(Vt)??window.localStorage.getItem(aw)??""}catch{return""}}),[t,d]=S(()=>{try{let U=window.localStorage.getItem(dw),j=U?Number(U):NaN;return Number.isFinite(j)&&j>0?j:null}catch{return null}});aA(()=>{stcApplyTheme(stcGetTheme(),!1);function U(j){if(j.key==="stc-developers-theme-v2")stcApplyTheme(j.newValue==="light"?"light":"dark",!1)}return window.addEventListener("storage",U),()=>window.removeEventListener("storage",U)},[]);function N(U,j,m){try{if(window.localStorage.setItem(aw,U),window.localStorage.setItem(Vt,j),m)window.localStorage.setItem(dw,String(m));else window.localStorage.removeItem(dw)}catch{}i(U),C(j),d(m)}function l(){if(t)Q.endSession({sessionId:t}).catch(()=>{return});try{window.localStorage.removeItem(aw),window.localStorage.removeItem(Vt),window.localStorage.removeItem(dw),window.localStorage.removeItem(Gt)}catch{}i(null),C(""),d(null)}if(A)return o(pU,{onBack:D,onOpenRoadmap:()=>{D(),I(!0)},onAdminLogout:()=>{l(),D()}});if(!n)return o(Pv,{onLogin:N,onAdmin:()=>{N(gv,gv,null);try{window.localStorage.setItem(Gt,JSON.stringify({username:gv,loggedAt:Date.now()}))}catch{}g(!0)}});return o(hv,{username:n,loginUsername:w,sessionId:t,onLogout:l,roadmapRequest:M,onRoadmapRequestDone:()=>I(!1),onOpenAdmin:n===gv&&xv()===gv?()=>g(!0):null})}var sw=document.querySelector('link[rel="icon"]')??document.createElement("link");sw.rel="icon";sw.type="image/png";sw.href=pg;document.head.appendChild(sw);/* networkMode:"always" is REQUIRED for offline mode: every query/mutation
+   Bari assignment bhi yahin, portal ke andar hi khulti hai — Faiz
+   ne 2026-12-21 ko alag browser tab wala hal wapas le liya tha.
+   Us ka Code view upar 3 tab dikhata hai (neeche wala script). */
+function stcOpenAssign(v){let stcKey=null;for(let x of uA?.categories??[]){let G=x.tasks.find((P)=>P.path===v);if(G){stcKey=G.key;break}}try{window.history.pushState(null,"","#assignment="+encodeURIComponent(v))}catch{}rM({key:stcKey,path:v})}function Ft(v){let stcCat=stcCatForPath(v);if(stcCat&&!stcIsUnlocked(stcCat.id)){VI(stcLockedMsg(stcCat.id));return}stcOpenAssign(v)}function EU(v){let stcCat=stcCatForPath(v);if(stcCat&&!stcIsUnlocked(stcCat.id)){VI(stcLockedMsg(stcCat.id));return}Eg(!1);stcOpenAssign(v)}function hU(){let v={app:"STC Developers",exportedAt:new Date().toISOString(),completedKeys:[...gI]},x=new Blob([JSON.stringify(v,null,2)],{type:"application/json"}),G=URL.createObjectURL(x),P=document.createElement("a");P.href=G,P.download="stc-developers-backup.json",P.click(),URL.revokeObjectURL(G),z(!1),VI("\uD83D\uDCE5 Backup file downloaded")}function JU(v){Jg(null),v.text().then((x)=>{let G=JSON.parse(x),P=[];if(Array.isArray(G))P=G.filter((Ag)=>typeof Ag==="string");else if(G&&typeof G==="object"&&"completedKeys"in G&&Array.isArray(G.completedKeys))P=G.completedKeys.filter((Ag)=>typeof Ag==="string");else if(G&&typeof G==="object")P=Object.entries(G).filter(([,Ag])=>Ag===!0).map(([Ag])=>Ag);if(P.length===0){Jg("No completed tasks found in that file.");return}kU.mutate(P)}).catch(()=>Jg("That file could not be read."))}function OD(v){r(!1),AI(v)}function fU(v){if(!navigator.clipboard)return;navigator.clipboard.writeText(v).then(()=>{r(!0),window.setTimeout(()=>r(!1),2000)}).catch(()=>r(!1))}let Pt=C.trim().length>0,ai=(v)=>v.level==="ADVANCE"||v.key.startsWith("html_adv_")||v.key.startsWith("css_adv_")||v.key.startsWith("js_adv_"),stcIsProject=(v)=>v.level==="PROJECT",HU={html:{heading:"Assignments from the HTML Notes' 10 Advanced Topics",topics:"Semantic HTML5 · Audio & Video · Meta Tags & SEO · Responsive Images · Form Validation · Advanced Form Elements · Details, Summary & Dialog · SVG & Canvas · Accessibility · HTML Entities & Symbols"},css:{heading:"Assignments from the CSS Notes' 10 Advanced Topics",topics:"CSS Grid · Media Queries · CSS Variables · Pseudo-classes & Pseudo-elements · CSS Specificity · Gradients & Shadows · CSS Units · CSS Functions · Filters & Clip-path · 3D Transform"},js:{heading:"Assignments from the JS Notes' 10 Advanced Topics",topics:"Advanced Functions · Advanced Objects · Classes · Modules · Typed Arrays · DOM Navigation · Window Object · Web APIs · Async JavaScript · jQuery Basics"}};function Et(v){if(!stcIsUnlocked(v.id))return[];let x=C.trim().toLowerCase();return v.tasks.filter((G)=>{let P=gI.has(G.key);if(d==="pending"&&P)return!1;if(d==="completed"&&!P)return!1;if(x&&!`${G.name} ${G.path}`.toLowerCase().includes(x))return!1;return!0})}if(w.isPending)return e("div",{className:"min-h-screen bg-[var(--bg)]",children:[o(lw,{backgroundColor:"var(--bg)"}),e("main",{className:"px-4 py-16 text-center",children:[o("p",{className:"text-4xl",children:"\uD83D\uDCDA"}),o("p",{className:"mt-3 text-sm text-[var(--dim)]",children:"Loading your assignments…"})]})]});if(w.error||!uA)return e("div",{className:"min-h-screen bg-[var(--bg)]",children:[o(lw,{backgroundColor:"var(--bg)"}),e("main",{className:"px-4 py-16 text-center",children:[o("p",{className:"text-base text-[var(--text)]",children:"Assignments could not be loaded."}),o("button",{type:"button",onClick:()=>w.refetch(),className:"smart-btn smart-btn-primary mt-4",children:"Try again"})]})]});let fg=tg?gi[tg]:void 0,stcHgCat=hg?stcCatForPath(hg.path):null,stcHgLocked=!!stcHgCat&&!stcIsUnlocked(stcHgCat.id);if(hg&&hg.newTab&&!stcHgLocked)return o(yU,{path:hg.path,filePaths:uA.filePaths,taskKey:hg.key,newTab:!0,completed:hg.key?gI.has(hg.key):!1,onToggleComplete:(v)=>{if(hg.key)stcToggleByKey(hg.key,v)},onDownload:(v)=>Nw.mutate(v),onBack:()=>{rM(null);stcClearHashRoute("assignment=")}},hg.path);if(oi)return e("div",{className:"min-h-screen bg-[var(--bg)]",children:[o(lw,{backgroundColor:"var(--bg)"}),o(vU,{unlockedIds:stcUnlocked,onBack:()=>{Eg(!1);stcClearHashRoute("roadmap");window.scrollTo({top:0})},onOpenNotes:(v)=>{if(v!=="html"&&!stcIsUnlocked(v)){VI(stcLockedMsg(v));return}v==="html"?bM(!0):v==="css"?vM(!0):v==="js"?gA(!0):v==="php"?pA(!0):v==="python"?stcSetPyNotes(!0):kA(!0)},onOpenTaskPath:EU}),BA&&o(zU,{unlockedIds:stcUnlocked,onClose:()=>kA(!1),onOpenRoadmap:()=>kA(!1),onOpenHtmlNotes:()=>{kA(!1),bM(!0)},onOpenCssNotes:()=>{kA(!1),vM(!0)},onOpenJsNotes:()=>{kA(!1),gA(!0)},onOpenPhpNotes:()=>{kA(!1),pA(!0)},onOpenPythonNotes:()=>{kA(!1),stcSetPyNotes(!0)}}),kD&&o(sM,{onBack:()=>bM(!1)}),WD&&o(sM,{subject:"css",onBack:()=>vM(!1)}),ii&&o(sM,{subject:"js",onBack:()=>gA(!1)}),ZD&&o(sM,{subject:"php",onBack:()=>pA(!1)}),stcPyNotes&&o(sM,{subject:"python",onBack:()=>stcSetPyNotes(!1)})]});return e("div",{className:"min-h-screen bg-[var(--bg)] text-[var(--text)]",children:[o(lw,{backgroundColor:"var(--bg)"}),o("header",{className:"stc-portal-header border-b border-[var(--border)]/60 shadow-[0_4px_25px_rgba(0,0,0,0.18)]",style:{background:"var(--header-bg)"},children:e("div",{className:"mx-auto flex w-full max-w-[1400px] flex-col gap-2 px-4 py-2.5 sm:px-6 lg:flex-row lg:items-center lg:justify-between",children:[e("div",{className:"flex items-center gap-3",children:[o("img",{src:pg,alt:"Super Sys-Tech Computers logo",className:"h-9 w-9 shrink-0 rounded-[10px] bg-white object-contain p-0.5 shadow-[0_4px_14px_rgba(56,189,248,0.35)]"}),e("span",{className:"flex flex-col justify-center",children:[o("span",{className:"text-[17px] font-extrabold leading-[1.1] tracking-[-0.3px] text-[var(--text)]",children:"STC Developers"}),e("span",{className:"flex items-center gap-1 text-[11px] font-semibold text-[var(--accent)]",children:[o("span",{"aria-hidden":"true",children:"\uD83C\uDF93"})," Mentored by: Sir Mukesh"]}),o("span",{className:"flex items-center gap-1 text-[11px] font-semibold text-[var(--dim)]",children:"Developed by: Faiz Muhammad"})]})]}),e("div",{className:"flex flex-wrap items-center gap-1.5",children:[e("span",{className:"header-chip","aria-label":"Focus timer",children:[o("span",{"aria-hidden":"true",children:"⏱️"}),o("span",{className:"font-mono text-[13px] font-bold tracking-[0.5px] text-[var(--accent)]",children:Ov(QU)}),o("button",{type:"button",className:"timer-btn",onClick:()=>ti((v)=>!v),"aria-label":ei?"Pause focus timer":"Start focus timer",children:ei?"⏸":"▶"}),o("button",{type:"button",className:"timer-btn",onClick:()=>{ti(!1),Yt(1500)},"aria-label":"Reset focus timer",children:"↺"})]}),e("button",{type:"button",className:"header-chip",onClick:()=>b(!0),"aria-label":"View milestones and badges",children:["\uD83C\uDFC5"," ",e("span",{className:"font-bold text-[var(--warning-strong)]",children:[ZU,"/6"]})]}),o("span",{className:"rank-badge",children:xU(wA.pct)}),e("button",{type:"button",className:"header-chip !pl-1",onClick:()=>K(!0),"aria-label":"View profile",children:[o("span",{className:"flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-[#facc15] to-[#f97316] text-xs font-extrabold text-[#0f172a]",children:A.charAt(0).toUpperCase()}),o("span",{className:"text-[13px] font-bold",children:A}),o("span",{className:"text-[11px] text-[var(--accent)]",children:"⚙️"})]}),o(stcDeviceStatusChip,{username:g||A}),o(stcThemeToggle,{}),stcOnOpenAdmin&&e("button",{type:"button",onClick:stcOnOpenAdmin,"aria-label":"Admin Panel",title:"Admin Panel",className:"inline-flex h-[34px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--accent)] bg-[#38bdf8]/15 px-3 text-[13px] font-semibold text-[var(--accent)] transition hover:border-[#38bdf8] hover:bg-[#38bdf8]/15",children:[o("span",{"aria-hidden":"true",children:"🛡️"}),"Admin"]}),e("button",{type:"button",onClick:I,className:"inline-flex h-[34px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-red-500/35 bg-red-500/10 px-3 text-[13px] font-semibold text-[var(--danger)] transition hover:bg-[#ef4444] hover:text-[var(--text)]",children:[e("svg",{viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:"2.5",strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":"true",className:"h-3.5 w-3.5",children:[o("path",{d:"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"}),o("polyline",{points:"16 17 21 12 16 7"}),o("line",{x1:"21",y1:"12",x2:"9",y2:"12"})]}),"Logout"]})]})]})}),e("main",{className:"mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 sm:py-8",children:[e("section",{className:"flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[var(--surface)] px-4 py-4 sm:px-6",children:[e("div",{children:[o("p",{className:"text-lg",children:"\uD83D\uDCC8 Overall Progress"}),e("p",{className:"text-2xl font-bold text-[var(--accent)]",children:[wA.pct,"%"]})]}),e("div",{className:"flex flex-col gap-1",children:[e("p",{children:[o("span",{className:"text-lg font-bold text-[var(--accent)]",children:wA.completed})," ","/"," ",o("span",{className:"font-semibold",children:wA.total})," tasks completed"]}),o("p",{className:"text-[13px] text-[var(--dim)]",children:FU})]}),e("div",{className:"flex flex-wrap items-center gap-2",children:[o("button",{type:"button",onClick:rw,className:"smart-btn",style:{background:"linear-gradient(135deg, rgba(56,189,248,0.2), rgba(168,85,247,0.25))",borderColor:"rgba(56,189,248,0.45)",color:"var(--accent)"},children:"\uD83D\uDDFA️ Learning Roadmap"}),o("button",{type:"button",onClick:Zt,className:"smart-btn smart-btn-primary",children:"\uD83C\uDFAF Continue Learning →"}),o("button",{type:"button",onClick:()=>{z(!0),Jg(null)},className:"smart-btn",children:"\uD83D\uDCBE Backup & Restore"}),wi?e("span",{className:"flex gap-2",children:[o("button",{type:"button",onClick:()=>kt.mutate(),disabled:kt.isPending,className:"smart-btn",style:{background:"#ef4444",borderColor:"#ef4444",color:"#fff"},children:"Confirm Reset?"}),o("button",{type:"button",onClick:()=>GI(!1),className:"smart-btn",children:"Cancel"})]}):o("button",{type:"button",onClick:()=>GI(!0),className:"rounded-full border border-[var(--border)] bg-[var(--surface-alt)] px-5 py-2 text-sm font-semibold text-[var(--text)] transition hover:border-[var(--danger)] hover:text-[var(--danger)]",children:"⟳ Reset"})]})]}),e("section",{className:"mt-6 flex flex-col gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)]/70 p-4 shadow-[0_10px_25px_rgba(0,0,0,0.2)] backdrop-blur-xl sm:p-5",children:[e("div",{className:"relative flex items-center",children:[e("svg",{viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:"2",strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":"true",className:"pointer-events-none absolute left-3.5 h-[18px] w-[18px] text-[var(--dim)]",children:[o("circle",{cx:"11",cy:"11",r:"8"}),o("line",{x1:"21",y1:"21",x2:"16.65",y2:"16.65"})]}),o("label",{htmlFor:"task-search",className:"sr-only",children:"Search assignments"}),o("input",{id:"task-search",ref:IA,type:"search",value:C,onChange:(v)=>t(v.target.value),placeholder:"Search tasks, topics, keywords (e.g. calculator, even odd, css, pdo, loops)...",className:"w-full min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] py-3 pl-11 pr-3 text-[15px] text-[var(--text)] placeholder:text-[var(--dim)] focus:border-[var(--accent)] focus:outline-none focus:ring-[3px] focus:ring-[var(--accent)]/25 sm:pr-20"}),o("kbd",{className:"pointer-events-none absolute right-3 hidden rounded border border-[var(--border)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--dim)] sm:block",children:"Ctrl + K"})]}),e("div",{className:"flex flex-wrap items-center justify-between gap-2.5",children:[e("div",{className:"flex flex-wrap items-center gap-2",role:"group","aria-label":"Filter tasks by status",children:[o("span",{className:"mr-1 text-[13px] text-[var(--dim)]",children:"Status:"}),e("button",{type:"button",onClick:()=>N("all"),className:`filter-pill ${d==="all"?"active":""}`,children:["All Tasks (",wA.total,")"]}),e("button",{type:"button",onClick:()=>N("pending"),className:`filter-pill ${d==="pending"?"active":""}`,children:["⏳ Pending (",OU,")"]}),e("button",{type:"button",onClick:()=>N("completed"),className:`filter-pill ${d==="completed"?"active":""}`,children:["✅ Completed (",wA.completed,")"]})]}),e("div",{className:"flex flex-wrap gap-2.5",children:[e("div",{className:"flex gap-2",role:"group","aria-label":"Assignments view — list or grid",children:[o("button",{type:"button",onClick:()=>j("list"),"aria-pressed":l==="list",className:"accordion-toggle-btn",style:l==="list"?{background:"var(--accent)",borderColor:"var(--accent)",color:"var(--accent-text)",fontWeight:700}:void 0,children:"☰ List"}),o("button",{type:"button",onClick:()=>j("grid"),"aria-pressed":l==="grid",className:"accordion-toggle-btn",style:l==="grid"?{background:"var(--accent)",borderColor:"var(--accent)",color:"var(--accent-text)",fontWeight:700}:void 0,children:"▦ Grid"})]}),o("button",{type:"button",onClick:()=>vw(!0),className:"accordion-toggle-btn",children:"▼ Expand All"}),o("button",{type:"button",onClick:()=>vw(!1),className:"accordion-toggle-btn",children:"▲ Collapse All"})]})]})]}),e("div",{className:"mt-6",children:[stcOrderedCats.map((v)=>{let stcLocked=!stcIsUnlocked(v.id),stcPrev=stcPrevCat(v.id),x=Et(v),G=wA.completedByCat[v.id]??0,P=v.tasks.length,Ag=P>0?Math.round(G/P*100):0,zg=!stcLocked&&(Pt?x.length>0:m.has(v.id));return e("section",{id:`cat-${v.id}`,className:`mb-5 scroll-mt-28 overflow-hidden rounded-2xl border backdrop-blur-[10px] transition-all ${zg?"border-[var(--accent)]/45 bg-[var(--surface)]/70 shadow-[0_10px_30px_rgba(0,0,0,0.35)]":"border-[var(--border)]"} ${stcLocked?"opacity-85":""}`,style:zg?void 0:{background:"var(--surface-trans)"},children:[e("button",{type:"button",onClick:()=>PU(v.id),"aria-expanded":zg,"aria-disabled":stcLocked,className:"stc-cat-head flex w-full justify-between text-left transition hover:bg-[var(--border)]/30",children:[e("span",{className:"stc-cat-main",children:[e("span",{className:"stc-cat-title text-lg font-bold leading-snug text-[var(--text)] sm:text-xl",children:[v.icon," ",v.title,stcLocked?o("span",{className:"inline-flex items-center gap-1 rounded-full border border-amber-500/50 bg-amber-500/15 px-2.5 py-0.5 align-middle text-[11px] font-extrabold uppercase tracking-wide text-[var(--warning)]",children:"\uD83D\uDD12 Locked"}):null]}),stcLocked&&stcPrev?o("span",{className:"stc-cat-lockmsg block text-[13px] font-semibold text-[var(--warning)]",children:`Complete all ${stcLockShort[stcPrev.id]} assignments (${wA.completedByCat[stcPrev.id]??0}/${stcPrev.tasks.length}) to unlock ${stcLockShort[v.id]}.`}):null,o("span",{className:"stc-cat-bar block overflow-hidden rounded-full bg-[var(--border)]",children:o("span",{className:"block h-full rounded-full bg-gradient-to-r from-[#38bdf8] to-[#818cf8] transition-all duration-500",style:{width:`${Ag}%`}})})]}),e("span",{className:"stc-cat-stats flex shrink-0 items-center",children:[e("span",{className:"text-[13px] text-[var(--dim)]",children:[G,"/",P]}),v.id==="progressive"?e("span",{className:"rounded-full bg-gradient-to-br from-[#ec4899] to-[#a855f7] px-3 py-1 text-sm font-bold text-white",children:[Ag,"%"]}):e("span",{className:"rounded-full bg-[var(--surface)] px-3 py-1 text-sm",children:[Ag,"%"]}),o(Fv,{open:zg})]})]}),stcLocked?e("div",{className:"stc-cat-locked",children:e("div",{className:"stc-cat-locked-box flex rounded-xl border border-amber-500/35 bg-amber-500/[0.07]",children:[o("span",{className:"stc-cat-locked-icon","aria-hidden":"true",children:"\uD83D\uDD12"}),e("div",{className:"min-w-0",children:[o("p",{className:"font-bold text-[var(--text)]",children:`${stcLockShort[v.id]} is locked`}),o("p",{className:"mt-1 text-sm leading-relaxed text-[var(--dim)]",children:stcPrev?`Finish all ${stcPrev.tasks.length} ${stcLockShort[stcPrev.id]} assignments first — ${stcLockShort[v.id]} will unlock automatically with a surprise, no refresh needed.`:"Complete the previous category first."})]})]})}):zg&&e("div",{className:"fade-in-content stc-cat-body px-4 pb-6 sm:px-6",children:[v.id==="js"&&e("div",{className:"mb-4 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface-alt)]/70 px-3.5 py-2.5",children:[e("p",{className:"flex items-center gap-2 text-sm text-[var(--dim)]",children:[o("span",{className:"text-lg",children:"\uD83D\uDCA1"}),e("span",{children:["Need help with any JS task? Click"," ",o("strong",{children:"\uD83D\uDCA1 Hint"})," on any card or view the master guide!"]})]}),e("span",{className:"flex flex-wrap gap-2",children:[o("button",{type:"button",onClick:()=>OD("task1"),className:"smart-btn",style:{background:"rgba(245, 158, 11, 0.15)",borderColor:"rgba(245, 158, 11, 0.4)",color:"var(--warning)"},children:"\uD83D\uDCA1 JS Hints & Logic Guide"}),o("button",{type:"button",onClick:()=>OD("roadmap_assignments"),className:"smart-btn",style:{background:"rgba(56, 189, 248, 0.12)",borderColor:"rgba(56, 189, 248, 0.3)",color:"var(--accent)"},children:"\uD83D\uDDFA️ Open Full Roadmap"})]})]}),x.length===0?o("p",{className:"py-6 text-center text-sm text-[#64748b]",children:"No matching tasks in this category"}):o("ul",{className:l==="grid"?"grid grid-cols-[repeat(auto-fill,minmax(min(280px,100%),1fr))] gap-4":"flex flex-col gap-2.5",children:x.flatMap((sA,di)=>{let ci=gI.has(sA.key),yw=HU[v.id],stcProjDiv=v.id==="website-projects"&&stcIsProject(sA)&&(di===0||!stcIsProject(x[di-1]))?e("li",{className:"col-span-full list-none py-1",children:[e("div",{className:"flex items-center gap-3",role:"separator","aria-label":"Website projects start here",children:[o("span",{className:"stc-project-line-l h-0.5 flex-1 rounded"}),o("span",{className:"stc-project-pill rounded-full px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider",children:"\uD83C\uDF10 Project"}),o("span",{className:"stc-project-line-r h-0.5 flex-1 rounded"})]}),e("p",{className:"mt-2 text-center text-[13px] font-semibold text-[var(--text)]",children:["Build Complete Websites"," ",e("span",{className:"stc-project-count",children:["(",v.tasks.filter(stcIsProject).length,")"]})]}),o("p",{className:"mt-0.5 text-center text-xs text-[var(--dim)]",children:"Complete websites built with HTML & CSS \u2014 open each project, study its layout, and build it yourself."})]},`${v.id}-project-divider`):null,ht=yw!==void 0&&ai(sA)&&(di===0||!ai(x[di-1]))?e("li",{className:"col-span-full list-none py-1",children:[e("div",{className:"flex items-center gap-3",role:"separator","aria-label":"Advance assignments start here",children:[o("span",{className:"h-0.5 flex-1 rounded bg-gradient-to-r from-transparent to-amber-500/70"}),o("span",{className:"rounded-full border border-amber-500/60 bg-amber-500/15 px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider text-[var(--warning)]",children:"⭐ Advance"}),o("span",{className:"h-0.5 flex-1 rounded bg-gradient-to-l from-transparent to-amber-500/70"})]}),e("p",{className:"mt-2 text-center text-[13px] font-semibold text-[var(--text)]",children:[yw.heading," ",e("span",{className:"text-[var(--warning)]",children:["(",v.tasks.filter(ai).length,")"]})]}),o("p",{className:"mt-0.5 text-center text-xs text-[var(--dim)]",children:yw.topics})]},`${v.id}-advance-divider`):null,Jt=e("li",{id:`task-${sA.key}`,className:`flex scroll-mt-40 items-center justify-between gap-2 rounded-xl border p-4 transition hover:-translate-y-0.5 ${ci?"border-emerald-500/40 bg-emerald-500/[0.08]":"border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-alt)]"} ${c===sA.key?"task-highlight":""}`,children:[e("button",{type:"button",onClick:()=>Ft(sA.path),"data-stc-path":sA.path,title:`Open assignment file: ${sA.path}`,"aria-label":`Open assignment file: ${sA.name}`,className:`task-link min-w-0 flex-1 text-left ${ci?"font-semibold text-[var(--success)]":""}`,children:[o("span",{className:"block",children:sA.name}),ai(sA)&&e("span",{className:"mt-1.5 flex flex-wrap items-center gap-1.5",children:[o("span",{className:"rounded border border-amber-500/50 bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[var(--warning)]",children:"Advance"}),sA.topic&&o("span",{className:"text-[11px] font-medium text-[var(--dim)]",children:sA.topic})]}),stcIsProject(sA)&&e("span",{className:"mt-1.5 flex flex-wrap items-center gap-1.5",children:[o("span",{className:"stc-project-badge rounded px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide",children:"Project"}),o("span",{className:"text-[11px] font-medium text-[var(--dim)]",children:"Website"})]})]}),e("span",{className:"flex shrink-0 items-center gap-2",children:[o("button",{type:"button",onClick:()=>Nw.mutate(sA.path),disabled:Nw.isPending,title:"Download Source File","aria-label":`Download source file for ${sA.name}`,className:"flex items-center text-[#64748b] transition hover:text-[var(--accent)] disabled:opacity-50",children:e("svg",{xmlns:"http://www.w3.org/2000/svg",width:"16",height:"16",viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:"2.5",strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":"true",children:[o("path",{d:"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"}),o("polyline",{points:"7 10 12 15 17 10"}),o("line",{x1:"12",y1:"15",x2:"12",y2:"3"})]})}),v.id==="js"&&o("button",{type:"button",onClick:()=>OD(CU(sA.path)),"aria-label":`Show hint for ${sA.name}`,className:"flex items-center gap-1 rounded-md border border-amber-500/35 bg-amber-500/15 px-2 py-1 text-xs font-bold text-[var(--warning)] transition hover:border-[var(--warning)] hover:bg-amber-500/30",children:"\uD83D\uDCA1 Hint"}),e("label",{className:"flex cursor-pointer items-center gap-2 text-sm text-[var(--dim)]",children:[o("input",{type:"checkbox",checked:ci,onChange:(qU)=>stcToggleTask(sA,v,qU.target.checked),"aria-label":`Mark ${sA.name} as complete`,className:"h-5 w-5 shrink-0 accent-[#38bdf8]"}),ci?"Done ✅":"Complete"]})]})]},sA.key);return[...(stcProjDiv?[stcProjDiv]:[]),...(ht?[ht]:[]),Jt]})})]})]},v.id)}),Pt&&stcOrderedCats.filter((v)=>stcIsUnlocked(v.id)).every((v)=>Et(v).length===0)&&!stcOrderedCats.some((v)=>!stcIsUnlocked(v.id)&&(v.title.toLowerCase().includes(C.trim().toLowerCase())||v.tasks.some((t)=>`${t.name} ${t.path}`.toLowerCase().includes(C.trim().toLowerCase()))))&&e("p",{className:"rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-6 text-center text-sm text-[var(--dim)]",children:["No assignment found for “",C.trim(),"”."]})]})]}),o("footer",{className:"mt-16 border-t border-[var(--border)] pb-6 pt-14",style:{background:"var(--footer-bg)"},children:e("div",{className:"mx-auto w-full max-w-[1400px] px-4 sm:px-6",children:[e("div",{className:"mb-12 grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[2fr_1.2fr_1.2fr_1.4fr]",children:[e("div",{children:[e("h3",{className:"mb-3 flex items-center gap-2.5 text-xl font-extrabold text-[var(--text)]",children:[o("img",{src:pg,alt:"Super Sys-Tech Computers logo",className:"h-8 w-8 shrink-0 rounded-md bg-white object-contain p-0.5"})," ","STC Developers"]}),o("p",{className:"mb-5 text-sm leading-relaxed text-[var(--dim)]",children:"A comprehensive interactive web development platform and assignment tracking system engineered for modern full-stack development students."}),e("div",{className:"flex flex-wrap gap-2",children:[e("span",{className:"inline-flex items-center gap-2 rounded-full border border-[var(--accent)]/30 bg-[var(--accent)]/10 px-3.5 py-1.5 text-[13px] font-semibold text-[var(--accent)]",children:[o("span",{"aria-hidden":"true",children:"\uD83C\uDF93"})," Mentored by:"," ",o("strong",{children:"Sir Mukesh"})]}),e("span",{className:"inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface-alt)] px-3.5 py-1.5 text-[13px] font-semibold text-[var(--text)]",children:["Developed by: ",o("strong",{children:"Faiz Muhammad"})]})]})]}),e("nav",{"aria-label":"Learning tracks",children:[o("h4",{className:"relative mb-5 pb-2 text-base font-bold text-[var(--text)] after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-[30px] after:rounded after:bg-gradient-to-r after:from-[#38bdf8] after:to-[#a855f7]",children:"Learning Tracks"}),e("ul",{className:"flex flex-col gap-2.5 text-sm",children:window.__stcAdvanceUnlocked?[o("li",{children:o("button",{type:"button",onClick:rw,className:"text-[var(--dim)] transition hover:text-[var(--accent)]",children:"\uD83D\uDDFA️ Learning Roadmap"})}),o("li",{children:o("button",{type:"button",onClick:()=>Ot("python"),className:"text-[var(--dim)] transition hover:text-[var(--accent)]",children:"\uD83D\uDC0D Python Assignments"})})]:[o("li",{children:o("button",{type:"button",onClick:rw,className:"text-[var(--dim)] transition hover:text-[var(--accent)]",children:"\uD83D\uDDFA️ Learning Roadmap"})}),o("li",{children:o("button",{type:"button",onClick:()=>Ot("website-projects"),className:"text-[var(--dim)] transition hover:text-[var(--accent)]",children:"\uD83C\uDF10 Website Projects"})}),o("li",{children:o("button",{type:"button",onClick:()=>{if(stcIsUnlocked("js")){Ot("js");OD("roadmap_assignments")}else{VI(stcLockedMsg("js"));li("cat-js")}},className:"text-[var(--dim)] transition hover:text-[var(--accent)]",children:"⚡ JavaScript Masterclass"})}),o("li",{children:o("button",{type:"button",onClick:()=>Ot("php"),className:"text-[var(--dim)] transition hover:text-[var(--accent)]",children:"\uD83D\uDC18 PHP Backend Engine"})}),o("li",{children:o("button",{type:"button",onClick:()=>{if(stcIsUnlocked("progressive")){vw(!0);li("cat-progressive")}else{VI(stcLockedMsg("progressive"));li("cat-progressive")}},className:"text-[var(--dim)] transition hover:text-[var(--accent)]",children:"\uD83D\uDE80 Progressive Pathway"})})]})]}),e("nav",{"aria-label":"Productivity tools",children:[o("h4",{className:"relative mb-5 pb-2 text-base font-bold text-[var(--text)] after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-[30px] after:rounded after:bg-gradient-to-r after:from-[#38bdf8] after:to-[#a855f7]",children:"Productivity Tools"}),e("ul",{className:"flex flex-col gap-2.5 text-sm",children:[o("li",{children:o("button",{type:"button",onClick:Zt,className:"text-[var(--dim)] transition hover:text-[var(--accent)]",children:"\uD83C\uDFAF Next Incomplete Task"})}),o("li",{children:o("button",{type:"button",onClick:()=>b(!0),className:"text-[var(--dim)] transition hover:text-[var(--accent)]",children:"\uD83C\uDFC5 Achievement Badges"})}),o("li",{children:o("button",{type:"button",onClick:()=>{z(!0),Jg(null)},className:"text-[var(--dim)] transition hover:text-[var(--accent)]",children:"\uD83D\uDCBE Backup & Restore"})}),o("li",{children:o("button",{type:"button",onClick:()=>{ti(!0),window.scrollTo({top:0,behavior:"smooth"})},className:"text-[var(--dim)] transition hover:text-[var(--accent)]",children:"⏱️ Focus Pomodoro Timer"})})]})]}),e("div",{children:[o("h4",{className:"relative mb-5 pb-2 text-base font-bold text-[var(--text)] after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-[30px] after:rounded after:bg-gradient-to-r after:from-[#38bdf8] after:to-[#a855f7]",children:"Platform Status"}),e("div",{className:"space-y-2 text-[13px]",children:[[["Total Assignments",`${wA.total} Active`],["Tasks Completed",`${wA.completed} / ${wA.total}`],["Overall Progress",`${wA.pct}%`],["Progress Storage","Saved in this app"]].map(([v,x])=>e("p",{className:"flex items-center justify-between rounded-lg border border-[var(--border)] bg-[var(--surface)]/60 px-3 py-2",children:[o("span",{className:"text-[var(--dim)]",children:v}),o("span",{className:"font-semibold text-[var(--text)]",children:x})]},v)),e("p",{className:"flex items-center justify-between rounded-lg border border-[var(--border)] bg-[var(--surface)]/60 px-3 py-2",children:[o("span",{className:"text-[var(--dim)]",children:"Server Health"}),o("span",{className:"font-semibold text-[var(--success)]",children:"● Online & Synced"})]})]})]})]}),e("div",{className:"flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-6 text-[13px] text-[var(--dim)]",children:[e("p",{children:["© 2026 ",o("strong",{className:"text-[var(--text)]",children:"STC Developers"})," ","— Crafted with precision for ambitious developers. · Mentored by: Sir Mukesh · Developed by Faiz Muhammad"]}),e("span",{className:"flex items-center gap-4",children:[o("span",{className:"text-[#64748b]",children:"Persistent Cross-Device Ready"}),o(zD,{})]})]})]})}),s&&o("div",{className:"fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-[8px]",role:"dialog","aria-label":"Student milestones and badges",onClick:()=>b(!1),children:e("div",{className:"fade-in-content max-h-[88vh] w-full max-w-[480px] overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl",onClick:(v)=>v.stopPropagation(),children:[e("div",{className:"mb-4 flex items-center justify-between",children:[o("h3",{className:"flex items-center gap-2 text-lg font-bold",children:"\uD83C\uDFC5 Student Milestones & Badges"}),o("button",{type:"button",onClick:()=>b(!1),"aria-label":"Close badges",className:"text-2xl leading-none text-[var(--dim)] hover:text-[var(--text)]",children:"×"})]}),o("p",{className:"mb-5 text-sm text-[var(--dim)]",children:"Complete tasks across web technologies to unlock developer badges!"}),o("ul",{className:"grid grid-cols-1 gap-3 sm:grid-cols-2",children:Wt.map((v)=>e("li",{className:`flex items-center gap-3 rounded-xl border p-3.5 transition ${v.earned?"border-amber-500/50 bg-amber-500/[0.08]":"border-[var(--border)] bg-[var(--surface-alt)] opacity-45"}`,children:[o("span",{className:"text-[29px]",children:v.icon}),e("span",{children:[e("span",{className:`block text-sm font-bold ${v.earned?"text-[var(--warning-strong)]":"text-[var(--dim)]"}`,children:[v.name," ",v.earned?"✅":"\uD83D\uDD12"]}),o("span",{className:"block text-xs text-[var(--dim)]",children:v.desc})]})]},v.id))})]})}),L&&o("div",{className:"fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-[8px]",role:"dialog","aria-label":"Progress backup and restore",onClick:()=>z(!1),children:e("div",{className:"fade-in-content max-h-[88vh] w-full max-w-[480px] overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl",onClick:(v)=>v.stopPropagation(),children:[e("div",{className:"mb-4 flex items-center justify-between",children:[o("h3",{className:"flex items-center gap-2 text-lg font-bold",children:"\uD83D\uDCBE Progress Backup & Restore"}),o("button",{type:"button",onClick:()=>z(!1),"aria-label":"Close backup and restore",className:"text-2xl leading-none text-[var(--dim)] hover:text-[var(--text)]",children:"×"})]}),o("p",{className:"mb-6 text-sm text-[var(--dim)]",children:"Export your completed assignments record to take to another device, or restore a previously saved backup file."}),e("div",{className:"flex flex-col gap-3.5",children:[e("div",{className:"rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] p-4",children:[e("div",{className:"mb-2 flex items-center gap-2.5",children:[o("span",{className:"text-xl",children:"\uD83D\uDCE5"}),e("div",{children:[o("h4",{className:"text-[15px] font-bold text-[var(--text)]",children:"Export Progress (JSON)"}),o("p",{className:"text-xs text-[var(--dim)]",children:"Download a backup file of all your completed tasks."})]})]}),o("button",{type:"button",onClick:hU,className:"smart-btn smart-btn-primary mt-1.5 w-full justify-center",children:"\uD83D\uDCE5 Download Backup File"})]}),e("div",{className:"rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] p-4",children:[e("div",{className:"mb-2 flex items-center gap-2.5",children:[o("span",{className:"text-xl",children:"\uD83D\uDCE4"}),e("div",{children:[o("h4",{className:"text-[15px] font-bold text-[var(--text)]",children:"Restore from Backup (JSON)"}),o("p",{className:"text-xs text-[var(--dim)]",children:"Upload your previously saved JSON file to restore progress."})]})]}),o("button",{type:"button",onClick:()=>xA.current?.click(),className:"smart-btn mt-1.5 w-full justify-center",style:{background:"rgba(56, 189, 248, 0.15)",borderColor:"var(--accent)",color:"var(--accent)"},children:"\uD83D\uDCE4 Upload & Restore File"}),o("input",{ref:xA,type:"file",accept:"application/json,.json",className:"hidden","aria-label":"Choose backup file to restore",onChange:(v)=>{let x=v.target.files?.[0];if(x)JU(x);v.target.value=""}}),Ci&&o("p",{className:"mt-2 text-xs font-semibold text-[#0e9f6e]",children:Ci})]})]})]})}),y&&o("div",{className:"fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-[8px]",role:"dialog","aria-label":"Student profile",onClick:()=>K(!1),children:e("div",{className:"fade-in-content w-full max-w-[440px] rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl",onClick:(v)=>v.stopPropagation(),children:[e("div",{className:"mb-3 flex items-center justify-between",children:[o("h3",{className:"flex items-center gap-2 text-lg font-bold",children:"\uD83D\uDC64 Student Profile & Security"}),o("button",{type:"button",onClick:()=>K(!1),"aria-label":"Close profile",className:"text-2xl leading-none text-[var(--dim)] hover:text-[var(--text)]",children:"×"})]}),e("div",{className:"mb-3.5 flex items-center gap-3 rounded-[10px] border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-2",children:[o("span",{className:"flex h-[38px] w-[38px] items-center justify-center rounded-full bg-gradient-to-br from-[#facc15] to-[#f97316] text-lg font-extrabold text-[#0f172a]",children:A.charAt(0).toUpperCase()}),e("div",{children:[e("p",{className:"text-[15px] font-bold text-[var(--text)]",children:["@",A]}),e("p",{className:"text-xs text-[var(--dim)]",children:[wA.completed," / ",wA.total," tasks completed (",wA.pct,"%) · ",xU(wA.pct)]})]})]}),o("h4",{className:"mb-2.5 flex items-center gap-1.5 text-sm font-bold uppercase tracking-[0.5px] text-[var(--accent)]",children:"\uD83D\uDD11 Change Account Password"}),o("p",{className:"mb-3 text-sm leading-relaxed text-[var(--dim)]",children:"You can change your own portal password here — type your current password, then your new one. From your next sign-in, only the new password will work."}),e("form",{onSubmit:WU,className:"space-y-3",children:[e("div",{children:[o("label",{htmlFor:"pw-current",className:"mb-1.5 block text-sm text-[var(--dim)]",children:"Current Password"}),e("div",{className:"relative",children:[o("input",{...cw.changeStudentPassword.currentPassword,id:"pw-current",type:Di?"text":"password",autoComplete:"current-password",value:p,onChange:(v)=>B(v.target.value),placeholder:"Enter current password",className:"w-full rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] px-4 py-2.5 pr-12 text-base text-[var(--text)] placeholder:text-[var(--dim)] focus:border-[var(--accent)] focus:outline-none focus:ring-[3px] focus:ring-[var(--accent)]/20"}),o(UM,{visible:Di,onToggle:()=>GD((v)=>!v),label:"current password"})]})]}),e("div",{children:[o("label",{htmlFor:"pw-new",className:"mb-1.5 block text-sm text-[var(--dim)]",children:"New Password"}),e("div",{className:"relative",children:[o("input",{...cw.changeStudentPassword.newPassword,id:"pw-new",type:VD?"text":"password",autoComplete:"new-password",value:oA,onChange:(v)=>ZA(v.target.value),placeholder:"Enter new password (at least 4 characters)",className:"w-full rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] px-4 py-2.5 pr-12 text-base text-[var(--text)] placeholder:text-[var(--dim)] focus:border-[var(--accent)] focus:outline-none focus:ring-[3px] focus:ring-[var(--accent)]/20"}),o(UM,{visible:VD,onToggle:()=>RD((v)=>!v),label:"new password"})]})]}),e("div",{children:[o("label",{htmlFor:"pw-confirm",className:"mb-1.5 block text-sm text-[var(--dim)]",children:"Confirm New Password"}),e("div",{className:"relative",children:[o("input",{id:"pw-confirm",type:YD?"text":"password",autoComplete:"new-password",value:EA,onChange:(v)=>xI(v.target.value),placeholder:"Type the new password again",className:"w-full rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] px-4 py-2.5 pr-12 text-base text-[var(--text)] placeholder:text-[var(--dim)] focus:border-[var(--accent)] focus:outline-none focus:ring-[3px] focus:ring-[var(--accent)]/20"}),o(UM,{visible:YD,onToggle:()=>$M((v)=>!v),label:"confirm password"})]})]}),ni&&o("p",{role:"alert",className:"text-sm font-semibold text-[var(--danger)]",children:ni}),QD&&o("p",{role:"status",className:"text-sm font-semibold text-[#0e9f6e]",children:QD}),o("button",{type:"submit",disabled:bw.isPending,className:"smart-btn smart-btn-primary w-full justify-center",children:bw.isPending?"Changing…":"\uD83D\uDD11 Change Password"})]}),e("div",{className:"mt-4 flex gap-2",children:[o("button",{type:"button",onClick:()=>K(!1),className:"smart-btn flex-1 justify-center",children:"Close"}),o("button",{type:"button",onClick:I,className:"smart-btn flex-1 justify-center",style:{background:"rgba(239, 68, 68, 0.12)",borderColor:"rgba(239, 68, 68, 0.35)",color:"var(--danger)"},children:"Logout"})]})]})}),BA&&o(zU,{unlockedIds:stcUnlocked,onClose:()=>kA(!1),onOpenRoadmap:()=>{kA(!1),rw()},onOpenHtmlNotes:()=>{kA(!1),bM(!0)},onOpenCssNotes:()=>{kA(!1),vM(!0)},onOpenJsNotes:()=>{kA(!1),gA(!0)},onOpenPhpNotes:()=>{kA(!1),pA(!0)},onOpenPythonNotes:()=>{kA(!1),stcSetPyNotes(!0)}}),kD&&o(sM,{onBack:()=>bM(!1)}),WD&&o(sM,{subject:"css",onBack:()=>vM(!1)}),ii&&o(sM,{subject:"js",onBack:()=>gA(!1)}),ZD&&o(sM,{subject:"php",onBack:()=>pA(!1)}),stcPyNotes&&o(sM,{subject:"python",onBack:()=>stcSetPyNotes(!1)}),hg&&!stcHgLocked&&o(yU,{path:hg.path,filePaths:uA.filePaths,taskKey:hg.key,newTab:!!hg.newTab,completed:hg.key?gI.has(hg.key):!1,onToggleComplete:(v)=>{if(hg.key)stcToggleByKey(hg.key,v)},onDownload:(v)=>Nw.mutate(v),onBack:()=>{rM(null);stcClearHashRoute("assignment=")}},hg.path),tg&&fg&&o("div",{className:"fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-[8px]",role:"dialog","aria-label":"JavaScript task hint",onClick:()=>AI(null),children:e("div",{className:"fade-in-content flex max-h-[88vh] w-full max-w-[680px] flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl",onClick:(v)=>v.stopPropagation(),children:[e("div",{className:"flex items-center justify-between border-b border-[var(--border)] bg-[var(--surface-alt)] px-6 py-4",children:[e("div",{className:"flex items-center gap-2.5",children:[o("span",{className:"text-[26px]",children:"\uD83D\uDCA1"}),e("div",{children:[o("h3",{className:"text-lg font-bold leading-tight text-[var(--text)]",children:fg.title}),o("p",{className:"text-xs font-bold uppercase tracking-[0.5px] text-[var(--warning)]",children:fg.badge})]})]}),o("button",{type:"button",onClick:()=>AI(null),"aria-label":"Close hint",className:"text-2xl leading-none text-[var(--dim)] hover:text-[var(--text)]",children:"×"})]}),e("div",{className:"flex flex-col gap-3.5 overflow-y-auto px-6 py-5",children:[e("div",{className:"flex flex-wrap items-center gap-2.5",children:[o("label",{htmlFor:"hint-task-select",className:"text-sm font-semibold text-[var(--dim)]",children:"Select JS Task:"}),o("select",{id:"hint-task-select",value:tg,onChange:(v)=>OD(v.target.value),className:"w-full min-w-0 flex-1 cursor-pointer rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-2 text-sm text-[var(--text)] focus:border-[var(--accent)] focus:outline-none sm:min-w-[220px]",children:wU.map((v)=>{let x=gi[v];return x?e("option",{value:v,children:[x.title," (",x.badge,")"]},v):null})})]}),e("div",{className:"rounded-xl border border-[var(--border)] bg-[var(--surface-alt)]/60 p-3.5",children:[o("p",{className:"mb-1.5 text-[13px] font-bold uppercase tracking-[0.5px] text-[var(--accent)]",children:"\uD83C\uDFAF Task Objective"}),o("p",{className:"text-sm leading-relaxed text-[var(--dim)]",children:o(Rt,{text:fg.objective})})]}),e("div",{className:"rounded-xl border border-amber-500/25 bg-amber-500/[0.06] p-3.5",children:[o("p",{className:"mb-2 text-[13px] font-bold uppercase tracking-[0.5px] text-[var(--warning)]",children:"\uD83E\uDDE0 Step-by-Step Approach (Logic)"}),o("ol",{className:"list-decimal space-y-1 pl-5 text-sm leading-relaxed text-[var(--text)]",children:fg.steps.map((v,x)=>o("li",{children:o(Rt,{text:v})},x))})]}),e("div",{className:"rounded-xl border border-[#1e293b] bg-[#020617] p-3.5",children:[e("div",{className:"mb-2 flex items-center justify-between gap-2",children:[o("p",{className:"text-[13px] font-bold uppercase tracking-[0.5px] text-[#a855f7]",children:"\uD83D\uDCBB Code Syntax Hint & Template"}),o("button",{type:"button",onClick:()=>fU(fg.code),className:"smart-btn !min-h-0 px-2.5 py-1 text-xs",style:{background:"rgba(56, 189, 248, 0.15)",borderColor:"rgba(56, 189, 248, 0.3)",color:"var(--accent)"},children:Uw?"✅ Copied!":"\uD83D\uDCCB Copy Code"})]}),o("pre",{className:"overflow-x-auto whitespace-pre-wrap break-words rounded-lg bg-[#090d16] p-3 font-mono text-[13px] leading-relaxed text-[#38bdf8]",children:fg.code})]}),e("div",{className:"rounded-md border-l-[3px] border-[var(--accent)] bg-[var(--accent)]/[0.08] px-3.5 py-2.5 text-[13px] leading-relaxed text-[var(--dim)]",children:["\uD83D\uDCA1 ",o("strong",{className:"text-[var(--text)]",children:"Pro Tip:"})," ",o(Rt,{text:fg.tip})]})]}),e("div",{className:"flex flex-wrap items-center justify-between gap-2.5 border-t border-[var(--border)] bg-[var(--surface-alt)] px-6 py-4",children:[o("button",{type:"button",onClick:()=>{let v=fg.path;AI(null),Ft(v)},className:"smart-btn smart-btn-primary",style:{fontSize:"0.85rem",padding:"8px 16px"},children:"\uD83D\uDE80 Open Task File"}),o("button",{type:"button",onClick:()=>AI(null),className:"smart-btn",style:{fontSize:"0.85rem",padding:"8px 16px"},children:"Close"})]})]})}),stcSurprise&&e("div",{className:"fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-4 backdrop-blur-[8px]",role:"dialog","aria-modal":"true","aria-label":stcSurprise.completeAll?"All assignments complete":`Welcome to ${stcLockShort[stcSurprise.to.id]}`,onClick:()=>stcSetSurprise(null),children:[o("div",{className:"stc-confetti","aria-hidden":"true",children:Array.from({length:36},(unused,i)=>o("span",{className:"stc-confetti-piece",style:{left:`${(i*37)%100}%`,background:["#38bdf8","#f59e0b","#ec4899","#10b981","#a855f7","#facc15"][i%6],animationDelay:`${(i%12)*0.14}s`,transform:`rotate(${(i*53)%360}deg)`}},i))}),e("div",{className:"stc-surprise-card relative w-full max-w-[440px] rounded-3xl border border-[var(--accent)]/50 bg-[var(--surface)] p-7 text-center shadow-2xl sm:p-9",onClick:(ev)=>ev.stopPropagation(),children:[o("p",{className:"stc-surprise-emoji text-[64px] leading-none","aria-hidden":"true",children:stcSurprise.completeAll?"\uD83C\uDFC6":"\uD83C\uDF89"}),o("h3",{className:"mt-4 text-[26px] font-extrabold leading-tight text-[var(--text)]",children:stcSurprise.completeAll?"Pathway Complete!":`Welcome to ${stcLockShort[stcSurprise.to.id]}!`}),o("p",{className:"mt-2.5 text-[15px] leading-relaxed text-[var(--dim)]",children:stcSurprise.completeAll?"Amazing work — you have completed every assignment, including the Progressive Full-Stack Projects Pathway. You are a full-stack developer now!":`You completed all ${stcLockShort[stcSurprise.from.id]} assignments. ${stcSurprise.unlocked.map((c)=>stcLockShort[c.id]).join(" and ")} ${stcSurprise.unlocked.length>1?"are":"is"} now unlocked — keep going, no refresh needed!`}),e("div",{className:"mt-6 flex flex-col gap-2.5",children:[o("button",{type:"button",className:"smart-btn smart-btn-primary w-full justify-center py-3 text-[15px]",onClick:()=>{let target=stcSurprise.completeAll?"progressive":stcSurprise.to.id;stcSetSurprise(null);u((prev)=>new Set(prev).add(target));li(`cat-${target}`)},children:stcSurprise.completeAll?"\uD83D\uDE80 View the Pathway":`Start ${stcLockShort[stcSurprise.to.id]} \u2192`}),o("button",{type:"button",className:"smart-btn w-full justify-center",onClick:()=>stcSetSurprise(null),children:"Close"})]})]})]}),F&&o("div",{role:"status","aria-live":"polite",className:"sync-toast fixed bottom-5 right-5 z-[60] rounded-full px-[18px] py-2.5 text-sm font-semibold text-white shadow-[0_4px_12px_rgba(0,0,0,0.3)]",style:{backgroundColor:F.includes("Dis completed")?"#d97706":"#10b981"},children:F})]})}function VU(){let[A,g]=S(!1),[M,I]=S(!1);function D(){g(!1);try{if(window.location.hash.replace(/^#\/?/,"")==="admin")window.history.replaceState(null,"",window.location.pathname+window.location.search)}catch{}}let[n,i]=S(()=>{try{return window.localStorage.getItem(aw)}catch{return null}}),[w,C]=S(()=>{try{return window.localStorage.getItem(Vt)??window.localStorage.getItem(aw)??""}catch{return""}}),[t,d]=S(()=>{try{let U=window.localStorage.getItem(dw),j=U?Number(U):NaN;return Number.isFinite(j)&&j>0?j:null}catch{return null}});aA(()=>{stcApplyTheme(stcGetTheme(),!1);function U(j){if(j.key==="stc-developers-theme-v2")stcApplyTheme(j.newValue==="light"?"light":"dark",!1)}return window.addEventListener("storage",U),()=>window.removeEventListener("storage",U)},[]);function N(U,j,m){try{if(window.localStorage.setItem(aw,U),window.localStorage.setItem(Vt,j),m)window.localStorage.setItem(dw,String(m));else window.localStorage.removeItem(dw)}catch{}i(U),C(j),d(m)}function l(){if(t)Q.endSession({sessionId:t}).catch(()=>{return});try{window.localStorage.removeItem(aw),window.localStorage.removeItem(Vt),window.localStorage.removeItem(dw),window.localStorage.removeItem(Gt)}catch{}i(null),C(""),d(null)}if(A)return o(pU,{onBack:D,onOpenRoadmap:()=>{D(),I(!0)},onAdminLogout:()=>{l(),D()}});if(!n)return o(Pv,{onLogin:N,onAdmin:()=>{N(gv,gv,null);try{window.localStorage.setItem(Gt,JSON.stringify({username:gv,loggedAt:Date.now()}))}catch{}g(!0)}});return o(hv,{username:n,loginUsername:w,sessionId:t,onLogout:l,roadmapRequest:M,onRoadmapRequestDone:()=>I(!1),onOpenAdmin:n===gv&&xv()===gv?()=>g(!0):null})}var sw=document.querySelector('link[rel="icon"]')??document.createElement("link");sw.rel="icon";sw.type="image/png";sw.href=pg;document.head.appendChild(sw);/* networkMode:"always" is REQUIRED for offline mode: every query/mutation
    here reads local data (embedded assignments, localStorage progress), but
    React Query's default ("online") pauses them when the net drops, so an
    assignment opened offline hung forever on "Loading the assignment file…"
@@ -44543,10 +44540,9 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       return;
     }
     /* Assignment/project bookmark: bilkul waisay jaisay row dabane
-       par hota hai — mobile par bara project alag tab mein, baaki
-       sab yahin, bina reload ke. The app listens for this hash and
-       shows the assignment; no bookmark button shows inside it. */
-    if (window.__stcMaybeOpenTab && window.__stcMaybeOpenTab(path)) return;
+       par hota hai — assignment portal ke andar hi khulti hai, bina
+       reload ke. The app listens for this hash and shows the
+       assignment; no bookmark button shows inside it. */
     var href = "#assignment=" + encodeURIComponent(path);
     if (window.location.hash === href) {
       window.dispatchEvent(new HashChangeEvent("hashchange"));
@@ -45838,7 +45834,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
      nahi tha — taake jis ne kahin se wo dekh bhi liya ho, usay
      bhi ye saaf wala message ek dafa zaroor mile. */
   var WHATS_NEW = {
-    id: "2026-12-21-mobile-tab-agli-assignment",
+    id: "2026-12-21-bari-assignment-3-tab",
     date: "21 Dec 2026",
     normal: [
       { icon: "🔄", hot: true, badge: "⚠️ SAB SE ZAROORI — PEHLE YE PARHO",
@@ -45852,12 +45848,12 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
           "**Code tumhare paas pehle se hai?** To dobara likhne ki zaroorat nahi. Assignment kholo, 💻 Code mein apna purana code paste karo, aur Done foran wapas aa jayegi.",
           "**Baaki sab waisa ka waisa hai** — attendance, streak, bookmarks, doubts aur Code Practice Games ko haath nahi lagaya gaya. Sirf assignments 0 se shuru hain."
         ] },
-      { icon: "📱", title: "Bari website ab phone par alag tab mein, poori chauraai par",
-        text: "Website Projects laptop ke liye bane hain, is liye phone ke andar wo toot jate thay — column ek doosre par charh jate, menu kat jata. Ab aisa nahi hoga.",
+      { icon: "🗂️", title: "Bari assignment ya project par ab upar 3 tab honge",
+        text: "Bara project Code view ke teen column mein pura nahi aata tha — asal website tang si jagah mein phans jati thi aur menu kat jata tha. Ab bari assignment par wahi 3 tab aate hain jo mobile view mein hote hain.",
         points: [
-          "**Bara project ya lambi assignment phone par khud alag tab mein khulegi**, usi chauraai par jis par wo bani thi, aur poori website ek nazar mein dikhegi. Chhoti assignments pehle ki tarah portal ke andar hi khulengi.",
-          "**Pinch karo ya + dabao** to website bari ho jayegi, Fit se wapas poori screen mein. **📱 Mobile** wala button wahi website phone jitni chauraai par dikhata hai — responsive seekhne ke liye yehi sab se kaam ki cheez hai.",
-          "**💻 Code wala button tab ke sir par hai.** Use dabao to portal wahi assignment aur code editor saamne rakh deta hai, to Done ka kaam wahin se aage barhta hai. Bari assignment portal ke andar khuli ho to upar **↗ Alag tab** bhi hai, ek tap par sahi size mil jayega."
+          "**Upar 3 tab: ⌨️ Mera code · 🎯 Asal · 👀 Meri page.** Ek waqt mein ek hi cheez **poori chauraai** par khulegi, is liye bara project bhi pura dikhega aur tumhari apni page ka preview bhi. Tab dabate hi badal jata hai, code kahin nahi jata.",
+          "**Assignment pehle ki tarah portal ke andar hi khulegi** — alag browser tab wala tajurba khatam kar diya hai. Dashboard aur 💻 Code wahin hain jahan hamesha thay.",
+          "**Chhoti assignments par kuch nahi badla.** Wo pehle ki tarah teenon saath dikhti hain, kyun ke wo wahan theek aati hain aur saath rakh kar milana aasan hota hai."
         ] },
       { icon: "➡️", title: "\u201cAgli assignment\u201d ab sach mein agli kholti hai",
         text: "Ye hamari ghalti thi: code pass hone ke baad Agli assignment dabane par wohi purani assignment wapas aa jati thi, chahe Done ho chuki ho. Viewer apni pehli file yaad rakhta tha aur nayi mangta hi nahi tha — browser ke Back aur bookmark par bhi yehi hota tha. Teeno theek kar diye hain, aur ab button ke upar agli assignment ka **naam bhi likha aata hai**, to pata hota hai kahan ja rahe ho. Jo assignments ho chuki hain wo chhoot jati hain." },
@@ -54197,6 +54193,18 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       ".stc-cc-admin-grid{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}",
       ".stc-cc-admin-grid label{font-size:.8rem;font-weight:800;color:var(--dim,#94a3b8);display:grid;gap:6px}",
       ".stc-cc-admin-grid select{width:100%;box-sizing:border-box;border:1px solid var(--border,#263650);border-radius:12px;background:var(--surface-alt,#16233c);color:var(--text,#f1f5f9);padding:11px 12px;font:inherit;font-size:.9rem}",
+      /* Bari assignment/project: upar 3 tab (Mera code / Asal / Meri
+         page), bilkul mobile view ki tarah, aur ek waqt mein ek hi
+         pane poori chauraai par. Teen column mein bara project kat
+         jata tha aur pura nahi aata tha; tab mein asal project bhi
+         aur student ki page bhi poori screen par banti hai. Chhoti
+         assignments pehle ki tarah teenon saath dikhti hain. */
+      "#stc-cc.stc-cc-tabbed .stc-cc-tabs{display:flex}",
+      "#stc-cc.stc-cc-tabbed .stc-cc-grid{grid-template-columns:1fr;padding-top:10px}",
+      "#stc-cc.stc-cc-tabbed .stc-cc-pane{display:none;grid-column:auto;min-height:0}",
+      "#stc-cc.stc-cc-tabbed .stc-cc-pane.on{display:flex}",
+      "#stc-cc.stc-cc-tabbed .stc-cc-pane.code{width:min(1080px,100%);margin:0 auto}",
+      "@media(min-width:761px){#stc-cc.stc-cc-tabbed .stc-cc-tabs{padding:10px 12px 0}#stc-cc.stc-cc-tabbed .stc-cc-tabs button{padding:13px 8px;font-size:.96rem}}",
       "@media(max-width:1150px){.stc-cc-grid{grid-template-columns:1fr 1fr}.stc-cc-pane.code{grid-column:1/-1;min-height:300px}.stc-cc-result-in{grid-template-columns:auto 1fr}.stc-cc-result-in .stc-cc-feedback{grid-column:1/-1}}",
       "@media(max-width:760px){.stc-cc-tabs{display:flex}.stc-cc-grid{grid-template-columns:1fr;padding-top:8px}.stc-cc-pane{display:none}.stc-cc-pane.on{display:flex}.stc-cc-pane.code{min-height:0}.stc-cc-result{max-height:48dvh}.stc-cc-result-in{grid-template-columns:auto 1fr;gap:12px}.stc-cc-ring{width:82px;height:82px}.stc-cc-ring b{font-size:1.2rem}.stc-cc-admin-grid{grid-template-columns:1fr}.stc-cc-head h2{flex-basis:100%;order:-1}}",
       "@media(prefers-reduced-motion:reduce){.stc-cc-boom-card,.stc-cc-boom-emoji,.stc-cc-boom-ring,.stc-cc-boom-flash{animation:none}.stc-cc-bar i b{transition:none}.stc-cc-open-btn{transition:none}}"
@@ -54235,8 +54243,21 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     openState = { cat: cat, task: task, mode: mode, raw: raw, target: "", tab: "code",
       checking: false, targetData: null };
     var visual = mode === "visual" || mode === "project";
+    /* Bari assignment ya project teen column mein pura nahi aata,
+       is liye us ke upar mobile view wale 3 tab aate hain — Mera
+       code, Asal, Meri page — aur har ek poori chauraai par khulta
+       hai (Faiz, 2026-12-21). Chhoti assignment pehle jaisi rehti
+       hai, teenon saath, kyun ke wo wahan theek dikhti hai. */
+    var tabbed = false;
+    try {
+      tabbed = !!(visual && window.__stcIsWideAssignment &&
+        window.__stcIsWideAssignment(task.path));
+    } catch (e) {}
+    var isProject = cat.id === "website-projects" ||
+      cat.id === "practical" || cat.id === "progressive";
     var wrap = document.createElement("div");
     wrap.id = "stc-cc";
+    if (tabbed) wrap.className = "stc-cc-tabbed";
     wrap.setAttribute("role", "dialog");
     wrap.setAttribute("aria-label", "Code check: " + task.name);
     wrap.innerHTML =
@@ -54248,6 +54269,8 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
         : mode === "project"
           ? " · Poora project paste karo (HTML, CSS, JS/PHP sab) — brief ki cheezein check hongi"
           : " · Apna code paste karo — is assignment ki cheezein code mein dhoondi jayengi") +
+      (tabbed ? " · " + (isProject ? "Bara project" : "Bari assignment") +
+        " hai, is liye upar 3 tab hain — har page poori chauraai par dikhegi" : "") +
       "</small></h2>" +
       (done ? '<span class="stc-cc-pill done">Done ✅</span>' : "") +
       (saved.pct != null ? '<span class="stc-cc-pill" data-cc-last>Pichla check: ' + saved.pct + "%</span>" : "") +
@@ -54277,9 +54300,11 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       (saved.code ? "Tumhara pichla code wapas le aaya hoon — wahin se aage barho." :
         "Code khud save hota rehta hai, page band ho jaye to bhi nahi udega.") + "</p>" +
       "</section>" +
-      '<section class="stc-cc-pane target"><p class="stc-cc-label">🎯 Asal assignment' +
+      '<section class="stc-cc-pane target"><p class="stc-cc-label">🎯 Asal ' +
+      (isProject ? "project" : "assignment") +
       '<span class="tag">TARGET</span></p>' +
-      '<iframe class="stc-cc-frame" id="stc-cc-target" title="Asal assignment" ' +
+      '<iframe class="stc-cc-frame" id="stc-cc-target" title="Asal ' +
+      (isProject ? "project" : "assignment") + ' ka preview" ' +
       'sandbox="allow-scripts allow-popups"></iframe></section>' +
       '<section class="stc-cc-pane mine"><p class="stc-cc-label">' +
       (visual ? "👀 Tumhari page — live" : "👀 Tumhara code") +
@@ -54406,10 +54431,9 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
        hash badal jane par bhi — yahan se ho, browser ke Back se ho
        ya bookmark se — wo wohi purani assignment dikhata rehta tha.
        Ab viewer par assignment ke path ki key hai, to har nayi
-       assignment par viewer nayi file ke saath banta hai. Code Check
-       jaan boojh kar portal ke andar hi aage barhta hai, chahe agli
-       assignment bara project ho: student kaam ke beech mein hai,
-       aur viewer ke sir par "↗ Alag tab" maujood hai. */
+       assignment par viewer nayi file ke saath banta hai. Agli
+       assignment bara project ho to bhi kaam portal ke andar hi
+       aage barhta hai; us ka Code view khud 3 tab wala khulega. */
     var nxt = nextTask();
     var boomEl = document.getElementById("stc-cc-boom");
     if (boomEl) boomEl.remove();
@@ -54808,62 +54832,39 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
 })();
     </script>
     <script>
-/* STC Developers — bari assignment mobile par alag tab mein, aur har
+/* STC Developers — bari assignment ki pehchan (3 tab ke liye), aur har
    assignment ka tez khulna.
 
-   Faiz (2026-12-21): "bare assignments ya projects jo sahe nahe aya
-   raha ha un ko mobile view ma alag tab han us tara kar do ta k user
-   sahe dakh saka. or projects wagra open ho na ma time la raha han
-   un ko set karo faste open ho."
+   Faiz (2026-12-21): "nahe abhe tak bari assignments wala sahe nahe
+   ha. ma bol raha hon jo phala tha wo sahe ha bs bare assignment
+   project ho to pura na aya to us ma uper esa 3 tab hon jes ma ek
+   code project ya assignment preview" — saath mobile view ke 3 tab
+   ki tasveer thi: Mera code / Asal / Meri page.
 
-   Masla ye tha: website projects laptop ki chauraai ke liye bane
-   hain — aksar mein na viewport hai, na media query. Portal ke andar
-   wo phone jitne chaure iframe mein phans jate thay, to teen column
-   ek doosre par charh jate thay aur nav ke link kat jate thay. Ye
-   student ki ghalti nahi thi aur assignment ki bhi nahi: wohi file
-   laptop par bilkul theek hai.
-
-   Ab mobile par bari assignment alag tab mein khulti hai, aur tab
-   use usi chauraai par banata hai jis par wo bani thi (1120px), phir
-   poori website phone ki screen mein sama deta hai. Student pinch kar
-   sakta hai, + se bara kar sakta hai, aur 📱 Mobile daba kar ye bhi
-   dekh sakta hai ke us ki website phone par kaisi lagegi — responsive
-   seekhne ke liye yehi sab se kaam ki cheez hai. Chhoti assignments
-   pehle ki tarah portal ke andar hi khulti hain, kyun ke wo wahan
-   theek dikhti hain aur tab badalna kha makha ka kaam hota.
-
-   Tab portal ko dobara load NAHI karti. Pehle nayi tab poora portal
-   chalati thi — 3MB file, login, dashboard — aur yehi wo lamba
-   intezaar tha jis ki wajah se nayi tab band ki gayi thi. Ye tab sirf
-   us ek assignment se banti hai jo device par pehle se maujood hai,
-   is liye tap karte hi khul jati hai. Code Check ka rasta tab se
-   seedha wapas aata hai: 💻 Code dabao, portal wahi assignment khol
-   kar code editor saamne rakh deta hai, to Done ka nizaam kahin
-   nahi tootta.
+   Pehle wala hal ghalat samjha gaya tha: bari assignment phone par
+   alag BROWSER tab mein khulne lagi thi. Faiz ka matlab wo tab thay
+   jo mobile view mein Code ke andar aate hain. To alag browser tab
+   bilkul khatam hai — assignment pehle ki tarah portal ke andar hi
+   khulti hai, Dashboard aur 💻 Code wahin hain jahan thay. Farq
+   sirf itna hai ke bari assignment ya project ka Code view teen
+   column ki jagah upar 3 tab dikhata hai, aur ek waqt mein ek hi
+   cheez poori chauraai par banti hai, is liye bara project kat-ta
+   nahi. Chhoti assignment pehle jaisi hai, teenon saath.
 
    Kaunsi assignment "bari" hai: saaray Website Projects, Practical
    aur Full-Stack projects, is ke ilawa wo lambi assignments jo
    9,000 harf se bari hain (JS/PHP roadmap, MySQL platform, JS ke
    pehle chaar task) aur wo jin mein chauri table ya 560px se chaura
-   hissa hai. .txt sawal aur Python assignments shamil nahi — wo
-   phone ke liye hi likhi gayi hain.
+   hissa hai — teen column mein yehi kat-ti theen. .txt sawal aur
+   Python assignments shamil nahi, wo page banati hi nahi.
 
-   Agar browser nayi tab rok de (kuch in-app browsers rokte hain) to
-   wohi viewer isi tab mein khul jata hai, aur browser ka Back
-   student ko portal par wapas le aata hai. Tooti hui shakl kisi
-   haal mein nahi milti, aur student kabhi khaali screen par nahi
-   phansta. */
+   Tez khulna pehle wala hi rakha hai: aam CSS/JS khaali pal mein
+   cache mein aa jati hai, aur assignment khuli ho to peeche wala
+   dashboard paint nahi hota. */
 (function () {
   "use strict";
-  var PENDING_CODE = "stc-developers-open-code-v1";
-  var DESKTOP_W = 1120;
   var WIDE_CATS = { "website-projects": 1, practical: 1, progressive: 1 };
 
-  function esc(s) {
-    return String(s == null ? "" : s).replace(/[&<>\"]/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
-    });
-  }
   function cats() {
     return (window.__stcCatData && window.__stcCatData.cats) || [];
   }
@@ -54879,11 +54880,6 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
       }
     }
     return null;
-  }
-  function narrow() {
-    return window.matchMedia
-      ? window.matchMedia("(max-width: 820px)").matches
-      : window.innerWidth <= 820;
   }
 
   var wideCache = {};
@@ -54921,516 +54917,16 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     } catch (e) {}
     return files()[path] || null;
   }
-  function resolvePath(from, href) {
-    var clean = String(href || "").split("#")[0].split("?")[0];
-    if (!clean) return null;
-    try { clean = decodeURIComponent(clean); } catch (e) {}
-    var parts = from.split("/").slice(0, -1);
-    var bits = clean.split("/");
-    for (var i = 0; i < bits.length; i++) {
-      if (bits[i] === "" || bits[i] === ".") continue;
-      if (bits[i] === "..") { if (!parts.length) return null; parts.pop(); }
-      else parts.push(bits[i]);
-    }
-    return parts.join("/");
-  }
-  /* Multi-page project ki baaki pages bhi tab ke saath jati hain,
-     taake nav ke About / Projects / Contact tab mein hi khulen.
-     Sirf wo pages jo is project ke link sach mein mangte hain —
-     poora folder uthane se tab bhaari ho jati. */
-  function pagesFor(path) {
-    var pages = {};
-    var queue = [path];
-    var seen = {};
-    while (queue.length && Object.keys(pages).length < 10) {
-      var current = queue.shift();
-      if (seen[current]) continue;
-      seen[current] = 1;
-      var html = taskHtml(current);
-      if (html == null) continue;
-      pages[current] = html;
-      var re = /<a\b[^>]*?\bhref\s*=\s*(["'])(.*?)\1/gi;
-      var m;
-      while ((m = re.exec(html))) {
-        var href = m[2].trim();
-        if (!href || /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(href)) continue;
-        var target = resolvePath(current, href);
-        if (target && /\.html?$/i.test(target) && files()[target] !== undefined &&
-            !seen[target]) {
-          queue.push(target);
-        }
-      }
-    }
-    return pages;
-  }
 
-  function portalBase() {
-    try {
-      return new URL(window.__stcBase || "", window.location.href).href
-        .split("#")[0];
-    } catch (e) {
-      return window.location.href.split("#")[0];
-    }
-  }
-  function withBase(html, base) {
-    /* Tab blob hai, is liye "assets/assignment-images/…" jaisi
-       nisbi tasveeren wahan khud nahi miltin. Base unhein wapas
-       portal ki taraf mor deta hai. */
-    var tag = '<base href="' + esc(base) + '">';
-    return /<head\b[^>]*>/i.test(html)
-      ? html.replace(/<head\b[^>]*>/i, function (m) { return m + tag; })
-      : tag + html;
-  }
-  function themeColors() {
-    var out = { bg: "#0b1220", surface: "#111c30", surfaceAlt: "#16233c",
-      text: "#f1f5f9", dim: "#94a3b8", border: "#263650",
-      accent: "#38bdf8", violet: "#a855f7" };
-    try {
-      var cs = window.getComputedStyle(document.documentElement);
-      var map = { bg: "--bg", surface: "--surface", surfaceAlt: "--surface-alt",
-        text: "--text", dim: "--dim", border: "--border",
-        accent: "--accent", violet: "--accent-violet" };
-      Object.keys(map).forEach(function (k) {
-        var v = (cs.getPropertyValue(map[k]) || "").trim();
-        if (v) out[k] = v;
-      });
-    } catch (e) {}
-    return out;
-  }
+  /* Code Check isay poochta hai ke 3 tab dikhane hain ya teen column. */
+  window.__stcIsWideAssignment = isWide;
 
-  /* ---------------- alag tab ke andar chalne wala viewer ----------------
-     Ye function tab ke document mein ja kar chalta hai, is liye ye
-     portal ki kisi cheez ko nahi chhoota — jo chahiye wo
-     window.__stcTabData mein saath aaya hai. */
-  function stcTabViewer() {
-    var D = window.__stcTabData;
-    var stage = document.getElementById("stage");
-    var canvas = document.getElementById("canvas");
-    var frame = document.getElementById("page");
-    var pct = document.getElementById("pct");
-    var toastEl = document.getElementById("toast");
-    var prevBtn = document.getElementById("prev");
-    var sub = document.getElementById("sub");
-    var view = D.startView || "desktop";
-    var scale = 1;
-    var atFit = true;
-    var current = D.path;
-    var historyStack = [];
-    var toastTimer = 0;
-
-    function toast(msg, ms) {
-      toastEl.textContent = msg;
-      toastEl.classList.add("on");
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(function () {
-        toastEl.classList.remove("on");
-      }, ms || 3200);
-    }
-    function pageWidth() {
-      return view === "mobile" ? stage.clientWidth : D.desktopWidth;
-    }
-    function fitScale() {
-      return Math.min(1, stage.clientWidth / pageWidth());
-    }
-    function apply(keepCenter, oldScale) {
-      var w = pageWidth();
-      var h = stage.clientHeight;
-      var center = keepCenter && oldScale
-        ? (stage.scrollLeft + stage.clientWidth / 2) / (w * oldScale) : null;
-      canvas.style.width = Math.round(w * scale) + "px";
-      canvas.style.height = h + "px";
-      frame.style.width = w + "px";
-      /* Iframe hi website ki screen hai, is liye us ki unchai bhi
-         usi hisaab se barhti hai: 100vh wala hero bilkul screen
-         bhar ka rehta hai aur scroll website ke apne andar chalta
-         hai, jaise laptop par chalta hai. */
-      frame.style.height = Math.round(h / scale) + "px";
-      frame.style.transform = "scale(" + scale + ")";
-      pct.textContent = Math.round(scale * 100) + "%";
-      document.querySelectorAll("[data-view]").forEach(function (b) {
-        b.setAttribute("aria-pressed",
-          String(b.getAttribute("data-view") === view));
-      });
-      if (center != null) {
-        stage.scrollLeft = Math.max(0,
-          center * w * scale - stage.clientWidth / 2);
-      }
-    }
-    function setScale(next, keepCenter) {
-      var old = scale;
-      scale = Math.max(0.12, Math.min(2.5, next));
-      atFit = Math.abs(scale - fitScale()) < 0.005;
-      apply(keepCenter, old);
-    }
-    function fit() {
-      scale = fitScale();
-      atFit = true;
-      apply(false);
-      stage.scrollLeft = 0;
-    }
-    function setView(next) {
-      if (view === next) { fit(); return; }
-      view = next;
-      fit();
-      toast(view === "mobile"
-        ? "📱 Ye hai phone par is website ki shakl — jo hissa toota dikhe, wahi media query mangta hai."
-        : "🖥️ Poori website, usi chauraai par jis par wo bani thi.", 2600);
-    }
-
-    function resolve(from, href) {
-      var clean = String(href || "").split("#")[0].split("?")[0];
-      if (!clean) return null;
-      try { clean = decodeURIComponent(clean); } catch (e) {}
-      var parts = from.split("/").slice(0, -1);
-      clean.split("/").forEach(function (bit) {
-        if (bit === "" || bit === ".") return;
-        if (bit === "..") parts.pop();
-        else parts.push(bit);
-      });
-      return parts.join("/");
-    }
-    function scrollToName(doc, name) {
-      if (!name) return false;
-      var el = null;
-      try {
-        el = doc.getElementById(name) ||
-          doc.querySelector('[name="' + name.replace(/"/g, "") + '"]');
-      } catch (e) {}
-      if (!el) return false;
-      el.scrollIntoView({ block: "start" });
-      return true;
-    }
-    function show(path, push) {
-      if (!D.pages[path]) return false;
-      if (push && path !== current) historyStack.push(current);
-      current = path;
-      prevBtn.hidden = !historyStack.length;
-      sub.textContent = path === D.path
-        ? D.category
-        : D.category + " · " + (path.split("/").pop() || path);
-      frame.srcdoc = D.pages[path];
-      stage.scrollLeft = 0;
-      return true;
-    }
-    function wire() {
-      var doc;
-      try { doc = frame.contentDocument; } catch (e) { return; }
-      if (!doc || doc.__stcWired) return;
-      doc.__stcWired = true;
-      doc.addEventListener("click", function (ev) {
-        var a = ev.target && ev.target.closest ? ev.target.closest("a[href]") : null;
-        if (!a) return;
-        var href = (a.getAttribute("href") || "").trim();
-        if (/^(mailto:|tel:|sms:)/i.test(href)) return;
-        if (/^https?:\/\//i.test(href) || href.indexOf("//") === 0) {
-          ev.preventDefault();
-          window.open(href.indexOf("//") === 0 ? "https:" + href : href,
-            "_blank", "noopener");
-          return;
-        }
-        ev.preventDefault();
-        var hash = href.indexOf("#") >= 0 ? href.slice(href.indexOf("#") + 1) : "";
-        try { hash = decodeURIComponent(hash); } catch (e) {}
-        var filePart = href.split("#")[0].split("?")[0];
-        if (!filePart) {
-          if (!scrollToName(doc, hash)) {
-            if (hash) toast("Is page par “" + hash + "” wala hissa nahi hai.");
-            else if (doc.documentElement) doc.documentElement.scrollTop = 0;
-          }
-          return;
-        }
-        var target = resolve(current, href);
-        if (target && D.pages[target]) {
-          if (target === current) {
-            if (!scrollToName(doc, hash) && doc.documentElement) {
-              doc.documentElement.scrollTop = 0;
-            }
-            return;
-          }
-          show(target, true);
-          if (hash) {
-            setTimeout(function () {
-              try { scrollToName(frame.contentDocument, hash); } catch (e) {}
-            }, 350);
-          }
-          return;
-        }
-        /* Project ka nav aksar un pages ki taraf ishara karta hai jo
-           abhi bani hi nahi. Tab khaali karne ke bajaye saaf bata do. */
-        if (scrollToName(doc, hash)) return;
-        toast("“" + filePart + "” is project mein abhi nahi hai — ye page banani baaki hai.");
-      });
-      doc.addEventListener("submit", function (ev) {
-        if (ev.defaultPrevented) return;
-        var form = ev.target;
-        if (!form || form.tagName !== "FORM") return;
-        var action = (form.getAttribute("action") || "").trim();
-        if (/^https?:\/\//i.test(action)) return;
-        ev.preventDefault();
-        var target = action ? resolve(current, action) : null;
-        if (target && D.pages[target] && target !== current) { show(target, true); return; }
-        if (action && action.charAt(0) !== "#") {
-          toast("Form ka page (“" + action + "”) is project mein nahi hai — abhi sirf design hai.");
-        }
-      });
-    }
-    frame.addEventListener("load", wire);
-
-    function handBack(action) {
-      try {
-        if (window.opener && !window.opener.closed &&
-            window.opener.__stcOpenFromTab) {
-          window.opener.__stcOpenFromTab(D.path, action);
-          window.opener.focus();
-          setTimeout(function () { window.close(); }, 120);
-          return true;
-        }
-      } catch (e) {}
-      return false;
-    }
-    document.getElementById("back").addEventListener("click", function () {
-      try {
-        if (window.opener && !window.opener.closed) {
-          window.opener.focus();
-          window.close();
-          return;
-        }
-      } catch (e) {}
-      window.location.href = D.portal;
-    });
-    document.getElementById("code").addEventListener("click", function () {
-      if (handBack("code")) return;
-      /* Portal wali tab band ho chuki ho to bhi kaam nahi rukta:
-         nishan rakh kar portal kholo, wo khud wahi assignment aur
-         code editor saamne rakh dega. */
-      try {
-        window.localStorage.setItem(D.pendingKey,
-          JSON.stringify({ path: D.path, at: Date.now() }));
-      } catch (e) {}
-      window.location.href =
-        D.portal + "#assignment=" + encodeURIComponent(D.path);
-    });
-    prevBtn.addEventListener("click", function () {
-      var back = historyStack.pop();
-      if (back) show(back, false);
-      prevBtn.hidden = !historyStack.length;
-    });
-    document.querySelectorAll("[data-view]").forEach(function (b) {
-      b.addEventListener("click", function () {
-        setView(b.getAttribute("data-view"));
-      });
-    });
-    document.getElementById("zin").addEventListener("click", function () {
-      setScale(scale * 1.35, true);
-    });
-    document.getElementById("zout").addEventListener("click", function () {
-      setScale(scale / 1.35, true);
-    });
-    document.getElementById("fit").addEventListener("click", fit);
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "+" || e.key === "=") setScale(scale * 1.35, true);
-      else if (e.key === "-") setScale(scale / 1.35, true);
-      else if (e.key === "0") fit();
-    });
-    var resizeTimer = 0;
-    window.addEventListener("resize", function () {
-      if (resizeTimer) clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(function () {
-        if (atFit || view === "mobile") fit();
-        else apply(false);
-      }, 120);
-    });
-
-    document.title = D.name + " — STC Developers";
-    document.getElementById("title").textContent = D.name;
-    sub.textContent = D.category;
-    show(D.path, false);
-    fit();
-    if (D.wide && view === "desktop") {
-      toast("Bari website hai, is liye alag tab mein poori chauraai par kholi hai. Pinch karo ya + dabao, bara ho jayegi.", 4600);
-    }
-  }
-
-  function tabDocument(data) {
-    var c = data.colors;
-    return "<!doctype html>\n<html lang=\"en\">\n<head>\n" +
-      "<meta charset=\"utf-8\">\n" +
-      "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n" +
-      "<title>" + esc(data.name) + " — STC Developers</title>\n<style>\n" +
-      ":root{--bg:" + c.bg + ";--surface:" + c.surface + ";--alt:" + c.surfaceAlt +
-      ";--text:" + c.text + ";--dim:" + c.dim + ";--border:" + c.border +
-      ";--accent:" + c.accent + ";--violet:" + c.violet + "}\n" +
-      "*{box-sizing:border-box}\n" +
-      "html,body{margin:0;height:100%}\n" +
-      "body{display:flex;flex-direction:column;height:100dvh;background:var(--bg);color:var(--text);font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overscroll-behavior:none}\n" +
-      "header{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;background:var(--surface);border-bottom:1px solid var(--border);flex:0 0 auto}\n" +
-      ".title{flex:1;min-width:0;line-height:1.25}\n" +
-      ".title b{display:block;font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n" +
-      ".title small{display:block;font-size:11.5px;font-weight:650;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n" +
-      "button{font:inherit;font-size:13.5px;font-weight:780;color:var(--text);background:var(--alt);border:1px solid var(--border);border-radius:999px;padding:9px 14px;cursor:pointer;white-space:nowrap;min-height:38px}\n" +
-      "button:hover{filter:brightness(1.14)}\n" +
-      "button:active{transform:scale(.97)}\n" +
-      "button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}\n" +
-      "#code{border:0;color:#fff;background:linear-gradient(135deg,#059669,#0284c7);box-shadow:0 6px 18px rgba(5,150,105,.35)}\n" +
-      ".bar{display:flex;align-items:center;gap:8px;padding:7px 12px;background:var(--surface);border-bottom:1px solid var(--border);flex:0 0 auto;overflow-x:auto;scrollbar-width:none}\n" +
-      ".bar::-webkit-scrollbar{display:none}\n" +
-      ".seg{display:flex;gap:3px;padding:3px;border:1px solid var(--border);border-radius:999px;background:var(--bg)}\n" +
-      ".seg button{border:0;background:transparent;color:var(--dim);padding:7px 13px;min-height:32px}\n" +
-      ".seg button[aria-pressed=true]{color:#fff;background:linear-gradient(135deg,var(--accent),var(--violet))}\n" +
-      ".zoom{display:flex;align-items:center;gap:3px;margin-left:auto;padding:3px;border:1px solid var(--border);border-radius:999px;background:var(--bg)}\n" +
-      ".zoom button{border:0;background:transparent;padding:7px 12px;min-height:32px}\n" +
-      ".zoom #fit{min-width:76px;color:var(--dim);font-size:12.5px}\n" +
-      ".zoom #fit b{color:var(--text);font-size:13.5px}\n" +
-      "#stage{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--bg)}\n" +
-      "#canvas{margin:0 auto;position:relative}\n" +
-      "#page{display:block;border:0;background:#fff;transform-origin:0 0;box-shadow:0 0 0 1px var(--border)}\n" +
-      "#toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translate(-50%,16px);width:min(460px,calc(100vw - 28px));padding:12px 16px;border-radius:16px;background:var(--surface);color:var(--text);border:1px solid var(--border);box-shadow:0 18px 44px rgba(2,6,23,.5);font-size:13.5px;font-weight:650;line-height:1.5;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:5}\n" +
-      "#toast.on{opacity:1;transform:translate(-50%,0)}\n" +
-      "@media(max-width:560px){#code span{display:none}.title b{font-size:14px}button{padding:8px 12px}.bar{gap:6px;padding:7px 8px}.seg button{padding:7px 9px;font-size:12.5px}.zoom button{padding:7px 9px}.zoom #fit{min-width:64px;padding:7px 4px}}\n" +
-      "@media(prefers-reduced-motion:reduce){#toast{transition:none}button:active{transform:none}}\n" +
-      "</style>\n</head>\n<body>\n" +
-      "<header><button type=\"button\" id=\"back\" aria-label=\"Portal par wapas jao\">← Portal</button>" +
-      "<div class=\"title\"><b id=\"title\"></b><small id=\"sub\"></small></div>" +
-      "<button type=\"button\" id=\"code\">💻 Code <span>check</span></button></header>\n" +
-      "<div class=\"bar\"><button type=\"button\" id=\"prev\" hidden>← Pichla page</button>" +
-      "<div class=\"seg\" role=\"group\" aria-label=\"Website kis chauraai par dikhe\">" +
-      "<button type=\"button\" data-view=\"desktop\" aria-pressed=\"true\">🖥️ Poori website</button>" +
-      "<button type=\"button\" data-view=\"mobile\" aria-pressed=\"false\">📱 Mobile</button></div>" +
-      "<div class=\"zoom\"><button type=\"button\" id=\"zout\" aria-label=\"Chhota karo\">−</button>" +
-      "<button type=\"button\" id=\"fit\" aria-label=\"Poori chauraai screen mein sama do\"><b id=\"pct\">100%</b> · Fit</button>" +
-      "<button type=\"button\" id=\"zin\" aria-label=\"Bara karo\">+</button></div></div>\n" +
-      "<main id=\"stage\"><div id=\"canvas\">" +
-      "<iframe id=\"page\" title=\"" + esc(data.name) + "\"></iframe>" +
-      "</div></main>\n" +
-      "<p id=\"toast\" role=\"status\"></p>\n" +
-      "<script>window.__stcTabData=" +
-      JSON.stringify(data).replace(/</g, "\\u003c") + ";\n(" +
-      stcTabViewer.toString() + ")();<\/script>\n</body>\n</html>";
-  }
-
-  function openTab(path, startView) {
-    var found = findTask(path);
-    var pages = pagesFor(path);
-    if (!pages[path]) return false;
-    var base = portalBase();
-    Object.keys(pages).forEach(function (p) {
-      pages[p] = withBase(pages[p], base);
-    });
-    var data = {
-      path: path,
-      name: found ? found.task.name : (path.split("/").pop() || path),
-      category: found ? found.cat.title : "STC Developers",
-      pages: pages,
-      portal: base,
-      pendingKey: PENDING_CODE,
-      desktopWidth: DESKTOP_W,
-      startView: startView || "desktop",
-      wide: isWide(path),
-      colors: themeColors()
-    };
-    var url = null;
-    try {
-      url = URL.createObjectURL(
-        new Blob([tabDocument(data)], { type: "text/html" }));
-      var tab = window.open(url, "_blank");
-      if (!tab) {
-        /* Nayi tab rok di gayi — wohi viewer isi tab mein. Back se
-           portal wapas aa jata hai, aur Code wala button nishan
-           rakh kar wahi assignment khol deta hai. */
-        window.location.href = url;
-        return true;
-      }
-      /* Tab khul chuki hai; blob ka pata thori der baad chhor do,
-         warna har project memory mein atka rehta hai. */
-      window.setTimeout(function () {
-        try { URL.revokeObjectURL(url); } catch (e) {}
-      }, 60000);
-      return true;
-    } catch (e) {
-      if (url) { try { URL.revokeObjectURL(url); } catch (e2) {} }
-      return false;
-    }
-  }
-
-  /* App ka stcOpenAssign har assignment kholne se pehle ye poochta
-     hai. Sirf tang screen par bari assignment tab mein jati hai;
-     baaki sab pehle jaisa rehta hai. */
-  window.__stcMaybeOpenTab = function (path) {
-    if (!path || !narrow() || !isWide(path)) return false;
-    return openTab(path, "desktop");
-  };
-
-  /* ---------------- tab se wapas: Code Check ---------------- */
-  function hashPath() {
-    try {
-      var hash = window.location.hash.replace(/^#\/?/, "");
-      return hash.indexOf("assignment=") === 0
-        ? decodeURIComponent(hash.slice(11)) : "";
-    } catch (e) { return ""; }
-  }
-  function pendingCode() {
-    try {
-      var data = JSON.parse(window.localStorage.getItem(PENDING_CODE) || "null");
-      if (!data || !data.path || Date.now() - (data.at || 0) > 180000) return "";
-      return data.path;
-    } catch (e) { return ""; }
-  }
-  function clearPending() {
-    try { window.localStorage.removeItem(PENDING_CODE); } catch (e) {}
-  }
-  function tryPendingCode() {
-    var path = pendingCode();
-    if (!path) return true;
-    if (hashPath() !== path) return false;
-    if (!document.querySelector(".stc-assign-back-btn")) return false;
-    var found = findTask(path);
-    if (!found || !window.__stcCodeCheck) return false;
-    clearPending();
-    window.__stcCodeCheck.openCode(found.cat, found.task);
-    return true;
-  }
-  function pollPendingCode() {
-    var tries = 0;
-    (function look() {
-      if (tryPendingCode()) return;
-      if (++tries > 45) return;
-      window.setTimeout(look, 160);
-    })();
-  }
-  window.__stcOpenFromTab = function (path, action) {
-    if (action === "code") {
-      try {
-        window.localStorage.setItem(PENDING_CODE,
-          JSON.stringify({ path: path, at: Date.now() }));
-      } catch (e) {}
-    }
-    var href = "#assignment=" + encodeURIComponent(path);
-    if (window.location.hash === href) {
-      if (!document.querySelector(".stc-assign-back-btn")) {
-        window.dispatchEvent(new HashChangeEvent("hashchange"));
-      }
-    } else {
-      window.location.hash = href;
-    }
-    pollPendingCode();
-  };
-
-  /* ---------------- viewer aur Code Check mein tab wala button -------
-     Auto tab sirf dashboard se khulne par hoti hai. Jo student
-     assignment ke andar hai — "Agli assignment" se aaya ho, bookmark
-     se, ya browser ke Back se — usay bhi ek tap par sahi size milna
-     chahiye, is liye button hamesha maujood hai. */
+  /* ---------------- assignment khuli ho to peeche halka ------------ */
   function ensureStyle() {
-    if (document.getElementById("stc-tab-style")) return;
+    if (document.getElementById("stc-viewer-style")) return;
     var st = document.createElement("style");
-    st.id = "stc-tab-style";
+    st.id = "stc-viewer-style";
     st.textContent = [
-      ".stc-tab-open-btn{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));z-index:62;display:inline-flex;align-items:center;gap:7px;padding:10px 16px;border:1px solid var(--border);border-radius:999px;background:color-mix(in srgb,var(--surface) 92%,transparent);color:var(--text);font:inherit;font-size:.86rem;font-weight:780;line-height:1;cursor:pointer;backdrop-filter:blur(8px);box-shadow:0 10px 24px rgba(2,6,23,.35);transition:transform .2s ease,border-color .2s ease,background .2s ease}",
-      ".stc-tab-open-btn:hover{transform:translateY(-2px);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--surface))}",
-      ".stc-tab-open-btn:active{transform:scale(.97)}",
-      ".stc-tab-open-btn:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:3px}",
-      ".stc-tab-mini{margin-left:auto;border:1px solid var(--border,#263650);background:var(--surface-alt,#16233c);color:var(--text,#f1f5f9);border-radius:999px;padding:5px 12px;font:inherit;font-size:.78rem;font-weight:780;cursor:pointer;white-space:nowrap}",
-      ".stc-tab-mini:hover{filter:brightness(1.15)}",
       /* Assignment khuli ho to peeche wala dashboard paint nahi
          hota: us ke glass blur aur animations project ke saath
          muqabla karte thay, aur phone par yehi rukawat mehsoos
@@ -55442,64 +54938,14 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
          buttons ke bilkul upar baith jate thay — phone par Dashboard
          dabana hi mushkil tha. Assignment khuli ho to ye dono hat
          jate hain, bilkul waisay jaisay Code Check mein hota hai. */
-      "html.stc-viewer-open #stc-robot-btn,html.stc-viewer-open #stc-fx-install{display:none!important}",
-      "@media(prefers-reduced-motion:reduce){.stc-tab-open-btn{transition:none}.stc-tab-open-btn:hover{transform:none}}"
+      "html.stc-viewer-open #stc-robot-btn,html.stc-viewer-open #stc-fx-install{display:none!important}"
     ].join("\n");
     document.head.appendChild(st);
   }
-  function ensureButtons() {
+  function ensureViewer() {
     ensureStyle();
-    var back = document.querySelector(".stc-assign-back-btn");
-    document.documentElement.classList.toggle("stc-viewer-open", !!back);
-    var path = hashPath();
-    /* Sirf bari assignments par: chhoti assignment ke sir par gola
-       rakhna kha makha us ki heading dhakta hai. */
-    if (back && path && findTask(path) && isWide(path)) {
-      var viewer = back.parentElement;
-      var existing = viewer && viewer.querySelector(".stc-tab-open-btn");
-      if (viewer && (!existing || existing.dataset.path !== path)) {
-        if (existing) existing.remove();
-        var btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "stc-tab-open-btn";
-        btn.dataset.path = path;
-        btn.innerHTML = "↗ Alag tab";
-        btn.title = "Alag tab mein poori chauraai par kholo — zoom aur mobile view ke saath";
-        btn.setAttribute("aria-label",
-          "Is assignment ko alag tab mein poori chauraai par kholo");
-        btn.addEventListener("click", function () {
-          if (!openTab(path, "desktop")) {
-            btn.textContent = "Tab rok di gayi — yahin dekho";
-            window.setTimeout(function () {
-              btn.innerHTML = "↗ Alag tab";
-            }, 2600);
-          }
-        });
-        viewer.appendChild(btn);
-      }
-    }
-    /* Purana button kabhi na rahe: assignment badli aur nayi bari
-       nahi hai (ya path hi nahi mila) to button hat jata hai, warna
-       wo purani assignment khol deta — bilkul wohi ghalti jo
-       "Agli assignment" mein thi. Viewer ab path ki key se banta
-       hai, ye doosri hifazat hai. */
-    document.querySelectorAll(".stc-tab-open-btn, .stc-tab-mini")
-      .forEach(function (b) {
-        if (!path || !isWide(path) || (b.dataset.path && b.dataset.path !== path)) {
-          b.remove();
-        }
-      });
-    var label = document.querySelector("#stc-cc .stc-cc-pane.target .stc-cc-label");
-    if (label && path && isWide(path) && !label.querySelector(".stc-tab-mini")) {
-      var mini = document.createElement("button");
-      mini.type = "button";
-      mini.className = "stc-tab-mini";
-      mini.dataset.path = path;
-      mini.textContent = "↗ Tab mein dekho";
-      mini.title = "Asal assignment alag tab mein poori chauraai par kholo";
-      mini.addEventListener("click", function () { openTab(path, "desktop"); });
-      label.appendChild(mini);
-    }
+    document.documentElement.classList.toggle("stc-viewer-open",
+      !!document.querySelector(".stc-assign-back-btn"));
   }
 
   /* ---------------- assignments ki cheezein pehle se ----------------
@@ -55578,23 +55024,14 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
     scheduled = window.setTimeout(function () {
       scheduled = 0;
       try {
-        ensureButtons();
+        ensureViewer();
         warmCommon();
-        tryPendingCode();
       } catch (e) {}
     }, 60);
   }
   if (window.__stcWatch) window.__stcWatch(ensure);
-  window.addEventListener("hashchange", function () {
-    ensure();
-    pollPendingCode();
-  });
+  window.addEventListener("hashchange", ensure);
   ensure();
-  pollPendingCode();
-
-  /* Test ke liye — portal ka koi hissa isay istemal nahi karta. */
-  window.__stcTab = { isWide: isWide, openTab: openTab,
-    tabDocument: tabDocument, pagesFor: pagesFor, narrow: narrow };
 })();
     </script>
   </body>
