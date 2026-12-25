@@ -42900,7 +42900,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
      for an offline page load — assignments opened in a new tab
      failed offline. The new cache name + saved key make every
      device throw the old copy away and save a clean one. */
-  var OFFLINE_CACHE = "stc-offline-v18"; /* keep in sync with sw.js */
+  var OFFLINE_CACHE = "stc-offline-v19"; /* keep in sync with sw.js */
   var OFFLINE_SAVED_KEY = "stc-developers-offline-saved-v2";
   var OFFLINE_FILES = [
     "./", "./index.html", "assets/manifest.webmanifest", "assets/logo.png",
@@ -56531,7 +56531,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
           bar.id = "stc-student-tabs";
           bar.setAttribute("role", "tablist");
           bar.setAttribute("aria-label", "Student sections");
-          bar.style.cssText = "position:sticky;top:8px;z-index:60;" +
+          bar.style.cssText = "position:sticky;top:8px;z-index:40;" +
             "display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;padding:10px;" +
             "margin:0 0 14px;border-radius:16px;" +
             "border:1px solid var(--border,#334155);" +
