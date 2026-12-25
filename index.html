@@ -42900,7 +42900,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
      for an offline page load — assignments opened in a new tab
      failed offline. The new cache name + saved key make every
      device throw the old copy away and save a clean one. */
-  var OFFLINE_CACHE = "stc-offline-v19"; /* keep in sync with sw.js */
+  var OFFLINE_CACHE = "stc-offline-v20"; /* keep in sync with sw.js */
   var OFFLINE_SAVED_KEY = "stc-developers-offline-saved-v2";
   var OFFLINE_FILES = [
     "./", "./index.html", "assets/manifest.webmanifest", "assets/logo.png",
@@ -56056,6 +56056,10 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
          muqabla karte thay, aur phone par yehi rukawat mehsoos
          hoti thi. Jagah waisi ki waisi rehti hai, is liye wapas
          aane par scroll wahin milta hai jahan chhora tha. */
+      /* Assignment khuli ho to bahar wali page ka scrollbar band:
+         sirf assignment ke andar wala ek scrollbar rahega, do nahi. */
+      "html.stc-viewer-open{overflow:hidden!important;scrollbar-gutter:auto!important}",
+      "html.stc-viewer-open body{overflow:hidden!important}",
       "html.stc-viewer-open #root main,html.stc-viewer-open #root .stc-portal-header{visibility:hidden}",
       "html.stc-viewer-open #root main *,html.stc-viewer-open #root .stc-portal-header *{animation-play-state:paused!important}",
       /* Feedback aur Install ke gole viewer ke Dashboard aur Download
