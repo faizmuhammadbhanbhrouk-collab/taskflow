@@ -2452,85 +2452,7 @@
     '  <section class="card practice">\n    <h2>🎯 Your Turn</h2>\n    <p style="margin:0">' + esc(item.p) + "</p>\n  </section>\n" +
     '  <p class="foot">STC Developers · Mentored by: Sir Mukesh · Developed by: Faiz Muhammad</p>\n' +
     "</main>\n" +
-"
-<style id="stc-anim-20261226-css">
-html.stc-viewer-open{overflow:hidden!important;scrollbar-gutter:auto!important}
-html.stc-viewer-open body{overflow:hidden!important}
-#stc-scroll-line{position:fixed;top:0;left:0;height:3px;width:0;z-index:9998;pointer-events:none;background:linear-gradient(90deg,#06b6d4,#8b5cf6,#ec4899);border-radius:0 3px 3px 0}
-#stc-student-tabs{position:sticky}
-#stc-tab-pill{position:absolute;top:10px;left:10px;height:calc(100% - 20px);border-radius:999px;background:linear-gradient(135deg,#0891b2,#7c3aed);transition:transform .35s cubic-bezier(.22,1,.36,1),width .35s cubic-bezier(.22,1,.36,1);pointer-events:none;z-index:0}
-#stc-student-tabs button{position:relative;z-index:1;transition:color .25s}
-#stc-done-stamp{position:fixed;left:50%;top:42%;z-index:9999;pointer-events:none;transform:translate(-50%,-50%) rotate(-10deg) scale(2.4);opacity:0;font-weight:900;font-size:34px;letter-spacing:2px;color:#22c55e;border:4px solid #22c55e;border-radius:14px;padding:8px 22px;background:rgba(5,46,22,.35);text-shadow:0 2px 10px rgba(0,0,0,.4)}
-#stc-done-stamp.go{animation:stcStamp .9s cubic-bezier(.22,1,.36,1) forwards}
-@keyframes stcStamp{0%{opacity:0;transform:translate(-50%,-50%) rotate(-10deg) scale(2.4)}35%{opacity:1;transform:translate(-50%,-50%) rotate(-10deg) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-58%) rotate(-10deg) scale(.96)}}
-.stc-xp-coin{position:fixed;z-index:9999;pointer-events:none;font-size:22px;transition:transform .9s cubic-bezier(.22,1,.36,1),opacity .9s}
-@media (prefers-reduced-motion:reduce){#stc-tab-pill,.stc-xp-coin{transition:none}#stc-done-stamp.go{animation:none;opacity:0}}
-</style>
-<script id="stc-anim-20261226">
-(function(){
-var reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
-var line=document.createElement("div");line.id="stc-scroll-line";document.body.appendChild(line);
-var ticking=false;
-function upd(){ticking=false;var h=document.documentElement;var max=h.scrollHeight-h.clientHeight;line.style.width=(max>0?(h.scrollTop/max*100):0)+"%";}
-addEventListener("scroll",function(){if(!ticking){ticking=true;requestAnimationFrame(upd);}},{passive:true});upd();
-function pillSetup(){
- var bar=document.getElementById("stc-student-tabs");if(!bar||bar.dataset.pill)return;
- bar.dataset.pill="1";var pill=document.createElement("div");pill.id="stc-tab-pill";bar.insertBefore(pill,bar.firstChild);
- function move(btn){if(!btn)return;pill.style.width=btn.offsetWidth+"px";pill.style.transform="translateX("+(btn.offsetLeft-10+bar.scrollLeft*0)+"px)";}
- function active(){var bs=bar.querySelectorAll("button");for(var i=0;i<bs.length;i++){var bg=getComputedStyle(bs[i]).backgroundColor;if(bg&&bg!=="transparent"&&bg!=="rgba(0, 0, 0, 0)")return bs[i];}return bs[0];}
- bar.addEventListener("click",function(e){var b=e.target.closest("button");if(b)setTimeout(function(){move(b);},30);});
- setTimeout(function(){move(active());},60);
- new MutationObserver(function(){move(active());}).observe(bar,{attributes:true,subtree:true,attributeFilter:["style","class"]});
- addEventListener("resize",function(){move(active());});
-}
-var stamp=document.createElement("div");stamp.id="stc-done-stamp";stamp.textContent="DONE ✅";document.body.appendChild(stamp);
-var lastStamp=0,lastXP=0;
-function doStamp(){if(reduced)return;var n=Date.now();if(n-lastStamp<1500)return;lastStamp=n;stamp.classList.remove("go");void stamp.offsetWidth;stamp.classList.add("go");}
-function xpFly(){if(reduced)return;var n=Date.now();if(n-lastXP<2000)return;lastXP=n;
- for(var i=0;i<6;i++)(function(i){var c=document.createElement("div");c.className="stc-xp-coin";c.textContent="🪙";
-  c.style.left=(innerWidth/2-60+i*24)+"px";c.style.top=(innerHeight*0.55)+"px";document.body.appendChild(c);
-  requestAnimationFrame(function(){c.style.transform="translate("+(innerWidth/2-90-i*18)+"px,-"+(innerHeight*0.5)+"px) scale(.5)";c.style.opacity="0";});
-  setTimeout(function(){c.remove();},1000);})(i);}
-var seen=new WeakSet();
-new MutationObserver(function(muts){
- pillSetup();
- for(var m of muts)for(var node of m.addedNodes){
-  if(node.nodeType!==1||seen.has(node))continue;seen.add(node);
-  var t=node.innerText||"";
-  if(t.length>400)continue;
-  if(/✅ Completed|Assignment Done|Done ho gaya/.test(t))doStamp();
-  if(/💥/.test(t)&&/Done|%/.test(t)){doStamp();xpFly();}
- }
-}).observe(document.body,{childList:true,subtree:true});
-pillSetup();
-})();
-</script>
-
-<script id="stc-profile-fix-20261226">
-(function(){
-function check(){
- var tabs=document.getElementById("stc-student-tabs");
- var found=null;
- var els=document.querySelectorAll("div,section");
- for(var i=0;i<els.length;i++){
-   var t=els[i].innerText||"";
-   if(t.indexOf("Student Profile & Security")>-1 && t.length<3000){found=els[i];break;}
- }
- if(found){
-   var node=found;
-   while(node && node!==document.body){
-     var cs=getComputedStyle(node);
-     if(cs.position==="fixed"){node.style.zIndex="9999";break;}
-     node=node.parentElement;
-   }
-   if(tabs)tabs.style.visibility="hidden";
- }else if(tabs){tabs.style.visibility="";}
-}
-new MutationObserver(function(){check();}).observe(document.body,{childList:true,subtree:true});
-setInterval(check,800);check();
-})();
-</script>
-</body>\n</html>\n";
+"</body>\n</html>\n";
   }
 
   var files = {};
@@ -42978,7 +42900,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
      for an offline page load — assignments opened in a new tab
      failed offline. The new cache name + saved key make every
      device throw the old copy away and save a clean one. */
-  var OFFLINE_CACHE = "stc-offline-v22"; /* keep in sync with sw.js */
+  var OFFLINE_CACHE = "stc-offline-v23"; /* keep in sync with sw.js */
   var OFFLINE_SAVED_KEY = "stc-developers-offline-saved-v2";
   var OFFLINE_FILES = [
     "./", "./index.html", "assets/manifest.webmanifest", "assets/logo.png",
@@ -57043,5 +56965,83 @@ var LOGO_SVG = {
       else start();
     })();
     </script>
+
+<style id="stc-anim-20261226-css">
+html.stc-viewer-open{overflow:hidden!important;scrollbar-gutter:auto!important}
+html.stc-viewer-open body{overflow:hidden!important}
+#stc-scroll-line{position:fixed;top:0;left:0;height:3px;width:0;z-index:9998;pointer-events:none;background:linear-gradient(90deg,#06b6d4,#8b5cf6,#ec4899);border-radius:0 3px 3px 0}
+#stc-student-tabs{position:sticky}
+#stc-tab-pill{position:absolute;top:10px;left:10px;height:calc(100% - 20px);border-radius:999px;background:linear-gradient(135deg,#0891b2,#7c3aed);transition:transform .35s cubic-bezier(.22,1,.36,1),width .35s cubic-bezier(.22,1,.36,1);pointer-events:none;z-index:0}
+#stc-student-tabs button{position:relative;z-index:1;transition:color .25s}
+#stc-done-stamp{position:fixed;left:50%;top:42%;z-index:9999;pointer-events:none;transform:translate(-50%,-50%) rotate(-10deg) scale(2.4);opacity:0;font-weight:900;font-size:34px;letter-spacing:2px;color:#22c55e;border:4px solid #22c55e;border-radius:14px;padding:8px 22px;background:rgba(5,46,22,.35);text-shadow:0 2px 10px rgba(0,0,0,.4)}
+#stc-done-stamp.go{animation:stcStamp .9s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes stcStamp{0%{opacity:0;transform:translate(-50%,-50%) rotate(-10deg) scale(2.4)}35%{opacity:1;transform:translate(-50%,-50%) rotate(-10deg) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-58%) rotate(-10deg) scale(.96)}}
+.stc-xp-coin{position:fixed;z-index:9999;pointer-events:none;font-size:22px;transition:transform .9s cubic-bezier(.22,1,.36,1),opacity .9s}
+@media (prefers-reduced-motion:reduce){#stc-tab-pill,.stc-xp-coin{transition:none}#stc-done-stamp.go{animation:none;opacity:0}}
+</style>
+<script id="stc-anim-20261226">
+(function(){
+var reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+var line=document.createElement("div");line.id="stc-scroll-line";document.body.appendChild(line);
+var ticking=false;
+function upd(){ticking=false;var h=document.documentElement;var max=h.scrollHeight-h.clientHeight;line.style.width=(max>0?(h.scrollTop/max*100):0)+"%";}
+addEventListener("scroll",function(){if(!ticking){ticking=true;requestAnimationFrame(upd);}},{passive:true});upd();
+function pillSetup(){
+ var bar=document.getElementById("stc-student-tabs");if(!bar||bar.dataset.pill)return;
+ bar.dataset.pill="1";var pill=document.createElement("div");pill.id="stc-tab-pill";bar.insertBefore(pill,bar.firstChild);
+ function move(btn){if(!btn)return;pill.style.width=btn.offsetWidth+"px";pill.style.transform="translateX("+(btn.offsetLeft-10+bar.scrollLeft*0)+"px)";}
+ function active(){var bs=bar.querySelectorAll("button");for(var i=0;i<bs.length;i++){var bg=getComputedStyle(bs[i]).backgroundColor;if(bg&&bg!=="transparent"&&bg!=="rgba(0, 0, 0, 0)")return bs[i];}return bs[0];}
+ bar.addEventListener("click",function(e){var b=e.target.closest("button");if(b)setTimeout(function(){move(b);},30);});
+ setTimeout(function(){move(active());},60);
+ new MutationObserver(function(){move(active());}).observe(bar,{attributes:true,subtree:true,attributeFilter:["style","class"]});
+ addEventListener("resize",function(){move(active());});
+}
+var stamp=document.createElement("div");stamp.id="stc-done-stamp";stamp.textContent="DONE ✅";document.body.appendChild(stamp);
+var lastStamp=0,lastXP=0;
+function doStamp(){if(reduced)return;var n=Date.now();if(n-lastStamp<1500)return;lastStamp=n;stamp.classList.remove("go");void stamp.offsetWidth;stamp.classList.add("go");}
+function xpFly(){if(reduced)return;var n=Date.now();if(n-lastXP<2000)return;lastXP=n;
+ for(var i=0;i<6;i++)(function(i){var c=document.createElement("div");c.className="stc-xp-coin";c.textContent="🪙";
+  c.style.left=(innerWidth/2-60+i*24)+"px";c.style.top=(innerHeight*0.55)+"px";document.body.appendChild(c);
+  requestAnimationFrame(function(){c.style.transform="translate("+(innerWidth/2-90-i*18)+"px,-"+(innerHeight*0.5)+"px) scale(.5)";c.style.opacity="0";});
+  setTimeout(function(){c.remove();},1000);})(i);}
+var seen=new WeakSet();
+new MutationObserver(function(muts){
+ pillSetup();
+ for(var m of muts)for(var node of m.addedNodes){
+  if(node.nodeType!==1||seen.has(node))continue;seen.add(node);
+  var t=node.innerText||"";
+  if(t.length>400)continue;
+  if(/✅ Completed|Assignment Done|Done ho gaya/.test(t))doStamp();
+  if(/💥/.test(t)&&/Done|%/.test(t)){doStamp();xpFly();}
+ }
+}).observe(document.body,{childList:true,subtree:true});
+pillSetup();
+})();
+</script>
+
+<script id="stc-profile-fix-20261226">
+(function(){
+function check(){
+ var tabs=document.getElementById("stc-student-tabs");
+ var found=null;
+ var els=document.querySelectorAll("div,section");
+ for(var i=0;i<els.length;i++){
+   var t=els[i].innerText||"";
+   if(t.indexOf("Student Profile & Security")>-1 && t.length<3000){found=els[i];break;}
+ }
+ if(found){
+   var node=found;
+   while(node && node!==document.body){
+     var cs=getComputedStyle(node);
+     if(cs.position==="fixed"){node.style.zIndex="9999";break;}
+     node=node.parentElement;
+   }
+   if(tabs)tabs.style.visibility="hidden";
+ }else if(tabs){tabs.style.visibility="";}
+}
+new MutationObserver(function(){check();}).observe(document.body,{childList:true,subtree:true});
+setInterval(check,800);check();
+})();
+</script>
 </body>
 </html>
