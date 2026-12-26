@@ -42900,7 +42900,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
      for an offline page load — assignments opened in a new tab
      failed offline. The new cache name + saved key make every
      device throw the old copy away and save a clean one. */
-  var OFFLINE_CACHE = "stc-offline-v23"; /* keep in sync with sw.js */
+  var OFFLINE_CACHE = "stc-offline-v24"; /* keep in sync with sw.js */
   var OFFLINE_SAVED_KEY = "stc-developers-offline-saved-v2";
   var OFFLINE_FILES = [
     "./", "./index.html", "assets/manifest.webmanifest", "assets/logo.png",
@@ -57043,5 +57043,11 @@ new MutationObserver(function(){check();}).observe(document.body,{childList:true
 setInterval(check,800);check();
 })();
 </script>
+
+<style id="stc-polish-20261226">
+#stc-cat-chips{flex-wrap:wrap!important;overflow-x:visible!important}
+body{padding-bottom:96px}
+.stc-watermark{opacity:.55}
+</style>
 </body>
 </html>
