@@ -2505,6 +2505,31 @@ new MutationObserver(function(muts){
 pillSetup();
 })();
 </script>
+
+<script id="stc-profile-fix-20261226">
+(function(){
+function check(){
+ var tabs=document.getElementById("stc-student-tabs");
+ var found=null;
+ var els=document.querySelectorAll("div,section");
+ for(var i=0;i<els.length;i++){
+   var t=els[i].innerText||"";
+   if(t.indexOf("Student Profile & Security")>-1 && t.length<3000){found=els[i];break;}
+ }
+ if(found){
+   var node=found;
+   while(node && node!==document.body){
+     var cs=getComputedStyle(node);
+     if(cs.position==="fixed"){node.style.zIndex="9999";break;}
+     node=node.parentElement;
+   }
+   if(tabs)tabs.style.visibility="hidden";
+ }else if(tabs){tabs.style.visibility="";}
+}
+new MutationObserver(function(){check();}).observe(document.body,{childList:true,subtree:true});
+setInterval(check,800);check();
+})();
+</script>
 </body>\n</html>\n";
   }
 
@@ -42953,7 +42978,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
      for an offline page load — assignments opened in a new tab
      failed offline. The new cache name + saved key make every
      device throw the old copy away and save a clean one. */
-  var OFFLINE_CACHE = "stc-offline-v21"; /* keep in sync with sw.js */
+  var OFFLINE_CACHE = "stc-offline-v22"; /* keep in sync with sw.js */
   var OFFLINE_SAVED_KEY = "stc-developers-offline-saved-v2";
   var OFFLINE_FILES = [
     "./", "./index.html", "assets/manifest.webmanifest", "assets/logo.png",
