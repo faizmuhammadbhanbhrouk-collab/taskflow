@@ -41813,7 +41813,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
      for an offline page load — assignments opened in a new tab
      failed offline. The new cache name + saved key make every
      device throw the old copy away and save a clean one. */
-  var OFFLINE_CACHE = "stc-offline-v25"; /* keep in sync with sw.js */
+  var OFFLINE_CACHE = "stc-offline-v26"; /* keep in sync with sw.js */
   var OFFLINE_SAVED_KEY = "stc-developers-offline-saved-v2";
   var OFFLINE_FILES = [
     "./", "./index.html", "assets/manifest.webmanifest", "assets/logo.png",
@@ -55962,5 +55962,86 @@ setInterval(check,800);check();
 body{padding-bottom:96px}
 .stc-watermark{opacity:.55}
 </style>
+
+<style id="stc-scroll-restore-20261231-css">
+/* Wapas aane par sirf khuli category ke cards ek pal ke liye asal
+   height par render hon, taake purani paint/height se overlap na ho. */
+section.stc-scroll-repaint li[id^="task-"]{content-visibility:visible!important}
+</style>
+<script id="stc-scroll-restore-20261231">
+(function(){
+"use strict";
+var saved=null, viewerOpen=false, userMoved=false, timers=[];
+function backBtn(){return document.querySelector(".stc-assign-back-btn");}
+function remember(card){
+  saved={y:window.scrollY||window.pageYOffset||0,
+         id:card?card.id:"",
+         top:card?card.getBoundingClientRect().top:null,
+         at:Date.now()};
+}
+/* Card dabane se pehle hi jagah yaad kar lo — viewer khulne par
+   us ka iframe scrollIntoView kar ke dashboard hila deta hai. */
+document.addEventListener("pointerdown",function(e){
+  if(viewerOpen||!e.target||!e.target.closest)return;
+  var card=e.target.closest('li[id^="task-"]');
+  if(card)remember(card);
+},true);
+document.addEventListener("click",function(e){
+  if(viewerOpen||!e.target||!e.target.closest)return;
+  var card=e.target.closest('li[id^="task-"]');
+  if(card&&(!saved||Date.now()-saved.at>1500))remember(card);
+},true);
+function cancelOnUser(){
+  if(!viewerOpen&&saved){userMoved=true;timers.forEach(clearTimeout);timers=[];}
+}
+addEventListener("wheel",cancelOnUser,{passive:true});
+addEventListener("touchmove",cancelOnUser,{passive:true});
+function restoreOnce(){
+  if(!saved||userMoved)return;
+  var html=document.documentElement, prev=html.style.scrollBehavior;
+  html.style.scrollBehavior="auto";
+  try{window.scrollTo({top:saved.y,left:0,behavior:"instant"});}
+  catch(e){window.scrollTo(0,saved.y);}
+  /* Card ki asal jagah se theek karo: content-visibility ki wajah
+     se upar wale cards ki height badal sakti hai. */
+  if(saved.id&&saved.top!==null){
+    var card=document.getElementById(saved.id);
+    if(card){
+      var delta=card.getBoundingClientRect().top-saved.top;
+      if(Math.abs(delta)>1)window.scrollBy(0,delta);
+    }
+  }
+  html.style.scrollBehavior=prev;
+}
+function onClose(){
+  if(!saved)return;
+  userMoved=false;
+  var card=saved.id?document.getElementById(saved.id):null;
+  var section=card?card.closest("section"):null;
+  if(section)section.classList.add("stc-scroll-repaint");
+  [0,60,180,400,750].forEach(function(ms){
+    timers.push(setTimeout(restoreOnce,ms));
+  });
+  timers.push(setTimeout(function(){
+    if(section)section.classList.remove("stc-scroll-repaint");
+    restoreOnce();
+    saved=null;
+  },900));
+}
+function check(){
+  var open=!!backBtn();
+  if(open===viewerOpen)return;
+  viewerOpen=open;
+  if(open){
+    /* Seedha link se khula ho to purani jagah ka dawa nahi. */
+    if(saved&&Date.now()-saved.at>10000)saved=null;
+  }else{
+    onClose();
+  }
+}
+new MutationObserver(check).observe(document.body,{childList:true,subtree:true});
+check();
+})();
+</script>
 </body>
 </html>
