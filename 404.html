@@ -41757,7 +41757,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
      for an offline page load — assignments opened in a new tab
      failed offline. The new cache name + saved key make every
      device throw the old copy away and save a clean one. */
-  var OFFLINE_CACHE = "stc-offline-v28"; /* keep in sync with sw.js */
+  var OFFLINE_CACHE = "stc-offline-v29"; /* keep in sync with sw.js */
   var OFFLINE_SAVED_KEY = "stc-developers-offline-saved-v2";
   var OFFLINE_FILES = [
     "./", "./index.html", "assets/manifest.webmanifest", "assets/logo.png",
@@ -55931,5 +55931,17 @@ check();
   }
 })();
 </script>
+
+<style id="stc-admin-menu-z999-20261231">
+/* Faiz 2026-12-31: Admin menu mobile responsive aur desktop dono
+   mode mein sab se upar aaye — z-index 999. Menu header ke andar
+   hai, is liye sirf menu ka z-index kaafi nahi: khula menu ho to
+   header ko bhi 999 par uthaya hai, warna header ki apni stacking
+   (40) menu ko neeche daba deti thi. Admin tabs wala menu bhi 999.
+   Design/layout bilkul nahi badla, sirf upar-neeche ki tartib. */
+.stc-portal-header.stc-header-menu-open{z-index:999!important}
+.stc-portal-header.stc-header-compact.stc-header-menu-open .stc-header-chips{z-index:999!important;pointer-events:auto}
+#stc-admin-tabs{z-index:999!important;pointer-events:auto}
+</style>
 </body>
 </html>
