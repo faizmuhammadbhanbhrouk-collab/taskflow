@@ -41757,7 +41757,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
      for an offline page load — assignments opened in a new tab
      failed offline. The new cache name + saved key make every
      device throw the old copy away and save a clean one. */
-  var OFFLINE_CACHE = "stc-offline-v27"; /* keep in sync with sw.js */
+  var OFFLINE_CACHE = "stc-offline-v28"; /* keep in sync with sw.js */
   var OFFLINE_SAVED_KEY = "stc-developers-offline-saved-v2";
   var OFFLINE_FILES = [
     "./", "./index.html", "assets/manifest.webmanifest", "assets/logo.png",
@@ -55720,6 +55720,215 @@ function check(){
 }
 new MutationObserver(check).observe(document.body,{childList:true,subtree:true});
 check();
+})();
+</script>
+<style id="stc-newyear-style">
+#stc-newyear{position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;padding:20px;background:color-mix(in srgb,var(--bg,#0f172a) 82%,transparent);cursor:pointer;-webkit-tap-highlight-color:transparent;opacity:0;transition:opacity .35s ease}
+#stc-newyear.show{opacity:1}
+#stc-newyear canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.stc-ny-card{position:relative;text-align:center;max-width:440px;width:100%;padding:34px 26px 26px;border-radius:24px;background:var(--surface,#1e293b);color:var(--text,#f1f5f9);border:1px solid var(--border,#334155);box-shadow:0 24px 60px rgba(2,6,23,.45);transform:translateY(16px) scale(.97);transition:transform .45s cubic-bezier(.22,.61,.36,1)}
+#stc-newyear.show .stc-ny-card{transform:none}
+.stc-ny-logo{width:76px;height:76px;border-radius:18px;background:#fff;object-fit:contain;padding:5px;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent,#38bdf8) 55%,transparent),0 10px 28px rgba(2,6,23,.35)}
+.stc-ny-eyebrow{margin-top:16px;font-size:12px;font-weight:800;letter-spacing:3px;color:var(--accent,#38bdf8)}
+.stc-ny-title{margin-top:6px;font-size:clamp(30px,7vw,42px);font-weight:900;line-height:1.12}
+.stc-ny-title .yr{background:linear-gradient(90deg,var(--accent,#38bdf8),var(--accent-violet,#a855f7),#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stc-ny-name{margin-top:10px;font-size:17px;font-weight:700}
+.stc-ny-line{margin-top:8px;font-size:15px;line-height:1.55;opacity:.88}
+.stc-ny-credit{margin-top:18px;padding-top:14px;border-top:1px solid var(--border,#334155);font-size:12.5px;opacity:.75;line-height:1.6}
+.stc-ny-hint{margin-top:12px;font-size:12px;opacity:.55}
+@media(prefers-reduced-motion:reduce){#stc-newyear,.stc-ny-card{transition:none}}
+</style>
+<script id="stc-newyear-2027">
+/* STC Developers — Happy New Year 2027 welcome.
+   Faiz ki pick (31 Dec 2026): sirf 31 December 2026 aur
+   1 January 2027 ko, din mein ek dafa per device, logged-in
+   dashboard par. Maujooda Welcome animation pehle khatam hoti
+   hai, phir ye aata hai — do overlays ek saath nahi chipakte.
+   ?newyear=1 preview hai: kisi bhi din dikhta hai aur asal
+   din ki showing consume nahi karta. Confetti halki hai,
+   band honay par canvas/listeners sab saaf. */
+(function () {
+  "use strict";
+  var preview = false;
+  try { preview = /[?&]newyear=1\b/.test(window.location.search); } catch (e) {}
+  var now = new Date();
+  var dayKey = now.getFullYear() + "-" +
+    String(now.getMonth() + 1).padStart(2, "0") + "-" +
+    String(now.getDate()).padStart(2, "0");
+  var isDay = dayKey === "2026-12-31" || dayKey === "2027-01-01";
+  if (!preview && !isDay) return;
+  var LS_KEY = "stc-newyear-2027-shown";
+  if (!preview) {
+    try { if (window.localStorage.getItem(LS_KEY) === dayKey) return; } catch (e) {}
+  }
+  var reduced = !!(window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var shown = false;
+
+  function studentName() {
+    try {
+      var n = (window.localStorage.getItem("stc-developers-username") || "").trim();
+      if (!n || n.toLowerCase() === "admin" || n.length > 40) return "";
+      return n;
+    } catch (e) { return ""; }
+  }
+  function loggedInView() {
+    if (document.getElementById("login-username")) return false;
+    return !!(document.getElementById("task-search") ||
+      document.querySelector('button[title="Logout Admin"]') ||
+      document.getElementById("stc-student-tabs"));
+  }
+
+  function show() {
+    if (shown || !document.body) return;
+    shown = true;
+    if (!preview) {
+      try { window.localStorage.setItem(LS_KEY, dayKey); } catch (e) {}
+    }
+    var el = document.createElement("div");
+    el.id = "stc-newyear";
+    el.setAttribute("role", "dialog");
+    el.setAttribute("aria-label", "Happy New Year 2027");
+
+    var card = document.createElement("div");
+    card.className = "stc-ny-card";
+    var img = document.createElement("img");
+    img.className = "stc-ny-logo";
+    img.src = (window.__stcBase || "") + "assets/logo.png";
+    img.alt = "STC Developers";
+    card.appendChild(img);
+
+    var eyebrow = document.createElement("div");
+    eyebrow.className = "stc-ny-eyebrow";
+    eyebrow.textContent = "🎆 STC DEVELOPERS 🎆";
+    card.appendChild(eyebrow);
+
+    var title = document.createElement("div");
+    title.className = "stc-ny-title";
+    title.appendChild(document.createTextNode("Happy New Year "));
+    var yr = document.createElement("span");
+    yr.className = "yr";
+    yr.textContent = "2027";
+    title.appendChild(yr);
+    card.appendChild(title);
+
+    var name = studentName();
+    if (name) {
+      var nameEl = document.createElement("div");
+      nameEl.className = "stc-ny-name";
+      nameEl.textContent = "Mubarak ho, " + name + "! 🎉";
+      card.appendChild(nameEl);
+    }
+    var line = document.createElement("div");
+    line.className = "stc-ny-line";
+    line.textContent = "Naya saal, nayi mehnat, nayi kamyabi — " +
+      "2027 mein bhi isi tarah seekhte aur banate raho. 💻✨";
+    card.appendChild(line);
+
+    var credit = document.createElement("div");
+    credit.className = "stc-ny-credit";
+    credit.textContent = "Mentored by: Sir Mukesh · Developed by: Faiz Muhammad";
+    card.appendChild(credit);
+
+    var hint = document.createElement("div");
+    hint.className = "stc-ny-hint";
+    hint.textContent = "Band karne ke liye kahin bhi tap karo";
+    card.appendChild(hint);
+
+    el.appendChild(card);
+    document.body.appendChild(el);
+    requestAnimationFrame(function () { el.classList.add("show"); });
+
+    /* Halki confetti — sirf overlay ke andar, khatam ho kar saaf. */
+    var raf = 0, parts = [], canvas = null, ctx = null, endAt = 0;
+    function stopConfetti() {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0; parts = [];
+      if (canvas) canvas.remove();
+      canvas = null; ctx = null;
+    }
+    if (!reduced) {
+      canvas = document.createElement("canvas");
+      canvas.setAttribute("aria-hidden", "true");
+      el.insertBefore(canvas, card);
+      ctx = canvas.getContext("2d");
+      if (ctx) {
+        var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        var w = canvas.width = Math.round(window.innerWidth * dpr);
+        var h = canvas.height = Math.round(window.innerHeight * dpr);
+        var colors = ["#f59e0b", "#38bdf8", "#a855f7", "#34d399", "#f472b6", "#facc15"];
+        var count = window.innerWidth < 640 ? 45 : 70;
+        for (var i = 0; i < count; i++) {
+          parts.push({
+            x: Math.random() * w, y: -Math.random() * h * 0.35 - 10,
+            vx: (Math.random() - 0.5) * 1.6 * dpr,
+            vy: (2.2 + Math.random() * 2.4) * dpr,
+            g: 0.045 * dpr, s: (6 + Math.random() * 7) * dpr,
+            r: Math.random() * 6.2832, vr: (Math.random() - 0.5) * 0.28,
+            c: colors[i % colors.length], circle: i % 4 === 0
+          });
+        }
+        endAt = performance.now() + 3200;
+        var last = 0;
+        var frame = function (t) {
+          raf = 0;
+          if (!ctx || t >= endAt) { stopConfetti(); return; }
+          var step = last ? Math.min((t - last) / 16.7, 2.5) : 1;
+          last = t;
+          var fade = Math.min(1, (endAt - t) / 500);
+          ctx.clearRect(0, 0, w, h);
+          for (var j = 0; j < parts.length; j++) {
+            var p = parts[j];
+            p.x += p.vx * step; p.y += p.vy * step;
+            p.vy += p.g * step; p.vx *= 0.995; p.r += p.vr * step;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, fade);
+            ctx.translate(p.x, p.y); ctx.rotate(p.r);
+            ctx.fillStyle = p.c;
+            if (p.circle) {
+              ctx.beginPath(); ctx.arc(0, 0, p.s * 0.45, 0, 6.2832); ctx.fill();
+            } else {
+              ctx.fillRect(-p.s / 2, -p.s * 0.32, p.s, p.s * 0.64);
+            }
+            ctx.restore();
+          }
+          raf = requestAnimationFrame(frame);
+        };
+        raf = requestAnimationFrame(frame);
+      } else { stopConfetti(); }
+    }
+
+    var closed = false, timer = 0;
+    function close() {
+      if (closed) return;
+      closed = true;
+      window.clearTimeout(timer);
+      document.removeEventListener("keydown", onKey, true);
+      stopConfetti();
+      el.classList.remove("show");
+      window.setTimeout(function () { el.remove(); }, reduced ? 0 : 360);
+    }
+    function onKey() { close(); }
+    el.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", onKey, true);
+    timer = window.setTimeout(close, 4500);
+  }
+
+  /* Welcome animation chal rahi ho to us ke hatne ka intezaar,
+     phir New Year — ek ke baad ek, chipke hue nahi. */
+  function whenReady(tries) {
+    if (shown) return;
+    var welcome = document.getElementById("stc-anim-login");
+    var ready = preview ? !!document.body : loggedInView();
+    if (ready && !welcome) { show(); return; }
+    if (tries > 120) return; /* ~18s baad khamoshi se ruk jao */
+    window.setTimeout(function () { whenReady(tries + 1); }, 150);
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { whenReady(0); });
+  } else {
+    whenReady(0);
+  }
 })();
 </script>
 </body>
