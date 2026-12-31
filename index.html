@@ -41757,7 +41757,7 @@ var Jv=new zw({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:!1,networkM
      for an offline page load — assignments opened in a new tab
      failed offline. The new cache name + saved key make every
      device throw the old copy away and save a clean one. */
-  var OFFLINE_CACHE = "stc-offline-v30"; /* keep in sync with sw.js */
+  var OFFLINE_CACHE = "stc-offline-v31"; /* keep in sync with sw.js */
   var OFFLINE_SAVED_KEY = "stc-developers-offline-saved-v2";
   var OFFLINE_FILES = [
     "./", "./index.html", "assets/manifest.webmanifest", "assets/logo.png",
@@ -55943,5 +55943,265 @@ check();
 .stc-portal-header.stc-header-compact.stc-header-menu-open .stc-header-chips{z-index:999!important;pointer-events:auto}
 #stc-admin-tabs{z-index:999!important;pointer-events:auto}
 </style>
+<style id="stc-deactivate-style">
+#stc-deact-panel{margin:14px 0;padding:16px;border:1px solid var(--border,#334155);border-radius:16px;background:var(--surface,#0f172a);color:var(--text,#f1f5f9)}
+#stc-deact-panel h3{margin:0 0 6px;font-size:1rem}
+#stc-deact-panel p{margin:0 0 10px;opacity:.85;font-size:.88rem}
+.stc-deact-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--border,#334155)}
+.stc-deact-badge{display:inline-block;padding:2px 9px;border-radius:999px;background:#7f1d1d;color:#fecaca;font-size:.75rem;font-weight:700}
+.stc-deact-btn{padding:7px 14px;border-radius:999px;border:1px solid var(--border,#334155);background:transparent;color:var(--text,#f1f5f9);font-weight:700;cursor:pointer}
+.stc-deact-btn:hover{border-color:#38bdf8}
+#stc-deact-panel select{max-width:100%;padding:8px;border-radius:10px;background:var(--surface,#0f172a);color:var(--text,#f1f5f9);border:1px solid var(--border,#334155)}
+#stc-deact-msg{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483640;max-width:min(92vw,480px);padding:14px 18px;border-radius:14px;background:#7f1d1d;color:#fff;font-weight:700;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.45)}
+</style>
+<script id="stc-deactivate-20261231">
+/* Deactivate feature (Faiz, 2026-12-31): 3 month se zyada inactive aur
+   kabhi login na karne wale students deactivate. Delete NAHI hota —
+   data/progress/attendance mehfooz, sirf login band, Admin wapas
+   Active kar sakta hai. List server par settings row
+   __stc_deactivated__ mein sync hoti hai taake har device par login
+   band ho. Admin/Sir/Faiz ke accounts deactivate nahi ho sakte. */
+(function () {
+  "use strict";
+  var ROW = "__stc_deactivated__";
+  var CACHE_KEY = "stc-deactivated-cache-v1";
+  var PROTECTED = { admin: 1, mukesh: 1, suneel: 1, faiz: 1, faizmuhammad: 1 };
+  /* Server row na mile / internet na ho to ye pehli list kaam karegi.
+     Server row milte hi wohi asal list hai, ye seed nahi. */
+  var SEED = ["suresh","vijay","mayour","saqib","adrish","chatar","shahbaz",
+              "farhan","dileep","motiram","lajpat","chander"];
+  var deactivated = null; /* null = abhi maloom nahi */
+  var studentsCache = null, panelSig = "", statusMsg = "";
+
+  function norm(u) { return String(u || "").trim().toLowerCase(); }
+  function cleanList(list) {
+    var seen = {}, out = [];
+    (Array.isArray(list) ? list : []).forEach(function (u) {
+      u = norm(u);
+      if (u && !PROTECTED[u] && u.indexOf("__") !== 0 && !seen[u]) { seen[u] = 1; out.push(u); }
+    });
+    return out;
+  }
+  function cfg() {
+    try {
+      var db = JSON.parse(window.localStorage.getItem("stc-developers-static-db-v1") || "null");
+      var c = db && db.supabase;
+      if (c && c.projectUrl && c.anonKey) return { base: c.projectUrl.replace(/\/+$/, ""), key: c.anonKey };
+    } catch (e) {}
+    return null;
+  }
+  function headers(c, json) {
+    var h = { apikey: c.key, Authorization: "Bearer " + c.key };
+    if (json) { h["Content-Type"] = "application/json"; h.Prefer = "resolution=merge-duplicates,return=minimal"; }
+    return h;
+  }
+  function setList(list, cache) {
+    deactivated = cleanList(list);
+    if (cache) { try { window.localStorage.setItem(CACHE_KEY, JSON.stringify(deactivated)); } catch (e) {} }
+    panelSig = "";
+    checkLoggedIn();
+    renderPanel();
+  }
+  function loadList(tries) {
+    var c = cfg();
+    if (!c) { if ((tries || 0) < 20) setTimeout(function () { loadList((tries || 0) + 1); }, 500); return; }
+    fetch(c.base + "/rest/v1/stc_students?select=device_info&username=eq." +
+      encodeURIComponent(ROW) + "&limit=1", { headers: headers(c) })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (rows) {
+        if (rows && rows[0] && rows[0].device_info) {
+          try { setList(JSON.parse(rows[0].device_info).usernames, true); return; } catch (e) {}
+        }
+        if (rows && !rows.length) { /* row abhi bani nahi: seed hi list hai */
+          var cached = null;
+          try { cached = JSON.parse(window.localStorage.getItem(CACHE_KEY) || "null"); } catch (e) {}
+          setList(Array.isArray(cached) ? cached : SEED, false);
+          return;
+        }
+        fallback();
+      }).catch(fallback);
+    function fallback() {
+      var cached = null;
+      try { cached = JSON.parse(window.localStorage.getItem(CACHE_KEY) || "null"); } catch (e) {}
+      setList(Array.isArray(cached) ? cached : SEED, false);
+    }
+  }
+  function saveList(list) {
+    var c = cfg();
+    if (!c) return Promise.resolve(false);
+    return fetch(c.base + "/rest/v1/stc_students?on_conflict=username", {
+      method: "POST", headers: headers(c, true),
+      body: JSON.stringify([{ username: ROW, name: "STC Deactivated Students", role: "settings",
+        device_info: JSON.stringify({ usernames: cleanList(list), updatedAt: new Date().toISOString() }),
+        synced_at: new Date().toISOString() }])
+    }).then(function (r) { return r.ok; }).catch(function () { return false; });
+  }
+  function isDeactivated(u) {
+    u = norm(u);
+    if (!u || PROTECTED[u]) return false;
+    var list = deactivated;
+    if (!list) {
+      try { list = JSON.parse(window.localStorage.getItem(CACHE_KEY) || "null"); } catch (e) {}
+      if (!Array.isArray(list)) list = SEED;
+    }
+    return cleanList(list).indexOf(u) >= 0;
+  }
+
+  /* ---------- login band ---------- */
+  function showMsg() {
+    var old = document.getElementById("stc-deact-msg");
+    if (old) old.remove();
+    var el = document.createElement("div");
+    el.id = "stc-deact-msg";
+    el.setAttribute("role", "alert");
+    el.textContent = "🚫 Ye account deactivate hai. Login ke liye Admin / Sir se rabta karein.";
+    document.body.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.remove(); }, 6000);
+  }
+  function usernameInput() {
+    var pw = document.querySelector('input[type="password"]');
+    if (!pw) return null;
+    var form = pw.closest("form") || document;
+    var inputs = form.querySelectorAll("input");
+    for (var i = 0; i < inputs.length; i++) {
+      var t = (inputs[i].type || "text").toLowerCase();
+      if (t !== "password" && t !== "checkbox" && t !== "hidden") return inputs[i];
+    }
+    return null;
+  }
+  function blockIfDeactivated(ev) {
+    var inp = usernameInput();
+    if (inp && isDeactivated(inp.value)) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      ev.stopImmediatePropagation();
+      showMsg();
+      return true;
+    }
+    return false;
+  }
+  document.addEventListener("submit", blockIfDeactivated, true);
+  document.addEventListener("click", function (ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest("button") : null;
+    if (btn && /^\s*(login|sign in)\s*$/i.test(btn.textContent || "")) blockIfDeactivated(ev);
+  }, true);
+  /* Pehle se login deactivated student: session saaf kar ke bahar */
+  function checkLoggedIn() {
+    try {
+      if (window.localStorage.getItem("stc-developers-admin-session")) return;
+      var u = window.localStorage.getItem("stc-developers-username") ||
+              window.sessionStorage.getItem("stc-developers-username");
+      if (u && isDeactivated(u)) {
+        ["stc-developers-username", "stc-developers-session-id", "stc-developers-login-username"]
+          .forEach(function (k) {
+            window.localStorage.removeItem(k);
+            window.sessionStorage.removeItem(k);
+          });
+        if (!window.sessionStorage.getItem("stc-deact-kicked")) {
+          window.sessionStorage.setItem("stc-deact-kicked", "1");
+          showMsg();
+          setTimeout(function () { window.location.reload(); }, 1200);
+        }
+      }
+    } catch (e) {}
+  }
+
+  /* ---------- Admin panel ---------- */
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (ch) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+    });
+  }
+  function fetchStudents() {
+    var c = cfg();
+    if (!c || studentsCache) return;
+    fetch(c.base + "/rest/v1/stc_students?select=username,name,role&limit=1000",
+      { headers: headers(c) })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        studentsCache = (rows || []).filter(function (r) {
+          return r && r.role === "student" && norm(r.username).indexOf("__") !== 0;
+        }).sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); });
+        panelSig = ""; renderPanel();
+      }).catch(function () {});
+  }
+  function nameOf(u) {
+    var found = (studentsCache || []).filter(function (r) { return norm(r.username) === u; })[0];
+    return found ? found.name : u;
+  }
+  function renderPanel() {
+    var host = document.getElementById("stc-fx-admin-panel");
+    var panel = document.getElementById("stc-deact-panel");
+    if (!host) { if (panel) panel.remove(); return; }
+    fetchStudents();
+    var list = cleanList(deactivated || []);
+    var sig = list.join(",") + "|" + (studentsCache ? studentsCache.length : -1) + "|" + statusMsg;
+    if (panel && panelSig === sig) return;
+    panelSig = sig;
+    if (!panel) {
+      panel = document.createElement("section");
+      panel.id = "stc-deact-panel";
+      panel.addEventListener("click", panelClick);
+    }
+    if (panel.parentNode !== host.parentNode) host.before(panel);
+    var active = (studentsCache || []).filter(function (r) {
+      return list.indexOf(norm(r.username)) < 0 && !PROTECTED[norm(r.username)];
+    });
+    panel.innerHTML =
+      "<h3>🚫 Deactivated Students (" + list.length + ")</h3>" +
+      "<p>In ka login band hai, lekin data aur progress mehfooz hai — Delete nahi hua. " +
+      "Wapas Active karne se wohi account dobara chal jayega.</p>" +
+      (statusMsg ? "<p><b>" + esc(statusMsg) + "</b></p>" : "") +
+      (list.length ? list.map(function (u) {
+        return '<div class="stc-deact-row"><span><b>' + esc(nameOf(u)) + "</b> (" + esc(u) +
+          ') <span class="stc-deact-badge">Deactivated</span></span>' +
+          '<button type="button" class="stc-deact-btn" data-deact-activate="' + esc(u) +
+          '">✅ Wapas Active karo</button></div>';
+      }).join("") : "<p>Abhi koi student deactivated nahi hai.</p>") +
+      '<div class="stc-deact-row"><select id="stc-deact-select" aria-label="Deactivate karne ke liye student chunein">' +
+      '<option value="">— Student chunein —</option>' +
+      active.map(function (r) {
+        return '<option value="' + esc(norm(r.username)) + '">' + esc(r.name) +
+          " (" + esc(r.username) + ")</option>";
+      }).join("") +
+      '</select><button type="button" class="stc-deact-btn" data-deact-add="1">🚫 Deactivate karo</button></div>';
+  }
+  function panelClick(ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest("button") : null;
+    if (!btn) return;
+    var list = cleanList(deactivated || []);
+    var activate = btn.getAttribute("data-deact-activate");
+    if (activate) {
+      btn.disabled = true; btn.textContent = "Active ho raha hai…";
+      var next = list.filter(function (u) { return u !== norm(activate); });
+      saveList(next).then(function (ok) {
+        statusMsg = ok ? "✅ " + nameOf(norm(activate)) + " wapas Active ho gaya — ab login kar sakta hai."
+                       : "❌ Save nahi hua. Internet check kar ke dobara try karo.";
+        if (ok) setList(next, true); else { panelSig = ""; renderPanel(); }
+      });
+      return;
+    }
+    if (btn.getAttribute("data-deact-add")) {
+      var sel = document.getElementById("stc-deact-select");
+      var u = sel ? norm(sel.value) : "";
+      if (!u) { statusMsg = "⚠️ Pehle student chunein, phir Deactivate dabayein."; panelSig = ""; renderPanel(); return; }
+      if (PROTECTED[u]) { statusMsg = "⚠️ Ye account deactivate nahi ho sakta."; panelSig = ""; renderPanel(); return; }
+      if (!window.confirm(nameOf(u) + " ko deactivate kar dein? Login band ho jayega, data mehfooz rahega.")) return;
+      btn.disabled = true; btn.textContent = "Deactivate ho raha hai…";
+      var next2 = cleanList(list.concat([u]));
+      saveList(next2).then(function (ok) {
+        statusMsg = ok ? "🚫 " + nameOf(u) + " deactivate ho gaya — login band, data mehfooz."
+                       : "❌ Save nahi hua. Internet check kar ke dobara try karo.";
+        if (ok) setList(next2, true); else { panelSig = ""; renderPanel(); }
+      });
+    }
+  }
+
+  loadList(0);
+  setInterval(renderPanel, 1500);
+  if (window.__stcWatch) window.__stcWatch(renderPanel);
+})();
+</script>
+
 </body>
 </html>
